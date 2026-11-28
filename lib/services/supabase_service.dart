@@ -1012,11 +1012,11 @@ class SupabaseService {
   }
 
 
-  final Set<String> _trendingTmdbIds = {};
-  final Set<String> _trendingTitulosNorm = {};
-  bool _trendingCarregado = false;
+  static final Set<String> _trendingTmdbIds = {};
+  static final Set<String> _trendingTitulosNorm = {};
+  static bool _trendingCarregado = false;
 
-  String _normTituloRanking(String s) {
+  static String _normTituloRanking(String s) {
     return s
         .toLowerCase()
         .replaceAll(RegExp(r'\(\d{4}\)'), '')
@@ -1024,7 +1024,7 @@ class SupabaseService {
         .trim();
   }
 
-  Future<void> carregarTendenciasTmdb() async {
+  static Future<void> carregarTendenciasTmdb() async {
     if (_trendingCarregado && _trendingTitulosNorm.isNotEmpty) return;
     const urls = [
       'https://api.themoviedb.org/3/trending/movie/week?api_key=$tmdbApiKey&language=pt-BR',
@@ -1055,15 +1055,15 @@ class SupabaseService {
     _trendingCarregado = true;
   }
 
-  bool estaEmAltaTmdbImdb(ObraAgrupada o) {
-    if ((o.tmdbId != null && o.tmdbId! > 0) && _trendingTmdbIds.contains(o.tmdbId.trim())) {
+  static bool estaEmAltaTmdbImdb(ObraAgrupada o) {
+    if ((o.tmdbId != null && o.tmdbId! > 0) && _trendingTmdbIds.contains(o.tmdbId.toString())) {
       return true;
     }
     final n = _normTituloRanking(o.titulo);
     return n.isNotEmpty && _trendingTitulosNorm.contains(n);
   }
 
-  int _extrairAnoNumerico(ObraAgrupada o) {
+  static int _extrairAnoNumerico(ObraAgrupada o) {
     final m = RegExp(r'(19\d{2}|20\d{2})').firstMatch(o.ano);
     if (m != null) return int.tryParse(m.group(1)!) ?? 0;
     final m2 = RegExp(r'\((19\d{2}|20\d{2})\)').firstMatch(o.titulo);
@@ -1071,7 +1071,7 @@ class SupabaseService {
     return 0;
   }
 
-  List<ObraAgrupada> ordenarCronologicoRelevancia(
+  static List<ObraAgrupada> ordenarCronologicoRelevancia(
     List<ObraAgrupada> lista, {
     bool priorizarTrendingNoTopo = true,
   }) {
@@ -1099,7 +1099,7 @@ class SupabaseService {
     return copia;
   }
 
-  List<ObraAgrupada> selecionarDestaquesBanner({
+  static List<ObraAgrupada> selecionarDestaquesBanner({
     required List<ObraAgrupada> candidatos,
     required int limite,
   }) {
@@ -1124,7 +1124,7 @@ class SupabaseService {
     return resultado;
   }
 
-  List<MapEntry<String, int>> extrairCategoriasDinamicas(List<ObraAgrupada> obras) {
+  static List<MapEntry<String, int>> extrairCategoriasDinamicas(List<ObraAgrupada> obras) {
     final contagem = <String, int>{};
     for (final o in obras) {
       final bruto = '${o.categoria},${o.genero},${o.tags}';
@@ -1157,7 +1157,7 @@ class SupabaseService {
     return lista;
   }
 
-  Future<List<ObraAgrupada>> buscarPaginaCatalogo({
+  static Future<List<ObraAgrupada>> buscarPaginaCatalogo({
     required int offset,
     int limit = 60,
     String? tipo,
@@ -1166,6 +1166,7 @@ class SupabaseService {
     String ordenacao = 'cronologico',
   }) async {
     try {
+      final key = await getAnonKey();
       final params = <String>[
         'select=*',
         'limit=$limit',
@@ -1192,9 +1193,16 @@ class SupabaseService {
       }
 
       final uri = Uri.parse('$baseUrl/rest/v1/catalogo_agrupado_view?${params.join('&')}');
-      final res = await http.get(uri, headers: {'apikey': getAnonKey(), 'Authorization': 'Bearer ${getAnonKey()}', 'Content-Type': 'application/json'}).timeout(const Duration(seconds: 12));
+      final res = await http.get(
+        uri,
+        headers: {
+          'apikey': key,
+          'Authorization': 'Bearer $key',
+          'Content-Type': 'application/json',
+        },
+      ).timeout(const Duration(seconds: 12));
       if (res.statusCode >= 200 && res.statusCode < 300) {
-        final raw = jsonDecode(res.body);
+        final raw = jsonDecode(utf8.decode(res.bodyBytes));
         if (raw is List) {
           return raw
               .whereType>()
@@ -1205,5 +1213,4 @@ class SupabaseService {
     } catch (_) {}
     return [];
   }
-
 }

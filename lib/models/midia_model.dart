@@ -127,6 +127,7 @@ class ObraAgrupada {
   int get anoInt => int.tryParse(ano.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
   bool get disponivelParaAssistir => fontes.isNotEmpty;
   bool get isTvAoVivo => categoria.toLowerCase().contains('tv') || categoria.toLowerCase().contains('sport') || categoria.toLowerCase().contains('ao vivo');
+  String get chaveAgrupamento => chaveGrupo;
   String get nome => titulo;
   String get tipo => categoria;
   String get capa => capaUrl;

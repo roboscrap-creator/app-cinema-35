@@ -36,7 +36,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
   Timer? _autoSlideTimer;
   int _bannerAtual = 0;
   String _abaSelecionada = 'Início';
-  List<JogoAoVivo> _jogosAoVivo = [];
+  List<JogoAoVivoInfo> _jogosAoVivo = [];
   bool _carregandoJogos = true;
 
   @override
@@ -91,7 +91,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
       final aTemBanner = (a.bannerUrl != null && a.bannerUrl!.isNotEmpty) ? 1 : 0;
       final bTemBanner = (b.bannerUrl != null && b.bannerUrl!.isNotEmpty) ? 1 : 0;
       if (aAlta != bAlta) return bAlta.compareTo(aAlta);
-      final cmpAno = b.anoInt.compareTo(a.ano);
+      final cmpAno = b.anoInt.compareTo(a.anoInt);
       if (cmpAno != 0) return cmpAno;
       if (aTemBanner != bTemBanner) return bTemBanner.compareTo(aTemBanner);
       return b.notaImdb.compareTo(a.notaImdb);
@@ -109,7 +109,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
       final aAlta = SupabaseService.estaEmAltaTmdbImdb(a) ? 1 : 0;
       final bAlta = SupabaseService.estaEmAltaTmdbImdb(b) ? 1 : 0;
       if (aAlta != bAlta) return bAlta.compareTo(aAlta);
-      final cmpAno = b.anoInt.compareTo(a.ano);
+      final cmpAno = b.anoInt.compareTo(a.anoInt);
       if (cmpAno != 0) return cmpAno;
       return b.notaImdb.compareTo(a.notaImdb);
     });
@@ -123,8 +123,8 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
     }).toList();
   }
 
-  void _abrirCanalEsportivoParaJogo(JogoAoVivo jogo) {
-    final canaisSports = _obterCanaisPorTermos([jogo.canalTransmissao, 'espn', 'premiere', 'sportv', 'caze', 'sports', 'esporte']);
+  void _abrirCanalEsportivoParaJogo(JogoAoVivoInfo jogo) {
+    final canaisSports = _obterCanaisPorTermos([jogo.emissora, 'espn', 'premiere', 'sportv', 'caze', 'sports', 'esporte']);
     if (canaisSports.isNotEmpty && canaisSports.first.fontes.isNotEmpty) {
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => CinemaPlayerScreen(obra: canaisSports.first, fonteInicial: canaisSports.first.fontes.first)));
     } else {
@@ -434,7 +434,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
     );
   }
 
-  Widget _buildCardJogoAoVivo(JogoAoVivo? jogo, {required bool grande}) {
+  Widget _buildCardJogoAoVivo(JogoAoVivoInfo? jogo, {required bool grande}) {
     return InkWell(
       onTap: () => jogo != null ? _abrirCanalEsportivoParaJogo(jogo) : _navegarParaAba('Sports'),
       borderRadius: BorderRadius.circular(14),
@@ -454,7 +454,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
                         decoration: BoxDecoration(color: jogo.aoVivo ? const Color(0xFFE50914) : Colors.blueGrey.shade800, borderRadius: BorderRadius.circular(5)),
                         child: Text(jogo.aoVivo ? '● LIVE' : jogo.statusTexto, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
                       ),
-                      Flexible(child: Text(jogo.liga, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white60, fontSize: 10))),
+                      Flexible(child: Text(jogo.campeonato, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white60, fontSize: 10))),
                     ],
                   ),
                   Row(
@@ -465,7 +465,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
                       _buildEscudoTime(jogo.timeFora, jogo.escudoFora, grande ? 38 : 26),
                     ],
                   ),
-                  Text('Assistir em ${jogo.canalTransmissao}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.amberAccent, fontSize: 10.5, fontWeight: FontWeight.w600)),
+                  Text('Assistir em ${jogo.emissora}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.amberAccent, fontSize: 10.5, fontWeight: FontWeight.w600)),
                 ],
               ),
       ),

@@ -107,14 +107,14 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
     lista.sort((a, b) {
       if (_ordenacao == 'nota') {
         final cmpNota = b.notaImdb.compareTo(a.notaImdb);
-        return cmpNota != 0 ? cmpNota : b.anoInt.compareTo(a.ano);
+        return cmpNota != 0 ? cmpNota : b.anoInt.compareTo(a.anoInt);
       } else if (_ordenacao == 'az') {
         return a.titulo.compareTo(b.titulo);
       } else {
         final aAlta = SupabaseService.estaEmAltaTmdbImdb(a) ? 1 : 0;
         final bAlta = SupabaseService.estaEmAltaTmdbImdb(b) ? 1 : 0;
         if (a.anoInt >= 2025 && b.anoInt >= 2025 && aAlta != bAlta) return bAlta.compareTo(aAlta);
-        final cmpAno = b.anoInt.compareTo(a.ano);
+        final cmpAno = b.anoInt.compareTo(a.anoInt);
         if (cmpAno != 0) return cmpAno;
         if (aAlta != bAlta) return bAlta.compareTo(aAlta);
         return b.notaImdb.compareTo(a.notaImdb);

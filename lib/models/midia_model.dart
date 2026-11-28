@@ -78,7 +78,7 @@ class ObraAgrupada {
   final String sinopse;
   final String capaUrl;
   final String bannerUrl;
-  final int ano;
+  final String ano;
   final String pais;
   final String diretor;
   final String elenco;
@@ -105,7 +105,7 @@ class ObraAgrupada {
     this.sinopse = '',
     this.capaUrl = '',
     this.bannerUrl = '',
-    this.ano = 0,
+    this.ano = '',
     this.pais = '',
     this.diretor = '',
     this.elenco = '',
@@ -124,6 +124,9 @@ class ObraAgrupada {
   });
 
   // Getters de compatibilidade entre Modo Celular, Modo TV e Serviços
+  int get anoInt => int.tryParse(ano.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+  bool get disponivelParaAssistir => fontes.isNotEmpty;
+  bool get isTvAoVivo => categoria.toLowerCase().contains('tv') || categoria.toLowerCase().contains('sport') || categoria.toLowerCase().contains('ao vivo');
   String get nome => titulo;
   String get tipo => categoria;
   String get capa => capaUrl;
@@ -251,7 +254,7 @@ class ObraAgrupada {
     final nota =
         double.tryParse((map['nota_imdb'] ?? map['nota'] ?? '0').toString()) ??
             0.0;
-    final ano = int.tryParse((map['ano'] ?? '0').toString()) ?? 0;
+    final ano = (map['ano'] ?? '').toString();
     final sinopse = (map['sinopse'] ?? '').toString();
     final imdb = (map['imdb_id'] ?? map['imdbId'] ?? '').toString();
     final tmdb =

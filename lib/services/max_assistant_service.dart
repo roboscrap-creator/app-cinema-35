@@ -612,7 +612,7 @@ class MaxAssistantService extends ChangeNotifier {
           esperarSerie: ehSerieObra,
         );
       } else if (tituloSinopse != null && tituloSinopse.isNotEmpty) {
-        fichaImdbValidada = await _consultarFichaOficialImdb(titulo: titulo);
+        fichaImdbValidada = await _consultarFichaOficialImdb(titulo: termoLimpo);
       } else if (_obraEmVisualizacao != null) {
         fichaImdbValidada = await _consultarFichaOficialImdb(
           titulo: _obraEmVisualizacao!.titulo,

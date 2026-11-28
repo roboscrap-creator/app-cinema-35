@@ -91,7 +91,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
       final aTemBanner = (a.bannerUrl != null && a.bannerUrl!.isNotEmpty) ? 1 : 0;
       final bTemBanner = (b.bannerUrl != null && b.bannerUrl!.isNotEmpty) ? 1 : 0;
       if (aAlta != bAlta) return bAlta.compareTo(aAlta);
-      final cmpAno = b.ano.compareTo(a.ano);
+      final cmpAno = b.anoInt.compareTo(a.ano);
       if (cmpAno != 0) return cmpAno;
       if (aTemBanner != bTemBanner) return bTemBanner.compareTo(aTemBanner);
       return b.notaImdb.compareTo(a.notaImdb);
@@ -109,7 +109,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
       final aAlta = SupabaseService.estaEmAltaTmdbImdb(a) ? 1 : 0;
       final bAlta = SupabaseService.estaEmAltaTmdbImdb(b) ? 1 : 0;
       if (aAlta != bAlta) return bAlta.compareTo(aAlta);
-      final cmpAno = b.ano.compareTo(a.ano);
+      final cmpAno = b.anoInt.compareTo(a.ano);
       if (cmpAno != 0) return cmpAno;
       return b.notaImdb.compareTo(a.notaImdb);
     });
@@ -316,7 +316,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(color: const Color(0xFFE50914), borderRadius: BorderRadius.circular(6)),
-                              child: Text('EM ALTA • ${filme.ano > 0 ? filme.ano : "2026"}', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+                              child: Text('EM ALTA • ${filme.anoInt > 0 ? filme.ano : "2026"}', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
                             ),
                             const SizedBox(height: 8),
                             Text(filme.titulo, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
@@ -394,7 +394,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(serie.titulo, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
-                          Text('Série • ${serie.ano > 0 ? serie.ano : "2026"}', style: const TextStyle(color: Colors.white70, fontSize: 9.5)),
+                          Text('Série • ${serie.anoInt > 0 ? serie.ano : "2026"}', style: const TextStyle(color: Colors.white70, fontSize: 9.5)),
                         ],
                       ),
                     ),

@@ -12,7 +12,7 @@ class TvHomeScreen extends StatefulWidget {
   final Future<void> Function() onRefresh;
   final Function(ObraAgrupada) onAbrirObra;
   final VoidCallback onAlternarModoMobile;
-  final ValueNotifier<String?>? abaExternaNotifier;
+  final ValueNotifier<int>? abaExternaNotifier;
 
   const TvHomeScreen({
     super.key,
@@ -48,8 +48,10 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
   }
 
   void _onAbaExterna() {
-    final destino = widget.abaExternaNotifier?.value;
-    if (destino != null && destino.isNotEmpty) _navegarParaAba(destino);
+    final idx = widget.abaExternaNotifier?.value;
+    if (idx != null && idx >= 0 && idx < _abasSuperiores.length) {
+      _navegarParaAba(_abasSuperiores[idx]);
+    }
   }
 
   void _iniciarCarrosselAutomatico() {

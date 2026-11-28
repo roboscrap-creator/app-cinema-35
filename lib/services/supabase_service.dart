@@ -1205,7 +1205,7 @@ class SupabaseService {
         final raw = jsonDecode(utf8.decode(res.bodyBytes));
         if (raw is List) {
           return raw
-              .whereType>()
+              .whereType<Map<String, dynamic>>()
               .map((row) => ObraAgrupada.fromMap(row))
               .toList();
         }

@@ -11,21 +11,22 @@ class TvFiltroScreen extends StatefulWidget {
   final String? filtroGeneroInicial;
   final bool isKids;
   final Function(ObraAgrupada) onAbrirObra;
-  final Function(String) onNavegarAba;
-  final VoidCallback onAlternarModoMobile;
+  final Function(String)? onNavegarAba;
+  final VoidCallback? onAlternarModoMobile;
 
   const TvFiltroScreen({
     super.key,
-    required this.tituloPagina,
-    required this.catalogoCompleto,
+    this.tituloPagina = 'Explorar Catálogo',
+    List<ObraAgrupada>? catalogoCompleto,
+    List<ObraAgrupada>? catalogo,
     this.filtroTipo,
     this.filtroPlataforma,
     this.filtroGeneroInicial,
     this.isKids = false,
     required this.onAbrirObra,
-    required this.onNavegarAba,
-    required this.onAlternarModoMobile,
-  });
+    this.onNavegarAba,
+    this.onAlternarModoMobile,
+  }) : catalogoCompleto = catalogoCompleto ?? catalogo ?? const [];
 
   @override
   State<TvFiltroScreen> createState() => _TvFiltroScreenState();
@@ -88,7 +89,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
       }
       if (widget.filtroPlataforma != null && widget.filtroPlataforma!.isNotEmpty) {
         final p = widget.filtroPlataforma!.toLowerCase();
-        final tudo = '${o.titulo}${o.genero} ${o.sinopse}${o.tipo}'.toLowerCase();
+        final tudo = '${o.titulo} ${o.genero} ${o.sinopse} ${o.tipo}'.toLowerCase();
         if (p == 'netflix') return tudo.contains('netflix');
         if (p == 'prime video') return tudo.contains('prime') || tudo.contains('amazon');
         if (p == 'hbo max') return tudo.contains('hbo') || tudo.contains('max');
@@ -139,8 +140,9 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 6),
               child: Row(
                 children: [
-                  Text('${widget.tituloPagina} (${baseTipo.length})', style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
-                  const Spacer(),
+                  Expanded(
+                    child: Text('${widget.tituloPagina} (${baseTipo.length})', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+                  ),
                   _buildSortChip('2026 → Antigos', 'lancamentos'),
                   const SizedBox(width: 8),
                   _buildSortChip('Melhor IMDb', 'nota'),
@@ -180,7 +182,12 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
                   : GridView.builder(
                       controller: _scrollController,
                       padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 6, childAspectRatio: 0.66, crossAxisSpacing: 14, mainAxisSpacing: 14),
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: MediaQuery.of(context).size.width > 700 ? 6 : 3,
+                        childAspectRatio: 0.66,
+                        crossAxisSpacing: 12,
+                        mainAxisSpacing: 12,
+                      ),
                       itemCount: exibidos.length,
                       itemBuilder: (context, index) {
                         final obra = exibidos[index];
@@ -243,38 +250,145 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
       color: const Color(0xFF0D111A),
       child: Row(
         children: [
+          IconButton(
+            icon: const Icon(Icons.arrow_back, color: Colors.white),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
           const Text('CineMAX', style: TextStyle(color: Color(0xFFE50914), fontSize: 20, fontWeight: FontWeight.w900)),
-          const SizedBox(width: 18),
-          Expanded(
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: _abasTopo.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 6),
-              itemBuilder: (context, i) {
-                final aba = _abasTopo[i];
-                final ativa = aba.toLowerCase() == widget.tituloPagina.toLowerCase();
-                return TextButton(
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                    widget.onNavegarAba(aba);
-                  },
-                  style: TextButton.styleFrom(backgroundColor: ativa ? const Color(0xFFE50914) : Colors.transparent, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
-                  child: Text(aba, style: TextStyle(fontWeight: ativa ? FontWeight.bold : FontWeight.w500)),
-                );
+          const SizedBox(width: 14),
+          if (widget.onNavegarAba != null)
+            Expanded(
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: _abasTopo.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 6),
+                itemBuilder: (context, i) {
+                  final aba = _abasTopo[i];
+                  final ativa = aba.toLowerCase() == widget.tituloPagina.toLowerCase();
+                  return TextButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      widget.onNavegarAba!(aba);
+                    },
+                    style: TextButton.styleFrom(backgroundColor: ativa ? const Color(0xFFE50914) : Colors.transparent, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
+                    child: Text(aba, style: TextStyle(fontWeight: ativa ? FontWeight.bold : FontWeight.w500)),
+                  );
+                },
+              ),
+            )
+          else
+            const Spacer(),
+          if (widget.onAlternarModoMobile != null) ...[
+            const SizedBox(width: 10),
+            OutlinedButton.icon(
+              onPressed: () {
+                Navigator.of(context).pop();
+                widget.onAlternarModoMobile!();
               },
+              icon: const Icon(Icons.smartphone, size: 16, color: Colors.white),
+              label: const Text('Modo Celular', style: TextStyle(color: Colors.white, fontSize: 12)),
+              style: OutlinedButton.styleFrom(side: const BorderSide(color: Colors.white24)),
             ),
-          ),
-          const SizedBox(width: 10),
-          OutlinedButton.icon(
-            onPressed: () {
-              Navigator.of(context).pop();
-              widget.onAlternarModoMobile();
-            },
-            icon: const Icon(Icons.smartphone, size: 16, color: Colors.white),
-            label: const Text('Modo Celular', style: TextStyle(color: Colors.white, fontSize: 12)),
-            style: OutlinedButton.styleFrom(side: const BorderSide(color: Colors.white24)),
-          ),
+          ],
         ],
+      ),
+    );
+  }
+}
+
+class TvBuscaScreen extends StatefulWidget {
+  final List<ObraAgrupada> catalogo;
+  final Function(ObraAgrupada) onAbrirObra;
+
+  const TvBuscaScreen({
+    super.key,
+    required this.catalogo,
+    required this.onAbrirObra,
+  });
+
+  @override
+  State<TvBuscaScreen> createState() => _TvBuscaScreenState();
+}
+
+class _TvBuscaScreenState extends State<TvBuscaScreen> {
+  final TextEditingController _ctrl = TextEditingController();
+  List<ObraAgrupada> _resultados = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _resultados = widget.catalogo.take(60).toList();
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pesquisar(String termo) async {
+    final q = termo.trim();
+    if (q.isEmpty) {
+      setState(() => _resultados = widget.catalogo.take(60).toList());
+      return;
+    }
+    final res = await SupabaseService.buscarComElencoEDiretores(q, widget.catalogo);
+    if (mounted) setState(() => _resultados = res);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF0A0D14),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF0D111A),
+        title: TextField(
+          controller: _ctrl,
+          autofocus: true,
+          style: const TextStyle(color: Colors.white),
+          decoration: const InputDecoration(
+            hintText: 'Buscar filmes, séries, animes, atores ou diretores...',
+            hintStyle: TextStyle(color: Colors.white38),
+            border: InputBorder.none,
+          ),
+          onChanged: _pesquisar,
+        ),
+      ),
+      body: GridView.builder(
+        padding: const EdgeInsets.all(16),
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: MediaQuery.of(context).size.width > 700 ? 6 : 3,
+          childAspectRatio: 0.66,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 12,
+        ),
+        itemCount: _resultados.length,
+        itemBuilder: (context, index) {
+          final obra = _resultados[index];
+          return InkWell(
+            onTap: () => widget.onAbrirObra(obra),
+            borderRadius: BorderRadius.circular(10),
+            child: Container(
+              decoration: BoxDecoration(color: const Color(0xFF141923), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white12)),
+              clipBehavior: Clip.antiAlias,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (obra.capaUrl.isNotEmpty)
+                    CachedNetworkImage(imageUrl: obra.capaUrl, fit: BoxFit.cover, memCacheWidth: 360, fadeInDuration: Duration.zero),
+                  Positioned(
+                    left: 0, right: 0, bottom: 0,
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [Colors.black, Colors.transparent])),
+                      child: Text(obra.titulo, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -283,9 +397,15 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
 class TvHistoricoFavoritosScreen extends StatelessWidget {
   final List<ObraAgrupada> catalogoCompleto;
   final Function(ObraAgrupada) onAbrirObra;
-  final VoidCallback onAlternarModoMobile;
+  final VoidCallback? onAlternarModoMobile;
 
-  const TvHistoricoFavoritosScreen({super.key, required this.catalogoCompleto, required this.onAbrirObra, required this.onAlternarModoMobile});
+  const TvHistoricoFavoritosScreen({
+    super.key,
+    List<ObraAgrupada>? catalogoCompleto,
+    List<ObraAgrupada>? catalogo,
+    required this.onAbrirObra,
+    this.onAlternarModoMobile,
+  }) : catalogoCompleto = catalogoCompleto ?? catalogo ?? const [];
 
   @override
   Widget build(BuildContext context) {
@@ -293,23 +413,53 @@ class TvHistoricoFavoritosScreen extends StatelessWidget {
       future: SupabaseService.carregarFavoritos(),
       builder: (context, snap) {
         final favs = snap.data ?? <String>{};
-        final lista = catalogoCompleto.where((o) => favs.contains(o.titulo)).toList();
-        return TvFiltroScreen(tituloPagina: 'Favoritos', catalogoCompleto: lista, onAbrirObra: onAbrirObra, onNavegarAba: (_) {}, onAlternarModoMobile: onAlternarModoMobile);
+        final lista = catalogoCompleto.where((o) => favs.contains(o.chaveGrupo) || favs.contains(o.titulo)).toList();
+        return TvFiltroScreen(
+          tituloPagina: 'Favoritos',
+          catalogoCompleto: lista,
+          onAbrirObra: onAbrirObra,
+          onAlternarModoMobile: onAlternarModoMobile,
+        );
       },
     );
   }
 }
 
 class TvTop100RankingScreen extends StatelessWidget {
-  final String titulo;
-  final List<ObraAgrupada> itens;
+  final String fonte;
+  final String? titulo;
+  final List<ObraAgrupada> catalogo;
   final Function(ObraAgrupada) onAbrirObra;
-  final VoidCallback onAlternarModoMobile;
+  final VoidCallback? onAlternarModoMobile;
 
-  const TvTop100RankingScreen({super.key, required this.titulo, required this.itens, required this.onAbrirObra, required this.onAlternarModoMobile});
+  const TvTop100RankingScreen({
+    super.key,
+    this.fonte = 'imdb',
+    this.titulo,
+    List<ObraAgrupada>? catalogo,
+    List<ObraAgrupada>? itens,
+    required this.onAbrirObra,
+    this.onAlternarModoMobile,
+  }) : catalogo = catalogo ?? itens ?? const [];
 
   @override
   Widget build(BuildContext context) {
-    return TvFiltroScreen(tituloPagina: titulo, catalogoCompleto: itens, onAbrirObra: onAbrirObra, onNavegarAba: (_) {}, onAlternarModoMobile: onAlternarModoMobile);
+    final tituloExibir = titulo ?? (fonte.toLowerCase() == 'tmdb' ? 'Top 100 TMDB' : 'Top 100 IMDb');
+    return FutureBuilder<List<ObraAgrupada>>(
+      future: SupabaseService.carregarTop100Ranking(
+        fonte: fonte,
+        categoria: 'Filmes',
+        catalogoLocal: catalogo,
+      ),
+      builder: (context, snap) {
+        final lista = (snap.data != null && snap.data!.isNotEmpty) ? snap.data! : catalogo;
+        return TvFiltroScreen(
+          tituloPagina: tituloExibir,
+          catalogoCompleto: lista,
+          onAbrirObra: onAbrirObra,
+          onAlternarModoMobile: onAlternarModoMobile,
+        );
+      },
+    );
   }
 }

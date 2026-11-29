@@ -1,15 +1,14 @@
-import 'cdn_stream_service.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/midia_model.dart';
 
 class SupabaseService {
-  static final SupabaseService instance = SupabaseService();
   static const String baseUrl = 'https://kuziampmbltqdqkqyrlb.supabase.co';
   static const String defaultAnonKey =
       'sb_publishable_ts3-fnYSelSkjp6GIY8jVw_-ZZTkD_5';
-  static const String tmdbApiKey = String.fromEnvironment('TMDB_API_KEY', defaultValue: '');
+  static const String tmdbApiKey =
+      String.fromEnvironment('TMDB_API_KEY', defaultValue: '');
 
   static List<ObraAgrupada>? _memoriaRapida;
   static final Map<String, Map<String, dynamic>> _cacheCreditosTmdb = {};
@@ -25,9 +24,6 @@ class SupabaseService {
     await prefs.setString('cinema_anon_key', key.trim());
   }
 
-  // =========================================================================
-  // PROGRESSO / CONTINUAR ASSISTINDO & HISTÓRICO COMPLETO
-  // =========================================================================
   static Future<String> getDeviceId() async {
     final prefs = await SharedPreferences.getInstance();
     var id = prefs.getString('cinemax_device_id_v1') ?? '';
@@ -41,7 +37,9 @@ class SupabaseService {
   static Future<String> _perfilAtualChave() async {
     final prefs = await SharedPreferences.getInstance();
     final dev = await getDeviceId();
-    final p = (prefs.getString('cinemax_max_perfil_ativo_v2') ?? 'geral').trim().toLowerCase();
+    final p = (prefs.getString('cinemax_max_perfil_ativo_v2') ?? 'geral')
+        .trim()
+        .toLowerCase();
     return '${dev}_${p.isEmpty ? 'geral' : p}';
   }
 
@@ -55,82 +53,52 @@ class SupabaseService {
   }) async {
     final pct = progresso.clamp(0.01, 0.99);
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final perfil = await _perfilAtualChave();
-      final raw = prefs.getString('cinemax_progresso_local_$perfil');
-      final Map<String, dynamic> mapa = raw != null && raw.isNotEmpty
-          ? Map<String, dynamic>.from(jsonDecode(raw))
-          : {};
-      mapa[chaveGrupo] = {
-        'progresso': pct,
-        'etiqueta': etiquetaEp ?? '',
-        'posicao_seg': posicaoSegundos ?? 0,
-        'duracao_seg': duracaoSegundos ?? 0,
-        'fonte_id': fonteId ?? '',
-        'atualizado_em': DateTime.now().toIso8601String(),
-      };
-      await prefs.setString('cinemax_progresso_local_$perfil', jsonEncode(mapa));
-    } catch (_) {}
-    try {
       final perfil = await _perfilAtualChave();
       final key = await getAnonKey();
       await http.post(
         Uri.parse('$baseUrl/rest/v1/user_progresso'),
-        headers: {'apikey': key, 'Authorization': 'Bearer $key', 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates'},
+        headers: {
+          'apikey': key,
+          'Authorization': 'Bearer $key',
+          'Content-Type': 'application/json',
+          'Prefer': 'resolution=merge-duplicates',
+        },
         body: jsonEncode({
           'perfil': perfil,
           'chave_grupo': chaveGrupo,
           'progresso': pct,
           'etiqueta': etiquetaEp ?? '',
+          'posicao_seg': posicaoSegundos ?? 0,
+          'duracao_seg': duracaoSegundos ?? 0,
+          'fonte_id': fonteId ?? '',
           'atualizado_em': DateTime.now().toIso8601String(),
         }),
-      ).timeout(const Duration(seconds: 5));
+      ).timeout(const Duration(seconds: 6));
     } catch (_) {}
   }
 
-  static Future<Map<String, Map<String, dynamic>>> carregarProgressoAssistido() async {
+  static Future>> carregarProgressoAssistido() async {
     final Map<String, Map<String, dynamic>> out = {};
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final perfil = await _perfilAtualChave();
-      final raw = prefs.getString('cinemax_progresso_local_$perfil');
-      if (raw != null && raw.isNotEmpty) {
-        final decoded = jsonDecode(raw);
-        if (decoded is Map) {
-          decoded.forEach((k, v) {
-            if (v is Map) {
-              out[k.toString()] = {
-                'progresso': (v['progresso'] as num?)?.toDouble() ?? 0.0,
-                'etiqueta': (v['etiqueta'] ?? '').toString(),
-                'posicao_seg': (v['posicao_seg'] as num?)?.toInt() ?? 0,
-                'duracao_seg': (v['duracao_seg'] as num?)?.toInt() ?? 0,
-                'fonte_id': (v['fonte_id'] ?? '').toString(),
-              };
-            }
-          });
-        }
-      }
-    } catch (_) {}
     try {
       final perfil = await _perfilAtualChave();
       final key = await getAnonKey();
-      final uri = Uri.parse('$baseUrl/rest/v1/user_progresso?perfil=eq.${Uri.encodeComponent(perfil)}&select=chave_grupo,progresso,etiqueta');
-      final resp = await http.get(uri, headers: {'apikey': key, 'Authorization': 'Bearer $key'}).timeout(const Duration(seconds: 6));
+      final uri = Uri.parse(
+        '$baseUrl/rest/v1/user_progresso?perfil=eq.${Uri.encodeComponent(perfil)}&select=chave_grupo,progresso,etiqueta,posicao_seg,duracao_seg,fonte_id',
+      );
+      final resp = await http.get(
+        uri,
+        headers: {'apikey': key, 'Authorization': 'Bearer $key'},
+      ).timeout(const Duration(seconds: 6));
       if (resp.statusCode == 200) {
         for (final r in (jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>)) {
           if (r is Map && (r['chave_grupo'] ?? '').toString().isNotEmpty) {
             final cg = r['chave_grupo'].toString();
-            final local = out[cg] ?? {};
-            final progNuvem = (r['progresso'] as num?)?.toDouble() ?? 0.0;
-            final progLocal = (local['progresso'] as num?)?.toDouble() ?? 0.0;
             out[cg] = {
-              'progresso': progLocal > 0 ? progLocal : progNuvem,
-              'etiqueta': (local['etiqueta'] ?? '').toString().isNotEmpty
-                  ? local['etiqueta']
-                  : (r['etiqueta'] ?? '').toString(),
-              'posicao_seg': local['posicao_seg'] ?? 0,
-              'duracao_seg': local['duracao_seg'] ?? 0,
-              'fonte_id': local['fonte_id'] ?? '',
+              'progresso': (r['progresso'] as num?)?.toDouble() ?? 0.0,
+              'etiqueta': (r['etiqueta'] ?? '').toString(),
+              'posicao_seg': (r['posicao_seg'] as num?)?.toInt() ?? 0,
+              'duracao_seg': (r['duracao_seg'] as num?)?.toInt() ?? 0,
+              'fonte_id': (r['fonte_id'] ?? '').toString(),
             };
           }
         }
@@ -145,7 +113,9 @@ class SupabaseService {
       final key = await getAnonKey();
       for (final c in chaves) {
         await http.delete(
-          Uri.parse('$baseUrl/rest/v1/user_progresso?perfil=eq.${Uri.encodeComponent(perfil)}&chave_grupo=eq.${Uri.encodeComponent(c)}'),
+          Uri.parse(
+            '$baseUrl/rest/v1/user_progresso?perfil=eq.${Uri.encodeComponent(perfil)}&chave_grupo=eq.${Uri.encodeComponent(c)}',
+          ),
           headers: {'apikey': key, 'Authorization': 'Bearer $key'},
         ).timeout(const Duration(seconds: 4));
       }
@@ -168,8 +138,13 @@ class SupabaseService {
     try {
       final perfil = await _perfilAtualChave();
       final key = await getAnonKey();
-      final uri = Uri.parse('$baseUrl/rest/v1/user_favoritos?perfil=eq.${Uri.encodeComponent(perfil)}&select=chave_grupo');
-      final resp = await http.get(uri, headers: {'apikey': key, 'Authorization': 'Bearer $key'}).timeout(const Duration(seconds: 6));
+      final uri = Uri.parse(
+        '$baseUrl/rest/v1/user_favoritos?perfil=eq.${Uri.encodeComponent(perfil)}&select=chave_grupo',
+      );
+      final resp = await http.get(
+        uri,
+        headers: {'apikey': key, 'Authorization': 'Bearer $key'},
+      ).timeout(const Duration(seconds: 6));
       if (resp.statusCode == 200) {
         for (final r in (jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>)) {
           if (r is Map && (r['chave_grupo'] ?? '').toString().isNotEmpty) {
@@ -190,12 +165,19 @@ class SupabaseService {
       if (adicionado) {
         await http.post(
           Uri.parse('$baseUrl/rest/v1/user_favoritos'),
-          headers: {'apikey': key, 'Authorization': 'Bearer $key', 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates'},
+          headers: {
+            'apikey': key,
+            'Authorization': 'Bearer $key',
+            'Content-Type': 'application/json',
+            'Prefer': 'resolution=merge-duplicates',
+          },
           body: jsonEncode({'perfil': perfil, 'chave_grupo': chaveGrupo}),
         ).timeout(const Duration(seconds: 5));
       } else {
         await http.delete(
-          Uri.parse('$baseUrl/rest/v1/user_favoritos?perfil=eq.${Uri.encodeComponent(perfil)}&chave_grupo=eq.${Uri.encodeComponent(chaveGrupo)}'),
+          Uri.parse(
+            '$baseUrl/rest/v1/user_favoritos?perfil=eq.${Uri.encodeComponent(perfil)}&chave_grupo=eq.${Uri.encodeComponent(chaveGrupo)}',
+          ),
           headers: {'apikey': key, 'Authorization': 'Bearer $key'},
         ).timeout(const Duration(seconds: 5));
       }
@@ -203,9 +185,22 @@ class SupabaseService {
     return adicionado;
   }
 
-  // =========================================================================
-  // NORMALIZAÇÃO E AGRUPAMENTO DO CATÁLOGO SUPABASE
-  // =========================================================================
+  static bool estaEmAltaTmdbImdb(ObraAgrupada o) {
+    if (o.emDestaque) return true;
+    if (o.notaImdb >= 7.0) return true;
+    for (final t in o.tags) {
+      final low = normalizarTexto(t);
+      if (low.contains('alta') ||
+          low.contains('trending') ||
+          low.contains('popular') ||
+          low.contains('top') ||
+          low.contains('destaque')) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   static String? _extrairLogoM3u(String texto) {
     final m = RegExp(r'tvg-logo\s*=\s*"([^"]+)"', caseSensitive: false)
         .firstMatch(texto);
@@ -248,7 +243,9 @@ class SupabaseService {
 
   static String _separarCamelCase(String texto) {
     if (texto.contains(' ')) return texto;
-    return texto.replaceAllMapped(RegExp(r'([a-záàâãéêíóôõúç])([A-ZÁÀÂÃÉÊÍÓÔÕÚÇ])'), (m) => '${m.group(1)} ${m.group(2)}');
+    return texto.replaceAllMapped(
+        RegExp(r'([a-záàâãéêíóôõúç])([A-ZÁÀÂÃÉÊÍÓÔÕÚÇ])'),
+        (m) => '${m.group(1)} ${m.group(2)}');
   }
 
   static String _limparNomeObra(String titulo) {
@@ -291,7 +288,8 @@ class SupabaseService {
       .replaceAll('ç', 'c');
 
   static String _normalizarChave(String texto) =>
-      normalizarTexto(_limparNomeObra(texto)).replaceAll(RegExp(r'[^a-z0-9]'), '');
+      normalizarTexto(_limparNomeObra(texto))
+          .replaceAll(RegExp(r'[^a-z0-9]'), '');
 
   static String _normalizarUrlImagem(String url) {
     var u = url.trim().replaceAll('/t/p/original/', '/t/p/w780/');
@@ -307,7 +305,10 @@ class SupabaseService {
     if (u.isEmpty) return false;
     final low = u.toLowerCase();
     if (low.startsWith('magnet:?xt=urn:btih:')) {
-      return RegExp(r'^magnet:\?xt=urn:btih:(?:[a-f0-9]{40}|[a-z2-7]{32})(?:&|$)', caseSensitive: false).hasMatch(u);
+      return RegExp(
+              r'^magnet:\?xt=urn:btih:(?:[a-f0-9]{40}|[a-z2-7]{32})(?:&|$)',
+              caseSensitive: false)
+          .hasMatch(u);
     }
     if (low.startsWith('https://') || low.startsWith('http://')) {
       final uri = Uri.tryParse(u);
@@ -337,7 +338,7 @@ class SupabaseService {
   }
 
   static List<ObraAgrupada> _agruparDados(List<dynamic> dados) {
-    final Map<String, List<Map<String, dynamic>>> grupos = {};
+    final Map<String, List>> grupos = {};
     final Set<String> idsVistos = {};
 
     for (final item in dados) {
@@ -484,11 +485,17 @@ class SupabaseService {
   static ObraAgrupada _obraFromViewRow(Map<String, dynamic> r) {
     final tagsRaw = r['tags'];
     final tagsList = tagsRaw is List
-        ? tagsRaw.where((e) => e != null).map((e) => e.toString().trim()).where((e) => e.isNotEmpty).toList()
+        ? tagsRaw
+            .where((e) => e != null)
+            .map((e) => e.toString().trim())
+            .where((e) => e.isNotEmpty)
+            .toList()
         : <String>[];
     return ObraAgrupada(
       chaveGrupo: (r['chave_grupo'] ?? '').toString(),
-      tmdbId: r['tmdb_id'] is int ? r['tmdb_id'] : int.tryParse('${r['tmdb_id'] ?? ''}'),
+      tmdbId: r['tmdb_id'] is int
+          ? r['tmdb_id']
+          : int.tryParse('${r['tmdb_id'] ?? ''}'),
       titulo: (r['titulo'] ?? 'Sem Título').toString(),
       categoria: (r['categoria'] ?? 'Filme').toString(),
       genero: (r['genero'] ?? '').toString(),
@@ -497,120 +504,30 @@ class SupabaseService {
       bannerUrl: _normalizarUrlImagem((r['banner_url'] ?? '').toString()),
       ano: (r['ano'] ?? '').toString(),
       emDestaque: r['em_destaque'] == true,
-      ordemDestaque: (r['ordem_destaque'] is num) ? (r['ordem_destaque'] as num).toInt() : 999,
+      ordemDestaque: (r['ordem_destaque'] is num)
+          ? (r['ordem_destaque'] as num).toInt()
+          : 999,
       tags: tagsList,
-      notaImdb: (r['nota_imdb'] is num) ? (r['nota_imdb'] as num).toDouble() : 0.0,
-      visualizacoes: (r['visualizacoes'] is num) ? (r['visualizacoes'] as num).toInt() : 0,
+      notaImdb: (r['nota_imdb'] is num)
+          ? (r['nota_imdb'] as num).toDouble()
+          : 0.0,
+      visualizacoes: (r['visualizacoes'] is num)
+          ? (r['visualizacoes'] as num).toInt()
+          : 0,
       fontes: const [],
-      totalFontes: (r['total_fontes'] is num) ? (r['total_fontes'] as num).toInt() : 1,
-      maxTemporada: (r['max_temporada'] is num) ? (r['max_temporada'] as num).toInt() : 1,
-      maxEpisodio: (r['max_episodio'] is num) ? (r['max_episodio'] as num).toInt() : 0,
+      totalFontes:
+          (r['total_fontes'] is num) ? (r['total_fontes'] as num).toInt() : 1,
+      maxTemporada: (r['max_temporada'] is num)
+          ? (r['max_temporada'] as num).toInt()
+          : 1,
+      maxEpisodio:
+          (r['max_episodio'] is num) ? (r['max_episodio'] as num).toInt() : 0,
       isSerieFlag: r['is_serie'] == true,
     );
   }
 
-  static String _normChaveObra(String t) {
-    var r = t.toLowerCase().trim();
-    const ac = "áàâãäéèêëíìîïóòôõöúùûüçñ";
-    const sa = "aaaaaeeeeiiiiooooouuuucn";
-    for (int i = 0; i < ac.length; i++) {
-      r = r.replaceAll(ac[i], sa[i]);
-    }
-    return r.replaceAll(RegExp(r"[^a-z0-9]"), "");
-  }
-
-  static List<ObraAgrupada> _fundirObrasEquivalentes(List<ObraAgrupada> lista) {
-    if (lista.length < 2) return lista;
-    final mapChave = <String, int>{};
-    final resultado = <ObraAgrupada>[];
-
-    for (final item in lista) {
-      final chaves = <String>{};
-      if (item.tmdbId != null && item.tmdbId! > 0) chaves.add('tmdb_${item.tmdbId}');
-      final nTit = _normChaveObra(item.titulo);
-      final nOrig = _normChaveObra(item.tituloOriginal);
-      if (nTit.length >= 3) chaves.add('t_$nTit');
-      if (nOrig.length >= 3) chaves.add('t_$nOrig');
-
-      int? idxExistente;
-      for (final c in chaves) {
-        if (mapChave.containsKey(c)) {
-          idxExistente = mapChave[c];
-          break;
-        }
-      }
-
-      if (idxExistente == null) {
-        final novoIdx = resultado.length;
-        resultado.add(item);
-        for (final c in chaves) {
-          mapChave[c] = novoIdx;
-        }
-      } else {
-        final base = resultado[idxExistente];
-        // Mantem como principal a obra que tem metadados completos (capa/sinopse/notaImdb/tmdbId)
-        final baseScore = (base.sinopse.isNotEmpty ? 4 : 0) +
-            (base.notaImdb > 0 ? 3 : 0) +
-            (base.tmdbId != null && base.tmdbId! > 0 ? 3 : 0) +
-            (base.capaUrl.isNotEmpty ? 2 : 0);
-        final itemScore = (item.sinopse.isNotEmpty ? 4 : 0) +
-            (item.notaImdb > 0 ? 3 : 0) +
-            (item.tmdbId != null && item.tmdbId! > 0 ? 3 : 0) +
-            (item.capaUrl.isNotEmpty ? 2 : 0);
-
-        final princ = itemScore > baseScore ? item : base;
-        final sec = itemScore > baseScore ? base : item;
-
-        final fontesCombinadas = <FonteMidia>[...princ.fontes];
-        final urlsVistas = fontesCombinadas.map((f) => f.urlStream).toSet();
-        for (final f in sec.fontes) {
-          if (!urlsVistas.contains(f.urlStream)) {
-            urlsVistas.add(f.urlStream);
-            fontesCombinadas.add(f);
-          }
-        }
-
-        final tempMax = princ.maxTemporada >= sec.maxTemporada ? princ.maxTemporada : sec.maxTemporada;
-        final epMax = princ.maxEpisodio >= sec.maxEpisodio ? princ.maxEpisodio : sec.maxEpisodio;
-        final origFinal = princ.tituloOriginal.trim().isNotEmpty
-            ? princ.tituloOriginal
-            : (sec.tituloOriginal.trim().isNotEmpty ? sec.tituloOriginal : sec.titulo);
-
-        resultado[idxExistente] = ObraAgrupada(
-          chaveGrupo: princ.chaveGrupo,
-          tmdbId: princ.tmdbId ?? sec.tmdbId,
-          titulo: princ.titulo,
-          tituloOriginal: origFinal,
-          categoria: princ.categoria == 'Geral' && sec.categoria != 'Geral' ? sec.categoria : princ.categoria,
-          genero: princ.genero.isNotEmpty ? princ.genero : sec.genero,
-          sinopse: princ.sinopse.isNotEmpty ? princ.sinopse : sec.sinopse,
-          capaUrl: princ.capaUrl.isNotEmpty ? princ.capaUrl : sec.capaUrl,
-          bannerUrl: princ.bannerUrl.isNotEmpty ? princ.bannerUrl : sec.bannerUrl,
-          ano: princ.ano.isNotEmpty ? princ.ano : sec.ano,
-          pais: princ.pais.isNotEmpty ? princ.pais : sec.pais,
-          diretor: princ.diretor.isNotEmpty ? princ.diretor : sec.diretor,
-          elenco: princ.elenco.isNotEmpty ? princ.elenco : sec.elenco,
-          aberturaSegundos: princ.aberturaSegundos > 0 ? princ.aberturaSegundos : sec.aberturaSegundos,
-          emDestaque: princ.emDestaque || sec.emDestaque,
-          ordemDestaque: princ.ordemDestaque,
-          tags: {...princ.tags, ...sec.tags}.toList(),
-          notaImdb: princ.notaImdb > 0 ? princ.notaImdb : sec.notaImdb,
-          visualizacoes: princ.visualizacoes + sec.visualizacoes,
-          fontes: fontesCombinadas,
-          totalFontes: princ.totalFontes + sec.totalFontes,
-          maxTemporada: tempMax,
-          maxEpisodio: epMax,
-          isSerieFlag: princ.isSerieFlag ?? sec.isSerieFlag,
-        );
-        for (final c in chaves) {
-          mapChave[c] = idxExistente;
-        }
-      }
-    }
-    return resultado;
-  }
-
-  static Future<List<ObraAgrupada>> carregarCatalogoAgrupado({bool forcarRefresh = false, int limite = 500}) async {
+  static Future<List<ObraAgrupada>> carregarCatalogoAgrupado(
+      {bool forcarRefresh = false, int limite = 500}) async {
     if (!forcarRefresh && _memoriaRapida != null && _memoriaRapida!.isNotEmpty) {
       return _memoriaRapida!;
     }
@@ -628,8 +545,10 @@ class SupabaseService {
       if (resp.statusCode == 200 || resp.statusCode == 206) {
         final rows = jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>;
         if (rows.isNotEmpty) {
-          final bruta = rows.whereType().map((e) => _obraFromViewRow(Map<String, dynamic>.from(e))).toList();
-          final lista = _fundirObrasEquivalentes(bruta);
+          final lista = rows
+              .whereType()
+              .map((e) => _obraFromViewRow(Map<String, dynamic>.from(e)))
+              .toList();
           _memoriaRapida = lista;
           return lista;
         }
@@ -645,29 +564,22 @@ class SupabaseService {
   static Future<List<FonteMidia>> carregarFontesDaObra(ObraAgrupada obra) async {
     if (obra.fontes.isNotEmpty) return obra.fontes;
     final key = await getAnonKey();
-    const cols = 'id,titulo,categoria,url_stream,url_stream_backup,formato,resolucao,tipo_audio,idiomas_audio,headers_customizados,temporada,episodio';
+    const cols =
+        'id,titulo,categoria,url_stream,url_stream_backup,formato,resolucao,tipo_audio,idiomas_audio,headers_customizados,temporada,episodio';
     const filtroAtivos =
         '&url_stream=not.ilike.*STANIPTV*&url_stream=not.ilike.*ntcdn.us*&url_stream=not.ilike.*vstreaming.net*&url_stream=not.ilike.*popfilmeshd.net*&url_stream=not.ilike.*themediafire.club*&url_stream=not.ilike.*cdnv12.ec.cx*&url_stream=not.ilike.*cdnv18.ec.cx*&url_stream=not.ilike.*0.0.0.0*&url_stream=not.ilike.*lh3.googleusercontent.com*&url_stream=not.ilike.*dailymotion.com/sec(';
 
-    final termosOr = <String>[];
+    String filtro;
     if (obra.tmdbId != null && obra.tmdbId! > 0) {
-      termosOr.add('tmdb_id.eq.${obra.tmdbId}');
+      filtro = '&tmdb_id=eq.${obra.tmdbId}';
+    } else {
+      final enc = Uri.encodeComponent(obra.titulo.trim());
+      filtro = '&or=(serie_nome.ilike.*$enc*,titulo.ilike.*$enc*)';
     }
-    final encTit = Uri.encodeComponent(obra.titulo.trim());
-    if (encTit.isNotEmpty) {
-      termosOr.add('serie_nome.ilike.*$encTit*');
-      termosOr.add('titulo.ilike.*$encTit*');
-    }
-    final orig = obra.tituloOriginal.trim();
-    if (orig.isNotEmpty && orig.toLowerCase() != obra.titulo.trim().toLowerCase()) {
-      final encOrig = Uri.encodeComponent(orig);
-      termosOr.add('serie_nome.ilike.*$encOrig*');
-      termosOr.add('titulo.ilike.*$encOrig*');
-    }
-    final filtro = '&or=(${termosOr.join(",")})';
 
     try {
-      final uri = Uri.parse('$baseUrl/rest/v1/catalogo_midia?select=$cols$filtroAtivos$filtro&order=temporada.asc.nullslast,episodio.asc.nullslast&limit=250');
+      final uri = Uri.parse(
+          '$baseUrl/rest/v1/catalogo_midia?select=$cols$filtroAtivos$filtro&order=temporada.asc.nullslast,episodio.asc.nullslast&limit=250');
       final resp = await http.get(uri, headers: {
         'apikey': key,
         'Authorization': 'Bearer $key',
@@ -717,9 +629,6 @@ class SupabaseService {
     } catch (_) {}
   }
 
-  // =========================================================================
-  // TMDB: METADADOS COMPLETOS (DIRETOR, ELENCO, PAÍS, TÍTULO ORIGINAL)
-  // =========================================================================
   static Future<ObraAgrupada> enriquecerComTmdb(ObraAgrupada obra) async {
     if (obra.diretor.isNotEmpty &&
         obra.elenco.isNotEmpty &&
@@ -742,7 +651,7 @@ class SupabaseService {
       final tipo = obra.isSerie ? 'tv' : 'movie';
       int? idTmdb = obra.tmdbId;
 
-      if (idTmdb == null) {
+      if (idTmdb == null && tmdbApiKey.isNotEmpty) {
         final searchUri = Uri.parse(
             'https://api.themoviedb.org/3/search/$tipo?api_key=$tmdbApiKey&language=pt-BR&query=${Uri.encodeQueryComponent(obra.titulo)}');
         final sResp =
@@ -757,7 +666,7 @@ class SupabaseService {
         }
       }
 
-      if (idTmdb != null) {
+      if (idTmdb != null && tmdbApiKey.isNotEmpty) {
         final detUri = Uri.parse(
             'https://api.themoviedb.org/3/$tipo/$idTmdb?api_key=$tmdbApiKey&language=pt-BR&append_to_response=credits');
         final dResp =
@@ -803,8 +712,10 @@ class SupabaseService {
             'sinopse': sinopseTmdb,
             'nota': double.parse(vote.toStringAsFixed(1)),
           };
-          if (_cacheCreditosTmdb.length > 120) { _cacheCreditosTmdb.remove(_cacheCreditosTmdb.keys.first); }
-      _cacheCreditosTmdb[obra.chaveGrupo] = info;
+          if (_cacheCreditosTmdb.length > 80) {
+            _cacheCreditosTmdb.remove(_cacheCreditosTmdb.keys.first);
+          }
+          _cacheCreditosTmdb[obra.chaveGrupo] = info;
           return obra.copyWith(
             tituloOriginal: orig,
             pais: paisNome,
@@ -819,9 +730,6 @@ class SupabaseService {
     return obra;
   }
 
-  // =========================================================================
-  // BUSCA UNIFICADA (TÍTULOS + ELENCO + DIRETORES VIA TMDB)
-  // =========================================================================
   static Future<List<ObraAgrupada>> buscarComElencoEDiretores(
       String query, List<ObraAgrupada> catalogo) async {
     final qNorm = normalizarTexto(query.trim());
@@ -831,10 +739,15 @@ class SupabaseService {
     try {
       final key = await getAnonKey();
       final enc = Uri.encodeComponent(query.trim());
-      final uri = Uri.parse('$baseUrl/rest/v1/catalogo_agrupado_view?select=*&or=(titulo.ilike.*$enc*,genero.ilike.*$enc*)&limit=60');
-      final resp = await http.get(uri, headers: {'apikey': key, 'Authorization': 'Bearer $key'}).timeout(const Duration(seconds: 6));
+      final uri = Uri.parse(
+          '$baseUrl/rest/v1/catalogo_agrupado_view?select=*&or=(titulo.ilike.*$enc*,genero.ilike.*$enc*)&limit=80');
+      final resp = await http.get(uri, headers: {
+        'apikey': key,
+        'Authorization': 'Bearer $key',
+      }).timeout(const Duration(seconds: 6));
       if (resp.statusCode == 200) {
-        for (final r in (jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>)) {
+        for (final r
+            in (jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>)) {
           if (r is Map) {
             final o = _obraFromViewRow(Map<String, dynamic>.from(r));
             resultados[o.chaveGrupo] = o;
@@ -858,8 +771,7 @@ class SupabaseService {
       }
     }
 
-    // Busca pessoa (ator/diretor) no TMDB para cruzar com o catálogo
-    if (qNorm.length >= 3) {
+    if (qNorm.length >= 3 && tmdbApiKey.isNotEmpty) {
       try {
         final pUri = Uri.parse(
             'https://api.themoviedb.org/3/search/person?api_key=$tmdbApiKey&language=pt-BR&query=${Uri.encodeQueryComponent(query.trim())}');
@@ -880,25 +792,6 @@ class SupabaseService {
               if (t1.isNotEmpty) titulosRelacionados.add(t1);
               if (t2.isNotEmpty) titulosRelacionados.add(t2);
             }
-            if (p['id'] is int) {
-              final credUri = Uri.parse(
-                  'https://api.themoviedb.org/3/person/${p['id']}/combined_credits?api_key=$tmdbApiKey&language=pt-BR');
-              final cResp =
-                  await http.get(credUri).timeout(const Duration(seconds: 5));
-              if (cResp.statusCode == 200) {
-                final cData = jsonDecode(utf8.decode(cResp.bodyBytes));
-                for (final item in [
-                  ...((cData['cast'] as List?) ?? []),
-                  ...((cData['crew'] as List?) ?? []),
-                ]) {
-                  if (item['id'] is int) idsRelacionados.add(item['id']);
-                  final t1 = normalizarTexto((item['title'] ?? '').toString());
-                  final t2 = normalizarTexto((item['name'] ?? '').toString());
-                  if (t1.isNotEmpty) titulosRelacionados.add(t1);
-                  if (t2.isNotEmpty) titulosRelacionados.add(t2);
-                }
-              }
-            }
           }
 
           for (final o in catalogo) {
@@ -914,12 +807,9 @@ class SupabaseService {
     return resultados.values.toList();
   }
 
-  // =========================================================================
-  // TOP 100 IMDb & TMDB POR CATEGORIA (INCLUI TÍTULOS FORA DO CATÁLOGO)
-  // =========================================================================
   static Future<List<ObraAgrupada>> carregarTop100Ranking({
-    required String fonte, // 'imdb' ou 'tmdb'
-    required String categoria, // 'Filmes', 'Séries', 'Kids', 'Anime'
+    required String fonte,
+    required String categoria,
     required List<ObraAgrupada> catalogoLocal,
   }) async {
     final isTv = categoria == 'Séries' || categoria == 'Anime';
@@ -942,275 +832,85 @@ class SupabaseService {
     }
 
     final List<ObraAgrupada> ranking = [];
-    try {
-      // 5 páginas x 20 itens = Top 100
-      final futures = List.generate(5, (idx) {
-        final page = idx + 1;
-        final uri = Uri.parse(
-            'https://api.themoviedb.org/3/discover/$endpoint?api_key=$tmdbApiKey&language=pt-BR&sort_by=$sort$extraGenre&page=$page');
-        return http.get(uri).timeout(const Duration(seconds: 8));
-      });
-
-      final responses = await Future.wait(futures);
-      for (final resp in responses) {
-        if (resp.statusCode != 200) continue;
-        final results =
-            (jsonDecode(utf8.decode(resp.bodyBytes))['results'] as List?) ?? [];
-        for (final item in results) {
-          if (ranking.length >= 100) break;
-          final int? id = item['id'] is int ? item['id'] : null;
-          final titulo =
-              (item['title'] ?? item['name'] ?? 'Sem Título').toString();
-          final normTit = normalizarTexto(titulo);
-
-          // Se já existir no seu catálogo do Supabase, vincula com os streams reais
-          if (id != null && mapaLocalPorId.containsKey(id)) {
-            ranking.add(mapaLocalPorId[id]!);
-            continue;
-          }
-          if (mapaLocalPorTitulo.containsKey(normTit)) {
-            ranking.add(mapaLocalPorTitulo[normTit]!);
-            continue;
-          }
-
-          final poster = (item['poster_path'] ?? '').toString();
-          final backdrop = (item['backdrop_path'] ?? '').toString();
-          final dataLanc =
-              (item['release_date'] ?? item['first_air_date'] ?? '').toString();
-          final ano = dataLanc.length >= 4 ? dataLanc.substring(0, 4) : '';
-          final nota = (item['vote_average'] is num)
-              ? double.parse((item['vote_average'] as num).toStringAsFixed(1))
-              : 0.0;
-
-          ranking.add(ObraAgrupada(
-            chaveGrupo: 'rank_${fonte}_${categoria}_${id ?? ranking.length}',
-            tmdbId: id,
-            titulo: titulo,
-            tituloOriginal:
-                (item['original_title'] ?? item['original_name'] ?? '')
-                    .toString(),
-            categoria: categoria,
-            genero: categoria,
-            sinopse: (item['overview'] ?? '').toString(),
-            capaUrl: poster.isNotEmpty
-                ? 'https://image.tmdb.org/t/p/w500$poster'
-                : '',
-            bannerUrl: backdrop.isNotEmpty
-                ? 'https://image.tmdb.org/t/p/w780$backdrop'
-                : '',
-            ano: ano,
-            emDestaque: false,
-            ordemDestaque: ranking.length + 1,
-            notaImdb: nota,
-            fontes: const [], // Ainda não adicionado no catálogo (exibe badge "Em breve")
-          ));
-        }
-      }
-    } catch (_) {}
-
-    return ranking;
-  }
-
-
-  static final Set<String> _trendingTmdbIds = {};
-  static final Set<String> _trendingTitulosNorm = {};
-  static bool _trendingCarregado = false;
-
-  static String _normTituloRanking(String s) {
-    return s
-        .toLowerCase()
-        .replaceAll(RegExp(r'\(\d{4}\)'), '')
-        .replaceAll(RegExp(r'[^a-z0-9]'), '')
-        .trim();
-  }
-
-  static Future<void> carregarTendenciasTmdb() async {
-    if (_trendingCarregado && _trendingTitulosNorm.isNotEmpty) return;
-    const urls = [
-      'https://api.themoviedb.org/3/trending/movie/week?api_key=$tmdbApiKey&language=pt-BR',
-      'https://api.themoviedb.org/3/movie/now_playing?api_key=$tmdbApiKey&language=pt-BR&region=BR',
-      'https://api.themoviedb.org/3/trending/tv/week?api_key=$tmdbApiKey&language=pt-BR',
-      'https://api.themoviedb.org/3/tv/on_the_air?api_key=$tmdbApiKey&language=pt-BR',
-    ];
-    for (final u in urls) {
+    if (tmdbApiKey.isNotEmpty) {
       try {
-        final res = await http.get(Uri.parse(u)).timeout(const Duration(seconds: 6));
-        if (res.statusCode == 200) {
-          final data = jsonDecode(res.body);
-          final results = (data['results'] as List?) ?? [];
-          for (final r in results) {
-            if (r is Map) {
-              final id = (r['id'] ?? '').toString().trim();
-              if (id.isNotEmpty) _trendingTmdbIds.add(id);
-              for (final k in ['title', 'original_title', 'name', 'original_name']) {
-                final t = (r[k] ?? '').toString().trim();
-                final n = _normTituloRanking(t);
-                if (n.length >= 3) _trendingTitulosNorm.add(n);
-              }
+        final futures = List.generate(5, (idx) {
+          final page = idx + 1;
+          final uri = Uri.parse(
+              'https://api.themoviedb.org/3/discover/$endpoint?api_key=$tmdbApiKey&language=pt-BR&sort_by=$sort$extraGenre&page=$page');
+          return http.get(uri).timeout(const Duration(seconds: 8));
+        });
+
+        final responses = await Future.wait(futures);
+        for (final resp in responses) {
+          if (resp.statusCode != 200) continue;
+          final results =
+              (jsonDecode(utf8.decode(resp.bodyBytes))['results'] as List?) ??
+                  [];
+          for (final item in results) {
+            if (ranking.length >= 100) break;
+            final int? id = item['id'] is int ? item['id'] : null;
+            final titulo =
+                (item['title'] ?? item['name'] ?? 'Sem Título').toString();
+            final normTit = normalizarTexto(titulo);
+
+            if (id != null && mapaLocalPorId.containsKey(id)) {
+              ranking.add(mapaLocalPorId[id]!);
+              continue;
             }
+            if (mapaLocalPorTitulo.containsKey(normTit)) {
+              ranking.add(mapaLocalPorTitulo[normTit]!);
+              continue;
+            }
+
+            final poster = (item['poster_path'] ?? '').toString();
+            final backdrop = (item['backdrop_path'] ?? '').toString();
+            final dataLanc =
+                (item['release_date'] ?? item['first_air_date'] ?? '')
+                    .toString();
+            final ano = dataLanc.length >= 4 ? dataLanc.substring(0, 4) : '';
+            final nota = (item['vote_average'] is num)
+                ? double.parse((item['vote_average'] as num).toStringAsFixed(1))
+                : 0.0;
+
+            ranking.add(ObraAgrupada(
+              chaveGrupo: 'rank_${fonte}_${categoria}_${id ?? ranking.length}',
+              tmdbId: id,
+              titulo: titulo,
+              tituloOriginal:
+                  (item['original_title'] ?? item['original_name'] ?? '')
+                      .toString(),
+              categoria: categoria,
+              genero: categoria,
+              sinopse: (item['overview'] ?? '').toString(),
+              capaUrl: poster.isNotEmpty
+                  ? 'https://image.tmdb.org/t/p/w500$poster'
+                  : '',
+              bannerUrl: backdrop.isNotEmpty
+                  ? 'https://image.tmdb.org/t/p/w780$backdrop'
+                  : '',
+              ano: ano,
+              emDestaque: false,
+              ordemDestaque: ranking.length + 1,
+              notaImdb: nota,
+              fontes: const [],
+            ));
           }
         }
       } catch (_) {}
     }
-    _trendingCarregado = true;
-  }
 
-  static bool estaEmAltaTmdbImdb(ObraAgrupada o) {
-    if ((o.tmdbId != null && o.tmdbId! > 0) && _trendingTmdbIds.contains(o.tmdbId.toString())) {
-      return true;
+    if (ranking.isEmpty) {
+      final fallback = catalogoLocal.where((o) {
+        if (categoria == 'Filmes') return !o.isSerie;
+        if (categoria == 'Séries') return o.isSerie;
+        return normalizarTexto('${o.categoria} ${o.genero}')
+            .contains(normalizarTexto(categoria));
+      }).toList()
+        ..sort((a, b) => b.notaImdb.compareTo(a.notaImdb));
+      return fallback.take(100).toList();
     }
-    final n = _normTituloRanking(o.titulo);
-    return n.isNotEmpty && _trendingTitulosNorm.contains(n);
-  }
 
-  static int _extrairAnoNumerico(ObraAgrupada o) {
-    final m = RegExp(r'(19\d{2}|20\d{2})').firstMatch(o.ano);
-    if (m != null) return int.tryParse(m.group(1)!) ?? 0;
-    final m2 = RegExp(r'\((19\d{2}|20\d{2})\)').firstMatch(o.titulo);
-    if (m2 != null) return int.tryParse(m2.group(1)!) ?? 0;
-    return 0;
-  }
-
-  static List<ObraAgrupada> ordenarCronologicoRelevancia(
-    List<ObraAgrupada> lista, {
-    bool priorizarTrendingNoTopo = true,
-  }) {
-    final copia = List<ObraAgrupada>.from(lista);
-    copia.sort((a, b) {
-      if (priorizarTrendingNoTopo) {
-        final trA = estaEmAltaTmdbImdb(a);
-        final trB = estaEmAltaTmdbImdb(b);
-        if (trA != trB) return trA ? -1 : 1;
-      }
-      final anoA = _extrairAnoNumerico(a);
-      final anoB = _extrairAnoNumerico(b);
-      if (anoA != anoB) return anoB.compareTo(anoA);
-
-      if ((b.notaImdb - a.notaImdb).abs() >= 0.2) {
-        return b.notaImdb.compareTo(a.notaImdb);
-      }
-
-      final midiaA = (a.bannerUrl.isNotEmpty ? 2 : 0) + (a.capaUrl.isNotEmpty ? 1 : 0);
-      final midiaB = (b.bannerUrl.isNotEmpty ? 2 : 0) + (b.capaUrl.isNotEmpty ? 1 : 0);
-      if (midiaA != midiaB) return midiaB.compareTo(midiaA);
-
-      return a.titulo.compareTo(b.titulo);
-    });
-    return copia;
-  }
-
-  static List<ObraAgrupada> selecionarDestaquesBanner({
-    required List<ObraAgrupada> candidatos,
-    required int limite,
-  }) {
-    final ordenados = ordenarCronologicoRelevancia(
-      candidatos.where((o) => o.capaUrl.isNotEmpty || o.bannerUrl.isNotEmpty).toList(),
-      priorizarTrendingNoTopo: true,
-    );
-    final comBackdrop = ordenados.where((o) => o.bannerUrl.isNotEmpty).toList();
-    final resultado = <ObraAgrupada>[];
-    final vistos = <String>{};
-
-    for (final o in comBackdrop) {
-      if (resultado.length >= limite) break;
-      if (vistos.add(o.chaveAgrupamento)) resultado.add(o);
-    }
-    if (resultado.length < limite) {
-      for (final o in ordenados) {
-        if (resultado.length >= limite) break;
-        if (vistos.add(o.chaveAgrupamento)) resultado.add(o);
-      }
-    }
-    return resultado;
-  }
-
-  static List<MapEntry<String, int>> extrairCategoriasDinamicas(List<ObraAgrupada> obras) {
-    final contagem = <String, int>{};
-    for (final o in obras) {
-      final bruto = '${o.categoria},${o.genero},${o.tags}';
-      final partes = bruto.split(RegExp(r'[,;|/]+'));
-      final vistosNaObra = <String>{};
-      for (final p in partes) {
-        var limpo = p.trim();
-        if (limpo.length < 3 || limpo.length > 34) continue;
-        final low = limpo.toLowerCase();
-        if (low == 'filme' ||
-            low == 'filmes' ||
-            low == 'serie' ||
-            low == 'series' ||
-            low == 'séries' ||
-            low == 'vod' ||
-            low == 'geral' ||
-            low == 'outros' ||
-            low == 'null' ||
-            low == 'n/a') {
-          continue;
-        }
-        limpo = limpo[0].toUpperCase() + limpo.substring(1);
-        if (vistosNaObra.add(limpo.toLowerCase())) {
-          contagem[limpo] = (contagem[limpo] ?? 0) + 1;
-        }
-      }
-    }
-    final lista = contagem.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-    return lista;
-  }
-
-  static Future<List<ObraAgrupada>> buscarPaginaCatalogo({
-    required int offset,
-    int limit = 60,
-    String? tipo,
-    String? generoOuTag,
-    String? busca,
-    String ordenacao = 'cronologico',
-  }) async {
-    try {
-      final key = await getAnonKey();
-      final params = <String>[
-        'select=*',
-        'limit=$limit',
-        'offset=$offset',
-      ];
-      if (ordenacao == 'nota') {
-        params.add('order=nota_imdb.desc.nullslast,ano.desc.nullslast,id.desc');
-      } else if (ordenacao == 'az') {
-        params.add('order=titulo.asc');
-      } else {
-        params.add('order=ano.desc.nullslast,nota_imdb.desc.nullslast,id.desc');
-      }
-
-      if (tipo != null && tipo.isNotEmpty) {
-        params.add('tipo=ilike.*${Uri.encodeComponent(tipo)}*');
-      }
-      if (generoOuTag != null && generoOuTag.isNotEmpty && generoOuTag != 'Todos') {
-        final g = Uri.encodeComponent(generoOuTag);
-        params.add('or=(categoria.ilike.*$g*,genero.ilike.*$g*,tags.ilike.*$g*)');
-      }
-      if (busca != null && busca.trim().isNotEmpty) {
-        final q = Uri.encodeComponent(busca.trim());
-        params.add('or=(titulo.ilike.*$q*,genero.ilike.*$q*,tags.ilike.*$q*,sinopse.ilike.*$q*)');
-      }
-
-      final uri = Uri.parse('$baseUrl/rest/v1/catalogo_agrupado_view?${params.join('&')}');
-      final res = await http.get(
-        uri,
-        headers: {
-          'apikey': key,
-          'Authorization': 'Bearer $key',
-          'Content-Type': 'application/json',
-        },
-      ).timeout(const Duration(seconds: 12));
-      if (res.statusCode >= 200 && res.statusCode < 300) {
-        final raw = jsonDecode(utf8.decode(res.bodyBytes));
-        if (raw is List) {
-          return raw
-              .whereType<Map<String, dynamic>>()
-              .map((row) => ObraAgrupada.fromMap(row))
-              .toList();
-        }
-      }
-    } catch (_) {}
-    return [];
+    return ranking;
   }
 }

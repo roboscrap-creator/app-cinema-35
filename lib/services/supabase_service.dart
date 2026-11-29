@@ -185,20 +185,71 @@ class SupabaseService {
     return adicionado;
   }
 
-  static bool estaEmAltaTmdbImdb(ObraAgrupada o) {
-    if (o.emDestaque) return true;
-    if (o.notaImdb >= 7.0) return true;
-    for (final t in o.tags) {
-      final low = normalizarTexto(t);
-      if (low.contains('alta') ||
-          low.contains('trending') ||
-          low.contains('popular') ||
-          low.contains('top') ||
-          low.contains('destaque')) {
-        return true;
+    static final Set<int> _trendingSemanaIds = <int>{};
+  static final Set<int> _trendingMesIds = <int>{};
+  static bool _trendingCarregado = false;
+
+  static Future<void> sincronizarTendenciasTmdb() async {
+    if (_trendingCarregado) return;
+    try {
+      final resp = await http
+          .get(Uri.parse('https://roboscrap-backend-l9t8.onrender.com/tmdb/trending'))
+          .timeout(const Duration(seconds: 8));
+      if (resp.statusCode == 200) {
+        final data = jsonDecode(utf8.decode(resp.bodyBytes));
+        final sem = (data['semana'] as List? ?? []);
+        final mes = (data['mes'] as List? ?? []);
+        _trendingSemanaIds
+          ..clear()
+          ..addAll(sem.map((e) => int.tryParse('$e') ?? 0).where((e) => e > 0));
+        _trendingMesIds
+          ..clear()
+          ..addAll(mes.map((e) => int.tryParse('$e') ?? 0).where((e) => e > 0));
+        if (_trendingSemanaIds.isNotEmpty || _trendingMesIds.isNotEmpty) {
+          _trendingCarregado = true;
+        }
       }
-    }
-    return false;
+    } catch (_) {}
+  }
+
+  static bool estaEmAltaNaSemana(ObraAgrupada o) {
+    if (o.tmdbId != null && _trendingSemanaIds.contains(o.tmdbId)) return true;
+    final low = '${o.tags} ${o.sinopse}'.toLowerCase();
+    return low.contains('trending_week') || low.contains('em alta na semana');
+  }
+
+  static bool estaEmAltaNoMes(ObraAgrupada o) {
+    if (estaEmAltaNaSemana(o)) return true;
+    if (o.tmdbId != null && _trendingMesIds.contains(o.tmdbId)) return true;
+    final low = '${o.tags} ${o.sinopse}'.toLowerCase();
+    return low.contains('trending') || low.contains('popular') || low.contains('em alta');
+  }
+
+  static bool estaEmAltaTmdbImdb(ObraAgrupada o) {
+    return estaEmAltaNaSemana(o) || estaEmAltaNoMes(o) || o.notaImdb >= 7.5;
+  }
+
+  /// Ordenacao oficial CineMAX:
+  /// 1) Em alta na semana (TMDB/IMDb)
+  /// 2) Em alta no mes (TMDB/IMDb)
+  /// 3) Melhor classificacao (nota IMDb/TMDB)
+  /// 4) Ano decrescente (2026 -> 2025 -> ...)
+  static int compararRelevanciaCatalogo(ObraAgrupada a, ObraAgrupada b) {
+    final aSem = estaEmAltaNaSemana(a) ? 1 : 0;
+    final bSem = estaEmAltaNaSemana(b) ? 1 : 0;
+    if (aSem != bSem) return bSem.compareTo(aSem);
+
+    final aMes = estaEmAltaNoMes(a) ? 1 : 0;
+    final bMes = estaEmAltaNoMes(b) ? 1 : 0;
+    if (aMes != bMes) return bMes.compareTo(aMes);
+
+    final cmpNota = b.notaImdb.compareTo(a.notaImdb);
+    if (cmpNota != 0) return cmpNota;
+
+    final cmpAno = b.anoInt.compareTo(a.anoInt);
+    if (cmpAno != 0) return cmpAno;
+
+    return b.visualizacoes.compareTo(a.visualizacoes);
   }
 
   static String? _extrairLogoM3u(String texto) {

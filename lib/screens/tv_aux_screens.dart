@@ -106,21 +106,17 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
     }
 
     lista.sort((a, b) {
-      if (_ordenacao == 'nota') {
-        final cmpNota = b.notaImdb.compareTo(a.notaImdb);
-        return cmpNota != 0 ? cmpNota : b.anoInt.compareTo(a.anoInt);
-      } else if (_ordenacao == 'az') {
-        return a.titulo.compareTo(b.titulo);
-      } else {
-        final aAlta = SupabaseService.estaEmAltaTmdbImdb(a) ? 1 : 0;
-        final bAlta = SupabaseService.estaEmAltaTmdbImdb(b) ? 1 : 0;
-        if (a.anoInt >= 2025 && b.anoInt >= 2025 && aAlta != bAlta) return bAlta.compareTo(aAlta);
-        final cmpAno = b.anoInt.compareTo(a.anoInt);
-        if (cmpAno != 0) return cmpAno;
-        if (aAlta != bAlta) return bAlta.compareTo(aAlta);
-        return b.notaImdb.compareTo(a.notaImdb);
-      }
-    });
+        if (_ordenacao == 'nota') {
+          final cmpNota = b.notaImdb.compareTo(a.notaImdb);
+          return cmpNota != 0 ? cmpNota : b.anoInt.compareTo(a.anoInt);
+        } else if (_ordenacao == 'ano') {
+          final cmpAno = b.anoInt.compareTo(a.anoInt);
+          return cmpAno != 0 ? cmpAno : b.notaImdb.compareTo(a.notaImdb);
+        } else if (_ordenacao == 'az') {
+          return a.titulo.toLowerCase().compareTo(b.titulo.toLowerCase());
+        }
+        return SupabaseService.compararRelevanciaCatalogo(a, b);
+      });
     return lista;
   }
 

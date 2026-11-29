@@ -87,17 +87,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
       return t.contains('filme') && !t.contains('tv');
     }).toList();
 
-    filmes.sort((a, b) {
-      final aAlta = SupabaseService.estaEmAltaTmdbImdb(a) ? 1 : 0;
-      final bAlta = SupabaseService.estaEmAltaTmdbImdb(b) ? 1 : 0;
-      final aTemBanner = (a.bannerUrl != null && a.bannerUrl!.isNotEmpty) ? 1 : 0;
-      final bTemBanner = (b.bannerUrl != null && b.bannerUrl!.isNotEmpty) ? 1 : 0;
-      if (aAlta != bAlta) return bAlta.compareTo(aAlta);
-      final cmpAno = b.anoInt.compareTo(a.anoInt);
-      if (cmpAno != 0) return cmpAno;
-      if (aTemBanner != bTemBanner) return bTemBanner.compareTo(aTemBanner);
-      return b.notaImdb.compareTo(a.notaImdb);
-    });
+    filmes.sort(SupabaseService.compararRelevanciaCatalogo);
     return filmes.take(6).toList();
   }
 
@@ -107,14 +97,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
       return (t.contains('série') || t.contains('serie')) && !t.contains('anime');
     }).toList();
 
-    series.sort((a, b) {
-      final aAlta = SupabaseService.estaEmAltaTmdbImdb(a) ? 1 : 0;
-      final bAlta = SupabaseService.estaEmAltaTmdbImdb(b) ? 1 : 0;
-      if (aAlta != bAlta) return bAlta.compareTo(aAlta);
-      final cmpAno = b.anoInt.compareTo(a.anoInt);
-      if (cmpAno != 0) return cmpAno;
-      return b.notaImdb.compareTo(a.notaImdb);
-    });
+    series.sort(SupabaseService.compararRelevanciaCatalogo);
     return series.take(5).toList();
   }
 

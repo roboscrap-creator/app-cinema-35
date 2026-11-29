@@ -24,7 +24,7 @@ class CinemaOrientation {
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   MediaKit.ensureInitialized();
-  http.get(Uri.parse('https://roboscrap-backend-l9t8.onrender.com/docs')).catchError((_) => http.Response('', 500));
+  http.get(Uri.parse('https://roboscrap-backend-l9t8.onrender.com/ping')).catchError((_) => http.Response('', 500));
   runApp(const AppCinema());
 }
 

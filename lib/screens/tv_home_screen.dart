@@ -108,13 +108,74 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
     }).toList();
   }
 
-  void _abrirCanalEsportivoParaJogo(JogoAoVivoInfo jogo) {
-    final canaisSports = _obterCanaisPorTermos([jogo.emissora, 'espn', 'premiere', 'sportv', 'caze', 'sports', 'esporte']);
-    if (canaisSports.isNotEmpty && canaisSports.first.fontes.isNotEmpty) {
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => CinemaPlayerScreen(obra: canaisSports.first, fonteInicial: canaisSports.first.fontes.first)));
-    } else {
-      _navegarParaAba('Sports');
+    ObraAgrupada? _resolverCanalAoVivoParaJogo(JogoAoVivoInfo jogo) {
+    final emissoraNorm = jogo.emissora.toLowerCase().trim();
+    final prioridades = <String>[
+      if (emissoraNorm.isNotEmpty &&
+          !emissoraNorm.contains('peacock') &&
+          !emissoraNorm.contains('usa net') &&
+          !emissoraNorm.contains('paramount'))
+        emissoraNorm,
+      'espn',
+      'espn 2',
+      'espn 3',
+      'espn 4',
+      'sportv',
+      'premiere',
+      'tnt',
+      'caze',
+      'band sports',
+      'fox sports',
+      'combate',
+    ];
+
+    final comStream = widget.catalogo.where((o) => o.fontes.isNotEmpty).toList();
+    for (final termo in prioridades) {
+      for (final obra in comStream) {
+        final tit = obra.titulo.toLowerCase();
+        final cat = '${obra.tipo} ${obra.genero}'.toLowerCase();
+        if (tit.contains(termo) &&
+            (cat.contains('tv') ||
+                cat.contains('ao vivo') ||
+                cat.contains('canal') ||
+                cat.contains('sport') ||
+                cat.contains('esporte') ||
+                obra.fontes.first.urlStream.toLowerCase().contains('.m3u8') ||
+                obra.fontes.first.urlStream.toLowerCase().contains('.ts'))) {
+          return obra;
+        }
+      }
     }
+
+    for (final termo in prioridades) {
+      for (final obra in comStream) {
+        if (obra.titulo.toLowerCase().contains(termo)) {
+          return obra;
+        }
+      }
+    }
+    return null;
+  }
+
+  void _abrirCanalEsportivoParaJogo(JogoAoVivoInfo jogo) {
+    final canal = _resolverCanalAoVivoParaJogo(jogo);
+    if (canal != null && canal.fontes.isNotEmpty) {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => CinemaPlayerScreen(
+            obra: canal,
+            fonteInicial: canal.fontes.first,
+          ),
+        ),
+      );
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Canal ao vivo para ${jogo.timeCasa} x ${jogo.timeFora} (${jogo.emissora}) ainda não está na lista M3U.'),
+        backgroundColor: const Color(0xFFE50914),
+      ),
+    );
   }
 
   void _navegarParaAba(String aba) {
@@ -421,7 +482,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
 
   Widget _buildCardJogoAoVivo(JogoAoVivoInfo? jogo, {required bool grande}) {
     return InkWell(
-      onTap: () => jogo != null ? _abrirCanalEsportivoParaJogo(jogo) : _navegarParaAba('Sports'),
+      onTap: () => _abrirCanalEsportivoParaJogo(jogo ?? JogoAoVivoInfo(id: 'espn', campeonato: 'Sports', timeCasa: 'ESPN', timeFora: 'Ao Vivo', escudoCasa: '', escudoFora: '', placarCasa: '', placarFora: '', aoVivo: true, statusTexto: 'LIVE', emissora: 'ESPN', prioridade: 10)),
       borderRadius: BorderRadius.circular(14),
       child: Container(
         padding: const EdgeInsets.all(12),

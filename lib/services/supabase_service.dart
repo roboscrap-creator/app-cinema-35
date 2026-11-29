@@ -511,6 +511,7 @@ class SupabaseService {
 
     obras.sort((a, b) =>
         (a.capaUrl.isNotEmpty ? 0 : 1).compareTo(b.capaUrl.isNotEmpty ? 0 : 1));
+    obras.sort(compararRelevanciaCatalogo);
     return obras;
   }
 
@@ -577,7 +578,8 @@ class SupabaseService {
     );
   }
 
-  static Future<List<ObraAgrupada>> carregarCatalogoAgrupado({bool forcarRefresh = false, int limite = 12000}) async {
+  static Future<List<ObraAgrupada>> carregarCatalogoAgrupado({
+    sincronizarTendenciasTmdb();bool forcarRefresh = false, int limite = 12000}) async {
     if (!forcarRefresh && _memoriaRapida != null && _memoriaRapida!.isNotEmpty) {
       return _memoriaRapida!;
     }

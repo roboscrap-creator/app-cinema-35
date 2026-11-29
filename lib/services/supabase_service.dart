@@ -579,7 +579,8 @@ class SupabaseService {
   }
 
   static Future<List<ObraAgrupada>> carregarCatalogoAgrupado({
-    sincronizarTendenciasTmdb();bool forcarRefresh = false, int limite = 12000}) async {
+    bool forcarRefresh = false, int limite = 12000}) async {
+    sincronizarTendenciasTmdb();
     if (!forcarRefresh && _memoriaRapida != null && _memoriaRapida!.isNotEmpty) {
       return _memoriaRapida!;
     }

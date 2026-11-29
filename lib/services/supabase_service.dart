@@ -488,7 +488,7 @@ class SupabaseService {
         ? tagsRaw
             .where((e) => e != null)
             .map((e) => e.toString().trim())
-            .where((e) => e.isNotEmpty)
+            .where((e) => e.isNotEmpty && !e.contains('it.grupo'))
             .toList()
         : <String>[];
     return ObraAgrupada(
@@ -526,36 +526,33 @@ class SupabaseService {
     );
   }
 
-  static Future<List<ObraAgrupada>> carregarCatalogoAgrupado(
-      {bool forcarRefresh = false, int limite = 500}) async {
+  static Future<List<ObraAgrupada>> carregarCatalogoAgrupado({bool forcarRefresh = false, int limite = 12000}) async {
     if (!forcarRefresh && _memoriaRapida != null && _memoriaRapida!.isNotEmpty) {
       return _memoriaRapida!;
     }
     final key = await getAnonKey();
+    final List<ObraAgrupada> todas = [];
+    const int pageSize = 1000;
     try {
-      final uri = Uri.parse(
-        '$baseUrl/rest/v1/catalogo_agrupado_view?select=*&order=em_destaque.desc,ordem_destaque.asc,criado_em.desc&limit=$limite',
-      );
-      final resp = await http.get(uri, headers: {
-        'apikey': key,
-        'Authorization': 'Bearer $key',
-        'Content-Type': 'application/json',
-      }).timeout(const Duration(seconds: 10));
-
-      if (resp.statusCode == 200 || resp.statusCode == 206) {
+      for (int offset = 0; offset < limite; offset += pageSize) {
+        final uri = Uri.parse('$baseUrl/rest/v1/catalogo_agrupado_view?select=*&order=em_destaque.desc,ordem_destaque.asc,criado_em.desc&limit=$pageSize&offset=$offset');
+        final resp = await http.get(uri, headers: {'apikey': key, 'Authorization': 'Bearer $key', 'Content-Type': 'application/json'}).timeout(const Duration(seconds: 12));
+        if (resp.statusCode != 200 && resp.statusCode != 206) break;
         final rows = jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>;
-        if (rows.isNotEmpty) {
-          final lista = rows
-              .whereType<Map>()
-              .map((e) => _obraFromViewRow(Map<String, dynamic>.from(e)))
-              .toList();
-          _memoriaRapida = lista;
-          return lista;
+        if (rows.isEmpty) break;
+        for (final e in rows) {
+          if (e is Map) {
+            todas.add(_obraFromViewRow(Map<String, dynamic>.from(e)));
+          }
         }
+        if (rows.length < pageSize) break;
+      }
+      if (todas.isNotEmpty) {
+        _memoriaRapida = todas;
+        return todas;
       }
     } catch (_) {}
-
-    final fallback = await _fetchLote(key, '', 400);
+    final fallback = await _fetchLote(key, '', 2000);
     final agrupado = _agruparDados(fallback);
     if (agrupado.isNotEmpty) _memoriaRapida = agrupado;
     return agrupado;
@@ -579,7 +576,7 @@ class SupabaseService {
 
     try {
       final uri = Uri.parse(
-          '$baseUrl/rest/v1/catalogo_midia?select=$cols$filtroAtivos$filtro&order=temporada.asc.nullslast,episodio.asc.nullslast&limit=250');
+          '$baseUrl/rest/v1/catalogo_midia?select=$cols$filtroAtivos$filtro&order=temporada.asc.nullslast,episodio.asc.nullslast&limit=1000');
       final resp = await http.get(uri, headers: {
         'apikey': key,
         'Authorization': 'Bearer $key',

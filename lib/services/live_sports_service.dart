@@ -1,4 +1,3 @@
-import 'dart:core' as core;
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../models/midia_model.dart' show ObraAgrupada;
@@ -54,13 +53,13 @@ class LiveSportsService {
     {'slug': 'bra.2', 'nome': 'Brasileirão Série B', 'prio': 80},
   ];
 
-  core.List<JogoAoVivoInfo> _cache = [];
+  List<JogoAoVivoInfo> _cache = [];
   DateTime? _ultimoFetch;
 
   String _fmtDataEspn(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}${d.month.toString().padLeft(2, '0')}${d.day.toString().padLeft(2, '0')}';
 
-  Future<core.List<JogoAoVivoInfo>> buscarJogosPrincipais({bool forcar = false}) async {
+  Future<List<JogoAoVivoInfo>> buscarJogosPrincipais({bool forcar = false}) async {
     if (!forcar &&
         _cache.isNotEmpty &&
         _ultimoFetch != null &&
@@ -86,17 +85,17 @@ class LiveSportsService {
         final res = await http.get(uri).timeout(const Duration(seconds: 7));
         if (res.statusCode != 200) return;
         final data = jsonDecode(res.body);
-        final events = (data['events'] is core.List ? data['events'] : const []);
+        final events = (data['events'] is List ? data['events'] : const []);
 
         for (final ev in events) {
           if (ev is! Map) continue;
           final evId = (ev['id'] ?? '').toString();
           if (evId.isNotEmpty && idsVistos.contains(evId)) continue;
 
-          final competitions = (ev['competitions'] is core.List ? ev['competitions'] : const []);
+          final competitions = (ev['competitions'] is List ? ev['competitions'] : const []);
           if (competitions.isEmpty) continue;
           final comp = competitions.first as Map;
-          final competitors = (comp['competitors'] is core.List ? comp['competitors'] : const []);
+          final competitors = (comp['competitors'] is List ? comp['competitors'] : const []);
           if (competitors.length < 2) continue;
 
           Map? home;
@@ -147,9 +146,9 @@ class LiveSportsService {
           }
 
           String emissora = '';
-          final broadcasts = (comp['broadcasts'] is core.List ? comp['broadcasts'] : const []);
+          final broadcasts = (comp['broadcasts'] is List ? comp['broadcasts'] : const []);
           if (broadcasts.isNotEmpty && broadcasts.first is Map) {
-            final names = (broadcasts.first['names'] is core.List ? broadcasts.first['names'] : const []);
+            final names = (broadcasts.first['names'] is List ? broadcasts.first['names'] : const []);
             if (names.isNotEmpty) emissora = names.first.toString();
           }
 
@@ -202,7 +201,7 @@ class LiveSportsService {
 
   ObraAgrupada? encontrarCanalParaJogo(
     JogoAoVivoInfo jogo,
-    core.List<ObraAgrupada> canaisSports,
+    List<ObraAgrupada> canaisSports,
   ) {
     if (canaisSports.isEmpty) return null;
 
@@ -262,7 +261,7 @@ class LiveSportsService {
     return canaisSports.first;
   }
 
-  String nomeCanalExibicao(JogoAoVivoInfo jogo, core.List<ObraAgrupada> canaisSports) {
+  String nomeCanalExibicao(JogoAoVivoInfo jogo, List<ObraAgrupada> canaisSports) {
     final canal = encontrarCanalParaJogo(jogo, canaisSports);
     if (canal != null) return canal.titulo;
     if (jogo.emissora.isNotEmpty) return jogo.emissora;

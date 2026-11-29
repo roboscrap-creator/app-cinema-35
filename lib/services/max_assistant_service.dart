@@ -91,7 +91,7 @@ class MaxAssistantService extends ChangeNotifier {
 
   void atualizarCatalogo(List<ObraAgrupada> catalogo) {
     if (catalogo.isNotEmpty) {
-      _catalogoMemoria = List<ObraAgrupada>.from(catalogo);
+      _catalogoMemoria = List<ObraAgrupada>.of(catalogo);
     }
   }
 

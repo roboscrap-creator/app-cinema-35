@@ -343,7 +343,7 @@ class SupabaseService {
 
     for (final item in dados) {
       if (item is! Map) continue;
-      final map = Map<String, dynamic>.from(item);
+      final map = Map<String, dynamic>.from(item as Map);
       final id = (map['id'] ?? '').toString();
       if (id.isNotEmpty && !idsVistos.add(id)) continue;
       final url = (map['url_stream'] ?? '').toString().trim();
@@ -591,7 +591,7 @@ class SupabaseService {
         final fontes = <FonteMidia>[];
         for (final item in rows) {
           if (item is! Map) continue;
-          final map = Map<String, dynamic>.from(item);
+          final map = Map<String, dynamic>.from(item as Map);
           final titLimpo = _limparExtinf((map['titulo'] ?? '').toString());
           map['titulo'] = titLimpo;
           final te = _extrairTempEp(titLimpo);

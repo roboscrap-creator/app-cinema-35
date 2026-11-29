@@ -351,6 +351,18 @@ class SupabaseService {
     return u;
   }
 
+
+  static double _parseNotaImdb(dynamic raw) {
+    if (raw == null) return 0.0;
+    if (raw is num) {
+      final v = raw.toDouble();
+      return (v > 0 && v <= 10) ? v : 0.0;
+    }
+    final s = raw.toString().trim().replaceAll(',', '.');
+    final v = double.tryParse(s) ?? 0.0;
+    return (v > 0 && v <= 10) ? v : 0.0;
+  }
+
   static bool ehLinkValido(String url) {
     final u = url.trim();
     if (u.isEmpty) return false;
@@ -477,7 +489,7 @@ class SupabaseService {
         viewsTotal +=
             (row['visualizacoes'] is num) ? (row['visualizacoes'] as num).toInt() : 0;
         final nt =
-            (row['nota_imdb'] is num) ? (row['nota_imdb'] as num).toDouble() : 0.0;
+            _parseNotaImdb(row['nota_imdb'] ?? row['nota'] ?? row['vote_average']);
         if (nt > maiorNota) maiorNota = nt;
       }
 
@@ -560,9 +572,7 @@ class SupabaseService {
           ? (r['ordem_destaque'] as num).toInt()
           : 999,
       tags: tagsList,
-      notaImdb: (r['nota_imdb'] is num)
-          ? (r['nota_imdb'] as num).toDouble()
-          : 0.0,
+      notaImdb: _parseNotaImdb(r['nota_imdb'] ?? r['nota'] ?? r['vote_average']),
       visualizacoes: (r['visualizacoes'] is num)
           ? (r['visualizacoes'] as num).toInt()
           : 0,
@@ -576,6 +586,66 @@ class SupabaseService {
           (r['max_episodio'] is num) ? (r['max_episodio'] as num).toInt() : 0,
       isSerieFlag: r['is_serie'] == true,
     );
+  }
+
+
+  static Future<void> _enriquecerNotasDoCache(List<ObraAgrupada> obras) async {
+    final semNota = obras.where((o) => o.notaImdb <= 0.0).toList();
+    if (semNota.isEmpty) return;
+    try {
+      final uri = Uri.parse(
+        '$baseUrl/rest/v1/tmdb_cache?select=tmdb_id,titulo,nota_imdb,vote_average&limit=3000',
+      );
+      final res = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 6));
+      if (res.statusCode != 200) return;
+      final rows = jsonDecode(res.body);
+      if (rows is! List) return;
+
+      final porId = <int, double>{};
+      final porTitulo = <String, double>{};
+      for (final r in rows) {
+        if (r is! Map) continue;
+        final n = _parseNotaImdb(r['nota_imdb'] ?? r['vote_average']);
+        if (n <= 0) continue;
+        final tid = (r['tmdb_id'] is num) ? (r['tmdb_id'] as num).toInt() : int.tryParse('${r['tmdb_id'] ?? ''}') ?? 0;
+        if (tid > 0) porId[tid] = n;
+        final tit = (r['titulo'] ?? '').toString().toLowerCase().trim();
+        if (tit.isNotEmpty) porTitulo[tit] = n;
+      }
+
+      for (int i = 0; i < obras.length; i++) {
+        final o = obras[i];
+        if (o.notaImdb > 0) continue;
+        double nota = 0.0;
+        if (o.tmdbId > 0 && porId.containsKey(o.tmdbId)) {
+          nota = porId[o.tmdbId]!;
+        } else {
+          final k = o.titulo.toLowerCase().trim();
+          if (porTitulo.containsKey(k)) nota = porTitulo[k]!;
+        }
+        if (nota > 0) {
+          obras[i] = ObraAgrupada(
+            chaveGrupo: o.chaveGrupo,
+            tmdbId: o.tmdbId,
+            titulo: o.titulo,
+            tipo: o.tipo,
+            categoria: o.categoria,
+            genero: o.genero,
+            sinopse: o.sinopse,
+            capaUrl: o.capaUrl,
+            bannerUrl: o.bannerUrl,
+            ano: o.ano,
+            emDestaque: o.emDestaque,
+            ordemDestaque: o.ordemDestaque,
+            tags: o.tags,
+            notaImdb: nota,
+            visualizacoes: o.visualizacoes,
+            fontes: o.fontes,
+            episodiosPorTemporada: o.episodiosPorTemporada,
+          );
+        }
+      }
+    } catch (_) {}
   }
 
   static Future<List<ObraAgrupada>> carregarCatalogoAgrupado({

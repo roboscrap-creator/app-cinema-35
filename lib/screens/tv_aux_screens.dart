@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../models/midia_model.dart';
 import '../services/supabase_service.dart';
+import '../services/live_sports_service.dart';
 
 class TvFiltroScreen extends StatefulWidget {
   final String tituloPagina;
@@ -36,6 +37,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
   String _generoSelecionado = 'Todos';
   String _ordenacao = 'lancamentos';
   int _limiteExibido = 60;
+  List<JogoAoVivoInfo> _jogosDoDia = [];
   final ScrollController _scrollController = ScrollController();
 
   static const List<String> _abasTopo = [
@@ -47,6 +49,11 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
     super.initState();
     if (widget.filtroGeneroInicial != null && widget.filtroGeneroInicial!.isNotEmpty) {
       _generoSelecionado = widget.filtroGeneroInicial!;
+    }
+    if (widget.tituloPagina.toLowerCase().contains('sport')) {
+      LiveSportsService.instance.buscarJogosPrincipais().then((lista) {
+        if (mounted) setState(() => _jogosDoDia = lista);
+      });
     }
     _scrollController.addListener(() {
       if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 400) {
@@ -171,7 +178,8 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
                 },
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
+            _buildFaixaJogosDoDia(baseTipo),
             Expanded(
               child: exibidos.isEmpty
                   ? const Center(child: Text('Nenhum título encontrado neste filtro.', style: TextStyle(color: Colors.white60, fontSize: 16)))
@@ -222,6 +230,139 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+
+  Widget _buildFaixaJogosDoDia(List<ObraAgrupada> canaisSports) {
+    if (!widget.tituloPagina.toLowerCase().contains('sport') || _jogosDoDia.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Container(
+      margin: const EdgeInsets.fromLTRB(24, 4, 24, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.sports_soccer, color: Color(0xFFE50914), size: 18),
+              SizedBox(width: 8),
+              Text(
+                'Jogos & Esportes do Dia (Clique para Assistir Ao Vivo)',
+                style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 122,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: _jogosDoDia.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 12),
+              itemBuilder: (context, idx) {
+                final jogo = _jogosDoDia[idx];
+                final canal = LiveSportsService.instance.encontrarCanalParaJogo(jogo, canaisSports);
+                final nomeCanal = canal?.titulo ?? (jogo.emissora.isNotEmpty ? jogo.emissora : 'Canal Sports');
+                return InkWell(
+                  onTap: () {
+                    if (canal != null) {
+                      widget.onAbrirObra(canal);
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Nenhum canal esportivo M3U encontrado para ${jogo.tituloPartida}.'),
+                          backgroundColor: Colors.redAccent,
+                        ),
+                      );
+                    }
+                  },
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    width: 260,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF141923),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: jogo.aoVivo ? const Color(0xFFE50914) : Colors.white12,
+                        width: jogo.aoVivo ? 1.5 : 1,
+                      ),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: jogo.aoVivo ? const Color(0xFFE50914) : Colors.white12,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                jogo.aoVivo ? '• LIVE' : jogo.statusTexto,
+                                style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                              ),
+                            ),
+                            Flexible(
+                              child: Text(
+                                jogo.campeonato,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: Colors.white60, fontSize: 10),
+                              ),
+                            ),
+                          ],
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                children: [
+                                  if (jogo.escudoCasa.isNotEmpty)
+                                    CachedNetworkImage(imageUrl: jogo.escudoCasa, width: 26, height: 26, memCacheWidth: 64, fadeInDuration: Duration.zero, errorWidget: (_, __, ___) => const Icon(Icons.shield, color: Colors.white54, size: 22)),
+                                  const SizedBox(height: 2),
+                                  Text(jogo.timeCasa, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
+                                ],
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 6),
+                              child: Text(
+                                jogo.aoVivo ? '${jogo.placarCasa} x ${jogo.placarFora}' : 'VS',
+                                style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900),
+                              ),
+                            ),
+                            Expanded(
+                              child: Column(
+                                children: [
+                                  if (jogo.escudoFora.isNotEmpty)
+                                    CachedNetworkImage(imageUrl: jogo.escudoFora, width: 26, height: 26, memCacheWidth: 64, fadeInDuration: Duration.zero, errorWidget: (_, __, ___) => const Icon(Icons.shield, color: Colors.white54, size: 22)),
+                                  const SizedBox(height: 2),
+                                  Text(jogo.timeFora, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        Text(
+                          'Assistir em: $nomeCanal',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.amber, fontSize: 11, fontWeight: FontWeight.bold),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

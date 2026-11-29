@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'dart:core';
 import '../models/midia_model.dart' show ObraAgrupada;
 
 class JogoAoVivoInfo {
@@ -16,6 +15,7 @@ class JogoAoVivoInfo {
   final bool aoVivo;
   final String emissora;
   final int prioridade;
+  final DateTime? dataHora;
 
   const JogoAoVivoInfo({
     required this.id,
@@ -30,6 +30,7 @@ class JogoAoVivoInfo {
     required this.aoVivo,
     required this.emissora,
     required this.prioridade,
+    this.dataHora,
   });
 
   String get tituloPartida => '$timeCasa x $timeFora';
@@ -39,7 +40,7 @@ class LiveSportsService {
   LiveSportsService._();
   static final LiveSportsService instance = LiveSportsService._();
 
-  static const List<dynamic> _ligas = [
+  static const List> _ligas = [
     {'slug': 'bra.1', 'nome': 'Brasileirão Série A', 'prio': 100},
     {'slug': 'conmebol.libertadores', 'nome': 'Libertadores', 'prio': 98},
     {'slug': 'bra.copa_do_brasil', 'nome': 'Copa do Brasil', 'prio': 96},
@@ -48,21 +49,30 @@ class LiveSportsService {
     {'slug': 'eng.1', 'nome': 'Premier League', 'prio': 88},
     {'slug': 'esp.1', 'nome': 'La Liga', 'prio': 85},
     {'slug': 'ita.1', 'nome': 'Serie A Itália', 'prio': 82},
+    {'slug': 'ger.1', 'nome': 'Bundesliga', 'prio': 81},
     {'slug': 'bra.2', 'nome': 'Brasileirão Série B', 'prio': 80},
   ];
 
   List<JogoAoVivoInfo> _cache = [];
   DateTime? _ultimoFetch;
 
+  String _fmtDataEspn(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}${d.month.toString().padLeft(2, '0')}${d.day.toString().padLeft(2, '0')}';
+
   Future<List<JogoAoVivoInfo>> buscarJogosPrincipais({bool forcar = false}) async {
     if (!forcar &&
         _cache.isNotEmpty &&
         _ultimoFetch != null &&
-        DateTime.now().difference(_ultimoFetch!).inMinutes < 3) {
+        DateTime.now().difference(_ultimoFetch!).inMinutes < 5) {
       return _cache;
     }
 
+    final agora = DateTime.now();
+    final amanha = agora.add(const Duration(days: 1));
+    final rangeDatas = '${_fmtDataEspn(agora)}-${_fmtDataEspn(amanha)}';
+
     final encontrados = <JogoAoVivoInfo>[];
+    final idsVistos = <String>{};
 
     await Future.wait(_ligas.map((liga) async {
       final slug = liga['slug'] as String;
@@ -70,19 +80,22 @@ class LiveSportsService {
       final prioBase = liga['prio'] as int;
       try {
         final uri = Uri.parse(
-          'https://site.api.espn.com/apis/site/v2/sports/soccer/$slug/scoreboard',
+          'https://site.api.espn.com/apis/site/v2/sports/soccer/$slug/scoreboard?dates=$rangeDatas',
         );
         final res = await http.get(uri).timeout(const Duration(seconds: 7));
         if (res.statusCode != 200) return;
         final data = jsonDecode(res.body);
-        final events = (data['events'] is List<dynamic> ? data['events'] : <dynamic>[]);
+        final events = (data['events'] is List ? data['events'] : const []);
 
         for (final ev in events) {
           if (ev is! Map) continue;
-          final competitions = (ev['competitions'] is List<dynamic> ? ev['competitions'] : <dynamic>[]);
+          final evId = (ev['id'] ?? '').toString();
+          if (evId.isNotEmpty && idsVistos.contains(evId)) continue;
+
+          final competitions = (ev['competitions'] is List ? ev['competitions'] : const []);
           if (competitions.isEmpty) continue;
           final comp = competitions.first as Map;
-          final competitors = (comp['competitors'] is List<dynamic> ? comp['competitors'] : <dynamic>[]);
+          final competitors = (comp['competitors'] is List ? comp['competitors'] : const []);
           if (competitors.length < 2) continue;
 
           Map? home;
@@ -112,31 +125,38 @@ class LiveSportsService {
           final aoVivo = state == 'in';
           final encerrado = state == 'post';
 
+          final dateRaw = (ev['date'] ?? '').toString();
+          final dt = DateTime.tryParse(dateRaw)?.toLocal();
+
+          if (encerrado && dt != null && agora.difference(dt).inHours > 3) {
+            continue;
+          }
+
           String statusTexto = (statusType['shortDetail'] ?? statusType['detail'] ?? '').toString();
           if (aoVivo) {
             final clock = (status['displayClock'] ?? '').toString();
             statusTexto = clock.isNotEmpty ? 'AO VIVO • $clock' : 'AO VIVO';
-          } else if (!encerrado) {
-            final dateRaw = (ev['date'] ?? '').toString();
-            final dt = DateTime.tryParse(dateRaw)?.toLocal();
-            if (dt != null) {
-              final hh = dt.hour.toString().padLeft(2, '0');
-              final mm = dt.minute.toString().padLeft(2, '0');
-              statusTexto = 'HOJE • $hh:$mm';
-            }
+          } else if (encerrado) {
+            statusTexto = 'ENCERRADO';
+          } else if (dt != null) {
+            final hh = dt.hour.toString().padLeft(2, '0');
+            final mm = dt.minute.toString().padLeft(2, '0');
+            final ehAmanha = dt.day != agora.day;
+            statusTexto = ehAmanha ? 'AMANHÃ • $hh:$mm' : 'HOJE • $hh:$mm';
           }
 
           String emissora = '';
-          final broadcasts = (comp['broadcasts'] is List<dynamic> ? comp['broadcasts'] : <dynamic>[]);
+          final broadcasts = (comp['broadcasts'] is List ? comp['broadcasts'] : const []);
           if (broadcasts.isNotEmpty && broadcasts.first is Map) {
-            final names = ((broadcasts.first as Map<String, dynamic>)['names'] is List<dynamic> ? (broadcasts.first as Map<String, dynamic>)['names'] : <dynamic>[]);
+            final names = (broadcasts.first['names'] is List ? broadcasts.first['names'] : const []);
             if (names.isNotEmpty) emissora = names.first.toString();
           }
 
-          final prioFinal = prioBase + (aoVivo ? 500 : (encerrado ? -200 : 120));
+          if (evId.isNotEmpty) idsVistos.add(evId);
+          final prioFinal = prioBase + (aoVivo ? 600 : (encerrado ? -300 : 180));
 
           encontrados.add(JogoAoVivoInfo(
-            id: (ev['id'] ?? '$timeCasa-$timeFora').toString(),
+            id: evId.isNotEmpty ? evId : '$timeCasa-$timeFora',
             campeonato: nomeLiga,
             timeCasa: timeCasa,
             escudoCasa: escudoCasa,
@@ -148,18 +168,36 @@ class LiveSportsService {
             aoVivo: aoVivo,
             emissora: emissora,
             prioridade: prioFinal,
+            dataHora: dt,
           ));
         }
       } catch (_) {}
     }));
 
-    encontrados.sort((a, b) => b.prioridade.compareTo(a.prioridade));
+    encontrados.sort((a, b) {
+      final p = b.prioridade.compareTo(a.prioridade);
+      if (p != 0) return p;
+      if (a.dataHora != null && b.dataHora != null) {
+        return a.dataHora!.compareTo(b.dataHora!);
+      }
+      return 0;
+    });
+
     if (encontrados.isNotEmpty) {
-      _cache = encontrados.take(8).toList();
+      _cache = encontrados.take(24).toList();
       _ultimoFetch = DateTime.now();
     }
     return _cache;
   }
+
+  String _norm(String s) => s
+      .toLowerCase()
+      .replaceAll(RegExp(r'[áàâã]'), 'a')
+      .replaceAll(RegExp(r'[éèê]'), 'e')
+      .replaceAll(RegExp(r'[íìî]'), 'i')
+      .replaceAll(RegExp(r'[óòôõ]'), 'o')
+      .replaceAll(RegExp(r'[úùû]'), 'u')
+      .replaceAll('ç', 'c');
 
   ObraAgrupada? encontrarCanalParaJogo(
     JogoAoVivoInfo jogo,
@@ -167,53 +205,66 @@ class LiveSportsService {
   ) {
     if (canaisSports.isEmpty) return null;
 
-    String norm(String s) => s
-        .toLowerCase()
-        .replaceAll(RegExp(r'[áàâã]'), 'a')
-        .replaceAll(RegExp(r'[éèê]'), 'e')
-        .replaceAll(RegExp(r'[íìî]'), 'i')
-        .replaceAll(RegExp(r'[óòôõ]'), 'o')
-        .replaceAll(RegExp(r'[úùû]'), 'u')
-        .replaceAll('ç', 'c');
-
-    final casa = norm(jogo.timeCasa);
-    final fora = norm(jogo.timeFora);
-    final em = norm(jogo.emissora);
-    final camp = norm(jogo.campeonato);
+    final casa = _norm(jogo.timeCasa);
+    final fora = _norm(jogo.timeFora);
+    final em = _norm(jogo.emissora);
+    final camp = _norm(jogo.campeonato);
 
     for (final c in canaisSports) {
-      final t = norm('${c.titulo} ${c.categoria} ${c.tags}');
+      final t = _norm('${c.titulo} ${c.categoria} ${c.tags}');
       if ((casa.length >= 4 && t.contains(casa)) ||
           (fora.length >= 4 && t.contains(fora))) {
         return c;
       }
     }
 
-    if (em.isNotEmpty) {
+    final termosEmissora = <String>[];
+    if (em.contains('espn')) termosEmissora.add('espn');
+    if (em.contains('premiere')) termosEmissora.add('premiere');
+    if (em.contains('sportv')) termosEmissora.add('sportv');
+    if (em.contains('globo')) termosEmissora.add('globo');
+    if (em.contains('tnt')) termosEmissora.add('tnt');
+    if (em.contains('max') || em.contains('hbo')) termosEmissora.addAll(['tnt', 'max', 'hbo']);
+    if (em.contains('disney') || em.contains('star')) termosEmissora.addAll(['espn', 'disney']);
+    if (em.contains('paramount')) termosEmissora.addAll(['paramount', 'espn']);
+    if (em.contains('caze')) termosEmissora.add('caze');
+    if (em.isNotEmpty) termosEmissora.add(em);
+
+    for (final termo in termosEmissora) {
       for (final c in canaisSports) {
-        final t = norm('${c.titulo} ${c.categoria}');
-        if (t.contains(em)) return c;
+        final t = _norm('${c.titulo} ${c.categoria}');
+        if (t.contains(termo)) return c;
       }
     }
 
     final preferencias = <String>[];
     if (camp.contains('brasileir') || camp.contains('copa do brasil')) {
-      preferencias.addAll(['premiere', 'sportv', 'globo', 'caze']);
+      preferencias.addAll(['premiere', 'sportv', 'globo', 'caze', 'espn']);
     } else if (camp.contains('libertadores') ||
+        camp.contains('sudamericana') ||
         camp.contains('premier') ||
-        camp.contains('la liga')) {
-      preferencias.addAll(['espn', 'disney', 'paramount', 'star']);
+        camp.contains('la liga') ||
+        camp.contains('serie a') ||
+        camp.contains('bundesliga')) {
+      preferencias.addAll(['espn', 'disney', 'paramount', 'sportv', 'tnt']);
     } else if (camp.contains('champions')) {
-      preferencias.addAll(['tnt', 'max', 'hbo', 'space']);
+      preferencias.addAll(['tnt', 'space', 'max', 'hbo', 'sbt', 'espn']);
     }
 
     for (final pref in preferencias) {
       for (final c in canaisSports) {
-        final t = norm('${c.titulo} ${c.categoria}');
+        final t = _norm('${c.titulo} ${c.categoria}');
         if (t.contains(pref)) return c;
       }
     }
 
     return canaisSports.first;
+  }
+
+  String nomeCanalExibicao(JogoAoVivoInfo jogo, List<ObraAgrupada> canaisSports) {
+    final canal = encontrarCanalParaJogo(jogo, canaisSports);
+    if (canal != null) return canal.titulo;
+    if (jogo.emissora.isNotEmpty) return jogo.emissora;
+    return 'Canal Esportivo';
   }
 }

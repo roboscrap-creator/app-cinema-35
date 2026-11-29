@@ -596,7 +596,7 @@ class SupabaseService {
       final uri = Uri.parse(
         '$baseUrl/rest/v1/tmdb_cache?select=tmdb_id,titulo,nota_imdb,vote_average&limit=3000',
       );
-      final res = await http.get(uri, headers: headers).timeout(const Duration(seconds: 6));
+      final res = await http.get(uri, headers: {'apikey': anonKey, 'Authorization': 'Bearer $anonKey'}).timeout(const Duration(seconds: 6));
       if (res.statusCode != 200) return;
       final rows = jsonDecode(res.body);
       if (rows is! List) return;
@@ -625,25 +625,7 @@ class SupabaseService {
           if (porTitulo.containsKey(k)) nota = porTitulo[k]!;
         }
         if (nota > 0) {
-          obras[i] = ObraAgrupada(
-            chaveGrupo: o.chaveGrupo,
-            tmdbId: o.tmdbId,
-            titulo: o.titulo,
-            serieNome: o.serieNome,
-            categoria: o.categoria,
-            genero: o.genero,
-            sinopse: o.sinopse,
-            capaUrl: o.capaUrl,
-            bannerUrl: o.bannerUrl,
-            ano: o.ano,
-            emDestaque: o.emDestaque,
-            ordemDestaque: o.ordemDestaque,
-            tags: o.tags,
-            notaImdb: nota,
-            visualizacoes: o.visualizacoes,
-            fontes: o.fontes,
-            episodios: o.episodios,
-          );
+          o.notaImdb = nota;
         }
       }
     } catch (_) {}

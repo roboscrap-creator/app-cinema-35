@@ -536,7 +536,9 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       if (!mounted || ger != _geracaoPlayback) return;
       final headers = Map<String, String>.from(_fonteAtual.headers);
       if (!headers.containsKey('User-Agent') && !urlFinal.startsWith('http://127.0.0.1')) {
-        headers['User-Agent'] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36';
+        final lowU = urlFinal.toLowerCase();
+        headers['User-Agent'] = (lowU.contains('.ts') || lowU.contains('.m3u8') || lowU.contains('/live/') || lowU.contains('/movie/') || lowU.contains('/series/')) ? 'VLC/3.0.18 LibVLC/3.0.18' : 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36';
+        headers.putIfAbsent('Accept', () => '*/*');
       }
       if (!mounted || ger != _geracaoPlayback) return;
       _urlFinalAberta = urlFinal;

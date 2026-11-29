@@ -596,7 +596,7 @@ class SupabaseService {
       final uri = Uri.parse(
         '$baseUrl/rest/v1/tmdb_cache?select=tmdb_id,titulo,nota_imdb,vote_average&limit=3000',
       );
-      final res = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 6));
+      final res = await http.get(uri, headers: headers).timeout(const Duration(seconds: 6));
       if (res.statusCode != 200) return;
       final rows = jsonDecode(res.body);
       if (rows is! List) return;
@@ -617,8 +617,9 @@ class SupabaseService {
         final o = obras[i];
         if (o.notaImdb > 0) continue;
         double nota = 0.0;
-        if (o.tmdbId > 0 && porId.containsKey(o.tmdbId)) {
-          nota = porId[o.tmdbId]!;
+        final tidObra = o.tmdbId ?? 0;
+        if (tidObra > 0 && porId.containsKey(tidObra)) {
+          nota = porId[tidObra]!;
         } else {
           final k = o.titulo.toLowerCase().trim();
           if (porTitulo.containsKey(k)) nota = porTitulo[k]!;
@@ -628,7 +629,7 @@ class SupabaseService {
             chaveGrupo: o.chaveGrupo,
             tmdbId: o.tmdbId,
             titulo: o.titulo,
-            tipo: o.tipo,
+            serieNome: o.serieNome,
             categoria: o.categoria,
             genero: o.genero,
             sinopse: o.sinopse,
@@ -641,7 +642,7 @@ class SupabaseService {
             notaImdb: nota,
             visualizacoes: o.visualizacoes,
             fontes: o.fontes,
-            episodiosPorTemporada: o.episodiosPorTemporada,
+            episodios: o.episodios,
           );
         }
       }

@@ -454,7 +454,7 @@ class _TvBuscaScreenState extends State<TvBuscaScreen> {
   @override
   void initState() {
     super.initState();
-    _resultados = widget.catalogo.take(60).toList();
+    _resultados = List<ObraAgrupada>.from(widget.catalogo);
   }
 
   @override
@@ -466,7 +466,7 @@ class _TvBuscaScreenState extends State<TvBuscaScreen> {
   Future<void> _pesquisar(String termo) async {
     final q = termo.trim();
     if (q.isEmpty) {
-      setState(() => _resultados = widget.catalogo.take(60).toList());
+      setState(() => _resultados = List<ObraAgrupada>.from(widget.catalogo));
       return;
     }
     final res = await SupabaseService.buscarComElencoEDiretores(q, widget.catalogo);

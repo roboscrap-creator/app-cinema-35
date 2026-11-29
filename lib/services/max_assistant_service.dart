@@ -78,7 +78,7 @@ class MaxAssistantService extends ChangeNotifier {
     _telaAtual = obra != null ? 'detalhe_obra' : 'home';
   }
 
-  final List> _historicoDialogo = [];
+  final List<Map<String, String>> _historicoDialogo = [];
   void Function(MaxAcaoComando acao)? onExecutarAcao;
 
   bool get ouvindo => _ouvindo;
@@ -91,7 +91,7 @@ class MaxAssistantService extends ChangeNotifier {
 
   void atualizarCatalogo(List<ObraAgrupada> catalogo) {
     if (catalogo.isNotEmpty) {
-      _catalogoMemoria = List<ObraAgrupada>.of(catalogo);
+      _catalogoMemoria = List<ObraAgrupada>.from(catalogo);
     }
   }
 

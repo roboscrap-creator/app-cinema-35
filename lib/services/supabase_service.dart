@@ -338,7 +338,7 @@ class SupabaseService {
   }
 
   static List<ObraAgrupada> _agruparDados(List<dynamic> dados) {
-    final Map<String, List>> grupos = {};
+    final Map<String, List<Map<String, dynamic>>> grupos = {};
     final Set<String> idsVistos = {};
 
     for (final item in dados) {
@@ -546,7 +546,7 @@ class SupabaseService {
         final rows = jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>;
         if (rows.isNotEmpty) {
           final lista = rows
-              .whereType()
+              .whereType<Map>()
               .map((e) => _obraFromViewRow(Map<String, dynamic>.from(e)))
               .toList();
           _memoriaRapida = lista;

@@ -547,7 +547,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       }
       if (!mounted || ger != _geracaoPlayback) return;
       _urlFinalAberta = urlFinal;
-      await _player.open(Media(urlFinal, httpHeaders: headers), play: true);
+      await _player.open(Media(_converterParaRelay(urlFinal), httpHeaders: headers), play: true);
     } catch (e) {
       if (mounted && ger == _geracaoPlayback) {
         final trocou = await _tentarProximaFonteOuBackup(e.toString(), geracao: ger);
@@ -2080,4 +2080,34 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       ),
     );
   }
+}
+
+
+const String _relayBaseUrl = 'https://cinemax-live.gcorecdn.com';
+const String _relayKey = 'cinemax2026relay';
+
+String _gerarCidDeterministico(String url) {
+  int hash = 2166136261;
+  for (final code in utf8.encode(url)) {
+    hash ^= code;
+    hash = (hash * 16777619) & 0xFFFFFFFF;
+  }
+  return 'ch_${hash.toRadixString(16)}';
+}
+
+String _converterParaRelay(String urlOriginal) {
+  final u = urlOriginal.trim();
+  if (u.isEmpty ||
+      u.contains('gcorecdn.com') ||
+      u.contains('127.0.0.1') ||
+      u.contains('localhost')) {
+    return u;
+  }
+  final ehCanalAoVivo =
+      u.contains('/live/') || u.endsWith('.ts') || u.contains('.ts?');
+  if (!ehCanalAoVivo) return u;
+
+  final cid = _gerarCidDeterministico(u);
+  final srcB64 = base64Url.encode(utf8.encode(u)).replaceAll('=', '');
+  return '$_relayBaseUrl/live/$cid/index.m3u8?src=$srcB64&key=$_relayKey';
 }

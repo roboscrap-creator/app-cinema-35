@@ -365,6 +365,16 @@ class SupabaseService {
     return (v > 0 && v <= 10) ? v : 0.0;
   }
 
+  static bool ehConteudoAdulto(String titulo, String genero, String categoria) {
+    final txt = ' ${normalizarTexto('$titulo $genero $categoria')} ';
+    const termos = [
+      'xxx', 'porn', 'porno', 'sexo', 'sexy', 'adulto', 'adultos', '+18', '18+',
+      'playboy', 'sextreme', 'venus', 'prive', 'redtube', 'xvideos',
+      'brazzers', 'bangbros', 'penthouse', 'hustler', 'erotic', 'onlyfans', 'sexyhot',
+    ];
+    return termos.any((t) => txt.contains(t));
+  }
+
   static bool ehLinkValido(String url) {
     final u = url.trim();
     if (u.isEmpty) return false;
@@ -849,7 +859,8 @@ class SupabaseService {
           }
           for (final e in rows) {
             if (e is Map) {
-              todas.add(_obraFromViewRow(Map<String, dynamic>.from(e)));
+              final o = _obraFromViewRow(Map<String, dynamic>.from(e));
+              if (!ehConteudoAdulto(o.titulo, o.genero, o.categoria)) todas.add(o);
             }
           }
           if (rows.length < pageSize) fim = true;

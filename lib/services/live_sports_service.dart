@@ -142,6 +142,52 @@ class LiveSportsService {
     }
 
     final agora = DateTime.now();
+    try {
+      final rCloud = await http
+          .get(Uri.parse('https://roboscrap-backend-l9t8.onrender.com/sports/jogos-do-dia'))
+          .timeout(const Duration(seconds: 12));
+      if (rCloud.statusCode == 200) {
+        final dataCloud = jsonDecode(utf8.decode(rCloud.bodyBytes));
+        final listaCloud = (dataCloud['jogos'] is List ? dataCloud['jogos'] : const []);
+        final parsed = <JogoAoVivoInfo>[];
+        for (final j in listaCloud) {
+          if (j is! Map) continue;
+          final aoVivo = j['aoVivo'] == true;
+          final dt = DateTime.tryParse((j['date'] ?? '').toString())?.toLocal();
+          String stTxt = (j['campeonato'] ?? '').toString();
+          if (aoVivo) {
+            final ck = (j['clock'] ?? '').toString();
+            stTxt = ck.isNotEmpty ? 'AO VIVO • $ck' : 'AO VIVO';
+          } else if (dt != null) {
+            final hh = dt.hour.toString().padLeft(2, '0');
+            final mm = dt.minute.toString().padLeft(2, '0');
+            final diff = DateTime(dt.year, dt.month, dt.day).difference(DateTime(agora.year, agora.month, agora.day)).inDays;
+            stTxt = diff == 0 ? 'HOJE • $hh:$mm' : (diff == 1 ? 'AMANHÃ • $hh:$mm' : '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')} • $hh:$mm');
+          }
+          parsed.add(JogoAoVivoInfo(
+            id: (j['id'] ?? '').toString(),
+            campeonato: (j['campeonato'] ?? 'Esportes').toString(),
+            timeCasa: (j['timeCasa'] ?? 'Time A').toString(),
+            escudoCasa: (j['escudoCasa'] ?? '').toString(),
+            placarCasa: (j['placarCasa'] ?? '0').toString(),
+            timeFora: (j['timeFora'] ?? 'Time B').toString(),
+            escudoFora: (j['escudoFora'] ?? '').toString(),
+            placarFora: (j['placarFora'] ?? '0').toString(),
+            statusTexto: stTxt,
+            aoVivo: aoVivo,
+            emissora: (j['emissora'] ?? '').toString(),
+            prioridade: (j['prioridade'] is num) ? (j['prioridade'] as num).toInt() : 80,
+            dataHora: dt,
+          ));
+        }
+        if (parsed.isNotEmpty) {
+          _cache = parsed;
+          _ultimoFetch = DateTime.now();
+          return _cache;
+        }
+      }
+    } catch (_) {}
+
     final amanha = agora.add(const Duration(days: 7));
     final rangeDatas = '${_fmtDataEspn(agora)}-${_fmtDataEspn(amanha)}';
 
@@ -154,7 +200,7 @@ class LiveSportsService {
       final prioBase = liga['prio'] as int;
       try {
         final uri = Uri.parse(
-          'https://site.api.espn.com/apis/site/v2/sports/${liga['esporte'] ?? 'soccer'}/$slug/scoreboard?dates=$rangeDatas',
+          'https://site.api.espn.com/apis/site/v2/sports/${liga['esporte'] ?? 'soccer'}/$slug/scoreboard',
         );
         final res = await http.get(uri).timeout(const Duration(seconds: 7));
         if (res.statusCode != 200) return;

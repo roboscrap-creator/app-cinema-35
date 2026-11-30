@@ -101,6 +101,27 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
     super.dispose();
   }
 
+  bool get _isAbaTv => widget.tituloPagina.trim().toLowerCase() == 'tv';
+
+  int _prioridadeTvItem(ObraAgrupada o) {
+    final txt = SupabaseService.normalizarTexto('${o.titulo} ${o.genero} ${o.categoria}');
+    const termosFim = ['24h', '24hs', 'cinema tv', 'anime', 'desenho', 'novela', 'romance', 'filme', 'serie', 'document'];
+    if (termosFim.any((t) => txt.contains(t))) return 3;
+    const termosAbertos = ['globo', 'sbt', 'record', 'band', 'redetv', 'rede tv', 'cultura', 'tv aberta', 'abertos'];
+    if (termosAbertos.any((t) => txt.contains(t))) return 0;
+    const termosPpv = ['pay-per-view', 'pay per view', 'ppv', 'premiere', 'combate', 'sportv', 'espn', 'tnt', 'hbo', 'telecine', 'megapix', 'warner', 'axn', 'sony', 'star', 'discovery', 'history', 'natgeo', 'cnn', 'globonews', 'multishow', 'viva', 'gnt'];
+    if (termosPpv.any((t) => txt.contains(t))) return 1;
+    return 2;
+  }
+
+  int _prioridadeChipTv(String g) {
+    final low = SupabaseService.normalizarTexto(g);
+    if (low.contains('globo') || low.contains('abert')) return 0;
+    if (low.contains('pay') || low.contains('ppv') || low.contains('premiere') || low.contains('esport') || low.contains('varied') || low.contains('notic')) return 1;
+    if (low.contains('24h') || low.contains('cinema') || low.contains('anime') || low.contains('desenho') || low.contains('novela') || low.contains('filme') || low.contains('romance') || low.contains('serie')) return 3;
+    return 2;
+  }
+
   List<String> _extrairGenerosDisponiveis(List<ObraAgrupada> base) {
     final contagem = <String, int>{};
     for (final o in base) {
@@ -108,7 +129,14 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
         if (g.length > 2) contagem[g] = (contagem[g] ?? 0) + 1;
       }
     }
-    final ordenados = contagem.keys.toList()..sort((a, b) => (contagem[b] ?? 0).compareTo(contagem[a] ?? 0));
+    final ordenados = contagem.keys.toList()..sort((a, b) {
+      if (_isAbaTv) {
+        final pa = _prioridadeChipTv(a);
+        final pb = _prioridadeChipTv(b);
+        if (pa != pb) return pa.compareTo(pb);
+      }
+      return (contagem[b] ?? 0).compareTo(contagem[a] ?? 0);
+    });
     return ['Todos', ...ordenados];
   }
 
@@ -163,6 +191,11 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
     }
 
     lista.sort((a, b) {
+        if (_isAbaTv) {
+          final pa = _prioridadeTvItem(a);
+          final pb = _prioridadeTvItem(b);
+          if (pa != pb) return pa.compareTo(pb);
+        }
         if (_ordenacao == 'nota') {
           final cmpNota = b.notaImdb.compareTo(a.notaImdb);
           return cmpNota != 0 ? cmpNota : b.anoInt.compareTo(a.anoInt);

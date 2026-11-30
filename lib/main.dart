@@ -11,6 +11,7 @@ import 'widgets/cinema_widgets.dart';
 import 'screens/tv_home_screen.dart';
 import 'screens/tv_aux_screens.dart';
 import 'screens/detalhe_obra_screen.dart';
+import 'screens/player_screen.dart';
 import 'services/app_updater_service.dart';
 import 'services/max_assistant_service.dart';
 import 'services/max_memory_service.dart';
@@ -126,27 +127,68 @@ class _CinemaBootstrapScreenState extends State<CinemaBootstrapScreen> {
   }
 
   void _irAba(int i, String n) { Navigator.of(context).popUntil((r) => r.isFirst); _abaNotifier.value = i; MaxAssistantService.instance.definirObraEmVisualizacao(null); MaxAssistantService.instance.definirContextoTela(tela: 'home', aba: n); }
+
+  Future<void> _reproduzirObraDireto(ObraAgrupada obra) async {
+    var alvo = obra;
+    if (alvo.fontes.isEmpty) {
+      final fontes = await SupabaseService.carregarFontesDaObra(alvo);
+      if (fontes.isNotEmpty) alvo = alvo.copyWith(fontes: fontes);
+    }
+    if (!mounted) return;
+    if (alvo.fontes.isNotEmpty) {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => CinemaPlayerScreen(
+        obra: alvo,
+        fonteInicial: alvo.fontes.first,
+        listaEpisodios: alvo.isSerie ? alvo.episodiosDaTemporada(alvo.temporadasDisponiveis.first) : const [],
+      )));
+    } else {
+      _abrirObra(alvo);
+    }
+  }
+
   void _executarAcaoMax(MaxAcaoComando acao) {
     if (!mounted) return;
+    final listaAtual = _catalogoFiltradoPerfil;
+    final usarTv = _modoTvForcado ?? (MediaQuery.of(context).size.shortestSide >= 650);
+
     if (acao.tipo == 'ir_inicio') { _irAba(0, 'Início'); return; }
     if (acao.tipo == 'ir_filmes') { _irAba(1, 'Filmes'); return; }
     if (acao.tipo == 'ir_series') { _irAba(2, 'Séries'); return; }
-    if (acao.tipo == 'ir_kids') { _irAba(3, 'Kids'); return; }
-    if (acao.tipo == 'ir_anime') { _irAba(4, 'Anime'); return; }
-    final listaAtual = _catalogoFiltradoPerfil;
-    if (acao.tipo == 'abrir_titulo' && (acao.titulo ?? '').isNotEmpty) {
-      final q = SupabaseService.normalizarTexto(acao.titulo!);
-      final match = listaAtual.where((o) => SupabaseService.normalizarTexto(o.titulo).contains(q) || SupabaseService.normalizarTexto(o.tituloOriginal).contains(q)).toList();
-      if (match.isNotEmpty) { _abrirObra(match.first); return; }
-    }
-    if (acao.tipo == 'abrir_favoritos') {
-      Navigator.push(context, MaterialPageRoute(builder: (_) => TvHistoricoFavoritosScreen(catalogo: listaAtual, onAbrirObra: _abrirObra)));
+    if (acao.tipo == 'ir_sports') {
+      if (usarTv) { _irAba(3, 'Sports'); } else { Navigator.push(context, MaterialPageRoute(builder: (_) => TvFiltroScreen(tituloPagina: 'Sports', catalogoCompleto: listaAtual, onAbrirObra: _abrirObra))); }
       return;
     }
-    if (acao.tipo == 'abrir_pedidos') { PedidosScreenModal.abrir(context); return; }
-    if (acao.tipo == 'abrir_busca' || acao.tipo == 'buscar_termo' || acao.tipo == 'filtrar_streaming') {
-      Navigator.push(context, MaterialPageRoute(builder: (_) => TvBuscaScreen(catalogo: listaAtual, onAbrirObra: _abrirObra)));
+    if (acao.tipo == 'ir_tv') {
+      if (usarTv) { _irAba(4, 'TV'); } else { Navigator.push(context, MaterialPageRoute(builder: (_) => TvFiltroScreen(tituloPagina: 'TV', catalogoCompleto: listaAtual, onAbrirObra: _abrirObra))); }
+      return;
     }
+    if (acao.tipo == 'ir_kids') { _irAba(usarTv ? 5 : 3, 'Kids'); return; }
+    if (acao.tipo == 'ir_anime') { _irAba(usarTv ? 6 : 4, 'Animes'); return; }
+
+    if (acao.tipo == 'filtrar_streaming' && (acao.plataforma ?? '').isNotEmpty) {
+      final plat = acao.plataforma!;
+      Navigator.push(context, MaterialPageRoute(builder: (_) => TvFiltroScreen(tituloPagina: plat, catalogoCompleto: listaAtual, filtroPlataforma: plat, onAbrirObra: _abrirObra)));
+      return;
+    }
+    if (acao.tipo == 'reproduzir_atual') {
+      final atual = MaxAssistantService.instance.obraEmVisualizacao;
+      if (atual != null) { _reproduzirObraDireto(atual); return; }
+    }
+    if (acao.tipo == 'abrir_titulo' && (acao.titulo ?? '').isNotEmpty) {
+      final q = SupabaseService.normalizarTexto(acao.titulo!);
+      final match = listaAtual.where((o) {
+        final t = SupabaseService.normalizarTexto(o.titulo);
+        final orig = SupabaseService.normalizarTexto(o.tituloOriginal);
+        return (t.isNotEmpty && t.contains(q)) || (orig.isNotEmpty && orig.contains(q));
+      }).toList();
+      if (match.isNotEmpty) {
+        if (acao.autoPlay) { _reproduzirObraDireto(match.first); } else { _abrirObra(match.first); }
+        return;
+      }
+    }
+    if (acao.tipo == 'abrir_favoritos') { Navigator.push(context, MaterialPageRoute(builder: (_) => TvHistoricoFavoritosScreen(catalogo: listaAtual, onAbrirObra: _abrirObra))); return; }
+    if (acao.tipo == 'abrir_pedidos') { PedidosScreenModal.abrir(context); return; }
+    if (acao.tipo == 'abrir_busca' || acao.tipo == 'buscar_termo') { Navigator.push(context, MaterialPageRoute(builder: (_) => TvBuscaScreen(catalogo: listaAtual, onAbrirObra: _abrirObra))); }
   }
 
   List<ObraAgrupada> get _catalogoFiltradoPerfil {

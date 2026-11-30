@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:media_kit/media_kit.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import '../models/midia_model.dart';
+import 'live_sports_service.dart';
 import 'max_memory_service.dart';
 import 'pedidos_scrape_service.dart';
 import 'supabase_service.dart';
@@ -16,6 +17,8 @@ class MaxAcaoComando {
   final String falaResposta;
   final String? titulo;
   final String? tipoObra;
+  final String? plataforma;
+  final bool autoPlay;
   final String? audioBase64;
   final bool aguardarConfirmacaoAbrir;
   final bool aguardarConfirmacaoPedido;
@@ -25,6 +28,8 @@ class MaxAcaoComando {
     required this.falaResposta,
     this.titulo,
     this.tipoObra,
+    this.plataforma,
+    this.autoPlay = false,
     this.audioBase64,
     this.aguardarConfirmacaoAbrir = false,
     this.aguardarConfirmacaoPedido = false,
@@ -36,6 +41,8 @@ class MaxAcaoComando {
       falaResposta: (json['fala'] ?? 'Prontinho!').toString(),
       titulo: json['titulo']?.toString(),
       tipoObra: json['tipo_obra']?.toString(),
+      plataforma: (json['plataforma'] ?? json['streaming'])?.toString(),
+      autoPlay: json['auto_play'] == true,
       audioBase64: json['audio_base64']?.toString(),
       aguardarConfirmacaoAbrir: json['aguardar_confirmacao_abrir'] == true,
       aguardarConfirmacaoPedido: json['aguardar_confirmacao_pedido'] == true,
@@ -47,9 +54,7 @@ class MaxAssistantService extends ChangeNotifier {
   static final MaxAssistantService instance = MaxAssistantService._();
   MaxAssistantService._();
 
-  static const String _brainUrl =
-      '${SupabaseService.baseUrl}/functions/v1/max-brain';
-
+  static const String _brainUrl = '${SupabaseService.baseUrl}/functions/v1/max-brain';
   final SpeechToText _stt = SpeechToText();
   final FlutterTts _tts = FlutterTts();
   Player? _audioPlayer;
@@ -59,12 +64,10 @@ class MaxAssistantService extends ChangeNotifier {
   bool _processando = false;
   bool _falando = false;
   String _textoReconhecido = '';
-  String _ultimaFalaMax =
-      'Oi! Toque no microfone e me peça qualquer filme, série ou anime.';
+  String _ultimaFalaMax = 'Oi! Sou a Max. Peça qualquer filme, série, canal, jogo, aba ou plataforma.';
   MaxAcaoComando? _pendenteAbrir;
   MaxAcaoComando? _pendentePedidoCatalogo;
   ObraAgrupada? _obraEmVisualizacao;
-
   String _telaAtual = 'home';
   String _abaAtual = 'Início';
 
@@ -78,7 +81,9 @@ class MaxAssistantService extends ChangeNotifier {
     _telaAtual = obra != null ? 'detalhe_obra' : 'home';
   }
 
-  final List<Map<String, String>> _historicoDialogo = [];
+  ObraAgrupada? get obraEmVisualizacao => _obraEmVisualizacao;
+
+  final List> _historicoDialogo = [];
   void Function(MaxAcaoComando acao)? onExecutarAcao;
 
   bool get ouvindo => _ouvindo;
@@ -88,11 +93,8 @@ class MaxAssistantService extends ChangeNotifier {
   String get ultimaFalaMax => _ultimaFalaMax;
 
   List<ObraAgrupada> _catalogoMemoria = [];
-
   void atualizarCatalogo(List<ObraAgrupada> catalogo) {
-    if (catalogo.isNotEmpty) {
-      _catalogoMemoria = List<ObraAgrupada>.from(catalogo);
-    }
+    if (catalogo.isNotEmpty) _catalogoMemoria = List<ObraAgrupada>.from(catalogo);
   }
 
   String _norm(String t) {
@@ -102,28 +104,30 @@ class MaxAssistantService extends ChangeNotifier {
     for (int i = 0; i < ac.length; i++) {
       r = r.replaceAll(ac[i], sa[i]);
     }
-    return r
-        .replaceAll(RegExp(r"[^a-z0-9\s]"), " ")
-        .replaceAll(RegExp(r"\s+"), " ")
-        .trim();
+    return r.replaceAll(RegExp(r"[^a-z0-9\s]"), " ").replaceAll(RegExp(r"\s+"), " ").trim();
   }
 
-  Future<ObraAgrupada?> _buscarObraNoCatalogoNuvem(String termoBruto) async {
+  Future<ObraAgrupada?> _buscarObraNoCatalogoNuvem(String termoBruto, {bool priorizarCanal = false}) async {
     final q = _norm(termoBruto);
     if (q.length < 2) return null;
+    final lista = priorizarCanal
+        ? [..._catalogoMemoria.where((o) => o.isTvAoVivo), ..._catalogoMemoria.where((o) => !o.isTvAoVivo)]
+        : _catalogoMemoria;
 
-    for (final o in _catalogoMemoria) {
-      if (_norm(o.titulo) == q) return o;
-    }
-    for (final o in _catalogoMemoria) {
+    for (final o in lista) {
       final nt = _norm(o.titulo);
-      if (nt.contains(q) || (q.length >= 4 && q.contains(nt))) return o;
+      if (nt.isNotEmpty && nt == q) return o;
     }
-
+    for (final o in lista) {
+      final nt = _norm(o.titulo);
+      if (nt.length < 2) continue;
+      if (nt.contains(q) || (q.length >= 4 && nt.length >= 4 && q.contains(nt))) return o;
+    }
     try {
-      final res =
-          await SupabaseService.buscarComElencoEDiretores(termoBruto, const []);
-      if (res.isNotEmpty) return res.first;
+      final res = await SupabaseService.buscarComElencoEDiretores(termoBruto, const []);
+      for (final o in res) {
+        if (_norm(o.titulo).length >= 2) return o;
+      }
     } catch (_) {}
     return null;
   }
@@ -142,50 +146,12 @@ class MaxAssistantService extends ChangeNotifier {
     await PedidosScrapeService.instance.inicializar();
     try {
       await _tts.setLanguage('pt-BR');
-      try {
-        final voices = await _tts.getVoices;
-        if (voices is List) {
-          Map<String, String>? melhorVoz;
-          for (final v in voices) {
-            if (v is Map) {
-              final locale = (v['locale'] ?? '').toString().toLowerCase();
-              final name = (v['name'] ?? '').toString().toLowerCase();
-              if (locale.contains('pt-br') || locale.contains('pt_br')) {
-                if (name.contains('neural') ||
-                    name.contains('wavenet') ||
-                    name.contains('enhanced') ||
-                    name.contains('pt-br-x-ptd') ||
-                    name.contains('pt-br-x-afs')) {
-                  melhorVoz = {
-                    'name': v['name'].toString(),
-                    'locale': v['locale'].toString()
-                  };
-                  break;
-                }
-                melhorVoz ??= {
-                  'name': v['name'].toString(),
-                  'locale': v['locale'].toString()
-                };
-              }
-            }
-          }
-          if (melhorVoz != null) {
-            await _tts.setVoice(melhorVoz);
-          }
-        }
-      } catch (_) {}
       await _tts.setPitch(1.05);
-      await _tts.setSpeechRate(0.53);
+      await _tts.setSpeechRate(0.55);
       await _tts.setVolume(1.0);
-      _tts.setStartHandler(() {
-        _falando = true;
-        notifyListeners();
-      });
+      _tts.setStartHandler(() { _falando = true; notifyListeners(); });
       _tts.setCompletionHandler(_aoTerminarFala);
-      _tts.setErrorHandler((_) {
-        _falando = false;
-        notifyListeners();
-      });
+      _tts.setErrorHandler((_) { _falando = false; notifyListeners(); });
     } catch (_) {}
     _inicializado = true;
   }
@@ -193,20 +159,16 @@ class MaxAssistantService extends ChangeNotifier {
   Future<void> falar(String texto, {String? audioBase64}) async {
     await inicializar();
     final limpo = texto
-        .replaceAll(RegExp(r'rob[oô]\s*scrape?', caseSensitive: false),
-            'catálogo do CineMax')
-        .replaceAll(
-            RegExp(r'roboscrap', caseSensitive: false), 'catálogo do CineMax')
+        .replaceAll(RegExp(r'rob[oô]\s*scrape?', caseSensitive: false), 'catálogo do CineMax')
+        .replaceAll(RegExp(r'roboscrap', caseSensitive: false), 'catálogo do CineMax')
         .replaceAll(RegExp(r'[*_#`~]'), '')
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
     _ultimaFalaMax = limpo;
     notifyListeners();
-
     try {
       await _tts.stop();
       await _descartarAudioPlayer();
-
       if (audioBase64 != null && audioBase64.isNotEmpty) {
         final bytes = base64Decode(audioBase64);
         final file = File('${Directory.systemTemp.path}/max_voz_neural.mp3');
@@ -214,35 +176,23 @@ class MaxAssistantService extends ChangeNotifier {
         final p = Player();
         _audioPlayer = p;
         p.stream.completed.listen((done) {
-          if (done && _falando) {
-            _descartarAudioPlayer();
-            _aoTerminarFala();
-          }
+          if (done && _falando) { _descartarAudioPlayer(); _aoTerminarFala(); }
         });
         _falando = true;
         notifyListeners();
         await p.open(Media(file.path), play: true);
         return;
       }
-
       await _tts.speak(limpo);
     } catch (_) {
-      try {
-        await _tts.speak(limpo);
-      } catch (_) {
-        _falando = false;
-        notifyListeners();
-      }
+      try { await _tts.speak(limpo); } catch (_) { _falando = false; notifyListeners(); }
     }
   }
 
   Future<void> pararTudo() async {
     _pendenteAbrir = null;
     _pendentePedidoCatalogo = null;
-    if (_ouvindo) {
-      await _stt.stop();
-      _ouvindo = false;
-    }
+    if (_ouvindo) { await _stt.stop(); _ouvindo = false; }
     await _tts.stop();
     await _descartarAudioPlayer();
     _falando = false;
@@ -259,70 +209,38 @@ class MaxAssistantService extends ChangeNotifier {
     try {
       await inicializar();
       if (!isRetry) _tentativasAudio = 0;
-      if (_falando) {
-        await _tts.stop();
-        await _descartarAudioPlayer();
-        _falando = false;
-      }
-      if (_ouvindo) {
-        try {
-          await _stt.stop();
-        } catch (_) {}
-        _ouvindo = false;
-      }
+      if (_falando) { await _tts.stop(); await _descartarAudioPlayer(); _falando = false; }
+      if (_ouvindo) { try { await _stt.stop(); } catch (_) {} _ouvindo = false; }
       await Future.delayed(Duration(milliseconds: isRetry ? 900 : 350));
-
       bool ok = false;
       try {
         ok = await _stt.initialize(
-          onStatus: (st) {
-            if (st == 'done' || st == 'notListening') {
-              if (_ouvindo) {
-                _ouvindo = false;
-                notifyListeners();
-              }
-            }
-          },
+          onStatus: (st) { if ((st == 'done' || st == 'notListening') && _ouvindo) { _ouvindo = false; notifyListeners(); } },
           onError: (err) {
             final msg = err.errorMsg.toLowerCase();
             _ouvindo = false;
-            if (msg.contains('no_match') || msg.contains('speech_timeout')) {
-              notifyListeners();
-              return;
-            }
-            if ((msg.contains('audio') ||
-                    msg.contains('busy') ||
-                    msg.contains('client')) &&
-                _tentativasAudio < 2) {
+            if (msg.contains('no_match') || msg.contains('speech_timeout')) { notifyListeners(); return; }
+            if ((msg.contains('audio') || msg.contains('busy') || msg.contains('client')) && _tentativasAudio < 2) {
               _tentativasAudio++;
               _ultimaFalaMax = 'Ativando microfone do controle...';
               notifyListeners();
-              Future.delayed(const Duration(milliseconds: 900), () {
-                iniciarEscuta(isRetry: true);
-              });
+              Future.delayed(const Duration(milliseconds: 900), () => iniciarEscuta(isRetry: true));
               return;
             }
-            _ultimaFalaMax =
-                'Use o botão de voz do controle no campo abaixo ou clique no microfone.';
+            _ultimaFalaMax = 'Use o botão de voz do controle no campo abaixo ou clique no microfone.';
             notifyListeners();
           },
         );
-      } catch (_) {
-        ok = false;
-      }
-
+      } catch (_) { ok = false; }
       if (!ok) {
         _ouvindo = false;
-        _ultimaFalaMax =
-            'Selecione a caixa abaixo e aperte o microfone do controle remoto para falar.';
+        _ultimaFalaMax = 'Selecione a caixa abaixo e aperte o microfone do controle remoto para falar.';
         notifyListeners();
         return;
       }
-
       _textoReconhecido = '';
       _ouvindo = true;
       notifyListeners();
-
       await _stt.listen(
         localeId: 'pt_BR',
         listenMode: ListenMode.confirmation,
@@ -345,42 +263,159 @@ class MaxAssistantService extends ChangeNotifier {
     }
   }
 
+  Future<MaxAcaoComando?> _tentarAcaoDiretaLocal(String textoLimpo) async {
+    final q = _norm(textoLimpo);
+    if (q.isEmpty) return null;
+
+    if (_obraEmVisualizacao != null &&
+        RegExp(r'^(?:da\s+play|play|rod[ae]|inici[ae]|reproduz[ae]?|assistir|coloc[ae]\s+pra\s+rodar|toca\s+esse)').hasMatch(q)) {
+      return MaxAcaoComando(
+        tipo: 'reproduzir_atual',
+        falaResposta: 'Rodando ${_obraEmVisualizacao!.titulo}.',
+        titulo: _obraEmVisualizacao!.titulo,
+        autoPlay: true,
+      );
+    }
+
+    if (q.contains('sinopse') || q.contains('sobre o que e') || q.contains('historia desse') || q.contains('resumo desse')) {
+      ObraAgrupada? alvo;
+      final mAlvo = RegExp(r'(?:sinopse|sobre o que e|resumo)\s+(?:do|da|de|desse|deste)?\s*(?:filme|serie|anime)?\s*(.+)$').firstMatch(q);
+      final termoAlvo = (mAlvo?.group(1) ?? '').trim();
+      final ehAtual = termoAlvo.isEmpty || termoAlvo == 'filme' || termoAlvo == 'serie' || termoAlvo.contains('desse') || termoAlvo.contains('deste') || termoAlvo.contains('esse') || termoAlvo.contains('este');
+      if (ehAtual && _obraEmVisualizacao != null) {
+        alvo = _obraEmVisualizacao;
+      } else if (termoAlvo.length >= 2) {
+        alvo = await _buscarObraNoCatalogoNuvem(termoAlvo);
+      }
+      if (alvo != null) {
+        if (alvo.sinopse.trim().isEmpty || alvo.sinopse.trim().length < 15) {
+          alvo = await SupabaseService.enriquecerComTmdb(alvo);
+        }
+        final sin = alvo.sinopse.trim();
+        final notaTxt = alvo.notaImdb > 0 ? ' Nota IMDb ${alvo.notaImdb.toStringAsFixed(1)}.' : '';
+        if (sin.isNotEmpty) {
+          final curta = sin.length > 260 ? '${sin.substring(0, 260)}...' : sin;
+          return MaxAcaoComando(tipo: 'conversa', falaResposta: '${alvo.titulo}:$notaTxt $curta');
+        }
+        return MaxAcaoComando(tipo: 'conversa', falaResposta: '${alvo.titulo} ainda não tem sinopse cadastrada no TMDB.$notaTxt');
+      }
+    }
+
+    if (q.contains('nesse estilo') || q.contains('parecido') || q.contains('semelhante') || q.contains('outras opcoes') || q.contains('outros filmes') || q.contains('mesmo ator') || q.contains('recomenda')) {
+      if (_obraEmVisualizacao != null) {
+        final atual = _obraEmVisualizacao!;
+        final genPrincipal = atual.generos.isNotEmpty ? _norm(atual.generos.first) : '';
+        final atores = atual.elenco.split(',').map((e) => _norm(e)).where((e) => e.length >= 4).toList();
+        final porAtor = <ObraAgrupada>[];
+        final porGenero = <ObraAgrupada>[];
+        for (final o in _catalogoMemoria) {
+          if (o.chaveGrupo == atual.chaveGrupo || o.isTvAoVivo || _norm(o.titulo).length < 2) continue;
+          final elO = _norm(o.elenco);
+          if (atores.isNotEmpty && atores.any((a) => elO.contains(a))) {
+            porAtor.add(o);
+          } else if (genPrincipal.isNotEmpty && _norm(o.genero).contains(genPrincipal)) {
+            porGenero.add(o);
+          }
+        }
+        porGenero.sort(SupabaseService.compararRelevanciaCatalogo);
+        final picks = [...porAtor.take(2), ...porGenero.take(3)].take(3).toList();
+        if (picks.isNotEmpty) {
+          final primeiro = picks.first;
+          final motivo = porAtor.isNotEmpty ? 'com o mesmo elenco' : 'do mesmo estilo';
+          final nomes = picks.map((e) => e.titulo).join(', ');
+          _pendenteAbrir = MaxAcaoComando(tipo: 'abrir_titulo', falaResposta: '', titulo: primeiro.titulo);
+          return MaxAcaoComando(
+            tipo: 'conversa',
+            falaResposta: 'No estilo de ${atual.titulo} ($motivo), temos: $nomes. Quer abrir ${primeiro.titulo}?',
+            aguardarConfirmacaoAbrir: true,
+          );
+        }
+      }
+    }
+
+    const platMap = {'netflix': 'Netflix', 'prime video': 'Prime Video', 'amazon prime': 'Prime Video', 'hbo': 'HBO Max', 'disney': 'Disney+', 'telecine': 'Telecine'};
+    for (final entry in platMap.entries) {
+      if (q.contains(entry.key) && (q.contains('abre') || q.contains('abra') || q.contains('mostr') || q.contains('catalogo') || q.contains('filmes') || q.contains('series') || q == entry.key)) {
+        return MaxAcaoComando(tipo: 'filtrar_streaming', plataforma: entry.value, falaResposta: 'Abrindo ${entry.value}.');
+      }
+    }
+
+    final ehComandoAba = q.contains('aba') || q.contains('pagina') || q.contains('secao') ||
+        RegExp(r'^(?:abr[ae]|ir\s+para|vai\s+para|mostr[ae]|ver)\s+(?:os\s+|as\s+|o\s+|a\s+)?(?:inicio|home|filmes|series|esportes?|sports|tv|canais|kids|infantil|animes?|favoritos|pedidos|busca|procurar)$').hasMatch(q);
+    if (ehComandoAba) {
+      if (q.contains('inicio') || q.contains('home')) return const MaxAcaoComando(tipo: 'ir_inicio', falaResposta: 'Indo para o Início.');
+      if (q.contains('esporte') || q.contains('sport')) return const MaxAcaoComando(tipo: 'ir_sports', falaResposta: 'Abrindo Sports.');
+      if (q.contains('tv') || q.contains('canais')) return const MaxAcaoComando(tipo: 'ir_tv', falaResposta: 'Abrindo TV ao vivo.');
+      if (q.contains('kids') || q.contains('infantil')) return const MaxAcaoComando(tipo: 'ir_kids', falaResposta: 'Abrindo Kids.');
+      if (q.contains('anime')) return const MaxAcaoComando(tipo: 'ir_anime', falaResposta: 'Abrindo Animes.');
+      if (q.contains('serie')) return const MaxAcaoComando(tipo: 'ir_series', falaResposta: 'Abrindo Séries.');
+      if (q.contains('filme')) return const MaxAcaoComando(tipo: 'ir_filmes', falaResposta: 'Abrindo Filmes.');
+      if (q.contains('favorito')) return const MaxAcaoComando(tipo: 'abrir_favoritos', falaResposta: 'Abrindo Favoritos.');
+      if (q.contains('pedido')) return const MaxAcaoComando(tipo: 'abrir_pedidos', falaResposta: 'Abrindo Pedidos.');
+      if (q.contains('busca') || q.contains('procurar')) return const MaxAcaoComando(tipo: 'abrir_busca', falaResposta: 'Abrindo Busca.');
+    }
+
+    if (q.contains('jogo')) {
+      final jogos = await LiveSportsService.instance.buscarJogosPrincipais();
+      for (final j in jogos) {
+        final casa = _norm(j.timeCasa);
+        final fora = _norm(j.timeFora);
+        if ((casa.length >= 4 && q.contains(casa)) || (fora.length >= 4 && q.contains(fora))) {
+          final canaisSports = _catalogoMemoria.where(LiveSportsService.ehCanalEsportivoAoVivo).toList();
+          final canal = LiveSportsService.instance.encontrarCanalParaJogo(j, canaisSports);
+          if (canal != null) {
+            return MaxAcaoComando(tipo: 'abrir_titulo', titulo: canal.titulo, autoPlay: true, falaResposta: 'Abrindo ${j.tituloPartida} em ${canal.titulo}.');
+          }
+          return MaxAcaoComando(tipo: 'ir_sports', falaResposta: 'Achei ${j.tituloPartida} (${j.statusTexto}). Abrindo Sports.');
+        }
+      }
+    }
+
+    final mAbrir = RegExp(
+      r'^(?:max\s+)?(?:por\s+favor\s+)?(abr[ae]|coloc[ae]|poe|ponha|bot[ae]|toc[ae]|rod[ae]|inici[ae]|reproduz[ae]?|assistir|ver|quero\s+ver|quero\s+assistir)\s+(?:no\s+|na\s+|o\s+|a\s+|os\s+|as\s+)?(?:canal\s+|filme\s+|serie\s+|anime\s+|desenho\s+)?(.+)$',
+    ).firstMatch(q);
+    if (mAbrir != null) {
+      final verbo = mAbrir.group(1) ?? '';
+      final termo = (mAbrir.group(2) ?? '').trim();
+      final querPlay = RegExp(r'^(rod|toc|reproduz|coloc|poe|ponha|bot|inici)').hasMatch(verbo) || q.contains('canal ') || q.contains('espn') || q.contains('globo') || q.contains('sportv') || q.contains('premiere');
+      if (termo.length >= 2) {
+        final achada = await _buscarObraNoCatalogoNuvem(termo, priorizarCanal: querPlay);
+        if (achada != null) {
+          return MaxAcaoComando(
+            tipo: 'abrir_titulo',
+            falaResposta: querPlay ? 'Rodando ${achada.titulo}.' : 'Abrindo ${achada.titulo}.',
+            titulo: achada.titulo,
+            tipoObra: achada.categoria,
+            autoPlay: querPlay || achada.isTvAoVivo,
+          );
+        }
+      }
+    }
+    return null;
+  }
+
   Future<void> processarComando(String falaUsuario) async {
     await inicializar();
     _processando = true;
     notifyListeners();
-
     try {
       final textoLimpo = falaUsuario.trim();
-      final confirmouSim = RegExp(
-        r'^(sim|pode|pedir|pede|envia|manda|coloca|bota|abre|quero|por favor|claro|adiciona)',
-        caseSensitive: false,
-      ).hasMatch(textoLimpo);
+      final confirmouSim = RegExp(r'^(sim|pode|pedir|pede|envia|manda|coloca|bota|abre|quero|por favor|claro|adiciona)', caseSensitive: false).hasMatch(textoLimpo);
 
       if (_pendentePedidoCatalogo != null) {
         final ped = _pendentePedidoCatalogo!;
         _pendentePedidoCatalogo = null;
         if (confirmouSim && (ped.titulo ?? '').isNotEmpty) {
-          await PedidosScrapeService.instance.enviarPedido(
-            titulo: ped.titulo!,
-            tipo: ped.tipoObra ?? 'Filme/Série',
-            observacao: 'Pedido feito por voz para a Max',
-          );
-          await falar(
-              'Prontinho! Já solicitei a adição de ${ped.titulo} ao catálogo do CineMax.');
+          await PedidosScrapeService.instance.enviarPedido(titulo: ped.titulo!, tipo: ped.tipoObra ?? 'Filme/Série', observacao: 'Pedido feito por voz para a Max');
+          await falar('Pronto! Pedi ${ped.titulo} para o catálogo.');
           return;
         }
       }
-
       if (_pendenteAbrir != null) {
         final abr = _pendenteAbrir!;
         _pendenteAbrir = null;
         if (confirmouSim && (abr.titulo ?? '').isNotEmpty) {
-          final acaoExec = MaxAcaoComando(
-            tipo: 'abrir_titulo',
-            falaResposta: 'Abrindo ${abr.titulo} agora. Boa sessão!',
-            titulo: abr.titulo,
-          );
+          final acaoExec = MaxAcaoComando(tipo: 'abrir_titulo', falaResposta: 'Abrindo ${abr.titulo}.', titulo: abr.titulo);
           await falar(acaoExec.falaResposta);
           onExecutarAcao?.call(acaoExec);
           return;
@@ -388,114 +423,70 @@ class MaxAssistantService extends ChangeNotifier {
       }
 
       _historicoDialogo.add({'role': 'user', 'content': textoLimpo});
-      if (_historicoDialogo.length > 12) {
-        _historicoDialogo.removeRange(0, _historicoDialogo.length - 12);
+      if (_historicoDialogo.length > 10) _historicoDialogo.removeRange(0, _historicoDialogo.length - 10);
+
+      final acaoLocal = await _tentarAcaoDiretaLocal(textoLimpo);
+      if (acaoLocal != null) {
+        _historicoDialogo.add({'role': 'assistant', 'content': acaoLocal.falaResposta});
+        await falar(acaoLocal.falaResposta);
+        if (acaoLocal.tipo != 'conversa') onExecutarAcao?.call(acaoLocal);
+        return;
       }
 
-      final mAbrir = RegExp(
-        r"^(?:max[,\s]*)?(?:por favor[,\s]*)?(?:abr[ae]|coloc[ae]|bot[ae]|toc[ae]|inici[ae]|reproduz[ae]?|assistir|ver|quero ver|quero assistir|procur[ae]|busc[ae]|encontr[ae]|tem|voc[eê] tem)\s+(?:o\s+|a\s+|os\s+|as\s+)?(?:filme|s[eé]rie|anime|desenho|novela)?\s*(.+)$",
-        caseSensitive: false,
-      ).firstMatch(textoLimpo);
-
-      if (mAbrir != null) {
-        final termo =
-            (mAbrir.group(1) ?? "").replaceAll(RegExp(r"[?.!]+$"), "").trim();
-        if (termo.length >= 2) {
-          final achada = await _buscarObraNoCatalogoNuvem(termo);
-          if (achada != null) {
-            final acaoDireta = MaxAcaoComando(
-              tipo: 'abrir_titulo',
-              falaResposta: 'Abrindo ${achada.titulo} agora. Boa sessão!',
-              titulo: achada.titulo,
-              tipoObra: achada.categoria,
-            );
-            _historicoDialogo
-                .add({'role': 'assistant', 'content': acaoDireta.falaResposta});
-            await falar(acaoDireta.falaResposta);
-            onExecutarAcao?.call(acaoDireta);
-            return;
-          }
-        }
-      }
-
-      final amostraLeve = _catalogoMemoria
-          .take(120)
-          .map((o) => {
-                'titulo': o.titulo,
-                'categoria': o.categoria,
-                if (o.tmdbId != null) 'tmdb_id': o.tmdbId,
-              })
-          .toList();
-
+      final amostraLeve = _catalogoMemoria.take(100).map((o) => {'titulo': o.titulo, 'categoria': o.categoria, if (o.tmdbId != null) 'tmdb_id': o.tmdbId}).toList();
       final anonKey = await SupabaseService.getAnonKey();
-      final resp = await http
-          .post(
-            Uri.parse(_brainUrl),
-            headers: {
-              'Authorization': 'Bearer $anonKey',
-              'apikey': anonKey,
-              'Content-Type': 'application/json',
+      final resp = await http.post(
+        Uri.parse(_brainUrl),
+        headers: {'Authorization': 'Bearer $anonKey', 'apikey': anonKey, 'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'mensagem': textoLimpo,
+          'perfil': MaxMemoryService.instance.nomeAtual,
+          'kids': MaxMemoryService.instance.modoKidsAtivo,
+          'modo_livre': true,
+          'estilo': 'curto_e_direto',
+          'pesquisa_web_ativa': true,
+          'historico': _historicoDialogo,
+          'tela_atual': _telaAtual,
+          'aba_atual': _abaAtual,
+          'catalogo_disponivel': amostraLeve,
+          if (_obraEmVisualizacao != null)
+            'obra_atual': {
+              'titulo': _obraEmVisualizacao!.titulo,
+              'categoria': _obraEmVisualizacao!.categoria,
+              'ano': _obraEmVisualizacao!.ano,
+              'genero': _obraEmVisualizacao!.genero,
+              'nota_imdb': _obraEmVisualizacao!.notaImdb,
+              'sinopse': _obraEmVisualizacao!.sinopse,
+              'diretor': _obraEmVisualizacao!.diretor,
+              'elenco': _obraEmVisualizacao!.elenco,
+              if (_obraEmVisualizacao!.tmdbId != null) 'tmdb_id': _obraEmVisualizacao!.tmdbId,
             },
-            body: jsonEncode({
-              'mensagem': textoLimpo,
-              'perfil': MaxMemoryService.instance.nomeAtual,
-              'kids': MaxMemoryService.instance.modoKidsAtivo,
-              'modo_livre': true,
-              'pesquisa_web_ativa': true,
-              'historico': _historicoDialogo,
-              'tela_atual': _telaAtual,
-              'aba_atual': _abaAtual,
-              'catalogo_disponivel': amostraLeve,
-              if (_obraEmVisualizacao != null)
-                'obra_atual': {
-                  'titulo': _obraEmVisualizacao!.titulo,
-                  'categoria': _obraEmVisualizacao!.categoria,
-                  if (_obraEmVisualizacao!.tmdbId != null)
-                    'tmdb_id': _obraEmVisualizacao!.tmdbId,
-                },
-            }),
-          )
-          .timeout(const Duration(seconds: 35));
+        }),
+      ).timeout(const Duration(seconds: 35));
 
       if (resp.statusCode == 200) {
-        final data =
-            jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
+        final data = jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
         final acao = MaxAcaoComando.fromJson(data);
-        _historicoDialogo
-            .add({'role': 'assistant', 'content': acao.falaResposta});
-        if ((acao.aguardarConfirmacaoPedido ||
-                acao.tipo == 'solicitar_adicao') &&
-            (acao.titulo ?? '').isNotEmpty) {
+        _historicoDialogo.add({'role': 'assistant', 'content': acao.falaResposta});
+        if ((acao.aguardarConfirmacaoPedido || acao.tipo == 'solicitar_adicao') && (acao.titulo ?? '').isNotEmpty) {
           final achadaNuvem = await _buscarObraNoCatalogoNuvem(acao.titulo!);
           if (achadaNuvem != null) {
-            final acaoCorrigida = MaxAcaoComando(
-              tipo: 'abrir_titulo',
-              falaResposta:
-                  'Achei no nosso catálogo! Abrindo ${achadaNuvem.titulo} agora. Boa sessão!',
-              titulo: achadaNuvem.titulo,
-              tipoObra: achadaNuvem.categoria,
-            );
-            _historicoDialogo.add(
-                {'role': 'assistant', 'content': acaoCorrigida.falaResposta});
+            final acaoCorrigida = MaxAcaoComando(tipo: 'abrir_titulo', falaResposta: 'Achei no catálogo! Abrindo ${achadaNuvem.titulo}.', titulo: achadaNuvem.titulo, tipoObra: achadaNuvem.categoria);
+            _historicoDialogo.add({'role': 'assistant', 'content': acaoCorrigida.falaResposta});
             await falar(acaoCorrigida.falaResposta);
             onExecutarAcao?.call(acaoCorrigida);
             return;
           }
           _pendentePedidoCatalogo = acao;
         }
-        if (acao.aguardarConfirmacaoAbrir && (acao.titulo ?? '').isNotEmpty) {
-          _pendenteAbrir = acao;
-        }
+        if (acao.aguardarConfirmacaoAbrir && (acao.titulo ?? '').isNotEmpty) _pendenteAbrir = acao;
         await falar(acao.falaResposta, audioBase64: acao.audioBase64);
-        if (!['conversa', 'solicitar_adicao'].contains(acao.tipo)) {
-          onExecutarAcao?.call(acao);
-        }
+        if (!['conversa', 'solicitar_adicao'].contains(acao.tipo)) onExecutarAcao?.call(acao);
       } else {
-        await falar(
-            'Não consegui conectar ao meu servidor agora. Tente novamente em instantes.');
+        await falar('Não consegui conectar agora. Tente novamente.');
       }
     } catch (_) {
-      await falar('A conexão oscilou agora. Pode repetir para mim?');
+      await falar('A conexão oscilou. Pode repetir?');
     } finally {
       _processando = false;
       notifyListeners();
@@ -506,10 +497,7 @@ class MaxAssistantService extends ChangeNotifier {
     final p = _audioPlayer;
     _audioPlayer = null;
     if (p != null) {
-      try {
-        await p.stop();
-        await p.dispose();
-      } catch (_) {}
+      try { await p.stop(); await p.dispose(); } catch (_) {}
     }
   }
 }

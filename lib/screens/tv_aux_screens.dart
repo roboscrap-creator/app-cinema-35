@@ -3,6 +3,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../models/midia_model.dart';
 import '../services/supabase_service.dart';
 import '../services/live_sports_service.dart';
+import '../widgets/max_assistant_overlay.dart';
 
 class TvFiltroScreen extends StatefulWidget {
   final String tituloPagina;
@@ -45,7 +46,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
   final ScrollController _scrollController = ScrollController();
 
   static const List<String> _abasTopo = [
-    'Início', 'Filmes', 'Séries', 'Sports', 'TV', 'Kids', 'Animes', 'Max', 'Procurar', 'Favoritos'
+    'Início', 'Filmes', 'Séries', 'Sports', 'TV', 'Kids', 'Animes', 'Procurar', 'Favoritos'
   ];
 
   @override
@@ -497,6 +498,8 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
             )
           else
             const Spacer(),
+          const SizedBox(width: 8),
+          MaxMicButton(onPressed: () => MaxAssistantModal.abrir(context)),
           if (widget.onAlternarModoMobile != null) ...[
             const SizedBox(width: 10),
             OutlinedButton.icon(
@@ -561,6 +564,7 @@ class _TvBuscaScreenState extends State<TvBuscaScreen> {
       backgroundColor: const Color(0xFF0A0D14),
       appBar: AppBar(
         backgroundColor: const Color(0xFF0D111A),
+        actions: [Center(child: Padding(padding: const EdgeInsets.only(right: 12), child: MaxMicButton(onPressed: () => MaxAssistantModal.abrir(context))))],
         title: TextField(
           controller: _ctrl,
           autofocus: true,

@@ -691,6 +691,45 @@ class SupabaseService {
       } catch (_) {}
     }
 
+    if (!_cachePlataformaIds.containsKey(chave) && tmdbApiKey.isNotEmpty) {
+      const provMap = {
+        'netflix': '8',
+        'prime video': '119',
+        'hbo max': '1899|384',
+        'disney+': '337',
+        'telecine': '227',
+      };
+      final prov = provMap[chave];
+      if (prov != null) {
+        final ids = <int>{};
+        final tits = <String>{};
+        try {
+          final futs = <Future<http.Response>>[];
+          for (final mt in ['movie', 'tv']) {
+            for (int pg = 1; pg <= 3; pg++) {
+              futs.add(http.get(Uri.parse(
+                'https://api.themoviedb.org/3/discover/$mt?api_key=$tmdbApiKey&language=pt-BR&watch_region=BR&with_watch_providers=$prov&sort_by=popularity.desc&page=$pg',
+              )).timeout(const Duration(seconds: 8)));
+            }
+          }
+          final resps = await Future.wait(futs);
+          for (final r in resps) {
+            if (r.statusCode != 200) continue;
+            final list = (jsonDecode(utf8.decode(r.bodyBytes))['results'] as List?) ?? [];
+            for (final it in list) {
+              if (it['id'] is int) ids.add(it['id'] as int);
+              final tn = normalizarTexto((it['title'] ?? it['name'] ?? '').toString());
+              if (tn.isNotEmpty) tits.add(tn);
+            }
+          }
+          if (ids.isNotEmpty || tits.isNotEmpty) {
+            _cachePlataformaIds[chave] = ids;
+            _cachePlataformaTitulos[chave] = tits;
+          }
+        } catch (_) {}
+      }
+    }
+
     final idsPlat = _cachePlataformaIds[chave] ?? const <int>{};
     final titsPlat = _cachePlataformaTitulos[chave] ?? const <String>{};
 
@@ -703,13 +742,13 @@ class SupabaseService {
       if (titNorm.isNotEmpty && titsPlat.contains(titNorm)) {
         return true;
       }
-      final tudo = normalizarTexto('${o.titulo} ${o.genero} ${o.tags.join(" ")}');
-      if (chave == 'netflix') return tudo.contains('netflix');
-      if (chave == 'prime video') return tudo.contains('prime video') || tudo.contains('amazon');
-      if (chave == 'hbo max') return tudo.contains('hbo') || tudo.contains('max');
-      if (chave == 'disney+') return tudo.contains('disney') || tudo.contains('pixar') || tudo.contains('marvel') || tudo.contains('star wars');
-      if (chave == 'telecine') return tudo.contains('telecine');
-      if (chave == 'espn') return tudo.contains('espn');
+      final tagsNorm = normalizarTexto(o.tags.join(' '));
+      if (chave == 'netflix') return tagsNorm.contains('netflix');
+      if (chave == 'prime video') return tagsNorm.contains('prime video') || tagsNorm.contains('amazon prime');
+      if (chave == 'hbo max') return tagsNorm.contains('hbo');
+      if (chave == 'disney+') return tagsNorm.contains('disney') || tagsNorm.contains('pixar') || tagsNorm.contains('marvel') || tagsNorm.contains('star wars');
+      if (chave == 'telecine') return tagsNorm.contains('telecine');
+      if (chave == 'espn') return normalizarTexto(o.titulo).contains('espn');
       return false;
     }).toList();
   }

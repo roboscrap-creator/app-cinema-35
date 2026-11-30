@@ -55,7 +55,7 @@ class LiveSportsService {
   }
 
   List<JogoAoVivoInfo> _fallbackGradeDoDia(DateTime agora) {
-    final amanha = agora.add(const Duration(days: 1));
+    final amanha = agora.add(const Duration(days: 3));
     return [
       JogoAoVivoInfo(
         id: 'fb_br_1',
@@ -133,15 +133,12 @@ class LiveSportsService {
         _cache.isNotEmpty &&
         _ultimoFetch != null &&
         DateTime.now().difference(_ultimoFetch!).inMinutes < 5) {
-      if (_cache.isEmpty) {
-      _cache = _fallbackGradeDoDia(DateTime.now());
-      _ultimoFetch = DateTime.now();
-    }
+
     return _cache;
     }
 
     final agora = DateTime.now();
-    final amanha = agora.add(const Duration(days: 1));
+    final amanha = agora.add(const Duration(days: 3));
     final rangeDatas = '${_fmtDataEspn(agora)}-${_fmtDataEspn(amanha)}';
 
     final encontrados = <JogoAoVivoInfo>[];
@@ -214,8 +211,16 @@ class LiveSportsService {
           } else if (dt != null) {
             final hh = dt.hour.toString().padLeft(2, '0');
             final mm = dt.minute.toString().padLeft(2, '0');
-            final ehAmanha = dt.day != agora.day;
-            statusTexto = ehAmanha ? 'AMANHÃ • $hh:$mm' : 'HOJE • $hh:$mm';
+            final diffDias = DateTime(dt.year, dt.month, dt.day).difference(DateTime(agora.year, agora.month, agora.day)).inDays;
+            if (diffDias == 0) {
+              statusTexto = 'HOJE • $hh:$mm';
+            } else if (diffDias == 1) {
+              statusTexto = 'AMANHÃ • $hh:$mm';
+            } else {
+              final dd = dt.day.toString().padLeft(2, '0');
+              final mo = dt.month.toString().padLeft(2, '0');
+              statusTexto = '$dd/$mo • $hh:$mm';
+            }
           }
 
           String emissora = '';
@@ -260,10 +265,7 @@ class LiveSportsService {
       _cache = encontrados.take(24).toList();
       _ultimoFetch = DateTime.now();
     }
-    if (_cache.isEmpty) {
-      _cache = _fallbackGradeDoDia(DateTime.now());
-      _ultimoFetch = DateTime.now();
-    }
+    _ultimoFetch = DateTime.now();
     return _cache;
   }
 

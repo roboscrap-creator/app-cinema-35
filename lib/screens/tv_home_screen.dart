@@ -6,6 +6,7 @@ import '../services/live_sports_service.dart';
 import '../services/supabase_service.dart';
 import 'player_screen.dart';
 import 'tv_aux_screens.dart';
+import '../widgets/max_assistant_overlay.dart';
 
 class TvHomeScreen extends StatefulWidget {
   final List<ObraAgrupada> catalogo;
@@ -29,7 +30,7 @@ class TvHomeScreen extends StatefulWidget {
 
 class _TvHomeScreenState extends State<TvHomeScreen> {
   static const List<String> _abasSuperiores = [
-    'Início', 'Filmes', 'Séries', 'Sports', 'TV', 'Kids', 'Animes', 'Max', 'Procurar', 'Favoritos',
+    'Início', 'Filmes', 'Séries', 'Sports', 'TV', 'Kids', 'Animes', 'Procurar', 'Favoritos',
   ];
 
   final PageController _bannerPageController = PageController();
@@ -195,7 +196,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
       'combate',
     ];
 
-    final comStream = widget.catalogo.where((o) => o.fontes.isNotEmpty).toList();
+    final comStream = widget.catalogo.where((o) => o.isTvAoVivo || o.totalFontes > 0 || o.fontes.isNotEmpty).toList();
     for (final termo in prioridades) {
       for (final obra in comStream) {
         final tit = obra.titulo.toLowerCase();
@@ -224,16 +225,10 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
   }
 
   void _abrirCanalEsportivoParaJogo(JogoAoVivoInfo jogo) {
-    final canal = _resolverCanalAoVivoParaJogo(jogo);
-    if (canal != null && canal.fontes.isNotEmpty) {
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => CinemaPlayerScreen(
-            obra: canal,
-            fonteInicial: canal.fontes.first,
-          ),
-        ),
-      );
+    final canaisSports = widget.catalogo.where(LiveSportsService.ehCanalEsportivoAoVivo).toList();
+    final canal = LiveSportsService.instance.encontrarCanalParaJogo(jogo, canaisSports) ?? _resolverCanalAoVivoParaJogo(jogo);
+    if (canal != null) {
+      widget.onAbrirObra(canal);
       return;
     }
     ScaffoldMessenger.of(context).showSnackBar(
@@ -383,6 +378,8 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
               },
             ),
           ),
+          const SizedBox(width: 8),
+          MaxMicButton(onPressed: () => MaxAssistantModal.abrir(context)),
           const SizedBox(width: 10),
           OutlinedButton.icon(
             onPressed: widget.onAlternarModoMobile,
@@ -433,7 +430,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
                             const SizedBox(height: 8),
                             Text(filme.titulo, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
                             const SizedBox(height: 6),
-                            Text('★ ${filme.notaImdb.toStringAsFixed(1)} IMDb  •  ${filme.genero}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.amber, fontSize: 12, fontWeight: FontWeight.w600)),
+                            Text('${filme.notaImdb > 0 ? "★ ${filme.notaImdb.toStringAsFixed(1)} IMDb  •  " : ""}${filme.genero}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.amber, fontSize: 12, fontWeight: FontWeight.w600)),
                             const SizedBox(height: 6),
                             Text(filme.sinopse.isNotEmpty ? filme.sinopse : 'Lançamento disponível no catálogo CineMAX.', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 11.5)),
                             const Spacer(),

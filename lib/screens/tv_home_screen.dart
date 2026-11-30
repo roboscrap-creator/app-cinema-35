@@ -38,13 +38,35 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
   String _abaSelecionada = 'Início';
   List<JogoAoVivoInfo> _jogosAoVivo = [];
   bool _carregandoJogos = true;
+  List<ObraAgrupada> _filmes6Cache = [];
+  List<ObraAgrupada> _series5Cache = [];
 
   @override
   void initState() {
     super.initState();
+    _recalcularDestaques();
+    SupabaseService.catalogoAtualizadoNotifier.addListener(_onNotasAtualizadas);
     _carregarJogosEsporte();
     _iniciarCarrosselAutomatico();
     widget.abaExternaNotifier?.addListener(_onAbaExterna);
+  }
+
+  void _recalcularDestaques() {
+    _filmes6Cache = _obter6FilmesDestaque();
+    _series5Cache = _obter5SeriesDestaque();
+  }
+
+  void _onNotasAtualizadas() {
+    if (!mounted) return;
+    setState(_recalcularDestaques);
+  }
+
+  @override
+  void didUpdateWidget(covariant TvHomeScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.catalogo != widget.catalogo) {
+      _recalcularDestaques();
+    }
   }
 
   void _onAbaExterna() {
@@ -57,7 +79,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
   void _iniciarCarrosselAutomatico() {
     _autoSlideTimer?.cancel();
     _autoSlideTimer = Timer.periodic(const Duration(seconds: 6), (_) {
-      final filmes = _obter6FilmesDestaque();
+      final filmes = _filmes6Cache;
       if (!mounted || filmes.isEmpty || !_bannerPageController.hasClients) return;
       final proximo = (_bannerAtual + 1) % filmes.length;
       _bannerPageController.animateToPage(proximo, duration: const Duration(milliseconds: 500), curve: Curves.easeInOut);
@@ -75,6 +97,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
 
   @override
   void dispose() {
+    SupabaseService.catalogoAtualizadoNotifier.removeListener(_onNotasAtualizadas);
     widget.abaExternaNotifier?.removeListener(_onAbaExterna);
     _autoSlideTimer?.cancel();
     _bannerPageController.dispose();
@@ -288,8 +311,8 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final filmes6 = _obter6FilmesDestaque();
-    final series5 = _obter5SeriesDestaque();
+    final filmes6 = _filmes6Cache;
+    final series5 = _series5Cache;
 
     return Scaffold(
       backgroundColor: const Color(0xFF0A0D14),

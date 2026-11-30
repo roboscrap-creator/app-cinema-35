@@ -1,0 +1,635 @@
+import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import '../models/midia_model.dart';
+import '../services/supabase_service.dart';
+import '../services/live_sports_service.dart';
+
+class TvFiltroScreen extends StatefulWidget {
+  final String tituloPagina;
+  final List<ObraAgrupada> catalogoCompleto;
+  final String? filtroTipo;
+  final String? filtroPlataforma;
+  final String? filtroGeneroInicial;
+  final bool isKids;
+  final Function(ObraAgrupada) onAbrirObra;
+  final Function(String)? onNavegarAba;
+  final VoidCallback? onAlternarModoMobile;
+
+  const TvFiltroScreen({
+    super.key,
+    this.tituloPagina = 'Explorar Catálogo',
+    List<ObraAgrupada>? catalogoCompleto,
+    List<ObraAgrupada>? catalogo,
+    this.filtroTipo,
+    this.filtroPlataforma,
+    this.filtroGeneroInicial,
+    this.isKids = false,
+    required this.onAbrirObra,
+    this.onNavegarAba,
+    this.onAlternarModoMobile,
+  }) : catalogoCompleto = catalogoCompleto ?? catalogo ?? const [];
+
+  @override
+  State<TvFiltroScreen> createState() => _TvFiltroScreenState();
+}
+
+class _TvFiltroScreenState extends State<TvFiltroScreen> {
+  List<ObraAgrupada>? _catalogoPlataformaResolvido;
+  bool _carregandoPlataforma = false;
+  String _generoSelecionado = 'Todos';
+  String _ordenacao = 'lancamentos';
+  int _limiteExibido = 60;
+  List<JogoAoVivoInfo> _jogosDoDia = [];
+  final ScrollController _scrollController = ScrollController();
+
+  static const List<String> _abasTopo = [
+    'Início', 'Filmes', 'Séries', 'Sports', 'TV', 'Kids', 'Animes', 'Max', 'Procurar', 'Favoritos'
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.filtroPlataforma != null && widget.filtroPlataforma!.isNotEmpty) {
+      _carregandoPlataforma = true;
+      SupabaseService.filtrarPorPlataformaOficial(
+        widget.filtroPlataforma!,
+        widget.catalogoCompleto,
+      ).then((filtrados) {
+        if (mounted) {
+          setState(() {
+            _catalogoPlataformaResolvido = filtrados;
+            _carregandoPlataforma = false;
+          });
+        }
+      });
+    }
+    if (widget.filtroGeneroInicial != null && widget.filtroGeneroInicial!.isNotEmpty) {
+      _generoSelecionado = widget.filtroGeneroInicial!;
+    }
+    if (widget.tituloPagina.toLowerCase().contains('sport')) {
+      LiveSportsService.instance.buscarJogosPrincipais().then((lista) {
+        if (mounted) setState(() => _jogosDoDia = lista);
+      });
+    }
+    _scrollController.addListener(() {
+      if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 400) {
+        setState(() => _limiteExibido += 60);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  List<String> _extrairGenerosDisponiveis(List<ObraAgrupada> base) {
+    final contagem = <String, int>{};
+    for (final o in base) {
+      for (final g in o.generos) {
+        if (g.length > 2) contagem[g] = (contagem[g] ?? 0) + 1;
+      }
+    }
+    final ordenados = contagem.keys.toList()..sort((a, b) => (contagem[b] ?? 0).compareTo(contagem[a] ?? 0));
+    return ['Todos', ...ordenados];
+  }
+
+  List<ObraAgrupada> _filtrarBase() {
+    if (widget.filtroPlataforma != null && widget.filtroPlataforma!.isNotEmpty) {
+      var listaPlat = List<ObraAgrupada>.from(_catalogoPlataformaResolvido ?? const []);
+      if (_generoSelecionado != 'Todos') {
+        final gSel = _generoSelecionado.toLowerCase();
+        listaPlat = listaPlat.where((o) => o.genero.toLowerCase().contains(gSel)).toList();
+      }
+      listaPlat.sort(SupabaseService.compararRelevanciaCatalogo);
+      return listaPlat;
+    }
+    if (widget.tituloPagina.toLowerCase().contains('sport')) {
+      final canaisAoVivo = widget.catalogoCompleto.where(LiveSportsService.ehCanalEsportivoAoVivo).toList();
+      final docsEsporte = widget.catalogoCompleto.where((o) =>
+          !LiveSportsService.ehCanalEsportivoAoVivo(o) &&
+          '${o.titulo} ${o.genero}'.toLowerCase().contains('sport')).toList();
+      return [...canaisAoVivo, ...docsEsporte];
+    }
+
+    var lista = widget.catalogoCompleto.where((o) {
+      if (widget.isKids) {
+        final g = o.genero.toLowerCase();
+        final t = o.tipo.toLowerCase();
+        return g.contains('infantil') || g.contains('kids') || g.contains('anima') || g.contains('família') || t.contains('kids');
+      }
+      if (widget.filtroTipo != null && widget.filtroTipo!.isNotEmpty) {
+        final f = widget.filtroTipo!.toLowerCase();
+        final t = o.tipo.toLowerCase();
+        final g = o.genero.toLowerCase();
+        if (f == 'anime') return t.contains('anime') || g.contains('anime');
+        if (f == 'série' || f == 'serie') return (t.contains('série') || t.contains('serie')) && !t.contains('anime');
+        if (f == 'filme') return t.contains('filme');
+      }
+      if (widget.filtroPlataforma != null && widget.filtroPlataforma!.isNotEmpty) {
+        final p = widget.filtroPlataforma!.toLowerCase();
+        final tudo = '${o.titulo} ${o.genero} ${o.sinopse} ${o.tipo}'.toLowerCase();
+        if (p == 'netflix') return tudo.contains('netflix');
+        if (p == 'prime video') return tudo.contains('prime') || tudo.contains('amazon');
+        if (p == 'hbo max') return tudo.contains('hbo') || tudo.contains('max');
+        if (p == 'disney+') return tudo.contains('disney') || tudo.contains('pixar') || tudo.contains('marvel') || tudo.contains('star wars');
+        if (p == 'telecine') return tudo.contains('telecine');
+        return tudo.contains(p);
+      }
+      return true;
+    }).toList();
+
+    if (_generoSelecionado != 'Todos') {
+      final gSel = _generoSelecionado.toLowerCase();
+      lista = lista.where((o) => o.genero.toLowerCase().contains(gSel)).toList();
+    }
+
+    lista.sort((a, b) {
+        if (_ordenacao == 'nota') {
+          final cmpNota = b.notaImdb.compareTo(a.notaImdb);
+          return cmpNota != 0 ? cmpNota : b.anoInt.compareTo(a.anoInt);
+        } else if (_ordenacao == 'ano') {
+          final cmpAno = b.anoInt.compareTo(a.anoInt);
+          return cmpAno != 0 ? cmpAno : b.notaImdb.compareTo(a.notaImdb);
+        } else if (_ordenacao == 'az') {
+          return a.titulo.toLowerCase().compareTo(b.titulo.toLowerCase());
+        }
+        return SupabaseService.compararRelevanciaCatalogo(a, b);
+      });
+    return lista;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final baseTipo = _filtrarBase();
+    final generos = _extrairGenerosDisponiveis(widget.catalogoCompleto);
+    final exibidos = baseTipo.take(_limiteExibido).toList();
+
+    return Scaffold(
+      backgroundColor: const Color(0xFF0A0D14),
+      body: SafeArea(
+        child: Column(
+          children: [
+            _buildTopBar(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 6),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text('${widget.tituloPagina} (${baseTipo.length})', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+                  ),
+                  _buildSortChip('2026 → Antigos', 'lancamentos'),
+                  const SizedBox(width: 8),
+                  _buildSortChip('Melhor IMDb', 'nota'),
+                  const SizedBox(width: 8),
+                  _buildSortChip('A–Z', 'az'),
+                ],
+              ),
+            ),
+            SizedBox(
+              height: 40,
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                scrollDirection: Axis.horizontal,
+                itemCount: generos.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (context, index) {
+                  final gen = generos[index];
+                  final ativo = gen == _generoSelecionado;
+                  return ChoiceChip(
+                    label: Text(gen),
+                    selected: ativo,
+                    selectedColor: const Color(0xFFE50914),
+                    backgroundColor: const Color(0xFF161B26),
+                    labelStyle: TextStyle(color: ativo ? Colors.white : Colors.white70, fontWeight: ativo ? FontWeight.bold : FontWeight.normal),
+                    onSelected: (_) => setState(() {
+                      _generoSelecionado = gen;
+                      _limiteExibido = 60;
+                    }),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 8),
+            _buildFaixaJogosDoDia(baseTipo),
+            Expanded(
+              child: exibidos.isEmpty
+                  ? const Center(child: Text('Nenhum título encontrado neste filtro.', style: TextStyle(color: Colors.white60, fontSize: 16)))
+                  : GridView.builder(
+                      controller: _scrollController,
+                      padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: MediaQuery.of(context).size.width > 700 ? 6 : 3,
+                        childAspectRatio: 0.66,
+                        crossAxisSpacing: 12,
+                        mainAxisSpacing: 12,
+                      ),
+                      itemCount: exibidos.length,
+                      itemBuilder: (context, index) {
+                        final obra = exibidos[index];
+                        return InkWell(
+                          onTap: () => widget.onAbrirObra(obra),
+                          borderRadius: BorderRadius.circular(10),
+                          child: Container(
+                            decoration: BoxDecoration(color: const Color(0xFF141923), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white12)),
+                            clipBehavior: Clip.antiAlias,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                if (obra.capaUrl.isNotEmpty)
+                                  CachedNetworkImage(imageUrl: obra.capaUrl, fit: BoxFit.cover, memCacheWidth: 360, fadeInDuration: Duration.zero, errorWidget: (_, __, ___) => const Icon(Icons.movie, color: Colors.white30, size: 40)),
+                                Positioned(
+                                  left: 0, right: 0, bottom: 0,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [Colors.black, Colors.transparent])),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(obra.titulo, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                                        Text('${obra.anoInt > 0 ? obra.ano : ''} • ★ ${obra.notaImdb.toStringAsFixed(1)}', style: const TextStyle(color: Colors.amber, fontSize: 10)),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+
+  Widget _buildFaixaJogosDoDia(List<ObraAgrupada> canaisSports) {
+    if (!widget.tituloPagina.toLowerCase().contains('sport') || _jogosDoDia.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Container(
+      margin: const EdgeInsets.fromLTRB(24, 4, 24, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.sports_soccer, color: Color(0xFFE50914), size: 18),
+              SizedBox(width: 8),
+              Text(
+                'Jogos & Esportes do Dia (Clique para Assistir Ao Vivo)',
+                style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 122,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: _jogosDoDia.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 12),
+              itemBuilder: (context, idx) {
+                final jogo = _jogosDoDia[idx];
+                final canal = LiveSportsService.instance.encontrarCanalParaJogo(jogo, canaisSports);
+                final nomeCanal = canal?.titulo ?? (jogo.emissora.isNotEmpty ? jogo.emissora : 'Canal Sports');
+                return InkWell(
+                  onTap: () {
+                    if (canal != null) {
+                      widget.onAbrirObra(canal);
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Nenhum canal esportivo M3U encontrado para ${jogo.tituloPartida}.'),
+                          backgroundColor: Colors.redAccent,
+                        ),
+                      );
+                    }
+                  },
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    width: 260,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF141923),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: jogo.aoVivo ? const Color(0xFFE50914) : Colors.white12,
+                        width: jogo.aoVivo ? 1.5 : 1,
+                      ),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: jogo.aoVivo ? const Color(0xFFE50914) : Colors.white12,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                jogo.aoVivo ? '• LIVE' : jogo.statusTexto,
+                                style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                              ),
+                            ),
+                            Flexible(
+                              child: Text(
+                                jogo.campeonato,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: Colors.white60, fontSize: 10),
+                              ),
+                            ),
+                          ],
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                children: [
+                                  if (jogo.escudoCasa.isNotEmpty)
+                                    CachedNetworkImage(imageUrl: jogo.escudoCasa, width: 26, height: 26, memCacheWidth: 64, fadeInDuration: Duration.zero, errorWidget: (_, __, ___) => const Icon(Icons.shield, color: Colors.white54, size: 22)),
+                                  const SizedBox(height: 2),
+                                  Text(jogo.timeCasa, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
+                                ],
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 6),
+                              child: Text(
+                                jogo.aoVivo ? '${jogo.placarCasa} x ${jogo.placarFora}' : 'VS',
+                                style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900),
+                              ),
+                            ),
+                            Expanded(
+                              child: Column(
+                                children: [
+                                  if (jogo.escudoFora.isNotEmpty)
+                                    CachedNetworkImage(imageUrl: jogo.escudoFora, width: 26, height: 26, memCacheWidth: 64, fadeInDuration: Duration.zero, errorWidget: (_, __, ___) => const Icon(Icons.shield, color: Colors.white54, size: 22)),
+                                  const SizedBox(height: 2),
+                                  Text(jogo.timeFora, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        Text(
+                          'Assistir em: $nomeCanal',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.amber, fontSize: 11, fontWeight: FontWeight.bold),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSortChip(String label, String value) {
+    final ativo = _ordenacao == value;
+    return InkWell(
+      onTap: () => setState(() => _ordenacao = value),
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(color: ativo ? const Color(0xFFE50914) : const Color(0xFF161B26), borderRadius: BorderRadius.circular(20)),
+        child: Text(label, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+      ),
+    );
+  }
+
+  Widget _buildTopBar() {
+    return Container(
+      height: 54,
+      padding: const EdgeInsets.symmetric(horizontal: 18),
+      color: const Color(0xFF0D111A),
+      child: Row(
+        children: [
+          IconButton(
+            icon: const Icon(Icons.arrow_back, color: Colors.white),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+          const Text('CineMAX', style: TextStyle(color: Color(0xFFE50914), fontSize: 20, fontWeight: FontWeight.w900)),
+          const SizedBox(width: 14),
+          if (widget.onNavegarAba != null)
+            Expanded(
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: _abasTopo.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 6),
+                itemBuilder: (context, i) {
+                  final aba = _abasTopo[i];
+                  final ativa = aba.toLowerCase() == widget.tituloPagina.toLowerCase();
+                  return TextButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      widget.onNavegarAba!(aba);
+                    },
+                    style: TextButton.styleFrom(backgroundColor: ativa ? const Color(0xFFE50914) : Colors.transparent, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
+                    child: Text(aba, style: TextStyle(fontWeight: ativa ? FontWeight.bold : FontWeight.w500)),
+                  );
+                },
+              ),
+            )
+          else
+            const Spacer(),
+          if (widget.onAlternarModoMobile != null) ...[
+            const SizedBox(width: 10),
+            OutlinedButton.icon(
+              onPressed: () {
+                Navigator.of(context).pop();
+                widget.onAlternarModoMobile!();
+              },
+              icon: const Icon(Icons.smartphone, size: 16, color: Colors.white),
+              label: const Text('Modo Celular', style: TextStyle(color: Colors.white, fontSize: 12)),
+              style: OutlinedButton.styleFrom(side: const BorderSide(color: Colors.white24)),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class TvBuscaScreen extends StatefulWidget {
+  final List<ObraAgrupada> catalogo;
+  final Function(ObraAgrupada) onAbrirObra;
+
+  const TvBuscaScreen({
+    super.key,
+    required this.catalogo,
+    required this.onAbrirObra,
+  });
+
+  @override
+  State<TvBuscaScreen> createState() => _TvBuscaScreenState();
+}
+
+class _TvBuscaScreenState extends State<TvBuscaScreen> {
+  final TextEditingController _ctrl = TextEditingController();
+  List<ObraAgrupada> _resultados = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _resultados = List<ObraAgrupada>.from(widget.catalogo);
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pesquisar(String termo) async {
+    final q = termo.trim();
+    if (q.isEmpty) {
+      setState(() => _resultados = List<ObraAgrupada>.from(widget.catalogo));
+      return;
+    }
+    final res = await SupabaseService.buscarComElencoEDiretores(q, widget.catalogo);
+    if (mounted) setState(() => _resultados = res);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF0A0D14),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF0D111A),
+        title: TextField(
+          controller: _ctrl,
+          autofocus: true,
+          style: const TextStyle(color: Colors.white),
+          decoration: const InputDecoration(
+            hintText: 'Buscar filmes, séries, animes, atores ou diretores...',
+            hintStyle: TextStyle(color: Colors.white38),
+            border: InputBorder.none,
+          ),
+          onChanged: _pesquisar,
+        ),
+      ),
+      body: GridView.builder(
+        padding: const EdgeInsets.all(16),
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: MediaQuery.of(context).size.width > 700 ? 6 : 3,
+          childAspectRatio: 0.66,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 12,
+        ),
+        itemCount: _resultados.length,
+        itemBuilder: (context, index) {
+          final obra = _resultados[index];
+          return InkWell(
+            onTap: () => widget.onAbrirObra(obra),
+            borderRadius: BorderRadius.circular(10),
+            child: Container(
+              decoration: BoxDecoration(color: const Color(0xFF141923), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white12)),
+              clipBehavior: Clip.antiAlias,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (obra.capaUrl.isNotEmpty)
+                    CachedNetworkImage(imageUrl: obra.capaUrl, fit: BoxFit.cover, memCacheWidth: 360, fadeInDuration: Duration.zero),
+                  Positioned(
+                    left: 0, right: 0, bottom: 0,
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [Colors.black, Colors.transparent])),
+                      child: Text(obra.titulo, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class TvHistoricoFavoritosScreen extends StatelessWidget {
+  final List<ObraAgrupada> catalogoCompleto;
+  final Function(ObraAgrupada) onAbrirObra;
+  final VoidCallback? onAlternarModoMobile;
+
+  const TvHistoricoFavoritosScreen({
+    super.key,
+    List<ObraAgrupada>? catalogoCompleto,
+    List<ObraAgrupada>? catalogo,
+    required this.onAbrirObra,
+    this.onAlternarModoMobile,
+  }) : catalogoCompleto = catalogoCompleto ?? catalogo ?? const [];
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<Set<String>>(
+      future: SupabaseService.carregarFavoritos(),
+      builder: (context, snap) {
+        final favs = snap.data ?? <String>{};
+        final lista = catalogoCompleto.where((o) => favs.contains(o.chaveGrupo) || favs.contains(o.titulo)).toList();
+        return TvFiltroScreen(
+          tituloPagina: 'Favoritos',
+          catalogoCompleto: lista,
+          onAbrirObra: onAbrirObra,
+          onAlternarModoMobile: onAlternarModoMobile,
+        );
+      },
+    );
+  }
+}
+
+class TvTop100RankingScreen extends StatelessWidget {
+  final String fonte;
+  final String? titulo;
+  final List<ObraAgrupada> catalogo;
+  final Function(ObraAgrupada) onAbrirObra;
+  final VoidCallback? onAlternarModoMobile;
+
+  const TvTop100RankingScreen({
+    super.key,
+    this.fonte = 'imdb',
+    this.titulo,
+    List<ObraAgrupada>? catalogo,
+    List<ObraAgrupada>? itens,
+    required this.onAbrirObra,
+    this.onAlternarModoMobile,
+  }) : catalogo = catalogo ?? itens ?? const [];
+
+  @override
+  Widget build(BuildContext context) {
+    final tituloExibir = titulo ?? (fonte.toLowerCase() == 'tmdb' ? 'Top 100 TMDB' : 'Top 100 IMDb');
+    return FutureBuilder<List<ObraAgrupada>>(
+      future: SupabaseService.carregarTop100Ranking(
+        fonte: fonte,
+        categoria: 'Filmes',
+        catalogoLocal: catalogo,
+      ),
+      builder: (context, snap) {
+        final lista = (snap.data != null && snap.data!.isNotEmpty) ? snap.data! : catalogo;
+        return TvFiltroScreen(
+          tituloPagina: tituloExibir,
+          catalogoCompleto: lista,
+          onAbrirObra: onAbrirObra,
+          onAlternarModoMobile: onAlternarModoMobile,
+        );
+      },
+    );
+  }
+}

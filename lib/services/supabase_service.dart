@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,6 +11,7 @@ class SupabaseService {
   static const String tmdbApiKey =
       String.fromEnvironment('TMDB_API_KEY', defaultValue: '');
 
+  static final ValueNotifier<int> catalogoAtualizadoNotifier = ValueNotifier<int>(0);
   static List<ObraAgrupada>? _memoriaRapida;
   static final Map<String, Map<String, dynamic>> _cacheCreditosTmdb = {};
 
@@ -670,7 +672,7 @@ class SupabaseService {
         final uri = Uri.parse(
           'https://roboscrap-backend-l9t8.onrender.com/tmdb/provider-ids?plataforma=${Uri.encodeQueryComponent(chave)}',
         );
-        final resp = await http.get(uri).timeout(const Duration(seconds: 9));
+        final resp = await http.get(uri).timeout(const Duration(seconds: 20));
         if (resp.statusCode == 200) {
           final data = jsonDecode(utf8.decode(resp.bodyBytes));
           final ids = (data['tmdb_ids'] as List? ?? [])
@@ -748,6 +750,7 @@ class SupabaseService {
         if (tit.isNotEmpty) porTitulo[tit] = n;
       }
 
+      bool atualizou = false;
       for (int i = 0; i < obras.length; i++) {
         final o = obras[i];
         if (o.notaImdb > 0) continue;
@@ -760,7 +763,11 @@ class SupabaseService {
         }
         if (nota > 0) {
           obras[i] = o.copyWith(notaImdb: nota);
+          atualizou = true;
         }
+      }
+      if (atualizou) {
+        catalogoAtualizadoNotifier.value++;
       }
     } catch (_) {}
   }
@@ -777,24 +784,38 @@ class SupabaseService {
     final List<ObraAgrupada> todas = [];
     const int pageSize = 1000;
     try {
-      for (int offset = 0; offset < limite; offset += pageSize) {
-        final uri = Uri.parse(
-          '$baseUrl/rest/v1/catalogo_agrupado_view?select=*&order=em_destaque.desc,ordem_destaque.asc,criado_em.desc&limit=$pageSize&offset=$offset',
-        );
-        final resp = await http.get(uri, headers: {
-          'apikey': key,
-          'Authorization': 'Bearer $key',
-          'Content-Type': 'application/json',
-        }).timeout(const Duration(seconds: 12));
-        if (resp.statusCode != 200 && resp.statusCode != 206) break;
-        final rows = jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>;
-        if (rows.isEmpty) break;
-        for (final e in rows) {
-          if (e is Map) {
-            todas.add(_obraFromViewRow(Map<String, dynamic>.from(e)));
+      const int batchSize = 4;
+      for (int baseOffset = 0; baseOffset < limite; baseOffset += pageSize * batchSize) {
+        final futures = List.generate(batchSize, (i) {
+          final off = baseOffset + (i * pageSize);
+          if (off >= limite) return Future.value(<dynamic>[]);
+          final uri = Uri.parse(
+            '$baseUrl/rest/v1/catalogo_agrupado_view?select=*&order=em_destaque.desc,ordem_destaque.asc,criado_em.desc&limit=$pageSize&offset=$off',
+          );
+          return http.get(uri, headers: {
+            'apikey': key,
+            'Authorization': 'Bearer $key',
+            'Content-Type': 'application/json',
+          }).timeout(const Duration(seconds: 12)).then((resp) {
+            if (resp.statusCode != 200 && resp.statusCode != 206) return <dynamic>[];
+            return jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>;
+          }).catchError((_) => <dynamic>[]);
+        });
+        final lotes = await Future.wait(futures);
+        bool fim = false;
+        for (final rows in lotes) {
+          if (rows.isEmpty) {
+            fim = true;
+            continue;
           }
+          for (final e in rows) {
+            if (e is Map) {
+              todas.add(_obraFromViewRow(Map<String, dynamic>.from(e)));
+            }
+          }
+          if (rows.length < pageSize) fim = true;
         }
-        if (rows.length < pageSize) break;
+        if (fim) break;
       }
       if (todas.isNotEmpty) {
         _memoriaRapida = todas;

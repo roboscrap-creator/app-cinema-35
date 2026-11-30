@@ -40,6 +40,8 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
   String _ordenacao = 'lancamentos';
   int _limiteExibido = 60;
   List<JogoAoVivoInfo> _jogosDoDia = [];
+  List<ObraAgrupada> _baseCache = [];
+  List<String> _generosCache = const ['Todos'];
   final ScrollController _scrollController = ScrollController();
 
   static const List<String> _abasTopo = [
@@ -59,6 +61,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
           setState(() {
             _catalogoPlataformaResolvido = filtrados;
             _carregandoPlataforma = false;
+            _recalcularBase();
           });
         }
       });
@@ -66,6 +69,9 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
     if (widget.filtroGeneroInicial != null && widget.filtroGeneroInicial!.isNotEmpty) {
       _generoSelecionado = widget.filtroGeneroInicial!;
     }
+    _generosCache = _extrairGenerosDisponiveis(widget.catalogoCompleto);
+    _recalcularBase();
+    SupabaseService.catalogoAtualizadoNotifier.addListener(_onNotasAtualizadas);
     if (widget.tituloPagina.toLowerCase().contains('sport')) {
       LiveSportsService.instance.buscarJogosPrincipais().then((lista) {
         if (mounted) setState(() => _jogosDoDia = lista);
@@ -78,8 +84,18 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
     });
   }
 
+  void _recalcularBase() {
+    _baseCache = _filtrarBase();
+  }
+
+  void _onNotasAtualizadas() {
+    if (!mounted) return;
+    setState(_recalcularBase);
+  }
+
   @override
   void dispose() {
+    SupabaseService.catalogoAtualizadoNotifier.removeListener(_onNotasAtualizadas);
     _scrollController.dispose();
     super.dispose();
   }
@@ -162,8 +178,8 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final baseTipo = _filtrarBase();
-    final generos = _extrairGenerosDisponiveis(widget.catalogoCompleto);
+    final baseTipo = _baseCache;
+    final generos = _generosCache;
     final exibidos = baseTipo.take(_limiteExibido).toList();
 
     return Scaffold(
@@ -206,59 +222,92 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
                     onSelected: (_) => setState(() {
                       _generoSelecionado = gen;
                       _limiteExibido = 60;
+                      _recalcularBase();
                     }),
                   );
                 },
               ),
             ),
             const SizedBox(height: 8),
-            _buildFaixaJogosDoDia(baseTipo),
             Expanded(
-              child: exibidos.isEmpty
-                  ? const Center(child: Text('Nenhum título encontrado neste filtro.', style: TextStyle(color: Colors.white60, fontSize: 16)))
-                  : GridView.builder(
-                      controller: _scrollController,
-                      padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: MediaQuery.of(context).size.width > 700 ? 6 : 3,
-                        childAspectRatio: 0.66,
-                        crossAxisSpacing: 12,
-                        mainAxisSpacing: 12,
+              child: _carregandoPlataforma
+                  ? const Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          CircularProgressIndicator(color: Color(0xFFE50914)),
+                          SizedBox(height: 12),
+                          Text('Carregando catálogo oficial...', style: TextStyle(color: Colors.white70, fontSize: 14)),
+                        ],
                       ),
-                      itemCount: exibidos.length,
-                      itemBuilder: (context, index) {
-                        final obra = exibidos[index];
-                        return InkWell(
-                          onTap: () => widget.onAbrirObra(obra),
-                          borderRadius: BorderRadius.circular(10),
-                          child: Container(
-                            decoration: BoxDecoration(color: const Color(0xFF141923), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white12)),
-                            clipBehavior: Clip.antiAlias,
-                            child: Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                if (obra.capaUrl.isNotEmpty)
-                                  CachedNetworkImage(imageUrl: obra.capaUrl, fit: BoxFit.cover, memCacheWidth: 360, fadeInDuration: Duration.zero, errorWidget: (_, __, ___) => const Icon(Icons.movie, color: Colors.white30, size: 40)),
-                                Positioned(
-                                  left: 0, right: 0, bottom: 0,
-                                  child: Container(
-                                    padding: const EdgeInsets.all(8),
-                                    decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [Colors.black, Colors.transparent])),
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Text(obra.titulo, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
-                                        Text('${obra.anoInt > 0 ? obra.ano : ''} • ★ ${obra.notaImdb.toStringAsFixed(1)}', style: const TextStyle(color: Colors.amber, fontSize: 10)),
-                                      ],
+                    )
+                  : CustomScrollView(
+                      controller: _scrollController,
+                      slivers: [
+                        SliverToBoxAdapter(child: _buildFaixaJogosDoDia(baseTipo)),
+                        if (exibidos.isEmpty)
+                          const SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: Center(
+                              child: Text('Nenhum título encontrado neste filtro.', style: TextStyle(color: Colors.white60, fontSize: 16)),
+                            ),
+                          )
+                        else
+                          SliverPadding(
+                            padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
+                            sliver: SliverGrid(
+                              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: MediaQuery.of(context).size.width > 700 ? 6 : 3,
+                                childAspectRatio: 0.66,
+                                crossAxisSpacing: 12,
+                                mainAxisSpacing: 12,
+                              ),
+                              delegate: SliverChildBuilderDelegate(
+                                (context, index) {
+                                  final obra = exibidos[index];
+                                  final subInfo = [
+                                    if (obra.anoInt > 0) obra.ano,
+                                    if (obra.notaImdb > 0) '★ ${obra.notaImdb.toStringAsFixed(1)}',
+                                  ].join(' • ');
+                                  return RepaintBoundary(
+                                    child: InkWell(
+                                      onTap: () => widget.onAbrirObra(obra),
+                                      borderRadius: BorderRadius.circular(10),
+                                      child: Container(
+                                        decoration: BoxDecoration(color: const Color(0xFF141923), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white12)),
+                                        clipBehavior: Clip.antiAlias,
+                                        child: Stack(
+                                          fit: StackFit.expand,
+                                          children: [
+                                            if (obra.capaUrl.isNotEmpty)
+                                              CachedNetworkImage(imageUrl: obra.capaUrl, fit: BoxFit.cover, memCacheWidth: 220, fadeInDuration: Duration.zero, errorWidget: (_, __, ___) => const Icon(Icons.movie, color: Colors.white30, size: 40)),
+                                            Positioned(
+                                              left: 0, right: 0, bottom: 0,
+                                              child: Container(
+                                                padding: const EdgeInsets.all(8),
+                                                decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [Colors.black, Colors.transparent])),
+                                                child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  mainAxisSize: MainAxisSize.min,
+                                                  children: [
+                                                    Text(obra.titulo, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                                                    if (subInfo.isNotEmpty)
+                                                      Text(subInfo, style: const TextStyle(color: Colors.amber, fontSize: 10)),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                ),
-                              ],
+                                  );
+                                },
+                                childCount: exibidos.length,
+                              ),
                             ),
                           ),
-                        );
-                      },
+                      ],
                     ),
             ),
           ],
@@ -403,7 +452,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
   Widget _buildSortChip(String label, String value) {
     final ativo = _ordenacao == value;
     return InkWell(
-      onTap: () => setState(() => _ordenacao = value),
+      onTap: () => setState(() { _ordenacao = value; _recalcularBase(); }),
       borderRadius: BorderRadius.circular(20),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),

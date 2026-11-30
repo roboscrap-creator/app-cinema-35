@@ -16,6 +16,7 @@ class JogoAoVivoInfo {
   final String emissora;
   final int prioridade;
   final DateTime? dataHora;
+  final String canalExato;
 
   const JogoAoVivoInfo({
     required this.id,
@@ -31,6 +32,7 @@ class JogoAoVivoInfo {
     required this.emissora,
     required this.prioridade,
     this.dataHora,
+    this.canalExato = '',
   });
 
   String get tituloPartida => '$timeCasa x $timeFora';
@@ -178,6 +180,7 @@ class LiveSportsService {
             emissora: (j['emissora'] ?? '').toString(),
             prioridade: (j['prioridade'] is num) ? (j['prioridade'] as num).toInt() : 80,
             dataHora: dt,
+            canalExato: (j['canalExato'] ?? '').toString(),
           ));
         }
         if (parsed.isNotEmpty) {
@@ -334,6 +337,16 @@ class LiveSportsService {
   ) {
     if (canaisSports.isEmpty) return null;
 
+    if (jogo.canalExato.isNotEmpty) {
+      final ex = _norm(jogo.canalExato);
+      for (final c in canaisSports) {
+        if (_norm(c.titulo) == ex) return c;
+      }
+      for (final c in canaisSports) {
+        if (_norm(c.titulo).contains(ex)) return c;
+      }
+    }
+
     final casa = _norm(jogo.timeCasa);
     final fora = _norm(jogo.timeFora);
     final em = _norm(jogo.emissora);
@@ -348,16 +361,19 @@ class LiveSportsService {
     }
 
     final termosEmissora = <String>[];
-    if (em.contains('espn')) termosEmissora.add('espn');
+    if (em.contains('caze')) termosEmissora.addAll(['caze', 'cazetv']);
+    if (em.contains('disney')) termosEmissora.addAll(['disney', 'espn']);
     if (em.contains('premiere')) termosEmissora.add('premiere');
     if (em.contains('sportv')) termosEmissora.add('sportv');
+    if (em.contains('espn')) termosEmissora.add('espn');
     if (em.contains('globo')) termosEmissora.add('globo');
     if (em.contains('tnt')) termosEmissora.add('tnt');
     if (em.contains('max') || em.contains('hbo')) termosEmissora.addAll(['tnt', 'max', 'hbo']);
-    if (em.contains('disney') || em.contains('star')) termosEmissora.addAll(['espn', 'disney']);
-    if (em.contains('paramount')) termosEmissora.addAll(['paramount', 'espn']);
-    if (em.contains('caze')) termosEmissora.add('caze');
-    if (em.isNotEmpty) termosEmissora.add(em);
+    if (em.contains('band')) termosEmissora.addAll(['band sports', 'bandsports', 'band']);
+    if (em.contains('sbt')) termosEmissora.add('sbt');
+    if (em.contains('record')) termosEmissora.add('record');
+    if (em.contains('paramount')) termosEmissora.add('paramount');
+    if (em.contains('youtube')) termosEmissora.addAll(['caze', 'espn']);
 
     for (final termo in termosEmissora) {
       for (final c in canaisSports) {
@@ -369,15 +385,12 @@ class LiveSportsService {
     final preferencias = <String>[];
     if (camp.contains('brasileir') || camp.contains('copa do brasil')) {
       preferencias.addAll(['premiere', 'sportv', 'globo', 'caze', 'espn']);
-    } else if (camp.contains('libertadores') ||
-        camp.contains('sudamericana') ||
-        camp.contains('premier') ||
-        camp.contains('la liga') ||
-        camp.contains('serie a') ||
-        camp.contains('bundesliga')) {
-      preferencias.addAll(['espn', 'disney', 'paramount', 'sportv', 'tnt']);
     } else if (camp.contains('champions')) {
-      preferencias.addAll(['tnt', 'space', 'max', 'hbo', 'sbt', 'espn']);
+      preferencias.addAll(['tnt', 'max', 'sbt', 'espn']);
+    } else if (camp.contains('italia') || camp.contains('espanh') || camp.contains('la liga') || camp.contains('serie a')) {
+      preferencias.addAll(['disney', 'caze', 'espn']);
+    } else {
+      preferencias.addAll(['espn', 'disney', 'caze', 'sportv', 'tnt']);
     }
 
     for (final pref in preferencias) {
@@ -386,13 +399,13 @@ class LiveSportsService {
         if (t.contains(pref)) return c;
       }
     }
-
     return canaisSports.first;
   }
 
   String nomeCanalExibicao(JogoAoVivoInfo jogo, List<ObraAgrupada> canaisSports) {
     final canal = encontrarCanalParaJogo(jogo, canaisSports);
     if (canal != null) return canal.titulo;
+    if (jogo.canalExato.isNotEmpty) return jogo.canalExato;
     if (jogo.emissora.isNotEmpty) return jogo.emissora;
     return 'Canal Esportivo';
   }

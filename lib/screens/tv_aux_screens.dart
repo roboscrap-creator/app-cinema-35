@@ -1,3 +1,4 @@
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../models/midia_model.dart';
@@ -43,6 +44,8 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
   List<JogoAoVivoInfo> _jogosDoDia = [];
   List<ObraAgrupada> _baseCache = [];
   List<String> _generosCache = const ['Todos'];
+  List<String> _ordemCustomTv = [];
+  static const String _prefOrdemTv = 'cinemax_ordem_abas_tv_v1';
   final ScrollController _scrollController = ScrollController();
 
   static const List<String> _abasTopo = [
@@ -71,6 +74,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
       _generoSelecionado = widget.filtroGeneroInicial!;
     }
     _generosCache = _extrairGenerosDisponiveis(widget.catalogoCompleto);
+    if (_isAbaTv) _carregarOrdemTv();
     _recalcularBase();
     SupabaseService.catalogoAtualizadoNotifier.addListener(_onNotasAtualizadas);
     if (widget.tituloPagina.toLowerCase().contains('sport')) {
@@ -99,6 +103,114 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
     SupabaseService.catalogoAtualizadoNotifier.removeListener(_onNotasAtualizadas);
     _scrollController.dispose();
     super.dispose();
+  }
+
+  Future<void> _carregarOrdemTv() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getStringList(_prefOrdemTv) ?? [];
+      if (saved.isNotEmpty && mounted) {
+        setState(() {
+          _ordemCustomTv = saved;
+          _generosCache = _extrairGenerosDisponiveis(widget.catalogoCompleto);
+        });
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _abrirModalOrdenarTv() async {
+    final listaEdit = _generosCache.where((g) => g != 'Todos').toList();
+    if (listaEdit.isEmpty) return;
+    await showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModal) {
+          void mover(int de, int para) {
+            if (para < 0 || para >= listaEdit.length) return;
+            setModal(() {
+              final item = listaEdit.removeAt(de);
+              listaEdit.insert(para, item);
+            });
+          }
+          return AlertDialog(
+            backgroundColor: const Color(0xFF141923),
+            title: const Text('Ordenar categorias da TV', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold)),
+            content: SizedBox(
+              width: 380,
+              height: 360,
+              child: ReorderableListView.builder(
+                buildDefaultDragHandles: true,
+                itemCount: listaEdit.length,
+                onReorder: (oldIdx, newIdx) {
+                  setModal(() {
+                    if (newIdx > oldIdx) newIdx -= 1;
+                    final item = listaEdit.removeAt(oldIdx);
+                    listaEdit.insert(newIdx, item);
+                  });
+                },
+                itemBuilder: (c, i) {
+                  final nome = listaEdit[i];
+                  return ListTile(
+                    key: ValueKey('tv_cat_$nome'),
+                    dense: true,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 6),
+                    title: Text(nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 13.5)),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.arrow_upward, color: Colors.amber, size: 18),
+                          onPressed: i == 0 ? null : () => mover(i, i - 1),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.arrow_downward, color: Colors.amber, size: 18),
+                          onPressed: i == listaEdit.length - 1 ? null : () => mover(i, i + 1),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () async {
+                  final prefs = await SharedPreferences.getInstance();
+                  await prefs.remove(_prefOrdemTv);
+                  if (mounted) {
+                    setState(() {
+                      _ordemCustomTv = [];
+                      _generosCache = _extrairGenerosDisponiveis(widget.catalogoCompleto);
+                    });
+                  }
+                  if (ctx.mounted) Navigator.pop(ctx);
+                },
+                child: const Text('Restaurar padrão', style: TextStyle(color: Colors.white60)),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Cancelar', style: TextStyle(color: Colors.white70)),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFE50914), foregroundColor: Colors.white),
+                onPressed: () async {
+                  final prefs = await SharedPreferences.getInstance();
+                  await prefs.setStringList(_prefOrdemTv, listaEdit);
+                  if (mounted) {
+                    setState(() {
+                      _ordemCustomTv = List<String>.from(listaEdit);
+                      _generosCache = _extrairGenerosDisponiveis(widget.catalogoCompleto);
+                    });
+                  }
+                  if (ctx.mounted) Navigator.pop(ctx);
+                },
+                child: const Text('Salvar ordem'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
   }
 
   bool get _isAbaTv => widget.tituloPagina.trim().toLowerCase() == 'tv';
@@ -131,6 +243,13 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
     }
     final ordenados = contagem.keys.toList()..sort((a, b) {
       if (_isAbaTv) {
+        if (_ordemCustomTv.isNotEmpty) {
+          final ia = _ordemCustomTv.indexOf(a);
+          final ib = _ordemCustomTv.indexOf(b);
+          if (ia != -1 && ib != -1) return ia.compareTo(ib);
+          if (ia != -1) return -1;
+          if (ib != -1) return 1;
+        }
         final pa = _prioridadeChipTv(a);
         final pb = _prioridadeChipTv(b);
         if (pa != pb) return pa.compareTo(pb);
@@ -239,8 +358,25 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
             ),
             SizedBox(
               height: 40,
-              child: ListView.separated(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Row(
+                children: [
+                  if (_isAbaTv)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 24, right: 8),
+                      child: OutlinedButton.icon(
+                        onPressed: _abrirModalOrdenarTv,
+                        icon: const Icon(Icons.swap_vert, size: 16, color: Colors.amber),
+                        label: const Text('Ordenar', style: TextStyle(color: Colors.amber, fontSize: 12, fontWeight: FontWeight.bold)),
+                        style: OutlinedButton.styleFrom(
+                          side: const BorderSide(color: Colors.amber),
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                        ),
+                      ),
+                    ),
+                  Expanded(
+                    child: ListView.separated(
+                      padding: EdgeInsets.fromLTRB(_isAbaTv ? 0 : 24, 0, 24, 0),
                 scrollDirection: Axis.horizontal,
                 itemCount: generos.length,
                 separatorBuilder: (_, __) => const SizedBox(width: 8),
@@ -260,6 +396,9 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
                     }),
                   );
                 },
+              ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 8),

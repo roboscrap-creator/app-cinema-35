@@ -697,7 +697,7 @@ class SupabaseService {
         'prime video': '119',
         'hbo max': '1899|384',
         'disney+': '337',
-        'telecine': '227',
+        'telecine': '227|683|307',
       };
       final prov = provMap[chave];
       if (prov != null) {
@@ -747,7 +747,7 @@ class SupabaseService {
       if (chave == 'prime video') return tagsNorm.contains('prime video') || tagsNorm.contains('amazon prime');
       if (chave == 'hbo max') return tagsNorm.contains('hbo');
       if (chave == 'disney+') return tagsNorm.contains('disney') || tagsNorm.contains('pixar') || tagsNorm.contains('marvel') || tagsNorm.contains('star wars');
-      if (chave == 'telecine') return tagsNorm.contains('telecine');
+      if (chave == 'telecine') return tagsNorm.contains('telecine') || normalizarTexto(o.titulo).contains('telecine');
       if (chave == 'espn') return normalizarTexto(o.titulo).contains('espn');
       return false;
     }).toList();
@@ -1224,4 +1224,25 @@ class SupabaseService {
 
     return ranking;
   }
+
+  static Future<void> reportarLinkQuebrado({
+    required String fonteId,
+    required String urlStream,
+    required String titulo,
+    required String erro,
+  }) async {
+    try {
+      await http.post(
+        Uri.parse('https://roboscrap-backend-l9t8.onrender.com/catalog/reportar-quebrado'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'fonte_id': fonteId,
+          'url_stream': urlStream,
+          'titulo': titulo,
+          'erro': erro,
+        }),
+      ).timeout(const Duration(seconds: 6));
+    } catch (_) {}
+  }
+
 }

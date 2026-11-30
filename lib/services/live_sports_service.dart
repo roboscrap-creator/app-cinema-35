@@ -55,7 +55,7 @@ class LiveSportsService {
   }
 
   List<JogoAoVivoInfo> _fallbackGradeDoDia(DateTime agora) {
-    final amanha = agora.add(const Duration(days: 3));
+    final amanha = agora.add(const Duration(days: 7));
     return [
       JogoAoVivoInfo(
         id: 'fb_br_1',
@@ -120,6 +120,10 @@ class LiveSportsService {
     {'slug': 'ita.1', 'nome': 'Serie A Itália', 'prio': 82},
     {'slug': 'ger.1', 'nome': 'Bundesliga', 'prio': 81},
     {'slug': 'bra.2', 'nome': 'Brasileirão Série B', 'prio': 80},
+    {'slug': 'fra.1', 'nome': 'Ligue 1', 'prio': 79},
+    {'slug': 'por.1', 'nome': 'Liga Portugal', 'prio': 78},
+    {'slug': 'arg.1', 'nome': 'Campeonato Argentino', 'prio': 77},
+    {'slug': 'nba', 'esporte': 'basketball', 'nome': 'NBA', 'prio': 86},
   ];
 
   List<JogoAoVivoInfo> _cache = [];
@@ -138,7 +142,7 @@ class LiveSportsService {
     }
 
     final agora = DateTime.now();
-    final amanha = agora.add(const Duration(days: 3));
+    final amanha = agora.add(const Duration(days: 7));
     final rangeDatas = '${_fmtDataEspn(agora)}-${_fmtDataEspn(amanha)}';
 
     final encontrados = <JogoAoVivoInfo>[];
@@ -150,7 +154,7 @@ class LiveSportsService {
       final prioBase = liga['prio'] as int;
       try {
         final uri = Uri.parse(
-          'https://site.api.espn.com/apis/site/v2/sports/soccer/$slug/scoreboard?dates=$rangeDatas',
+          'https://site.api.espn.com/apis/site/v2/sports/${liga['esporte'] ?? 'soccer'}/$slug/scoreboard?dates=$rangeDatas',
         );
         final res = await http.get(uri).timeout(const Duration(seconds: 7));
         if (res.statusCode != 200) return;

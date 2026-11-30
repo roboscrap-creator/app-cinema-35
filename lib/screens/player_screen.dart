@@ -461,6 +461,12 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       await _iniciarFonte(alternativas.first, limparHistoricoTentativas: false);
       return true;
     }
+    SupabaseService.reportarLinkQuebrado(
+      fonteId: _fonteAtual.id,
+      urlStream: _fonteAtual.urlStream,
+      titulo: widget.obra.titulo,
+      erro: motivoFalha,
+    );
     CatalogAuditService.instance.reportarProblemaParaScrape(
       titulo: widget.obra.titulo,
       categoria: 'link-sem-peers',

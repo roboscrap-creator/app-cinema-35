@@ -39,6 +39,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
   String _abaSelecionada = 'Início';
   List<JogoAoVivoInfo> _jogosAoVivo = [];
   bool _carregandoJogos = true;
+  final Set<String> _lembretesJogos = {};
   List<ObraAgrupada> _filmes6Cache = [];
   List<ObraAgrupada> _series5Cache = [];
 
@@ -130,7 +131,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
         continue;
       }
       unicos.add(f);
-      if (unicos.length >= 6) break;
+      if (unicos.length >= 8) break;
     }
     return unicos;
   }
@@ -574,7 +575,45 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
                       _buildEscudoTime(jogo.timeFora, jogo.escudoFora, grande ? 38 : 26),
                     ],
                   ),
-                  Text('Assistir em ${jogo.emissora}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.amberAccent, fontSize: 10.5, fontWeight: FontWeight.w600)),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Assistir em: ${LiveSportsService.instance.nomeCanalExibicao(jogo, widget.catalogo.where(LiveSportsService.ehCanalEsportivoAoVivo).toList())}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.amberAccent, fontSize: 10.5, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      if (!jogo.aoVivo)
+                        GestureDetector(
+                          onTap: () {
+                            final ativo = _lembretesJogos.contains(jogo.id);
+                            setState(() {
+                              if (ativo) {
+                                _lembretesJogos.remove(jogo.id);
+                              } else {
+                                _lembretesJogos.add(jogo.id);
+                              }
+                            });
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                duration: const Duration(seconds: 2),
+                                content: Text(ativo ? 'Lembrete removido.' : 'Lembrete ativado para ${jogo.tituloPartida} (${jogo.statusTexto})!'),
+                              ),
+                            );
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 6),
+                            child: Icon(
+                              _lembretesJogos.contains(jogo.id) ? Icons.notifications_active : Icons.notifications_none,
+                              color: _lembretesJogos.contains(jogo.id) ? const Color(0xFFF5B82E) : Colors.white70,
+                              size: 16,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ],
               ),
       ),

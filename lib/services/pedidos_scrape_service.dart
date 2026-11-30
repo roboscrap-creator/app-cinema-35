@@ -131,7 +131,10 @@ class PedidosScrapeService extends ChangeNotifier {
           'status': 'pendente',
         }),
       ).timeout(const Duration(seconds: 6));
-      if (resp.statusCode >= 200 && resp.statusCode < 300) enviadoRemoto = true;
+      if (resp.statusCode >= 200 && resp.statusCode < 300) {
+        enviadoRemoto = true;
+        http.post(Uri.parse('https://roboscrap-backend-l9t8.onrender.com/pedidos/processar')).catchError((_) => http.Response('', 500));
+      }
     } catch (_) {}
 
     _pedidos.removeWhere((p) => p.titulo.toLowerCase() == tituloLimpo.toLowerCase());

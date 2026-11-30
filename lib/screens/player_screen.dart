@@ -132,7 +132,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     ]);
 
     _player = Player(
-      configuration: const PlayerConfiguration(bufferSize: 12 * 1024 * 1024),
+      configuration: const PlayerConfiguration(bufferSize: 20 * 1024 * 1024),
     );
     if (_player.platform is NativePlayer) {
       final np = _player.platform as NativePlayer;
@@ -489,7 +489,6 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
         CdnResolucaoInfo? cdnInfo;
         if (lower.startsWith('magnet:?xt=urn:btih:') && !_forcandoP2pNaSessao) {
           if (mounted) setState(() { _statusCarregamento = 'Conectando à Gcore CDN...'; _progressoCarregamento = null; });
-          TorrServerService.garantirAtivo();
           cdnInfo = await CdnStreamService.resolverMagnet(urlFinal);
         }
         if (!mounted || ger != _geracaoPlayback) return;
@@ -581,7 +580,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     });
     if (_isCanalTv || urlStreamAtual.isEmpty) return;
     if (_previewPlayer == null) {
-      _previewPlayer = Player(configuration: const PlayerConfiguration(bufferSize: 4 * 1024 * 1024));
+      _previewPlayer = Player(configuration: const PlayerConfiguration(bufferSize: 20 * 1024 * 1024));
       if (_previewPlayer!.platform is NativePlayer) {
         final np = _previewPlayer!.platform as NativePlayer;
         np.setProperty('hwdec', 'auto-safe');

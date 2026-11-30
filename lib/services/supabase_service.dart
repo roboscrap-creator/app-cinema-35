@@ -657,8 +657,118 @@ class SupabaseService {
     } catch (_) {}
   }
 
+  static final Map<String, Set<int>> _cachePlataformaIds = {};
+  static final Map<String, Set<String>> _cachePlataformaTitulos = {};
+
+  static Future<List<ObraAgrupada>> filtrarPorPlataformaOficial(
+    String plataforma,
+    List<ObraAgrupada> catalogoCompleto,
+  ) async {
+    final chave = plataforma.trim().toLowerCase();
+    if (!_cachePlataformaIds.containsKey(chave)) {
+      try {
+        final uri = Uri.parse(
+          'https://roboscrap-backend-l9t8.onrender.com/tmdb/provider-ids?plataforma=${Uri.encodeQueryComponent(chave)}',
+        );
+        final resp = await http.get(uri).timeout(const Duration(seconds: 9));
+        if (resp.statusCode == 200) {
+          final data = jsonDecode(utf8.decode(resp.bodyBytes));
+          final ids = (data['tmdb_ids'] as List? ?? [])
+              .map((e) => int.tryParse('$e') ?? 0)
+              .where((e) => e > 0)
+              .toSet();
+          final tits = (data['titulos'] as List? ?? [])
+              .map((e) => normalizarTexto(e.toString()))
+              .where((e) => e.isNotEmpty)
+              .toSet();
+          if (ids.isNotEmpty || tits.isNotEmpty) {
+            _cachePlataformaIds[chave] = ids;
+            _cachePlataformaTitulos[chave] = tits;
+          }
+        }
+      } catch (_) {}
+    }
+
+    final idsPlat = _cachePlataformaIds[chave] ?? const <int>{};
+    final titsPlat = _cachePlataformaTitulos[chave] ?? const <String>{};
+
+    return catalogoCompleto.where((o) {
+      if (o.isTvAoVivo && chave != 'espn') return false;
+      if (o.tmdbId != null && o.tmdbId! > 0 && idsPlat.contains(o.tmdbId)) {
+        return true;
+      }
+      final titNorm = normalizarTexto(o.titulo);
+      if (titNorm.isNotEmpty && titsPlat.contains(titNorm)) {
+        return true;
+      }
+      final tudo = normalizarTexto('${o.titulo} ${o.genero} ${o.tags.join(" ")}');
+      if (chave == 'netflix') return tudo.contains('netflix');
+      if (chave == 'prime video') return tudo.contains('prime video') || tudo.contains('amazon');
+      if (chave == 'hbo max') return tudo.contains('hbo') || tudo.contains('max');
+      if (chave == 'disney+') return tudo.contains('disney') || tudo.contains('pixar') || tudo.contains('marvel') || tudo.contains('star wars');
+      if (chave == 'telecine') return tudo.contains('telecine');
+      if (chave == 'espn') return tudo.contains('espn');
+      return false;
+    }).toList();
+  }
+
+  static Future<void> _enriquecerNotasEmSegundoPlano(List<ObraAgrupada> obras) async {
+    final semNota = obras.where((o) => o.notaImdb <= 0.0 && !o.isTvAoVivo).toList();
+    if (semNota.isEmpty) return;
+
+    http.post(
+      Uri.parse('https://roboscrap-backend-l9t8.onrender.com/catalog/sync-notas?limite=200'),
+    ).catchError((_) => http.Response('', 500));
+
+    try {
+      final key = await getAnonKey();
+      final uri = Uri.parse(
+        '$baseUrl/rest/v1/tmdb_cache?select=tmdb_id,titulo,nota_imdb,vote_average&limit=2500',
+      );
+      final res = await http.get(
+        uri,
+        headers: {'apikey': key, 'Authorization': 'Bearer $key'},
+      ).timeout(const Duration(seconds: 7));
+      if (res.statusCode != 200) return;
+
+      final rows = jsonDecode(utf8.decode(res.bodyBytes));
+      if (rows is! List) return;
+
+      final porId = <int, double>{};
+      final porTitulo = <String, double>{};
+      for (final r in rows) {
+        if (r is! Map) continue;
+        final n = _parseNotaImdb(r['nota_imdb'] ?? r['vote_average']);
+        if (n <= 0) continue;
+        final tid = (r['tmdb_id'] is num)
+            ? (r['tmdb_id'] as num).toInt()
+            : int.tryParse('${r['tmdb_id'] ?? ''}') ?? 0;
+        if (tid > 0) porId[tid] = n;
+        final tit = normalizarTexto((r['titulo'] ?? '').toString());
+        if (tit.isNotEmpty) porTitulo[tit] = n;
+      }
+
+      for (int i = 0; i < obras.length; i++) {
+        final o = obras[i];
+        if (o.notaImdb > 0) continue;
+        double nota = 0.0;
+        if ((o.tmdbId ?? 0) > 0 && porId.containsKey(o.tmdbId)) {
+          nota = porId[o.tmdbId]!;
+        } else {
+          final k = normalizarTexto(o.titulo);
+          if (porTitulo.containsKey(k)) nota = porTitulo[k]!;
+        }
+        if (nota > 0) {
+          obras[i] = o.copyWith(notaImdb: nota);
+        }
+      }
+    } catch (_) {}
+  }
+
   static Future<List<ObraAgrupada>> carregarCatalogoAgrupado({
-    bool forcarRefresh = false, int limite = 12000}) async {
+    bool forcarRefresh = false,
+    int limite = 12000,
+  }) async {
     sincronizarTendenciasTmdb();
     if (!forcarRefresh && _memoriaRapida != null && _memoriaRapida!.isNotEmpty) {
       return _memoriaRapida!;
@@ -668,8 +778,14 @@ class SupabaseService {
     const int pageSize = 1000;
     try {
       for (int offset = 0; offset < limite; offset += pageSize) {
-        final uri = Uri.parse('$baseUrl/rest/v1/catalogo_agrupado_view?select=*&order=em_destaque.desc,ordem_destaque.asc,criado_em.desc&limit=$pageSize&offset=$offset');
-        final resp = await http.get(uri, headers: {'apikey': key, 'Authorization': 'Bearer $key', 'Content-Type': 'application/json'}).timeout(const Duration(seconds: 12));
+        final uri = Uri.parse(
+          '$baseUrl/rest/v1/catalogo_agrupado_view?select=*&order=em_destaque.desc,ordem_destaque.asc,criado_em.desc&limit=$pageSize&offset=$offset',
+        );
+        final resp = await http.get(uri, headers: {
+          'apikey': key,
+          'Authorization': 'Bearer $key',
+          'Content-Type': 'application/json',
+        }).timeout(const Duration(seconds: 12));
         if (resp.statusCode != 200 && resp.statusCode != 206) break;
         final rows = jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>;
         if (rows.isEmpty) break;
@@ -682,12 +798,17 @@ class SupabaseService {
       }
       if (todas.isNotEmpty) {
         _memoriaRapida = todas;
+        _enriquecerNotasEmSegundoPlano(todas);
         return todas;
       }
     } catch (_) {}
+
     final fallback = await _fetchLote(key, '', 2000);
     final agrupado = _agruparDados(fallback);
-    if (agrupado.isNotEmpty) _memoriaRapida = agrupado;
+    if (agrupado.isNotEmpty) {
+      _memoriaRapida = agrupado;
+      _enriquecerNotasEmSegundoPlano(agrupado);
+    }
     return agrupado;
   }
 

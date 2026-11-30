@@ -82,23 +82,66 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
   }
 
   List<ObraAgrupada> _obter6FilmesDestaque() {
-    final filmes = widget.catalogo.where((o) {
+    final candidatos = widget.catalogo.where((o) {
       final t = o.tipo.toLowerCase();
-      return t.contains('filme') && !t.contains('tv');
+      final g = o.genero.toLowerCase();
+      final temImagem = o.bannerUrl.trim().isNotEmpty || o.capaUrl.trim().isNotEmpty;
+      final ehDocSemNota = g.contains('document') && o.notaImdb <= 0.0;
+      return temImagem && !ehDocSemNota && t.contains('filme') && !t.contains('tv') && !o.isSerie;
     }).toList();
 
-    filmes.sort(SupabaseService.compararRelevanciaCatalogo);
-    return filmes.take(6).toList();
+    candidatos.sort(SupabaseService.compararRelevanciaCatalogo);
+
+    final unicos = <ObraAgrupada>[];
+    final idsVistos = <int>{};
+    final titulosVistos = <String>{};
+
+    for (final f in candidatos) {
+      final normTit = SupabaseService.normalizarTexto(f.titulo)
+          .replaceAll(RegExp(r'[^a-z0-9]'), '');
+      if (f.tmdbId != null && f.tmdbId! > 0 && !idsVistos.add(f.tmdbId!)) {
+        continue;
+      }
+      if (normTit.isNotEmpty && !titulosVistos.add(normTit)) {
+        continue;
+      }
+      unicos.add(f);
+      if (unicos.length >= 6) break;
+    }
+    return unicos;
   }
 
   List<ObraAgrupada> _obter5SeriesDestaque() {
-    final series = widget.catalogo.where((o) {
+    final candidatos = widget.catalogo.where((o) {
       final t = o.tipo.toLowerCase();
-      return (t.contains('série') || t.contains('serie')) && !t.contains('anime');
+      final g = o.genero.toLowerCase();
+      final temImagem = o.bannerUrl.trim().isNotEmpty || o.capaUrl.trim().isNotEmpty;
+      final ehDocSemNota = g.contains('document') && o.notaImdb <= 0.0;
+      return temImagem &&
+          !ehDocSemNota &&
+          (o.isSerie || t.contains('série') || t.contains('serie')) &&
+          !t.contains('anime');
     }).toList();
 
-    series.sort(SupabaseService.compararRelevanciaCatalogo);
-    return series.take(5).toList();
+    candidatos.sort(SupabaseService.compararRelevanciaCatalogo);
+
+    final unicos = <ObraAgrupada>[];
+    final idsVistos = <int>{};
+    final titulosVistos = <String>{};
+
+    for (final s in candidatos) {
+      final normTit = SupabaseService.normalizarTexto(s.titulo)
+          .replaceAll(RegExp(r'[^a-z0-9]'), '');
+      if (s.tmdbId != null && s.tmdbId! > 0 && !idsVistos.add(s.tmdbId!)) {
+        continue;
+      }
+      if (normTit.isNotEmpty && !titulosVistos.add(normTit)) {
+        continue;
+      }
+      unicos.add(s);
+      if (unicos.length >= 5) break;
+    }
+    return unicos;
   }
 
   List<ObraAgrupada> _obterCanaisPorTermos(List<String> termos) {

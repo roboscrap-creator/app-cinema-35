@@ -34,6 +34,8 @@ class TvFiltroScreen extends StatefulWidget {
 }
 
 class _TvFiltroScreenState extends State<TvFiltroScreen> {
+  List<ObraAgrupada>? _catalogoPlataformaResolvido;
+  bool _carregandoPlataforma = false;
   String _generoSelecionado = 'Todos';
   String _ordenacao = 'lancamentos';
   int _limiteExibido = 60;
@@ -47,6 +49,20 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.filtroPlataforma != null && widget.filtroPlataforma!.isNotEmpty) {
+      _carregandoPlataforma = true;
+      SupabaseService.filtrarPorPlataformaOficial(
+        widget.filtroPlataforma!,
+        widget.catalogoCompleto,
+      ).then((filtrados) {
+        if (mounted) {
+          setState(() {
+            _catalogoPlataformaResolvido = filtrados;
+            _carregandoPlataforma = false;
+          });
+        }
+      });
+    }
     if (widget.filtroGeneroInicial != null && widget.filtroGeneroInicial!.isNotEmpty) {
       _generoSelecionado = widget.filtroGeneroInicial!;
     }
@@ -80,6 +96,23 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
   }
 
   List<ObraAgrupada> _filtrarBase() {
+    if (widget.filtroPlataforma != null && widget.filtroPlataforma!.isNotEmpty) {
+      var listaPlat = List<ObraAgrupada>.from(_catalogoPlataformaResolvido ?? const []);
+      if (_generoSelecionado != 'Todos') {
+        final gSel = _generoSelecionado.toLowerCase();
+        listaPlat = listaPlat.where((o) => o.genero.toLowerCase().contains(gSel)).toList();
+      }
+      listaPlat.sort(SupabaseService.compararRelevanciaCatalogo);
+      return listaPlat;
+    }
+    if (widget.tituloPagina.toLowerCase().contains('sport')) {
+      final canaisAoVivo = widget.catalogoCompleto.where(LiveSportsService.ehCanalEsportivoAoVivo).toList();
+      final docsEsporte = widget.catalogoCompleto.where((o) =>
+          !LiveSportsService.ehCanalEsportivoAoVivo(o) &&
+          '${o.titulo} ${o.genero}'.toLowerCase().contains('sport')).toList();
+      return [...canaisAoVivo, ...docsEsporte];
+    }
+
     var lista = widget.catalogoCompleto.where((o) {
       if (widget.isKids) {
         final g = o.genero.toLowerCase();

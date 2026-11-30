@@ -83,7 +83,7 @@ class MaxAssistantService extends ChangeNotifier {
 
   ObraAgrupada? get obraEmVisualizacao => _obraEmVisualizacao;
 
-  final List> _historicoDialogo = [];
+  final List<Map<String, String>> _historicoDialogo = [];
   void Function(MaxAcaoComando acao)? onExecutarAcao;
 
   bool get ouvindo => _ouvindo;

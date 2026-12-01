@@ -840,19 +840,21 @@ class SupabaseService {
     } catch (_) {}
   }
 
+  // [BLINDADO - CATALOGO ESPELHO E RANKING] Aguarda tendencias antes de ordenar e prioriza nuvem.
   static Future<List<ObraAgrupada>> carregarCatalogoAgrupado({
     bool forcarRefresh = false,
-    int limite = 4000,
+    int limite = 6000,
   }) async {
-    sincronizarTendenciasTmdb();
+    await sincronizarTendenciasTmdb();
     if (!forcarRefresh && _memoriaRapida != null && _memoriaRapida!.isNotEmpty) {
-      return _memoriaRapida!;
+      final ordenada = List<ObraAgrupada>.from(_memoriaRapida!)..sort(compararRelevanciaCatalogo);
+      return ordenada;
     }
     final key = await getAnonKey();
     final List<ObraAgrupada> todas = [];
     const int pageSize = 1000;
     try {
-      const int batchSize = 2;
+      const int batchSize = 3;
       for (int baseOffset = 0; baseOffset < limite; baseOffset += pageSize * batchSize) {
         final futures = List.generate(batchSize, (i) {
           final off = baseOffset + (i * pageSize);
@@ -864,7 +866,7 @@ class SupabaseService {
             "apikey": key,
             "Authorization": "Bearer $key",
             "Content-Type": "application/json",
-          }).timeout(const Duration(seconds: 8)).then((resp) {
+          }).timeout(const Duration(seconds: 9)).then((resp) {
             if (resp.statusCode != 200 && resp.statusCode != 206) return <dynamic>[];
             return jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>;
           }).catchError((_) => <dynamic>[]);
@@ -887,20 +889,20 @@ class SupabaseService {
         if (fim) break;
       }
       if (todas.isNotEmpty) {
+        todas.sort(compararRelevanciaCatalogo);
         _memoriaRapida = todas;
         _enriquecerNotasEmSegundoPlano(todas);
         return todas;
       }
     } catch (_) {}
 
-    // Fallback inteligente por categoria em paralelo (garante Filmes, Series, Animes, TV e Destaques)
     final lotesPorCategoria = await Future.wait([
-      _fetchLote(key, "&em_destaque=eq.true", 100),
-      _fetchLote(key, "&categoria=eq.Filme", 1200),
-      _fetchLote(key, "&categoria=eq.S%C3%A9rie", 1200),
-      _fetchLote(key, "&categoria=eq.Anime", 600),
-      _fetchLote(key, "&categoria=eq.TV%20ao%20Vivo", 500),
-      _fetchLote(key, "", 800),
+      _fetchLote(key, "&em_destaque=eq.true", 150),
+      _fetchLote(key, "&categoria=eq.Filme", 1500),
+      _fetchLote(key, "&categoria=eq.S%C3%A9rie", 1500),
+      _fetchLote(key, "&categoria=eq.Anime", 800),
+      _fetchLote(key, "&categoria=eq.TV%20ao%20Vivo", 600),
+      _fetchLote(key, "", 1000),
     ]);
 
     final combinado = <dynamic>[];
@@ -912,6 +914,7 @@ class SupabaseService {
         .where((o) => !ehConteudoAdulto(o.titulo, o.genero, o.categoria))
         .toList();
     if (agrupado.isNotEmpty) {
+      agrupado.sort(compararRelevanciaCatalogo);
       _memoriaRapida = agrupado;
       _enriquecerNotasEmSegundoPlano(agrupado);
     }

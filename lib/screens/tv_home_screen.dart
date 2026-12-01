@@ -487,7 +487,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
                         fit: StackFit.expand,
                         children: [
                           if (imgUrl.isNotEmpty)
-                            CachedNetworkImage(imageUrl: imgUrl, fit: temBannerHorizontal ? BoxFit.cover : BoxFit.contain, alignment: const Alignment(0.0, -0.2), memCacheWidth: 900, fadeInDuration: Duration.zero),
+                            CachedNetworkImage(imageUrl: imgUrl, fit: temBannerHorizontal ? BoxFit.cover : BoxFit.contain, alignment: const Alignment(0.0, -0.2), memCacheWidth: 1280, fadeInDuration: Duration.zero),
                           Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Color(0xFF111621), Colors.transparent], stops: [0.0, 0.22]))),
                         ],
                       ),
@@ -531,7 +531,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    if (thumb.isNotEmpty) CachedNetworkImage(imageUrl: thumb, fit: BoxFit.cover, alignment: const Alignment(0.0, -0.2), memCacheWidth: 360, fadeInDuration: Duration.zero),
+                    if (thumb.isNotEmpty) CachedNetworkImage(imageUrl: thumb, fit: BoxFit.cover, alignment: const Alignment(0.0, -0.2), memCacheWidth: 540, fadeInDuration: Duration.zero),
                     Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [Colors.black87, Colors.transparent]))),
                     Positioned(
                       left: 6, right: 6, bottom: 6,

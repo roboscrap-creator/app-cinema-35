@@ -954,7 +954,109 @@ class SupabaseService {
     return agrupado;
   }
 
-  // [BLINDADO - FONTES E EPISODIOS SEM TMDB_ID] Busca por tmdbId, serie_nome ou prefixo de titulo e extrai SxxExx.
+  // [BLINDADO - FONTES E EPISODIOS SEM TMDB_ID] Recebe ObraAgrupada, busca por tmdbId/serie_nome/titulo e extrai SxxExx.
+  static Future<List<FonteMidia>> carregarFontesDaObra(ObraAgrupada obra) async {
+    final key = await getAnonKey();
+    final headers = {
+      "apikey": key,
+      "Authorization": "Bearer $key",
+      "Content-Type": "application/json",
+    };
+    final rawRows = >[];
+    final tituloLimpo = obra.titulo
+        .replaceAll(
+          RegExp(
+            r"[\|\-\[\(]?\s*((S|T)\s*\d{1,2}\s*[\|\-:\.\s]*E(P)?\s*\d{1,3}|TEMPORADA\s*\d{1,2}|EP(IS[OÓ]DIO)?\s*\d{1,3}).*$",
+            caseSensitive: false,
+          ),
+          "",
+        )
+        .trim();
+
+    Future<void> fetchQuery(String query) async {
+      try {
+        final uri = Uri.parse("$baseUrl/rest/v1/catalogo_midia?$query&limit=500");
+        final resp = await http.get(uri, headers: headers).timeout(const Duration(seconds: 10));
+        if (resp.statusCode == 200 || resp.statusCode == 206) {
+          final decoded = jsonDecode(utf8.decode(resp.bodyBytes));
+          if (decoded is List) {
+            for (final item in decoded) {
+              if (item is Map) rawRows.add(Map<String, dynamic>.from(item));
+            }
+          }
+        }
+      } catch (_) {}
+    }
+
+    if (obra.tmdbId != null && obra.tmdbId! > 0) {
+      await fetchQuery("select=*&tmdb_id=eq.${obra.tmdbId}");
+    }
+    if (rawRows.isEmpty && tituloLimpo.isNotEmpty) {
+      final encExact = Uri.encodeComponent(tituloLimpo);
+      final encPrefix = Uri.encodeComponent("$tituloLimpo*");
+      await Future.wait([
+        fetchQuery("select=*&serie_nome=ilike.$encExact"),
+        fetchQuery("select=*&titulo=ilike.$encPrefix"),
+      ]);
+    }
+
+    final seenIds = <String>{};
+    final fontes = <FonteMidia>[];
+    final rxSe = RegExp(
+      r"(?:S|T)\s*(\d{1,2})\s*[\|\-:\.\s]*E(?:P)?\s*(\d{1,3})",
+      caseSensitive: false,
+    );
+    final rxEpOnly = RegExp(
+      r"(?:EP(?:IS[OÓ]DIO)?)\s*(\d{1,3})",
+      caseSensitive: false,
+    );
+
+    for (final row in rawRows) {
+      final id = (row["id"] ?? "").toString();
+      if (id.isNotEmpty && !seenIds.add(id)) continue;
+      final url = (row["url_stream"] ?? "").toString().trim();
+      if (url.isEmpty) continue;
+
+      final rowTitle = (row["titulo"] ?? "").toString();
+      int? temp = row["temporada"] is num
+          ? (row["temporada"] as num).toInt()
+          : int.tryParse((row["temporada"] ?? "").toString());
+      int? ep = row["episodio"] is num
+          ? (row["episodio"] as num).toInt()
+          : int.tryParse((row["episodio"] ?? "").toString());
+
+      if (temp == null || ep == null) {
+        final mSe = rxSe.firstMatch(rowTitle);
+        if (mSe != null) {
+          temp ??= int.tryParse(mSe.group(1) ?? "");
+          ep ??= int.tryParse(mSe.group(2) ?? "");
+        } else if (ep == null) {
+          final mEp = rxEpOnly.firstMatch(rowTitle);
+          if (mEp != null) {
+            temp ??= 1;
+            ep = int.tryParse(mEp.group(1) ?? "");
+          }
+        }
+      }
+
+      final normalizado = Map<String, dynamic>.from(row);
+      if (temp != null) normalizado["temporada"] = temp;
+      if (ep != null) normalizado["episodio"] = ep;
+      fontes.add(FonteMidia.fromJson(normalizado));
+    }
+
+    fontes.sort((a, b) {
+      final ta = a.temporada ?? 1;
+      final tb = b.temporada ?? 1;
+      if (ta != tb) return ta.compareTo(tb);
+      final ea = a.episodio ?? 0;
+      final eb = b.episodio ?? 0;
+      if (ea != eb) return ea.compareTo(eb);
+      return a.titulo.compareTo(b.titulo);
+    });
+    return fontes;
+  }
+
   static Future<List<FonteMidia>> carregarFontesDaObra(
     String chaveGrupo, {
     int? tmdbId,

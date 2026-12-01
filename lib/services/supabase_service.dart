@@ -354,11 +354,12 @@ class SupabaseService {
       normalizarTexto(_limparNomeObra(texto))
           .replaceAll(RegExp(r'[^a-z0-9]'), '');
 
+  // [BLINDADO - QUALIDADE IMAGEM] Preserva resolucao alta e forca HTTPS em hosts conhecidos.
   static String _normalizarUrlImagem(String url) {
-    var u = url.trim().replaceAll('/t/p/w300/', '/t/p/w780/');
-    if (u.startsWith('http://image.tmdb.org') ||
-        u.startsWith('http://i.imgur.com')) {
-      u = u.replaceFirst('http://', 'https://');
+    var u = url.trim().replaceAll("/t/p/w300/", "/t/p/w780/").replaceAll("/t/p/w500/", "/t/p/w780/");
+    if (u.startsWith("http://image.tmdb.org") ||
+        u.startsWith("http://i.imgur.com")) {
+      u = u.replaceFirst("http://", "https://");
     }
     return u;
   }
@@ -927,13 +928,14 @@ class SupabaseService {
       }
     } catch (_) {}
 
+    // [BLINDADO - FALLBACK COMPLETO 341K] Garante cobertura ampla por categoria quando a view retorna erro.
     final lotesPorCategoria = await Future.wait([
-      _fetchLote(key, "&em_destaque=eq.true", 200),
-      _fetchLote(key, "&categoria=eq.Filme", 2500),
-      _fetchLote(key, "&categoria=eq.S%C3%A9rie", 2500),
-      _fetchLote(key, "&categoria=eq.Anime", 1200),
-      _fetchLote(key, "&categoria=eq.TV%20ao%20Vivo", 1000),
-      _fetchLote(key, "", 1500),
+      _fetchLote(key, "&em_destaque=eq.true", 300),
+      _fetchLote(key, "&categoria=eq.Filme", 4500),
+      _fetchLote(key, "&categoria=eq.S%C3%A9rie", 4500),
+      _fetchLote(key, "&categoria=eq.Anime", 2000),
+      _fetchLote(key, "&categoria=eq.TV%20ao%20Vivo", 1500),
+      _fetchLote(key, "", 2500),
     ]);
 
     final combinado = <dynamic>[];

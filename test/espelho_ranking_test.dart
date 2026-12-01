@@ -51,4 +51,14 @@ void main() {
     expect(SupabaseService.ehEventoEsportivo(ufc), isTrue);
     expect(SupabaseService.ehEventoEsportivo(filmeNormal), isFalse);
   });
+
+  test("Blindagem 3: backdropUrl faz fallback para capaUrl quando banner vazio", () {
+    final obra = ObraAgrupada(
+      chaveGrupo: "filme_img",
+      titulo: "Teste Imagem",
+      capaUrl: "https://image.tmdb.org/t/p/w780/capa.jpg",
+      bannerUrl: "",
+    );
+    expect(obra.backdropUrl, "https://image.tmdb.org/t/p/w780/capa.jpg");
+  });
 }

@@ -146,7 +146,7 @@ jobs:
             cat << GRADLEKTS >> android/app/build.gradle.kts
           android {
               packaging { jniLibs { useLegacyPackaging = true } }
-              defaultConfig { minSdk = 23 }
+              defaultConfig { minSdk = 24 }
               signingConfigs {
                   create("releaseFixed") {
                       storeFile = file("cinema-release.jks")
@@ -166,7 +166,7 @@ jobs:
             cat << GRADLEGROOVY >> android/app/build.gradle
           android {
               packagingOptions { jniLibs { useLegacyPackaging = true } }
-              defaultConfig { minSdkVersion 23 }
+              defaultConfig { minSdkVersion 24 }
               signingConfigs {
                   releaseFixed {
                       storeFile file("cinema-release.jks")

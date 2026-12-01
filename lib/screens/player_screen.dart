@@ -2083,7 +2083,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
 }
 
 
-const String _relayBaseUrl = 'https://cinemax-live.gcorecdn.com';
+const String _relayBaseUrl = 'http://51.161.161.190:8080';
 const String _relayKey = 'cinemax2026relay';
 
 String _gerarCidDeterministico(String url) {

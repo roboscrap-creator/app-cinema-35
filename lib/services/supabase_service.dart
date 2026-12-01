@@ -953,23 +953,15 @@ class SupabaseService {
     }
     return agrupado;
   }
-
-  // [BLINDADO - FONTES E EPISODIOS SEM TMDB_ID] Recebe ObraAgrupada, busca por tmdbId/serie_nome/titulo e extrai SxxExx.
-
-
-  static Future<List<FonteMidia>> carregarFontesDaObra(
-    String chaveGrupo, {
-    int? tmdbId,
-    String? titulo,
-  }) async {
+  static Future<List<FonteMidia>> carregarFontesDaObra(ObraAgrupada obra) async {
     final key = await getAnonKey();
     final headers = {
       "apikey": key,
       "Authorization": "Bearer $key",
       "Content-Type": "application/json",
     };
-    final List> rawRows = [];
-    final tituloLimpo = (titulo ?? "")
+    final rawRows = >[];
+    final tituloLimpo = obra.titulo
         .replaceAll(
           RegExp(
             r"[\|\-\[\(]?\s*((S|T)\s*\d{1,2}\s*[\|\-:\.\s]*E(P)?\s*\d{1,3}|TEMPORADA\s*\d{1,2}|EP(IS[OÓ]DIO)?\s*\d{1,3}).*$",
@@ -984,16 +976,18 @@ class SupabaseService {
         final uri = Uri.parse("$baseUrl/rest/v1/catalogo_midia?$query&limit=500");
         final resp = await http.get(uri, headers: headers).timeout(const Duration(seconds: 10));
         if (resp.statusCode == 200 || resp.statusCode == 206) {
-          final list = jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>;
-          for (final item in list) {
-            if (item is Map) rawRows.add(Map<String, dynamic>.from(item));
+          final decoded = jsonDecode(utf8.decode(resp.bodyBytes));
+          if (decoded is List) {
+            for (final item in decoded) {
+              if (item is Map) rawRows.add(Map<String, dynamic>.from(item));
+            }
           }
         }
       } catch (_) {}
     }
 
-    if (tmdbId != null && tmdbId > 0) {
-      await fetchQuery("select=*&tmdb_id=eq.$tmdbId");
+    if (obra.tmdbId != null && obra.tmdbId! > 0) {
+      await fetchQuery("select=*&tmdb_id=eq.${obra.tmdbId}");
     }
     if (rawRows.isEmpty && tituloLimpo.isNotEmpty) {
       final encExact = Uri.encodeComponent(tituloLimpo);
@@ -1060,7 +1054,6 @@ class SupabaseService {
     });
     return fontes;
   }
-
   static Future<void> registrarVisualizacao(String id) async {
     try {
       final key = await getAnonKey();

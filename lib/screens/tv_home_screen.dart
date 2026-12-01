@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../models/midia_model.dart';
 import '../services/live_sports_service.dart';
@@ -371,10 +372,28 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
               itemBuilder: (context, index) {
                 final aba = _abasSuperiores[index];
                 final selecionada = aba == _abaSelecionada;
-                return TextButton(
-                  onPressed: () => _navegarParaAba(aba),
-                  style: TextButton.styleFrom(backgroundColor: selecionada ? const Color(0xFFE50914) : Colors.transparent, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(horizontal: 14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
-                  child: Text(aba, style: TextStyle(fontSize: 13.5, fontWeight: selecionada ? FontWeight.bold : FontWeight.w500)),
+                return Center(
+                  child: _TvFocusCard(
+                    autofocus: index == 0,
+                    borderRadius: 20,
+                    focusScale: 1.06,
+                    onTap: () => _navegarParaAba(aba),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                      decoration: BoxDecoration(
+                        color: selecionada ? const Color(0xFFE50914) : Colors.transparent,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        aba,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 13.5,
+                          fontWeight: selecionada ? FontWeight.bold : FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
                 );
               },
             ),
@@ -382,11 +401,26 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
           const SizedBox(width: 8),
           MaxMicButton(onPressed: () => MaxAssistantModal.abrir(context)),
           const SizedBox(width: 10),
-          OutlinedButton.icon(
-            onPressed: widget.onAlternarModoMobile,
-            icon: const Icon(Icons.smartphone, size: 16, color: Colors.white),
-            label: const Text('Modo Celular', style: TextStyle(color: Colors.white, fontSize: 12)),
-            style: OutlinedButton.styleFrom(side: const BorderSide(color: Colors.white24), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
+          _TvFocusCard(
+            borderRadius: 20,
+            focusScale: 1.05,
+            onTap: widget.onAlternarModoMobile,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              decoration: BoxDecoration(
+                color: const Color(0xFF141923),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: Colors.white24),
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.smartphone, size: 16, color: Colors.white),
+                  SizedBox(width: 6),
+                  Text('Modo Celular', style: TextStyle(color: Colors.white, fontSize: 12)),
+                ],
+              ),
+            ),
           ),
         ],
       ),
@@ -410,7 +444,9 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
               final filme = filmes[index];
               final temBannerHorizontal = filme.bannerUrl != null && filme.bannerUrl!.trim().isNotEmpty;
               final imgUrl = temBannerHorizontal ? filme.bannerUrl! : filme.capaUrl;
-              return InkWell(
+              return _TvFocusCard(
+                borderRadius: 14,
+                focusScale: 1.01,
                 onTap: () => widget.onAbrirObra(filme),
                 child: Row(
                   children: [
@@ -486,9 +522,9 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
         return Expanded(
           child: Padding(
             padding: EdgeInsets.only(right: index < 4 ? 8 : 0),
-            child: InkWell(
+            child: _TvFocusCard(
               onTap: () => widget.onAbrirObra(serie),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: 10,
               child: Container(
                 decoration: BoxDecoration(color: const Color(0xFF141923), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white12)),
                 clipBehavior: Clip.antiAlias,
@@ -545,9 +581,9 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
   }
 
   Widget _buildCardJogoAoVivo(JogoAoVivoInfo? jogo, {required bool grande}) {
-    return InkWell(
+    return _TvFocusCard(
       onTap: () => _abrirCanalEsportivoParaJogo(jogo ?? JogoAoVivoInfo(id: 'espn', campeonato: 'Sports', timeCasa: 'ESPN', timeFora: 'Ao Vivo', escudoCasa: '', escudoFora: '', placarCasa: '', placarFora: '', aoVivo: true, statusTexto: 'LIVE', emissora: 'ESPN', prioridade: 10)),
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: 14,
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF1B2436), Color(0xFF101520)]), borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white12)),
@@ -654,9 +690,9 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
           return Expanded(
             child: Padding(
               padding: EdgeInsets.only(right: i < plataformas.length - 1 ? 10 : 0),
-              child: InkWell(
+              child: _TvFocusCard(
                 onTap: () => _abrirPlataforma(nome, isCanalAoVivo: aoVivo),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: 12,
                 child: Container(
                   decoration: BoxDecoration(color: const Color(0xFF141923), borderRadius: BorderRadius.circular(12), border: Border.all(color: cor.withOpacity(0.55), width: 1.4)),
                   child: Center(child: Text(nome, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: 0.4))),
@@ -665,6 +701,92 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
             ),
           );
         }),
+      ),
+    );
+  }
+}
+
+
+class _TvFocusCard extends StatefulWidget {
+  final Widget child;
+  final VoidCallback onTap;
+  final double borderRadius;
+  final bool autofocus;
+  final double focusScale;
+
+  const _TvFocusCard({
+    required this.child,
+    required this.onTap,
+    this.borderRadius = 12,
+    this.autofocus = false,
+    this.focusScale = 1.03,
+  });
+
+  @override
+  State<_TvFocusCard> createState() => _TvFocusCardState();
+}
+
+class _TvFocusCardState extends State<_TvFocusCard> {
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Focus(
+      autofocus: widget.autofocus,
+      onFocusChange: (hasFocus) {
+        if (mounted) setState(() => _focused = hasFocus);
+        if (hasFocus) {
+          Scrollable.ensureVisible(
+            context,
+            alignment: 0.5,
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOut,
+          );
+        }
+      },
+      onKeyEvent: (node, event) {
+        if (event is KeyDownEvent &&
+            (event.logicalKey == LogicalKeyboardKey.select ||
+                event.logicalKey == LogicalKeyboardKey.enter ||
+                event.logicalKey == LogicalKeyboardKey.numpadEnter ||
+                event.logicalKey == LogicalKeyboardKey.space ||
+                event.logicalKey == LogicalKeyboardKey.gameButtonA)) {
+          widget.onTap();
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
+      },
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedScale(
+          scale: _focused ? widget.focusScale : 1.0,
+          duration: const Duration(milliseconds: 120),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 120),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(widget.borderRadius),
+              border: Border.all(
+                color: _focused ? const Color(0xFFF5B82E) : Colors.transparent,
+                width: _focused ? 3.0 : 0.0,
+              ),
+              boxShadow: _focused
+                  ? [
+                      BoxShadow(
+                        color: const Color(0xFFF5B82E).withOpacity(0.45),
+                        blurRadius: 14,
+                        spreadRadius: 1,
+                      ),
+                    ]
+                  : null,
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(
+                (widget.borderRadius - (_focused ? 2 : 0)).clamp(0, 40),
+              ),
+              child: widget.child,
+            ),
+          ),
+        ),
       ),
     );
   }

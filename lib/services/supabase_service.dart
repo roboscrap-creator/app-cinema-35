@@ -540,23 +540,43 @@ class SupabaseService {
   }
 
   static Future<List<dynamic>> _fetchLote(
-      String key, String filtroQuery, int limite) async {
-    const cols =
-        'id,tmdb_id,titulo,serie_nome,categoria,genero,sinopse,capa_url,banner_url,ano,temporada,episodio,url_stream,url_stream_backup,headers_customizados,formato,tipo_audio,resolucao,em_destaque,ordem_destaque,tags,nota_imdb,visualizacoes';
-    const filtroAtivos =
-        '&url_stream=not.ilike.*STANIPTV*&url_stream=not.ilike.*ntcdn.us*&url_stream=not.ilike.*vstreaming.net*&url_stream=not.ilike.*popfilmeshd.net*&url_stream=not.ilike.*themediafire.club*&url_stream=not.ilike.*cdnv12.ec.cx*&url_stream=not.ilike.*cdnv18.ec.cx*&url_stream=not.ilike.*0.0.0.0*&url_stream=not.ilike.*lh3.googleusercontent.com*&url_stream=not.ilike.*dailymotion.com/sec(';
-    final uri = Uri.parse(
-        '$baseUrl/rest/v1/catalogo_midia?select=$cols$filtroAtivos$filtroQuery&order=ordem_destaque.asc,criado_em.desc');
-    final resp = await http.get(uri, headers: {
-      'apikey': key,
-      'Authorization': 'Bearer $key',
-      'Content-Type': 'application/json',
-      'Range': '0-${limite - 1}',
-    }).timeout(const Duration(seconds: 12));
-    return (resp.statusCode == 200 || resp.statusCode == 206)
-        ? jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>
-        : [];
-  }
+    String key, String filtroQuery, int limite) async {
+  const cols =
+      'id,tmdb_id,titulo,serie_nome,categoria,genero,sinopse,capa_url,banner_url,ano,temporada,episodio,url_stream,url_stream_backup,headers_customizados,formato,tipo_audio,resolucao,em_destaque,ordem_destaque,tags,nota_imdb,visualizacoes';
+  const filtroBloqueados =
+      '&url_stream=not.ilike.*STANIPTV*&url_stream=not.ilike.*ntcdn.us*&url_stream=not.ilike.*vstreaming.net*&url_stream=not.ilike.*popfilmeshd.net*&url_stream=not.ilike.*themediafire.club*&url_stream=not.ilike.*cdnv12.ec.cx*&url_stream=not.ilike.*cdnv18.ec.cx*&url_stream=not.ilike.*0.0.0.0*&url_stream=not.ilike.*lh3.googleusercontent.com*&url_stream=not.ilike.*dailymotion.com/sec(';
+  final headers = {
+    'apikey': key,
+    'Authorization': 'Bearer $key',
+    'Content-Type': 'application/json',
+    'Range': '0-${limite - 1}',
+  };
+
+  final uriPrincipal = Uri.parse(
+      '$baseUrl/rest/v1/catalogo_midia?select=$cols$filtroBloqueados$filtroQuery&order=ordem_destaque.asc,criado_em.desc');
+  try {
+    final resp = await http
+        .get(uriPrincipal, headers: headers)
+        .timeout(const Duration(seconds: 12));
+    if (resp.statusCode == 200 || resp.statusCode == 206) {
+      return jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>;
+    }
+  } catch (_) {}
+
+  // Fallback rapido sem not.ilike pesado caso a tabela grande estoure o tempo
+  final uriFallback = Uri.parse(
+      '$baseUrl/rest/v1/catalogo_midia?select=$cols$filtroQuery&order=criado_em.desc');
+  try {
+    final resp2 = await http
+        .get(uriFallback, headers: headers)
+        .timeout(const Duration(seconds: 10));
+    if (resp2.statusCode == 200 || resp2.statusCode == 206) {
+      return jsonDecode(utf8.decode(resp2.bodyBytes)) as List<dynamic>;
+    }
+  } catch (_) {}
+
+  return [];
+}
 
   static ObraAgrupada _obraFromViewRow(Map<String, dynamic> r) {
     final tagsRaw = r['tags'];

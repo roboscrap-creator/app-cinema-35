@@ -954,57 +954,109 @@ class SupabaseService {
     return agrupado;
   }
 
-  static Future<List<FonteMidia>> carregarFontesDaObra(ObraAgrupada obra) async {
-    if (obra.fontes.isNotEmpty) return obra.fontes;
+  // [BLINDADO - FONTES E EPISODIOS SEM TMDB_ID] Busca por tmdbId, serie_nome ou prefixo de titulo e extrai SxxExx.
+  static Future<List<FonteMidia>> carregarFontesDaObra(
+    String chaveGrupo, {
+    int? tmdbId,
+    String? titulo,
+  }) async {
     final key = await getAnonKey();
-    const cols =
-        'id,titulo,categoria,url_stream,url_stream_backup,formato,resolucao,tipo_audio,idiomas_audio,headers_customizados,temporada,episodio';
-    const filtroAtivos =
-        '&url_stream=not.ilike.*STANIPTV*&url_stream=not.ilike.*ntcdn.us*&url_stream=not.ilike.*vstreaming.net*&url_stream=not.ilike.*popfilmeshd.net*&url_stream=not.ilike.*themediafire.club*&url_stream=not.ilike.*cdnv12.ec.cx*&url_stream=not.ilike.*cdnv18.ec.cx*&url_stream=not.ilike.*0.0.0.0*&url_stream=not.ilike.*lh3.googleusercontent.com*&url_stream=not.ilike.*dailymotion.com/sec(';
+    final headers = {
+      "apikey": key,
+      "Authorization": "Bearer $key",
+      "Content-Type": "application/json",
+    };
+    final List> rawRows = [];
+    final tituloLimpo = (titulo ?? "")
+        .replaceAll(
+          RegExp(
+            r"[\|\-\[\(]?\s*((S|T)\s*\d{1,2}\s*[\|\-:\.\s]*E(P)?\s*\d{1,3}|TEMPORADA\s*\d{1,2}|EP(IS[OÓ]DIO)?\s*\d{1,3}).*$",
+            caseSensitive: false,
+          ),
+          "",
+        )
+        .trim();
 
-    String filtro;
-    if (obra.tmdbId != null && obra.tmdbId! > 0) {
-      filtro = '&tmdb_id=eq.${obra.tmdbId}';
-    } else {
-      final enc = Uri.encodeComponent(obra.titulo.trim());
-      filtro = '&or=(serie_nome.ilike.*$enc*,titulo.ilike.*$enc*)';
-    }
-
-    try {
-      final uri = Uri.parse(
-          '$baseUrl/rest/v1/catalogo_midia?select=$cols$filtroAtivos$filtro&order=temporada.asc.nullslast,episodio.asc.nullslast&limit=1000');
-      final resp = await http.get(uri, headers: {
-        'apikey': key,
-        'Authorization': 'Bearer $key',
-        'Content-Type': 'application/json',
-      }).timeout(const Duration(seconds: 10));
-
-      if (resp.statusCode == 200 || resp.statusCode == 206) {
-        final rows = jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>;
-        final fontes = <FonteMidia>[];
-        for (final item in rows) {
-          if (item is! Map) continue;
-          final map = Map<String, dynamic>.from(item as Map);
-          final titLimpo = _limparExtinf((map['titulo'] ?? '').toString());
-          map['titulo'] = titLimpo;
-          final te = _extrairTempEp(titLimpo);
-          if (te != null) {
-            map['temporada'] ??= te['t'];
-            map['episodio'] ??= te['e'];
-          }
-          final uStream = (map['url_stream'] ?? '').toString().trim();
-          if (_urlEstaAtiva(uStream)) {
-            final uBackup = (map['url_stream_backup'] ?? '').toString().trim();
-            if (uBackup.isNotEmpty && !_urlEstaAtiva(uBackup)) {
-              map['url_stream_backup'] = '';
-            }
-            fontes.add(FonteMidia.fromJson(map));
+    Future<void> fetchQuery(String query) async {
+      try {
+        final uri = Uri.parse("$baseUrl/rest/v1/catalogo_midia?$query&limit=500");
+        final resp = await http.get(uri, headers: headers).timeout(const Duration(seconds: 10));
+        if (resp.statusCode == 200 || resp.statusCode == 206) {
+          final list = jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>;
+          for (final item in list) {
+            if (item is Map) rawRows.add(Map<String, dynamic>.from(item));
           }
         }
-        return fontes;
+      } catch (_) {}
+    }
+
+    if (tmdbId != null && tmdbId > 0) {
+      await fetchQuery("select=*&tmdb_id=eq.$tmdbId");
+    }
+    if (rawRows.isEmpty && tituloLimpo.isNotEmpty) {
+      final encExact = Uri.encodeComponent(tituloLimpo);
+      final encPrefix = Uri.encodeComponent("$tituloLimpo*");
+      await Future.wait([
+        fetchQuery("select=*&serie_nome=ilike.$encExact"),
+        fetchQuery("select=*&titulo=ilike.$encPrefix"),
+      ]);
+    }
+
+    final seenIds = <String>{};
+    final fontes = <FonteMidia>[];
+    final rxSe = RegExp(
+      r"(?:S|T)\s*(\d{1,2})\s*[\|\-:\.\s]*E(?:P)?\s*(\d{1,3})",
+      caseSensitive: false,
+    );
+    final rxEpOnly = RegExp(
+      r"(?:EP(?:IS[OÓ]DIO)?)\s*(\d{1,3})",
+      caseSensitive: false,
+    );
+
+    for (final row in rawRows) {
+      final id = (row["id"] ?? "").toString();
+      if (id.isNotEmpty && !seenIds.add(id)) continue;
+      final url = (row["url_stream"] ?? "").toString().trim();
+      if (url.isEmpty) continue;
+
+      final rowTitle = (row["titulo"] ?? "").toString();
+      int? temp = row["temporada"] is num
+          ? (row["temporada"] as num).toInt()
+          : int.tryParse((row["temporada"] ?? "").toString());
+      int? ep = row["episodio"] is num
+          ? (row["episodio"] as num).toInt()
+          : int.tryParse((row["episodio"] ?? "").toString());
+
+      if (temp == null || ep == null) {
+        final mSe = rxSe.firstMatch(rowTitle);
+        if (mSe != null) {
+          temp ??= int.tryParse(mSe.group(1) ?? "");
+          ep ??= int.tryParse(mSe.group(2) ?? "");
+        } else if (ep == null) {
+          final mEp = rxEpOnly.firstMatch(rowTitle);
+          if (mEp != null) {
+            temp ??= 1;
+            ep = int.tryParse(mEp.group(1) ?? "");
+          }
+        }
       }
-    } catch (_) {}
-    return const [];
+
+      final normalizado = Map<String, dynamic>.from(row);
+      if (temp != null) normalizado["temporada"] = temp;
+      if (ep != null) normalizado["episodio"] = ep;
+      fontes.add(FonteMidia.fromJson(normalizado));
+    }
+
+    fontes.sort((a, b) {
+      final ta = a.temporada ?? 1;
+      final tb = b.temporada ?? 1;
+      if (ta != tb) return ta.compareTo(tb);
+      final ea = a.episodio ?? 0;
+      final eb = b.episodio ?? 0;
+      if (ea != eb) return ea.compareTo(eb);
+      return a.titulo.compareTo(b.titulo);
+    });
+    return fontes;
   }
 
   static Future<void> registrarVisualizacao(String id) async {

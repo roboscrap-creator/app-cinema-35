@@ -2100,7 +2100,8 @@ String _converterParaRelay(String urlOriginal) {
   if (u.isEmpty ||
       u.contains('gcorecdn.com') ||
       u.contains('127.0.0.1') ||
-      u.contains('localhost')) {
+      u.contains('localhost') ||
+      u.contains('biafzvvv.lat')) {
     return u;
   }
   final ehCanalAoVivo =

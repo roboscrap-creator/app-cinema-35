@@ -113,7 +113,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
       final g = o.genero.toLowerCase();
       final temImagem = o.bannerUrl.trim().isNotEmpty || o.capaUrl.trim().isNotEmpty;
       final ehDocSemNota = g.contains('document') && o.notaImdb <= 0.0;
-      return temImagem && !ehDocSemNota && t.contains('filme') && !t.contains('tv') && !o.isSerie;
+      return temImagem && !ehDocSemNota && !SupabaseService.ehEventoEsportivo(o) && t.contains('filme') && !t.contains('tv') && !o.isSerie;
     }).toList();
 
     candidatos.sort(SupabaseService.compararRelevanciaCatalogo);

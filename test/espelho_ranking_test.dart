@@ -1,9 +1,9 @@
 import "package:flutter_test/flutter_test.dart";
-import "package:app_cinema_35/models/midia_model.dart";
-import "package:app_cinema_35/services/supabase_service.dart";
+import "package:app_cinema/models/midia_model.dart";
+import "package:app_cinema/services/supabase_service.dart";
 
 void main() {
-  test("Blindagem: ranking prioriza semana, depois mes, depois nota IMDb e ano", () {
+  test("Blindagem 1: ranking prioriza semana, depois mes, depois IMDb e ano", () {
     final antigoNotaAlta = ObraAgrupada(
       chaveGrupo: "filme_a",
       titulo: "Classico Antigo",
@@ -32,5 +32,23 @@ void main() {
     expect(lista.first.titulo, "Hit da Semana");
     expect(lista[1].titulo, "Sucesso do Mes");
     expect(lista[2].titulo, "Classico Antigo");
+  });
+
+  test("Blindagem 2: UFC e lutas nao contaminam a aba Filmes", () {
+    final ufc = ObraAgrupada(
+      chaveGrupo: "filme_ufc",
+      titulo: "UFC 300: Pereira vs Hill",
+      categoria: "Filme",
+      genero: "Lutas, UFC",
+    );
+    final filmeNormal = ObraAgrupada(
+      chaveGrupo: "filme_acao",
+      titulo: "Duna: Parte Dois",
+      categoria: "Filme",
+      genero: "Ficção Científica, Aventura",
+    );
+
+    expect(SupabaseService.ehEventoEsportivo(ufc), isTrue);
+    expect(SupabaseService.ehEventoEsportivo(filmeNormal), isFalse);
   });
 }

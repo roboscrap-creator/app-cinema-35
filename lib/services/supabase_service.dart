@@ -214,6 +214,16 @@ class SupabaseService {
     } catch (_) {}
   }
 
+  // [BLINDADO - CLASSIFICACAO ESPELHO] Evita que UFC/lutas contaminem a aba Filmes.
+  static bool ehEventoEsportivo(ObraAgrupada o) {
+    final tit = normalizarTexto(o.titulo);
+    final cat = normalizarTexto(o.categoria);
+    final gen = normalizarTexto(o.genero);
+    if (cat.contains("sport") || cat.contains("esporte") || cat.contains("luta")) return true;
+    if (gen.contains("ufc") || gen.contains("lutas") || gen.contains("mma") || gen.contains("esporte")) return true;
+    return RegExp(r"^(?:ufc|bellator|one championship|pfl|wwe|aew|boxe|fight night)\b").hasMatch(tit);
+  }
+
   static bool estaEmAltaNaSemana(ObraAgrupada o) {
     if (o.tmdbId != null && _trendingSemanaIds.contains(o.tmdbId)) return true;
     final low = '${o.tags} ${o.sinopse}'.toLowerCase();
@@ -691,6 +701,7 @@ class SupabaseService {
   static final Map<String, Set<int>> _cachePlataformaIds = {};
   static final Map<String, Set<String>> _cachePlataformaTitulos = {};
 
+  // [BLINDADO - PLATAFORMAS OFICIAIS] Match exato por TMDB ID ou titulo oficial da plataforma (sem mistura).
   static Future<List<ObraAgrupada>> filtrarPorPlataformaOficial(
     String plataforma,
     List<ObraAgrupada> catalogoCompleto,
@@ -699,18 +710,18 @@ class SupabaseService {
     if (!_cachePlataformaIds.containsKey(chave)) {
       try {
         final uri = Uri.parse(
-          'https://roboscrap-backend-l9t8.onrender.com/tmdb/provider-ids?plataforma=${Uri.encodeQueryComponent(chave)}',
+          "https://roboscrap-backend-l9t8.onrender.com/tmdb/provider-ids?plataforma=${Uri.encodeQueryComponent(chave)}",
         );
         final resp = await http.get(uri).timeout(const Duration(seconds: 20));
         if (resp.statusCode == 200) {
           final data = jsonDecode(utf8.decode(resp.bodyBytes));
-          final ids = (data['tmdb_ids'] as List? ?? [])
-              .map((e) => int.tryParse('$e') ?? 0)
+          final ids = (data["tmdb_ids"] as List? ?? [])
+              .map((e) => int.tryParse("$e") ?? 0)
               .where((e) => e > 0)
               .toSet();
-          final tits = (data['titulos'] as List? ?? [])
-              .map((e) => normalizarTexto(e.toString()))
-              .where((e) => e.isNotEmpty)
+          final tits = (data["titulos"] as List? ?? [])
+              .map((e) => normalizarTexto(e.toString()).replaceAll(RegExp(r"[^a-z0-9]"), ""))
+              .where((e) => e.length >= 3)
               .toSet();
           if (ids.isNotEmpty || tits.isNotEmpty) {
             _cachePlataformaIds[chave] = ids;
@@ -722,11 +733,11 @@ class SupabaseService {
 
     if (!_cachePlataformaIds.containsKey(chave) && tmdbApiKey.isNotEmpty) {
       const provMap = {
-        'netflix': '8',
-        'prime video': '119',
-        'hbo max': '1899|384',
-        'disney+': '337',
-        'telecine': '227|683|307',
+        "netflix": "8",
+        "prime video": "119",
+        "hbo max": "1899|384",
+        "disney+": "337",
+        "telecine": "227|683|307",
       };
       final prov = provMap[chave];
       if (prov != null) {
@@ -734,21 +745,21 @@ class SupabaseService {
         final tits = <String>{};
         try {
           final futs = <Future<http.Response>>[];
-          for (final mt in ['movie', 'tv']) {
-            for (int pg = 1; pg <= 3; pg++) {
+          for (final mt in ["movie", "tv"]) {
+            for (int pg = 1; pg <= 5; pg++) {
               futs.add(http.get(Uri.parse(
-                'https://api.themoviedb.org/3/discover/$mt?api_key=$tmdbApiKey&language=pt-BR&watch_region=BR&with_watch_providers=$prov&sort_by=popularity.desc&page=$pg',
+                "https://api.themoviedb.org/3/discover/$mt?api_key=$tmdbApiKey&language=pt-BR&watch_region=BR&with_watch_providers=$prov&sort_by=popularity.desc&page=$pg",
               )).timeout(const Duration(seconds: 8)));
             }
           }
           final resps = await Future.wait(futs);
           for (final r in resps) {
             if (r.statusCode != 200) continue;
-            final list = (jsonDecode(utf8.decode(r.bodyBytes))['results'] as List?) ?? [];
+            final list = (jsonDecode(utf8.decode(r.bodyBytes))["results"] as List?) ?? [];
             for (final it in list) {
-              if (it['id'] is int) ids.add(it['id'] as int);
-              final tn = normalizarTexto((it['title'] ?? it['name'] ?? '').toString());
-              if (tn.isNotEmpty) tits.add(tn);
+              if (it["id"] is int) ids.add(it["id"] as int);
+              final tn = normalizarTexto((it["title"] ?? it["name"] ?? "").toString()).replaceAll(RegExp(r"[^a-z0-9]"), "");
+              if (tn.length >= 3) tits.add(tn);
             }
           }
           if (ids.isNotEmpty || tits.isNotEmpty) {
@@ -761,25 +772,46 @@ class SupabaseService {
 
     final idsPlat = _cachePlataformaIds[chave] ?? const <int>{};
     final titsPlat = _cachePlataformaTitulos[chave] ?? const <String>{};
+    final vistos = <String>{};
+    final out = <ObraAgrupada>[];
 
-    return catalogoCompleto.where((o) {
-      if (o.isTvAoVivo && chave != 'espn') return false;
+    for (final o in catalogoCompleto) {
+      if (o.isTvAoVivo && chave != "espn") continue;
+      if (ehEventoEsportivo(o) && chave != "espn") continue;
+
+      bool pertence = false;
       if (o.tmdbId != null && o.tmdbId! > 0 && idsPlat.contains(o.tmdbId)) {
-        return true;
+        pertence = true;
+      } else {
+        final titChave = normalizarTexto(o.titulo).replaceAll(RegExp(r"[^a-z0-9]"), "");
+        final origChave = normalizarTexto(o.tituloOriginal).replaceAll(RegExp(r"[^a-z0-9]"), "");
+        if ((titChave.length >= 3 && titsPlat.contains(titChave)) ||
+            (origChave.length >= 3 && titsPlat.contains(origChave))) {
+          pertence = true;
+        }
       }
-      final titNorm = normalizarTexto(o.titulo);
-      if (titNorm.isNotEmpty && titsPlat.contains(titNorm)) {
-        return true;
+
+      if (!pertence && idsPlat.isEmpty && titsPlat.isEmpty) {
+        final tagsNorm = normalizarTexto(o.tags.join(" "));
+        if (chave == "netflix") pertence = tagsNorm.contains("netflix");
+        if (chave == "prime video") pertence = tagsNorm.contains("prime video") || tagsNorm.contains("amazon prime");
+        if (chave == "hbo max") pertence = tagsNorm.contains("hbo");
+        if (chave == "disney+") pertence = tagsNorm.contains("disney") || tagsNorm.contains("pixar") || tagsNorm.contains("marvel") || tagsNorm.contains("star wars");
+        if (chave == "telecine") pertence = tagsNorm.contains("telecine");
       }
-      final tagsNorm = normalizarTexto(o.tags.join(' '));
-      if (chave == 'netflix') return tagsNorm.contains('netflix');
-      if (chave == 'prime video') return tagsNorm.contains('prime video') || tagsNorm.contains('amazon prime');
-      if (chave == 'hbo max') return tagsNorm.contains('hbo');
-      if (chave == 'disney+') return tagsNorm.contains('disney') || tagsNorm.contains('pixar') || tagsNorm.contains('marvel') || tagsNorm.contains('star wars');
-      if (chave == 'telecine') return tagsNorm.contains('telecine') || normalizarTexto(o.titulo).contains('telecine');
-      if (chave == 'espn') return normalizarTexto(o.titulo).contains('espn');
-      return false;
-    }).toList();
+
+      if (pertence) {
+        final dedupKey = (o.tmdbId != null && o.tmdbId! > 0)
+            ? "tmdb_${o.tmdbId}_${o.isSerie}"
+            : normalizarTexto(o.titulo).replaceAll(RegExp(r"[^a-z0-9]"), "");
+        if (dedupKey.isNotEmpty && vistos.add(dedupKey)) {
+          out.add(o);
+        }
+      }
+    }
+
+    out.sort(compararRelevanciaCatalogo);
+    return out;
   }
 
   static Future<void> _enriquecerNotasEmSegundoPlano(List<ObraAgrupada> obras) async {
@@ -840,21 +872,20 @@ class SupabaseService {
     } catch (_) {}
   }
 
-  // [BLINDADO - CATALOGO ESPELHO E RANKING] Aguarda tendencias antes de ordenar e prioriza nuvem.
+  // [BLINDADO - CATALOGO ESPELHO E RANKING] Leitura direta da nuvem em lotes leves + ordenacao oficial.
   static Future<List<ObraAgrupada>> carregarCatalogoAgrupado({
     bool forcarRefresh = false,
-    int limite = 6000,
+    int limite = 25000,
   }) async {
     await sincronizarTendenciasTmdb();
     if (!forcarRefresh && _memoriaRapida != null && _memoriaRapida!.isNotEmpty) {
-      final ordenada = List<ObraAgrupada>.from(_memoriaRapida!)..sort(compararRelevanciaCatalogo);
-      return ordenada;
+      return List<ObraAgrupada>.from(_memoriaRapida!)..sort(compararRelevanciaCatalogo);
     }
     final key = await getAnonKey();
     final List<ObraAgrupada> todas = [];
     const int pageSize = 1000;
     try {
-      const int batchSize = 3;
+      const int batchSize = 4;
       for (int baseOffset = 0; baseOffset < limite; baseOffset += pageSize * batchSize) {
         final futures = List.generate(batchSize, (i) {
           final off = baseOffset + (i * pageSize);
@@ -866,7 +897,7 @@ class SupabaseService {
             "apikey": key,
             "Authorization": "Bearer $key",
             "Content-Type": "application/json",
-          }).timeout(const Duration(seconds: 9)).then((resp) {
+          }).timeout(const Duration(seconds: 10)).then((resp) {
             if (resp.statusCode != 200 && resp.statusCode != 206) return <dynamic>[];
             return jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>;
           }).catchError((_) => <dynamic>[]);
@@ -897,12 +928,12 @@ class SupabaseService {
     } catch (_) {}
 
     final lotesPorCategoria = await Future.wait([
-      _fetchLote(key, "&em_destaque=eq.true", 150),
-      _fetchLote(key, "&categoria=eq.Filme", 1500),
-      _fetchLote(key, "&categoria=eq.S%C3%A9rie", 1500),
-      _fetchLote(key, "&categoria=eq.Anime", 800),
-      _fetchLote(key, "&categoria=eq.TV%20ao%20Vivo", 600),
-      _fetchLote(key, "", 1000),
+      _fetchLote(key, "&em_destaque=eq.true", 200),
+      _fetchLote(key, "&categoria=eq.Filme", 2500),
+      _fetchLote(key, "&categoria=eq.S%C3%A9rie", 2500),
+      _fetchLote(key, "&categoria=eq.Anime", 1200),
+      _fetchLote(key, "&categoria=eq.TV%20ao%20Vivo", 1000),
+      _fetchLote(key, "", 1500),
     ]);
 
     final combinado = <dynamic>[];

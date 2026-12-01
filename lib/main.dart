@@ -330,7 +330,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
   List<ObraAgrupada> get _listaAba {
     if (_abaIndex == 0) return widget.catalogo;
     if (_abaIndex == 1) {
-      return widget.catalogo.where((o) => o.categoria.toLowerCase().contains('filme') && !o.isSerie).toList();
+      return widget.catalogo.where((o) => o.categoria.toLowerCase().contains('filme') && !o.isSerie && !SupabaseService.ehEventoEsportivo(o)).toList();
     }
     if (_abaIndex == 2) {
       return widget.catalogo.where((o) => o.isSerie).toList();

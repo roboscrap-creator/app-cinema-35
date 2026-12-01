@@ -78,6 +78,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
     _recalcularBase();
     SupabaseService.catalogoAtualizadoNotifier.addListener(_onNotasAtualizadas);
     if (widget.tituloPagina.toLowerCase().contains('sport')) {
+      final eventosEsporte = widget.catalogoCompleto.where(SupabaseService.ehEventoEsportivo).toList();
       LiveSportsService.instance.buscarJogosPrincipais().then((lista) {
         if (mounted) setState(() => _jogosDoDia = lista);
       });
@@ -270,11 +271,12 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
       return listaPlat;
     }
     if (widget.tituloPagina.toLowerCase().contains('sport')) {
+      final eventosEsporte = widget.catalogoCompleto.where(SupabaseService.ehEventoEsportivo).toList();
       final canaisAoVivo = widget.catalogoCompleto.where(LiveSportsService.ehCanalEsportivoAoVivo).toList();
       final docsEsporte = widget.catalogoCompleto.where((o) =>
           !LiveSportsService.ehCanalEsportivoAoVivo(o) &&
           '${o.titulo} ${o.genero}'.toLowerCase().contains('sport')).toList();
-      return [...canaisAoVivo, ...docsEsporte];
+      return [...canaisAoVivo, ...eventosEsporte, ...docsEsporte];
     }
 
     var lista = widget.catalogoCompleto.where((o) {
@@ -289,7 +291,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
         final g = o.genero.toLowerCase();
         if (f == 'anime') return t.contains('anime') || g.contains('anime');
         if (f == 'série' || f == 'serie') return (t.contains('série') || t.contains('serie')) && !t.contains('anime');
-        if (f == 'filme') return t.contains('filme');
+        if (f == 'filme') return t.contains('filme') && !o.isSerie && !SupabaseService.ehEventoEsportivo(o);
       }
       if (widget.filtroPlataforma != null && widget.filtroPlataforma!.isNotEmpty) {
         final p = widget.filtroPlataforma!.toLowerCase();

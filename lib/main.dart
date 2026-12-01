@@ -15,6 +15,7 @@ import 'screens/player_screen.dart';
 import 'services/app_updater_service.dart';
 import 'services/max_assistant_service.dart';
 import 'services/max_memory_service.dart';
+import 'services/live_sports_service.dart';
 import 'widgets/max_assistant_overlay.dart';
 import 'widgets/perfis_usuario_screen.dart';
 
@@ -297,6 +298,10 @@ class MobileHomeScreen extends StatefulWidget {
 
 class _MobileHomeScreenState extends State<MobileHomeScreen> {
   int _abaIndex = 0;
+  int _navIndex = 0; // 0=Inicio, 1=TV ao Vivo, 2=Jogos
+  List<dynamic> _jogosHoje = [];
+  bool _carregandoJogos = true;
+  String _catTvSelecionada = 'Todos';
   Map<String, Map<String, dynamic>> _progressoMap = {};
   static const List<String> _abas = ['Início', 'Filmes', 'Séries', 'Kids', 'Anime'];
 
@@ -307,6 +312,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
     widget.abaExternaNotifier?.addListener(_onAbaExtM);
     MaxAssistantService.instance.definirContextoTela(tela: 'home', aba: _abas[_abaIndex]);
     _carregarProgresso();
+    _carregarJogos();
   }
   @override
   void dispose() { widget.abaExternaNotifier?.removeListener(_onAbaExtM); super.dispose(); }
@@ -314,6 +320,15 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
   Future<void> _carregarProgresso() async {
     final p = await SupabaseService.carregarProgressoAssistido();
     if (mounted) setState(() => _progressoMap = p);
+  }
+
+  Future<void> _carregarJogos() async {
+    try {
+      final jogos = await LiveSportsService.instance.buscarJogosPrincipais();
+      if (mounted) setState(() { _jogosHoje = jogos; _carregandoJogos = false; });
+    } catch (_) {
+      if (mounted) setState(() => _carregandoJogos = false);
+    }
   }
 
   List<ObraAgrupada> get _listaAba {
@@ -376,7 +391,6 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
         titleSpacing: 8,
         title: const CinemaLogoWidget(height: 30, width: 102),
         actions: [
-          Center(child: Padding(padding: const EdgeInsets.only(right: 4), child: MaxMicButton(onPressed: () => MaxAssistantModal.abrir(context)))),
           IconButton(
             visualDensity: VisualDensity.compact,
             tooltip: 'Buscar',
@@ -412,7 +426,12 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
           ),
         ],
       ),
-      body: Column(
+      bottomNavigationBar: _buildBottomNavMobile(),
+      body: _navIndex == 1
+          ? _buildAbaTvAoVivoMobile()
+          : _navIndex == 2
+              ? _buildAbaJogosMobile()
+              : Column(
         children: [
           SizedBox(
             height: 44,
@@ -520,7 +539,10 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 14),
+                  _buildCarrosselStreamingsMobile(),
+                  if (_abaIndex == 0 && _jogosHoje.isNotEmpty) _buildFaixaJogosMobile(),
+                  const SizedBox(height: 14),
                   if (_abaIndex == 0 && continuar.isNotEmpty)
                     _buildShelfMobile('Continuar Assistindo', continuar, mostrarProgresso: true),
                   if (_abaIndex == 0 && top10.isNotEmpty)
@@ -535,6 +557,324 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildBottomNavMobile() {
+    return Container(
+      decoration: const BoxDecoration(
+        color: Color(0xFF0E1117),
+        border: Border(top: BorderSide(color: Color(0xFF1F2633), width: 1)),
+      ),
+      child: BottomNavigationBar(
+        currentIndex: _navIndex,
+        backgroundColor: const Color(0xFF0E1117),
+        type: BottomNavigationBarType.fixed,
+        selectedItemColor: const Color(0xFFF5B82E),
+        unselectedItemColor: Colors.white60,
+        selectedFontSize: 11,
+        unselectedFontSize: 11,
+        onTap: (idx) {
+          if (idx == 3) {
+            MaxAssistantModal.abrir(context);
+            return;
+          }
+          setState(() => _navIndex = idx);
+        },
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.home_rounded), label: 'Início'),
+          BottomNavigationBarItem(icon: Icon(Icons.live_tv_rounded), label: 'TV ao Vivo'),
+          BottomNavigationBarItem(icon: Icon(Icons.sports_soccer_rounded), label: 'Jogos'),
+          BottomNavigationBarItem(icon: Icon(Icons.mic_rounded), label: 'Max'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCarrosselStreamingsMobile() {
+    final plataformas = [
+      {'nome': 'Netflix', 'cor': const Color(0xFFE50914), 'aoVivo': false},
+      {'nome': 'Prime Video', 'cor': const Color(0xFF00A8E1), 'aoVivo': false},
+      {'nome': 'HBO Max', 'cor': const Color(0xFF7B2CBF), 'aoVivo': false},
+      {'nome': 'Disney+', 'cor': const Color(0xFF113CCF), 'aoVivo': false},
+      {'nome': 'Telecine', 'cor': const Color(0xFFFF6D00), 'aoVivo': false},
+      {'nome': 'ESPN', 'cor': const Color(0xFFD00000), 'aoVivo': true},
+      {'nome': 'Premiere / SporTV', 'cor': const Color(0xFF1B8A3D), 'aoVivo': true},
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: SizedBox(
+        height: 44,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: plataformas.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 8),
+          itemBuilder: (_, i) {
+            final p = plataformas[i];
+            final nome = p['nome'] as String;
+            final cor = p['cor'] as Color;
+            final aoVivo = p['aoVivo'] as bool;
+            return InkWell(
+              onTap: () => _abrirPlataformaMobile(nome, aoVivo: aoVivo),
+              borderRadius: BorderRadius.circular(10),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF141923),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: cor.withOpacity(0.6), width: 1.3),
+                ),
+                child: Center(
+                  child: Text(
+                    nome,
+                    style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  void _abrirPlataformaMobile(String nome, {bool aoVivo = false}) {
+    final termos = nome.toLowerCase().split('/').map((e) => SupabaseService.normalizarTexto(e.trim())).toList();
+    final filtrados = widget.catalogo.where((o) {
+      if (aoVivo && !o.isTvAoVivo) return false;
+      final txt = SupabaseService.normalizarTexto('${o.titulo} ${o.categoria} ${o.genero} ${o.tags.join(' ')}');
+      return termos.any((t) => t.isNotEmpty && txt.contains(t));
+    }).toList();
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => Scaffold(
+          backgroundColor: const Color(0xFF0A0C10),
+          appBar: AppBar(
+            backgroundColor: const Color(0xFF0A0C10),
+            title: Text(nome, style: const TextStyle(fontWeight: FontWeight.w800)),
+          ),
+          body: filtrados.isEmpty
+              ? const Center(child: Text('Nenhum título encontrado para esta plataforma.', style: TextStyle(color: Colors.white60)))
+              : GridView.builder(
+                  padding: const EdgeInsets.all(12),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 3,
+                    childAspectRatio: 0.62,
+                    crossAxisSpacing: 10,
+                    mainAxisSpacing: 12,
+                  ),
+                  itemCount: filtrados.length,
+                  itemBuilder: (_, idx) => TvPosterCard(
+                    obra: filtrados[idx],
+                    width: 110,
+                    onTap: () => widget.onAbrirObra(filtrados[idx]),
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+
+  void _abrirJogoMobile(dynamic jogo) {
+    final canaisSports = widget.catalogo.where(LiveSportsService.ehCanalEsportivoAoVivo).toList();
+    final canal = LiveSportsService.instance.encontrarCanalParaJogo(jogo, canaisSports);
+    if (canal != null) {
+      widget.onAbrirObra(canal);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Canal ao vivo não encontrado para este jogo. Abrindo TV ao Vivo...')),
+      );
+      setState(() => _navIndex = 1);
+    }
+  }
+
+  Widget _buildCardJogoMobile(dynamic jogo, {double? width}) {
+    final canaisSports = widget.catalogo.where(LiveSportsService.ehCanalEsportivoAoVivo).toList();
+    final canalNome = LiveSportsService.instance.nomeCanalExibicao(jogo, canaisSports);
+    return InkWell(
+      onTap: () => _abrirJogoMobile(jogo),
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        width: width,
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: const Color(0xFF141923),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: jogo.aoVivo ? const Color(0xFFE50914) : const Color(0xFF262F40), width: 1.2),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: jogo.aoVivo ? const Color(0xFFE50914) : Colors.blueGrey.shade800,
+                    borderRadius: BorderRadius.circular(5),
+                  ),
+                  child: Text(
+                    jogo.aoVivo ? '● LIVE' : '${jogo.statusTexto}',
+                    style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    '${jogo.campeonato}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.right,
+                    style: const TextStyle(color: Colors.white60, fontSize: 10),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text('${jogo.timeCasa}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Text(
+                    jogo.aoVivo ? '${jogo.placarCasa} x ${jogo.placarFora}' : 'VS',
+                    style: const TextStyle(color: Color(0xFFF5B82E), fontSize: 13, fontWeight: FontWeight.w900),
+                  ),
+                ),
+                Expanded(
+                  child: Text('${jogo.timeFora}', maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Assistir em: $canalNome',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.amberAccent, fontSize: 10.5, fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFaixaJogosMobile() {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text('Jogos de Hoje', style: TextStyle(color: Colors.white, fontSize: 16.5, fontWeight: FontWeight.w800)),
+              TextButton(
+                onPressed: () => setState(() => _navIndex = 2),
+                child: const Text('Ver todos', style: TextStyle(color: Color(0xFFF5B82E), fontSize: 12)),
+              ),
+            ],
+          ),
+          SizedBox(
+            height: 106,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: _jogosHoje.length.clamp(0, 8),
+              separatorBuilder: (_, __) => const SizedBox(width: 10),
+              itemBuilder: (_, idx) => _buildCardJogoMobile(_jogosHoje[idx], width: 250),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAbaTvAoVivoMobile() {
+    final canais = widget.catalogo.where((o) => o.isTvAoVivo).toList();
+    final cats = <String>{'Todos'};
+    for (final c in canais) {
+      if (c.genero.trim().isNotEmpty) cats.add(c.genero.split(',').first.trim());
+    }
+    final listaCats = cats.toList();
+    final filtrados = _catTvSelecionada == 'Todos'
+        ? canais
+        : canais.where((c) => c.genero.toLowerCase().contains(_catTvSelecionada.toLowerCase())).toList();
+
+    return Column(
+      children: [
+        SizedBox(
+          height: 46,
+          child: ListView.separated(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            scrollDirection: Axis.horizontal,
+            itemCount: listaCats.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 8),
+            itemBuilder: (_, idx) {
+              final cat = listaCats[idx];
+              final sel = cat == _catTvSelecionada;
+              return ChoiceChip(
+                label: Text(cat),
+                selected: sel,
+                selectedColor: const Color(0xFFF5B82E),
+                backgroundColor: const Color(0xFF141923),
+                labelStyle: TextStyle(color: sel ? Colors.black : Colors.white, fontWeight: FontWeight.w700, fontSize: 12),
+                onSelected: (_) => setState(() => _catTvSelecionada = cat),
+              );
+            },
+          ),
+        ),
+        Expanded(
+          child: filtrados.isEmpty
+              ? const Center(child: Text('Nenhum canal ao vivo encontrado.', style: TextStyle(color: Colors.white60)))
+              : ListView.separated(
+                  padding: const EdgeInsets.all(12),
+                  itemCount: filtrados.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 8),
+                  itemBuilder: (_, idx) {
+                    final canal = filtrados[idx];
+                    return ListTile(
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      tileColor: const Color(0xFF141923),
+                      leading: ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: canal.capaUrl.isNotEmpty
+                            ? CachedNetworkImage(imageUrl: canal.capaUrl, width: 48, height: 48, fit: BoxFit.cover, errorWidget: (_, __, ___) => const Icon(Icons.live_tv, color: Color(0xFFF5B82E)))
+                            : const Icon(Icons.live_tv, color: Color(0xFFF5B82E), size: 32),
+                      ),
+                      title: Text(canal.titulo, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                      subtitle: Text(canal.genero.isNotEmpty ? canal.genero : 'TV Ao Vivo', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white60, fontSize: 12)),
+                      trailing: const Icon(Icons.play_circle_fill_rounded, color: Color(0xFFF5B82E), size: 30),
+                      onTap: () => widget.onAbrirObra(canal),
+                    );
+                  },
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAbaJogosMobile() {
+    if (_carregandoJogos) {
+      return const Center(child: CircularProgressIndicator(color: Color(0xFFF5B82E)));
+    }
+    if (_jogosHoje.isEmpty) {
+      return const Center(child: Text('Nenhum jogo programado para hoje.', style: TextStyle(color: Colors.white60)));
+    }
+    return RefreshIndicator(
+      onRefresh: _carregarJogos,
+      child: ListView.separated(
+        padding: const EdgeInsets.all(12),
+        itemCount: _jogosHoje.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 10),
+        itemBuilder: (_, idx) => _buildCardJogoMobile(_jogosHoje[idx]),
       ),
     );
   }

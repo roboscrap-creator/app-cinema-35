@@ -960,7 +960,7 @@ class SupabaseService {
       "Authorization": "Bearer $key",
       "Content-Type": "application/json",
     };
-    final rawRows = >[];
+    final rawRows = <Map<String, dynamic>>[];
     final tituloLimpo = obra.titulo
         .replaceAll(
           RegExp(

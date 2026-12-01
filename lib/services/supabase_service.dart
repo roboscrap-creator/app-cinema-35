@@ -345,7 +345,7 @@ class SupabaseService {
           .replaceAll(RegExp(r'[^a-z0-9]'), '');
 
   static String _normalizarUrlImagem(String url) {
-    var u = url.trim().replaceAll('/t/p/original/', '/t/p/w780/');
+    var u = url.trim().replaceAll('/t/p/w300/', '/t/p/w780/');
     if (u.startsWith('http://image.tmdb.org') ||
         u.startsWith('http://i.imgur.com')) {
       u = u.replaceFirst('http://', 'https://');
@@ -864,7 +864,7 @@ class SupabaseService {
             "apikey": key,
             "Authorization": "Bearer $key",
             "Content-Type": "application/json",
-          }).timeout(const Duration(seconds: 12)).then((resp) {
+          }).timeout(const Duration(seconds: 8)).then((resp) {
             if (resp.statusCode != 200 && resp.statusCode != 206) return <dynamic>[];
             return jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>;
           }).catchError((_) => <dynamic>[]);
@@ -893,8 +893,24 @@ class SupabaseService {
       }
     } catch (_) {}
 
-    final fallback = await _fetchLote(key, "", 1500);
-    final agrupado = _agruparDados(fallback);
+    // Fallback inteligente por categoria em paralelo (garante Filmes, Series, Animes, TV e Destaques)
+    final lotesPorCategoria = await Future.wait([
+      _fetchLote(key, "&em_destaque=eq.true", 100),
+      _fetchLote(key, "&categoria=eq.Filme", 1200),
+      _fetchLote(key, "&categoria=eq.S%C3%A9rie", 1200),
+      _fetchLote(key, "&categoria=eq.Anime", 600),
+      _fetchLote(key, "&categoria=eq.TV%20ao%20Vivo", 500),
+      _fetchLote(key, "", 800),
+    ]);
+
+    final combinado = <dynamic>[];
+    for (final lote in lotesPorCategoria) {
+      combinado.addAll(lote);
+    }
+
+    final agrupado = _agruparDados(combinado)
+        .where((o) => !ehConteudoAdulto(o.titulo, o.genero, o.categoria))
+        .toList();
     if (agrupado.isNotEmpty) {
       _memoriaRapida = agrupado;
       _enriquecerNotasEmSegundoPlano(agrupado);

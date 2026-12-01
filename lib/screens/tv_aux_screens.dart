@@ -453,7 +453,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
                                           fit: StackFit.expand,
                                           children: [
                                             if (obra.capaUrl.isNotEmpty)
-                                              CachedNetworkImage(imageUrl: obra.capaUrl, fit: BoxFit.cover, memCacheWidth: 220, fadeInDuration: Duration.zero, errorWidget: (_, __, ___) => const Icon(Icons.movie, color: Colors.white30, size: 40)),
+                                              CachedNetworkImage(imageUrl: obra.capaUrl, fit: BoxFit.cover, memCacheWidth: 420, fadeInDuration: Duration.zero, errorWidget: (_, __, ___) => const Icon(Icons.movie, color: Colors.white30, size: 40)),
                                             Positioned(
                                               left: 0, right: 0, bottom: 0,
                                               child: Container(

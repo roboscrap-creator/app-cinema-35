@@ -63,12 +63,16 @@ jobs:
               <domain-config cleartextTrafficPermitted="true">
                   <domain includeSubdomains="false">127.0.0.1</domain>
                   <domain includeSubdomains="false">localhost</domain>
+            <domain includeSubdomains="false">51.161.161.190</domain>
               </domain-config>
           </network-security-config>
           NETEOF
           mkdir -p android/app/src/main/jniLibs/arm64-v8a
           curl -fsSL -o android/app/src/main/jniLibs/arm64-v8a/libtorrserver.so https://github.com/YouROK/TorrServer/releases/latest/download/TorrServer-android-arm64
           chmod +x android/app/src/main/jniLibs/arm64-v8a/libtorrserver.so
+          mkdir -p android/app/src/main/jniLibs/armeabi-v7a
+          curl -fsSL -o android/app/src/main/jniLibs/armeabi-v7a/libtorrserver.so https://github.com/YouROK/TorrServer/releases/latest/download/TorrServer-android-arm7
+          chmod +x android/app/src/main/jniLibs/armeabi-v7a/libtorrserver.so
           MAIN_ACT=$(find android/app/src/main -name "MainActivity.kt" | head -n 1)
           cat << 'KTEOF' > "$MAIN_ACT"
           package com.chiavegatti.cinema.app_cinema
@@ -142,6 +146,7 @@ jobs:
             cat << GRADLEKTS >> android/app/build.gradle.kts
           android {
               packaging { jniLibs { useLegacyPackaging = true } }
+              defaultConfig { minSdk = 21 }
               signingConfigs {
                   create("releaseFixed") {
                       storeFile = file("cinema-release.jks")
@@ -161,6 +166,7 @@ jobs:
             cat << GRADLEGROOVY >> android/app/build.gradle
           android {
               packagingOptions { jniLibs { useLegacyPackaging = true } }
+              defaultConfig { minSdkVersion 21 }
               signingConfigs {
                   releaseFixed {
                       storeFile file("cinema-release.jks")

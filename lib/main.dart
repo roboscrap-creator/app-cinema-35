@@ -266,11 +266,7 @@ class _CinemaBootstrapScreenState extends State<CinemaBootstrapScreen> {
     final usarLayoutTv = _modoTvForcado ?? isTvAuto;
 
     if (usarLayoutTv) {
-      SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
       return TvHomeScreen(catalogo: catalogoAtivo, onRefresh: _recarregarCatalogo, onAbrirObra: _abrirObra, onAlternarModoMobile: () => _alternarModo(false), abaExternaNotifier: _abaNotifier);
-    }
-    if (!CinemaOrientation.emPlayer) {
-      SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     }
     return MobileHomeScreen(catalogo: catalogoAtivo, onRefresh: _recarregarCatalogo, onAbrirObra: _abrirObra, onAlternarModoTv: () => _alternarModo(true), abaExternaNotifier: _abaNotifier);
   }

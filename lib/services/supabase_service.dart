@@ -542,33 +542,32 @@ class SupabaseService {
   static Future<List<dynamic>> _fetchLote(
     String key, String filtroQuery, int limite) async {
   const cols =
-      'id,tmdb_id,titulo,serie_nome,categoria,genero,sinopse,capa_url,banner_url,ano,temporada,episodio,url_stream,url_stream_backup,headers_customizados,formato,tipo_audio,resolucao,em_destaque,ordem_destaque,tags,nota_imdb,visualizacoes';
-  const filtroBloqueados =
-      '&url_stream=not.ilike.*STANIPTV*&url_stream=not.ilike.*ntcdn.us*&url_stream=not.ilike.*vstreaming.net*&url_stream=not.ilike.*popfilmeshd.net*&url_stream=not.ilike.*themediafire.club*&url_stream=not.ilike.*cdnv12.ec.cx*&url_stream=not.ilike.*cdnv18.ec.cx*&url_stream=not.ilike.*0.0.0.0*&url_stream=not.ilike.*lh3.googleusercontent.com*&url_stream=not.ilike.*dailymotion.com/sec(';
+      "id,tmdb_id,titulo,serie_nome,categoria,genero,sinopse,capa_url,banner_url,ano,temporada,episodio,url_stream,url_stream_backup,headers_customizados,formato,tipo_audio,resolucao,em_destaque,ordem_destaque,tags,nota_imdb,visualizacoes";
   final headers = {
-    'apikey': key,
-    'Authorization': 'Bearer $key',
-    'Content-Type': 'application/json',
-    'Range': '0-${limite - 1}',
+    "apikey": key,
+    "Authorization": "Bearer $key",
+    "Content-Type": "application/json",
+    "Range": "0-${limite - 1}",
   };
 
-  final uriPrincipal = Uri.parse(
-      '$baseUrl/rest/v1/catalogo_midia?select=$cols$filtroBloqueados$filtroQuery&order=ordem_destaque.asc,criado_em.desc');
+  // Query rapida e direta na catalogo_midia sem not.ilike pesado
+  final uriDireta = Uri.parse(
+      "$baseUrl/rest/v1/catalogo_midia?select=$cols$filtroQuery&order=criado_em.desc.nullslast");
   try {
     final resp = await http
-        .get(uriPrincipal, headers: headers)
+        .get(uriDireta, headers: headers)
         .timeout(const Duration(seconds: 12));
     if (resp.statusCode == 200 || resp.statusCode == 206) {
       return jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>;
     }
   } catch (_) {}
 
-  // Fallback rapido sem not.ilike pesado caso a tabela grande estoure o tempo
-  final uriFallback = Uri.parse(
-      '$baseUrl/rest/v1/catalogo_midia?select=$cols$filtroQuery&order=criado_em.desc');
+  // Fallback minimo sem ordenacao pesada caso estoure timeout
+  final uriSimples = Uri.parse(
+      "$baseUrl/rest/v1/catalogo_midia?select=$cols$filtroQuery");
   try {
     final resp2 = await http
-        .get(uriFallback, headers: headers)
+        .get(uriSimples, headers: headers)
         .timeout(const Duration(seconds: 10));
     if (resp2.statusCode == 200 || resp2.statusCode == 206) {
       return jsonDecode(utf8.decode(resp2.bodyBytes)) as List<dynamic>;
@@ -843,7 +842,64 @@ class SupabaseService {
 
   static Future<List<ObraAgrupada>> carregarCatalogoAgrupado({
     bool forcarRefresh = false,
-    int limite = 12000,
+    int limite = 4000,
+  }) async {
+    sincronizarTendenciasTmdb();
+    if (!forcarRefresh && _memoriaRapida != null && _memoriaRapida!.isNotEmpty) {
+      return _memoriaRapida!;
+    }
+    final key = await getAnonKey();
+    final List<ObraAgrupada> todas = [];
+    const int pageSize = 1000;
+    try {
+      const int batchSize = 2;
+      for (int baseOffset = 0; baseOffset < limite; baseOffset += pageSize * batchSize) {
+        final futures = List.generate(batchSize, (i) {
+          final off = baseOffset + (i * pageSize);
+          if (off >= limite) return Future.value(<dynamic>[]);
+          final uri = Uri.parse(
+            "$baseUrl/rest/v1/catalogo_agrupado_view?select=*&order=em_destaque.desc,ordem_destaque.asc&limit=$pageSize&offset=$off",
+          );
+          return http.get(uri, headers: {
+            "apikey": key,
+            "Authorization": "Bearer $key",
+            "Content-Type": "application/json",
+          }).timeout(const Duration(seconds: 12)).then((resp) {
+            if (resp.statusCode != 200 && resp.statusCode != 206) return <dynamic>[];
+            return jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>;
+          }).catchError((_) => <dynamic>[]);
+        });
+        final lotes = await Future.wait(futures);
+        bool fim = false;
+        for (final rows in lotes) {
+          if (rows.isEmpty) {
+            fim = true;
+            continue;
+          }
+          for (final e in rows) {
+            if (e is Map) {
+              final o = _obraFromViewRow(Map<String, dynamic>.from(e));
+              if (!ehConteudoAdulto(o.titulo, o.genero, o.categoria)) todas.add(o);
+            }
+          }
+          if (rows.length < pageSize) fim = true;
+        }
+        if (fim) break;
+      }
+      if (todas.isNotEmpty) {
+        _memoriaRapida = todas;
+        _enriquecerNotasEmSegundoPlano(todas);
+        return todas;
+      }
+    } catch (_) {}
+
+    final fallback = await _fetchLote(key, "", 1500);
+    final agrupado = _agruparDados(fallback);
+    if (agrupado.isNotEmpty) {
+      _memoriaRapida = agrupado;
+      _enriquecerNotasEmSegundoPlano(agrupado);
+    }
+    return agrupado;
   }) async {
     sincronizarTendenciasTmdb();
     if (!forcarRefresh && _memoriaRapida != null && _memoriaRapida!.isNotEmpty) {

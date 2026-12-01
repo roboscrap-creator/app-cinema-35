@@ -584,39 +584,8 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     _scrubHideTimer = Timer(const Duration(milliseconds: 2200), () {
       if (mounted) setState(() => _arrastandoBarra = false);
     });
-    if (_isCanalTv || urlStreamAtual.isEmpty) return;
-    if (_previewPlayer == null) {
-      _previewPlayer = Player(configuration: const PlayerConfiguration(bufferSize: 20 * 1024 * 1024));
-      if (_previewPlayer!.platform is NativePlayer) {
-        final np = _previewPlayer!.platform as NativePlayer;
-        np.setProperty('hwdec', 'auto-safe');
-        np.setProperty('aid', 'no');
-        np.setProperty('sid', 'no');
-        np.setProperty('force-seekable', 'yes');
-        np.setProperty('demuxer-max-bytes', '8388608');
-      }
-      _previewVideoCtrl = VideoController(_previewPlayer!);
-      _previewPlayer!.stream.duration.listen((d) {
-        if (d.inSeconds > 5 && mounted && !_previewPronto) {
-          setState(() => _previewPronto = true);
-          _previewPlayer?.seek(_posicaoPreview);
-        }
-      });
-    }
-    if (_previewUrlAberta != urlStreamAtual) {
-      _previewUrlAberta = urlStreamAtual;
-      _previewPronto = false;
-      final headers = Map<String, String>.from(_fonteAtual.headers);
-      if (!headers.containsKey('User-Agent') && !urlStreamAtual.startsWith('http://127.0.0.1')) {
-        headers['User-Agent'] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36';
-      }
-      _previewPlayer!.open(Media(urlStreamAtual, httpHeaders: headers), play: false);
-    }
-    final agora = DateTime.now();
-    if (_previewPronto && agora.difference(_ultimoSeekPreview).inMilliseconds >= 260) {
-      _ultimoSeekPreview = agora;
-      _previewPlayer!.seek(alvo);
-    }
+    // Evita segundo Player nativo no scrub para economizar RAM em TV Box
+    return;
   }
 
   void _mostrarControlesEFocarPlay() {

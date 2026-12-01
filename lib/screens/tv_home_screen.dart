@@ -132,7 +132,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
         continue;
       }
       unicos.add(f);
-      if (unicos.length >= 8) break;
+      if (unicos.length >= 6) break;
     }
     return unicos;
   }

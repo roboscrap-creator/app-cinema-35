@@ -57,7 +57,7 @@ class LiveSportsService {
   }
 
   List<JogoAoVivoInfo> _fallbackGradeDoDia(DateTime agora) {
-    final amanha = agora.add(const Duration(days: 7));
+    final amanha = agora.add(const Duration(days: 1));
     return [
       JogoAoVivoInfo(
         id: 'fb_br_1',
@@ -191,7 +191,7 @@ class LiveSportsService {
       }
     } catch (_) {}
 
-    final amanha = agora.add(const Duration(days: 7));
+    final amanha = agora.add(const Duration(days: 1));
     final rangeDatas = '${_fmtDataEspn(agora)}-${_fmtDataEspn(amanha)}';
 
     final encontrados = <JogoAoVivoInfo>[];

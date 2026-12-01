@@ -90,7 +90,7 @@ class PedidosScrapeService extends ChangeNotifier {
               ));
             }
           }
-          // 100% nuvem na Supabase
+          await _salvar();
         }
       }
     } catch (_) {}

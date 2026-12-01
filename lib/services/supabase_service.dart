@@ -900,63 +900,6 @@ class SupabaseService {
       _enriquecerNotasEmSegundoPlano(agrupado);
     }
     return agrupado;
-  }) async {
-    sincronizarTendenciasTmdb();
-    if (!forcarRefresh && _memoriaRapida != null && _memoriaRapida!.isNotEmpty) {
-      return _memoriaRapida!;
-    }
-    final key = await getAnonKey();
-    final List<ObraAgrupada> todas = [];
-    const int pageSize = 1000;
-    try {
-      const int batchSize = 4;
-      for (int baseOffset = 0; baseOffset < limite; baseOffset += pageSize * batchSize) {
-        final futures = List.generate(batchSize, (i) {
-          final off = baseOffset + (i * pageSize);
-          if (off >= limite) return Future.value(<dynamic>[]);
-          final uri = Uri.parse(
-            '$baseUrl/rest/v1/catalogo_agrupado_view?select=*&order=em_destaque.desc,ordem_destaque.asc,criado_em.desc&limit=$pageSize&offset=$off',
-          );
-          return http.get(uri, headers: {
-            'apikey': key,
-            'Authorization': 'Bearer $key',
-            'Content-Type': 'application/json',
-          }).timeout(const Duration(seconds: 12)).then((resp) {
-            if (resp.statusCode != 200 && resp.statusCode != 206) return <dynamic>[];
-            return jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>;
-          }).catchError((_) => <dynamic>[]);
-        });
-        final lotes = await Future.wait(futures);
-        bool fim = false;
-        for (final rows in lotes) {
-          if (rows.isEmpty) {
-            fim = true;
-            continue;
-          }
-          for (final e in rows) {
-            if (e is Map) {
-              final o = _obraFromViewRow(Map<String, dynamic>.from(e));
-              if (!ehConteudoAdulto(o.titulo, o.genero, o.categoria)) todas.add(o);
-            }
-          }
-          if (rows.length < pageSize) fim = true;
-        }
-        if (fim) break;
-      }
-      if (todas.isNotEmpty) {
-        _memoriaRapida = todas;
-        _enriquecerNotasEmSegundoPlano(todas);
-        return todas;
-      }
-    } catch (_) {}
-
-    final fallback = await _fetchLote(key, '', 2000);
-    final agrupado = _agruparDados(fallback);
-    if (agrupado.isNotEmpty) {
-      _memoriaRapida = agrupado;
-      _enriquecerNotasEmSegundoPlano(agrupado);
-    }
-    return agrupado;
   }
 
   static Future<List<FonteMidia>> carregarFontesDaObra(ObraAgrupada obra) async {

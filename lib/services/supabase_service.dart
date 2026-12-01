@@ -246,20 +246,29 @@ class SupabaseService {
   /// 2) Em alta no mes (TMDB/IMDb)
   /// 3) Melhor classificacao (nota IMDb/TMDB)
   /// 4) Ano decrescente (2026 -> 2025 -> ...)
+  // [BLINDADO - RANKING SEMANA MES ANO IMDB] Semana (por IMDb) -> Mes (por IMDb) -> Ano decrescente -> Nota IMDb.
   static int compararRelevanciaCatalogo(ObraAgrupada a, ObraAgrupada b) {
     final aSem = estaEmAltaNaSemana(a) ? 1 : 0;
     final bSem = estaEmAltaNaSemana(b) ? 1 : 0;
     if (aSem != bSem) return bSem.compareTo(aSem);
+    if (aSem == 1) {
+      final cmpNotaSem = b.notaImdb.compareTo(a.notaImdb);
+      if (cmpNotaSem != 0) return cmpNotaSem;
+    }
 
     final aMes = estaEmAltaNoMes(a) ? 1 : 0;
     final bMes = estaEmAltaNoMes(b) ? 1 : 0;
     if (aMes != bMes) return bMes.compareTo(aMes);
-
-    final cmpNota = b.notaImdb.compareTo(a.notaImdb);
-    if (cmpNota != 0) return cmpNota;
+    if (aMes == 1) {
+      final cmpNotaMes = b.notaImdb.compareTo(a.notaImdb);
+      if (cmpNotaMes != 0) return cmpNotaMes;
+    }
 
     final cmpAno = b.anoInt.compareTo(a.anoInt);
     if (cmpAno != 0) return cmpAno;
+
+    final cmpNota = b.notaImdb.compareTo(a.notaImdb);
+    if (cmpNota != 0) return cmpNota;
 
     return b.visualizacoes.compareTo(a.visualizacoes);
   }
@@ -563,7 +572,7 @@ class SupabaseService {
 
   // Query rapida e direta na catalogo_midia sem not.ilike pesado
   final uriDireta = Uri.parse(
-      "$baseUrl/rest/v1/catalogo_midia?select=$cols$filtroQuery&order=criado_em.desc.nullslast");
+      "$baseUrl/rest/v1/catalogo_midia?select=$cols$filtroQuery&order=criado_em.desc");
   try {
     final resp = await http
         .get(uriDireta, headers: headers)
@@ -934,7 +943,9 @@ class SupabaseService {
       _fetchLote(key, "&categoria=eq.Filme", 4500),
       _fetchLote(key, "&categoria=eq.S%C3%A9rie", 4500),
       _fetchLote(key, "&categoria=eq.Anime", 2000),
-      _fetchLote(key, "&categoria=eq.TV%20ao%20Vivo", 1500),
+      // [BLINDADO - TV AO VIVO COMPLETO] Inclui TV Ao Vivo e TV ao Vivo no fallback.
+      _fetchLote(key, "&categoria=eq.TV%20Ao%20Vivo", 1500),
+      _fetchLote(key, "&categoria=eq.TV%20ao%20Vivo", 500),
       _fetchLote(key, "", 2500),
     ]);
 

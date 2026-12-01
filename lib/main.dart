@@ -155,12 +155,23 @@ class _CinemaBootstrapScreenState extends State<CinemaBootstrapScreen> {
     if (acao.tipo == 'ir_inicio') { _irAba(0, 'Início'); return; }
     if (acao.tipo == 'ir_filmes') { _irAba(1, 'Filmes'); return; }
     if (acao.tipo == 'ir_series') { _irAba(2, 'Séries'); return; }
+    // [BLINDADO - MAX FILTRO SPORTS TV MOBILE] Filtra canais esportivos e TV ao vivo ao abrir via voz no celular.
     if (acao.tipo == 'ir_sports') {
-      if (usarTv) { _irAba(3, 'Sports'); } else { Navigator.push(context, MaterialPageRoute(builder: (_) => TvFiltroScreen(tituloPagina: 'Sports', catalogoCompleto: listaAtual, onAbrirObra: _abrirObra))); }
+      if (usarTv) {
+        _irAba(3, 'Sports');
+      } else {
+        final canaisSp = listaAtual.where((o) => o.isTvAoVivo && '${o.titulo} ${o.genero}'.toLowerCase().contains(RegExp(r'sport|espn|premiere|combate|dazn|caze|futebol'))).toList();
+        Navigator.push(context, MaterialPageRoute(builder: (_) => TvFiltroScreen(tituloPagina: 'Sports', catalogoCompleto: canaisSp.isNotEmpty ? canaisSp : listaAtual, onAbrirObra: _abrirObra)));
+      }
       return;
     }
     if (acao.tipo == 'ir_tv') {
-      if (usarTv) { _irAba(4, 'TV'); } else { Navigator.push(context, MaterialPageRoute(builder: (_) => TvFiltroScreen(tituloPagina: 'TV', catalogoCompleto: listaAtual, onAbrirObra: _abrirObra))); }
+      if (usarTv) {
+        _irAba(4, 'TV');
+      } else {
+        final canaisTv = listaAtual.where((o) => o.isTvAoVivo).toList();
+        Navigator.push(context, MaterialPageRoute(builder: (_) => TvFiltroScreen(tituloPagina: 'TV', catalogoCompleto: canaisTv.isNotEmpty ? canaisTv : listaAtual, onAbrirObra: _abrirObra)));
+      }
       return;
     }
     if (acao.tipo == 'ir_kids') { _irAba(usarTv ? 5 : 3, 'Kids'); return; }
@@ -373,13 +384,12 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
     final base = _listaAba;
     final vm = <String>{}; final baseComCapa = base.where((o) { if (o.capaUrl.isEmpty && o.bannerUrl.isEmpty) return false; final k = SupabaseService.normalizarTexto(o.titulo).replaceAll(RegExp(r'[^a-z0-9]'), ''); return k.isNotEmpty && vm.add(k); }).toList();
     final listaVitrine = baseComCapa.isNotEmpty ? baseComCapa : base;
-    final destaques = listaVitrine.where((o) => o.emDestaque).take(6).toList();
-    if (destaques.isEmpty && listaVitrine.isNotEmpty) {
-      destaques.addAll(listaVitrine.take(5));
-    }
+    // [BLINDADO - RANKING VITRINE MOBILE] Banner rotativo e Top 10 seguem ranking oficial (Semana -> Mes -> Ano -> IMDb).
+    final vitrineOrdenada = List<ObraAgrupada>.from(listaVitrine)
+      ..sort(SupabaseService.compararRelevanciaCatalogo);
+    final destaques = vitrineOrdenada.take(6).toList();
     final continuar = widget.catalogo.where((o) => _progressoMap.containsKey(o.chaveGrupo)).toList();
-    final top10 = List<ObraAgrupada>.from(listaVitrine)
-      ..sort((a, b) => b.scorePopularidade.compareTo(a.scorePopularidade));
+    final top10 = vitrineOrdenada;
 
     return Scaffold(
       backgroundColor: const Color(0xFF0A0C10),

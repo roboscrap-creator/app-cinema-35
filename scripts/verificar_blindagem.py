@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+import sys
+from pathlib import Path
+
+repo = Path(__file__).resolve().parent.parent
+erros = []
+
+def ler(rel):
+    p = repo / rel
+    if not p.exists():
+        erros.append(f"ARQUIVO AUSENTE: {rel}")
+        return ""
+    return p.read_text(encoding="utf-8", errors="replace")
+
+# 1) Arquivos blindados da IA MAX
+for rel in ["lib/widgets/max_assistant_overlay.dart", "lib/services/max_memory_service.dart"]:
+    t = ler(rel)
+    if t and "BLINDADO" not in t:
+        erros.append(f"REGRESSAO: cabecalho [BLINDADO] ausente em {rel}")
+
+# 2) tv_home_screen.dart
+tv = ler("lib/screens/tv_home_screen.dart")
+if "[BLINDADO - SEM CRASH FONTES VAZIAS]" not in tv or "obra.fontes.isNotEmpty" not in tv:
+    erros.append("REGRESSAO: protecao obra.fontes.isNotEmpty removida de tv_home_screen.dart")
+if "[BLINDADO - DISPOSE BUSCA TV]" not in tv or "whenComplete(ctrl.dispose)" not in tv:
+    erros.append("REGRESSAO: dispose do TextEditingController removido de tv_home_screen.dart")
+
+# 3) player_screen.dart
+pl = ler("lib/screens/player_screen.dart")
+if "[BLINDADO - FAILOVER UNICO]" not in pl:
+    erros.append("REGRESSAO: correcao de failover duplicado removida de player_screen.dart")
+if "[BLINDADO - RELAY TV AO VIVO]" not in pl or "[BLINDADO - CONVERTER RELAY V2]" not in pl:
+    erros.append("REGRESSAO: roteamento VPS Relay para TV ao vivo (.m3u8) removido de player_screen.dart")
+
+# 4) supabase_service.dart
+sb = ler("lib/services/supabase_service.dart")
+if "[BLINDADO - RANKING SEMANA MES ANO IMDB]" not in sb:
+    erros.append("REGRESSAO: ranking oficial (Semana -> Mes -> Ano -> IMDb) alterado/removido de supabase_service.dart")
+if "[BLINDADO - TV AO VIVO COMPLETO]" not in sb or "TV%20Ao%20Vivo" not in sb:
+    erros.append("REGRESSAO: filtro TV Ao Vivo completo removido de supabase_service.dart")
+if "criado_em.desc.nullslast" in sb:
+    erros.append("REGRESSAO: criado_em.desc.nullslast voltou em supabase_service.dart (causa timeout)")
+if "rawRows = >[]" in sb:
+    erros.append("REGRESSAO: sintaxe corrompida rawRows = >[] detectada em supabase_service.dart")
+
+# 5) main.dart
+mn = ler("lib/main.dart")
+if "[BLINDADO - RANKING VITRINE MOBILE]" not in mn:
+    erros.append("REGRESSAO: ranking oficial da vitrine mobile removido de main.dart")
+if "[BLINDADO - MAX FILTRO SPORTS TV MOBILE]" not in mn:
+    erros.append("REGRESSAO: filtro Sports/TV da IA MAX no mobile removido de main.dart")
+
+if erros:
+    print("BLINDAGEM ANTI-REGRESSAO BLOQUEOU O COMMIT/BUILD:")
+    for e in erros:
+        print(" - " + e)
+    sys.exit(1)
+
+print("OK: Todas as blindagens do CineMAX estao intactas!")

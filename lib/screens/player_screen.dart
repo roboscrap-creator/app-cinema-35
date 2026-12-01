@@ -258,10 +258,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
         return;
       }
 
-      if (_isCanalTv) {
-        final trocouTv = await _tentarProximaFonteOuBackup(err, geracao: ger);
-        if (trocouTv) return;
-      }
+      // [BLINDADO - FAILOVER UNICO] Evita chamada duplicada de failover em canais de TV.
       final trocou = await _tentarProximaFonteOuBackup(err, geracao: ger);
       if (!trocou && mounted && ger == _geracaoPlayback) {
         setState(() {
@@ -547,7 +544,8 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       }
       if (!mounted || ger != _geracaoPlayback) return;
       _urlFinalAberta = urlFinal;
-      await _player.open(Media(_converterParaRelay(urlFinal), httpHeaders: headers), play: true);
+      // [BLINDADO - RELAY TV AO VIVO] Passa forcarAoVivo para canais de TV tambem usarem VPS Relay em .m3u8.
+      await _player.open(Media(_converterParaRelay(urlFinal, forcarAoVivo: _isCanalTv), httpHeaders: headers), play: true);
     } catch (e) {
       if (mounted && ger == _geracaoPlayback) {
         final trocou = await _tentarProximaFonteOuBackup(e.toString(), geracao: ger);
@@ -2064,17 +2062,19 @@ String _gerarCidDeterministico(String url) {
   return 'ch_${hash.toRadixString(16)}';
 }
 
-String _converterParaRelay(String urlOriginal) {
+// [BLINDADO - CONVERTER RELAY V2] Protege contra loop no relay e cobre canais ao vivo .m3u8.
+String _converterParaRelay(String urlOriginal, {bool forcarAoVivo = false}) {
   final u = urlOriginal.trim();
   if (u.isEmpty ||
       u.contains('gcorecdn.com') ||
       u.contains('127.0.0.1') ||
       u.contains('localhost') ||
+      u.contains('51.161.161.190') ||
       u.contains('biafzvvv.lat')) {
     return u;
   }
   final ehCanalAoVivo =
-      u.contains('/live/') || u.endsWith('.ts') || u.contains('.ts?');
+      forcarAoVivo || u.contains('/live/') || u.endsWith('.ts') || u.contains('.ts?');
   if (!ehCanalAoVivo) return u;
 
   final cid = _gerarCidDeterministico(u);

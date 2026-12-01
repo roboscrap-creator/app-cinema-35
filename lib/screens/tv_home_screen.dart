@@ -209,8 +209,10 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
                 cat.contains('canal') ||
                 cat.contains('sport') ||
                 cat.contains('esporte') ||
-                obra.fontes.first.urlStream.toLowerCase().contains('.m3u8') ||
-                obra.fontes.first.urlStream.toLowerCase().contains('.ts'))) {
+                // [BLINDADO - SEM CRASH FONTES VAZIAS] Checa isNotEmpty antes de acessar fontes.first.
+                (obra.fontes.isNotEmpty &&
+                    (obra.fontes.first.urlStream.toLowerCase().contains('.m3u8') ||
+                        obra.fontes.first.urlStream.toLowerCase().contains('.ts'))))) {
           return obra;
         }
       }
@@ -303,7 +305,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
           },
         ),
       ),
-    );
+    ).whenComplete(ctrl.dispose); // [BLINDADO - DISPOSE BUSCA TV]
   }
 
   @override

@@ -96,6 +96,28 @@ if "[BLINDADO - MAX TV ESTAVEL]" not in mx_ov or "[BLINDADO - CAMPO VOZ CONTROLE
 if "[BLINDADO - MAX EPISODIO EXATO]" not in mn:
     erros.append("REGRESSAO: abertura de episodio exato por voz removida de main.dart")
 
+
+# 11) Modo Espelho Leve (3000 itens + canais TV) + Otimizacoes Etapa 1
+if "[BLINDADO - ESPELHO LEVE 3000]" not in sb or "[BLINDADO - GARANTE CANAIS TV VIEW]" not in sb:
+    erros.append("REGRESSAO: modo espelho leve 3000 removido de supabase_service.dart")
+if "[BLINDADO - SCROLL SEM DISPARO INFINITO]" not in aux_t:
+    erros.append("REGRESSAO: trava de scroll infinito removida de tv_aux_screens.dart")
+det_t = ler("lib/screens/detalhe_obra_screen.dart")
+if "[BLINDADO - DETALHES EM PARALELO]" not in det_t or "[BLINDADO - CACHE RELACIONADOS DETALHE]" not in det_t:
+    erros.append("REGRESSAO: carregamento paralelo/cache de relacionados removido de detalhe_obra_screen.dart")
+if "[BLINDADO - DISPOSE SCRUB TIMER]" not in pl:
+    erros.append("REGRESSAO: _scrubHideTimer?.cancel() removido de player_screen.dart")
+
+
+# 12) Voz Nativa Android TV (RecognizerIntent + queries Android 11+ para Mic e TTS)
+wf_t = ler(".github/workflows/build_apk.yml")
+if "android.speech.RecognitionService" not in wf_t or "android.intent.action.TTS_SERVICE" not in wf_t or "capturarVozNativa" not in wf_t:
+    erros.append("REGRESSAO: queries de voz/TTS ou RecognizerIntent nativo removidos de build_apk.yml")
+if "[BLINDADO - VOZ NATIVA ANDROID TV]" not in mx_svc or "iniciarEscutaNativaTv" not in mx_svc:
+    erros.append("REGRESSAO: iniciarEscutaNativaTv removido de max_assistant_service.dart")
+if "[BLINDADO - BOTAO MIC NATIVO TV]" not in mx_ov:
+    erros.append("REGRESSAO: botao microfone nativo TV removido de max_assistant_overlay.dart")
+
 if erros:
     print("BLINDAGEM ANTI-REGRESSAO BLOQUEOU O COMMIT/BUILD:")
     for e in erros:

@@ -882,10 +882,10 @@ class SupabaseService {
     } catch (_) {}
   }
 
-  // [BLINDADO - CATALOGO ESPELHO E RANKING] Leitura direta da nuvem em lotes leves + ordenacao oficial.
+  // [BLINDADO - ESPELHO LEVE 3000] Carrega apenas 3000 obras principais + canais TV (busca completa continua na nuvem).
   static Future<List<ObraAgrupada>> carregarCatalogoAgrupado({
     bool forcarRefresh = false,
-    int limite = 25000,
+    int limite = 3000,
   }) async {
     await sincronizarTendenciasTmdb();
     if (!forcarRefresh && _memoriaRapida != null && _memoriaRapida!.isNotEmpty) {
@@ -929,7 +929,29 @@ class SupabaseService {
         }
         if (fim) break;
       }
+      // [BLINDADO - GARANTE CANAIS TV VIEW] Garante canais TV ao vivo mesmo com limite leve de 3000 itens.
       if (todas.isNotEmpty) {
+        try {
+          final uriTv = Uri.parse(
+            "$baseUrl/rest/v1/catalogo_agrupado_view?select=*&categoria=ilike.*tv*&limit=1000",
+          );
+          final rTv = await http.get(uriTv, headers: {
+            "apikey": key,
+            "Authorization": "Bearer $key",
+            "Content-Type": "application/json",
+          }).timeout(const Duration(seconds: 8));
+          if (rTv.statusCode == 200 || rTv.statusCode == 206) {
+            final chaves = todas.map((x) => x.chaveGrupo).toSet();
+            for (final e in (jsonDecode(utf8.decode(rTv.bodyBytes)) as List<dynamic>)) {
+              if (e is Map) {
+                final o = _obraFromViewRow(Map<String, dynamic>.from(e));
+                if (!ehConteudoAdulto(o.titulo, o.genero, o.categoria) && chaves.add(o.chaveGrupo)) {
+                  todas.add(o);
+                }
+              }
+            }
+          }
+        } catch (_) {}
         todas.sort(compararRelevanciaCatalogo);
         _memoriaRapida = todas;
         _enriquecerNotasEmSegundoPlano(todas);

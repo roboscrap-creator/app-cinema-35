@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:http/http.dart' as http;
 import 'package:media_kit/media_kit.dart';
@@ -62,6 +63,7 @@ class MaxAssistantService extends ChangeNotifier {
   MaxAssistantService._();
 
   static const String _brainUrl = '${SupabaseService.baseUrl}/functions/v1/max-brain';
+  static const MethodChannel _vozNativaChannel = MethodChannel('com.chiavegatti.cinema/torrserver'); // [BLINDADO - VOZ NATIVA ANDROID TV]
   final SpeechToText _stt = SpeechToText();
   final FlutterTts _tts = FlutterTts();
   Player? _audioPlayer;
@@ -311,6 +313,43 @@ class MaxAssistantService extends ChangeNotifier {
 
   bool _iniciandoEscuta = false;
   int _tentativasAudio = 0;
+
+  // [BLINDADO - CAPTURA NATIVA TV] Usa RecognizerIntent oficial do Android TV (funciona com microfone Bluetooth do controle).
+  Future<void> iniciarEscutaNativaTv() async {
+    await inicializar();
+    if (_falando) {
+      await _tts.stop();
+      await _descartarAudioPlayer();
+      _falando = false;
+    }
+    _textoReconhecido = '';
+    _ouvindo = true;
+    notifyListeners();
+    try {
+      final res = await _vozNativaChannel
+          .invokeMethod<String>('capturarVozNativa')
+          .timeout(const Duration(seconds: 20), onTimeout: () => '');
+      _ouvindo = false;
+      notifyListeners();
+      final texto = (res ?? '').trim();
+      if (texto == 'NO_VOICE_ACTIVITY') {
+        await iniciarEscuta();
+        return;
+      }
+      if (texto.isNotEmpty) {
+        _textoReconhecido = texto;
+        notifyListeners();
+        await processarComando(texto);
+      } else {
+        _ultimaFalaMax = 'Não ouvi. Aperte OK no microfone e fale novamente.';
+        notifyListeners();
+      }
+    } catch (_) {
+      _ouvindo = false;
+      notifyListeners();
+      await iniciarEscuta();
+    }
+  }
 
   Future<void> iniciarEscuta({bool isRetry = false}) async {
     if (_iniciandoEscuta) return;

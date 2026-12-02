@@ -612,6 +612,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
 
   void _reiniciarTimerControles() {
     _hideTimer?.cancel();
+    _scrubHideTimer?.cancel(); // [BLINDADO - DISPOSE SCRUB TIMER]
     _scrubHideTimer?.cancel();
     if (!mounted) return;
     if (!_controlesVisiveis) {

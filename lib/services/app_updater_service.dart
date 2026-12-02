@@ -125,7 +125,7 @@ class AppUpdaterService {
               });
 
               try {
-                final paths = await _channel.invokeMapMethod<String, dynamic>('getPaths');
+                final paths = await _channel.invokeMapMethod<String, dynamic>('getPaths').timeout(const Duration(seconds: 15)); // [BLINDADO - TIMEOUT GETPATHS]
                 final filesDir = (paths?['filesDir'] ?? Directory.systemTemp.path).toString();
                 final apkFile = File('$filesDir/cinema_update.apk');
                 if (await apkFile.exists()) {
@@ -166,9 +166,10 @@ class AppUpdaterService {
                   });
                 }
 
+                // [BLINDADO - TIMEOUT INSTALLAPK]
                 final res = await _channel.invokeMethod<String>('installApk', {
                   'path': apkFile.path,
-                });
+                }).timeout(const Duration(seconds: 15));
 
                 if (res == 'PERMISSION_NEEDED') {
                   if (ctx.mounted) {

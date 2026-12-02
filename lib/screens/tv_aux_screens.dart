@@ -85,9 +85,11 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
         if (mounted) setState(() => _jogosDoDia = lista);
       });
     }
+    // [BLINDADO - SCROLL SEM DISPARO INFINITO] So aumenta limite se ainda houver itens para mostrar.
     _scrollController.addListener(() {
-      if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 400) {
-        setState(() => _limiteExibido += 60);
+      if (_limiteExibido < _baseCache.length &&
+          _scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 400) {
+        setState(() => _limiteExibido = (_limiteExibido + 60).clamp(60, _baseCache.length));
       }
     });
   }

@@ -32,6 +32,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
   int _temporadaSelecionada = 1;
   String _audioSelecionado = '';
   String _resolucaoSelecionada = '';
+  List<ObraAgrupada> _relacionadosCache = const []; // [BLINDADO - CACHE RELACIONADOS DETALHE]
 
   @override
   void initState() {
@@ -47,6 +48,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
     if (_obraAtual.resolucoesDisponiveis.isNotEmpty) {
       _resolucaoSelecionada = _obraAtual.resolucoesDisponiveis.first;
     }
+    _relacionadosCache = _calcularRelacionados(); // [BLINDADO - INIT CACHE RELACIONADOS]
     _carregarDetalhesExtras();
     CdnStreamService.preAquecerMagnet(_escolherMelhorFonte()?.urlStream);
   }
@@ -70,8 +72,13 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
         CdnStreamService.preAquecerMagnet(_escolherMelhorFonte()?.urlStream);
       }
     }
-    final favs = await SupabaseService.carregarFavoritos();
-    final progMap = await SupabaseService.carregarProgressoAssistido();
+    // [BLINDADO - DETALHES EM PARALELO] Busca favoritos e progresso simultaneamente.
+    final resPar = await Future.wait([
+      SupabaseService.carregarFavoritos(),
+      SupabaseService.carregarProgressoAssistido(),
+    ]);
+    final favs = resPar[0] as Set<String>;
+    final progMap = resPar[1] as Map<String, Map<String, dynamic>>;
     final infoProg = progMap[_obraAtual.chaveGrupo];
     final progVal = (infoProg?['progresso'] as num?)?.toDouble() ?? 0.0;
     final posSeg = (infoProg?['posicao_seg'] as num?)?.toInt() ?? 0;
@@ -180,11 +187,30 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
           posicaoInicialSegundos: mesmoEpSalvo ? _posicaoSalvaSegundos : 0,
         ),
       ),
-    ).then((_) => _carregarDetalhesExtras());
+    ).then((_) => _atualizarApenasProgressoEFavorito()); // [BLINDADO - RETORNO LEVE PLAYER]
   }
 
-  List<ObraAgrupada> get _relacionados {
-    if (widget.catalogoCompleto.isEmpty) return [];
+  // [BLINDADO - METODO RELACIONADOS CACHE] Calcula relacionados 1 vez e atualiza so progresso/favorito ao voltar do player.
+  Future<void> _atualizarApenasProgressoEFavorito() async {
+    final res = await Future.wait([
+      SupabaseService.carregarFavoritos(),
+      SupabaseService.carregarProgressoAssistido(),
+    ]);
+    final favs = res[0] as Set<String>;
+    final progMap = res[1] as Map<String, Map<String, dynamic>>;
+    final infoProg = progMap[_obraAtual.chaveGrupo];
+    if (!mounted) return;
+    setState(() {
+      _favorito = favs.contains(_obraAtual.chaveGrupo);
+      _progressoSalvo = (infoProg?['progresso'] as num?)?.toDouble() ?? 0.0;
+      _posicaoSalvaSegundos = (infoProg?['posicao_seg'] as num?)?.toInt() ?? 0;
+      _fonteSalvaId = (infoProg?['fonte_id'] ?? '').toString();
+      _etiquetaSalva = (infoProg?['etiqueta'] ?? '').toString();
+    });
+  }
+
+  List<ObraAgrupada> _calcularRelacionados() {
+    if (widget.catalogoCompleto.isEmpty) return const [];
     final genPrincipal = _obraAtual.genero.split(',').first.trim().toLowerCase();
     return widget.catalogoCompleto
         .where((o) =>
@@ -193,6 +219,8 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
         .take(12)
         .toList();
   }
+
+  List<ObraAgrupada> get _relacionados => _relacionadosCache;
 
   @override
   Widget build(BuildContext context) {

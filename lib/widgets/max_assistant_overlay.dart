@@ -312,8 +312,11 @@ class _MaxAssistantModalState extends State<MaxAssistantModal> {
                       scaleOnFocus: 1.08,
                       onTap: () {
                         if (max.processando) return;
+                        // [BLINDADO - BOTAO MIC NATIVO TV] Na TV usa RecognizerIntent nativo do controle remoto.
                         if (max.ouvindo) {
                           max.pararTudo();
+                        } else if (!ehCelular) {
+                          max.iniciarEscutaNativaTv();
                         } else {
                           max.iniciarEscuta();
                         }

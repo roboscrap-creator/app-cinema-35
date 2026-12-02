@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../models/midia_model.dart';
+import '../services/supabase_service.dart';
 
 class CinemaLogoWidget extends StatelessWidget {
   final double height;
@@ -292,20 +293,7 @@ class _TvPosterCardState extends State<TvPosterCard> {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  if (img.isNotEmpty)
-                    CachedNetworkImage(
-                      imageUrl: img,
-                      fit: BoxFit.cover,
-                      memCacheWidth: 420,
-                      fadeInDuration: Duration.zero,
-                      errorWidget: (_, __, ___) => const Center(
-                        child: Icon(Icons.movie_outlined, color: Colors.white30, size: 36),
-                      ),
-                    )
-                  else
-                    const Center(
-                      child: Icon(Icons.movie_outlined, color: Colors.white30, size: 36),
-                    ),
+                  CinemaPosterImage(obra: o, memCacheWidth: 420, iconSize: 36),
                   if (widget.modoEdicao)
                     Positioned(
                       top: 6,
@@ -532,5 +520,137 @@ class _CinemaFocusBoxState extends State<CinemaFocusBox> {
         ),
       ),
     );
+  }
+}
+
+
+// [BLINDADO - POSTER FALLBACK TMDB] Fallback automatico capaUrl -> bannerUrl -> TMDB para nao deixar cards sem imagem.
+class CinemaPosterImage extends StatefulWidget {
+  final ObraAgrupada obra;
+  final int memCacheWidth;
+  final double iconSize;
+
+  const CinemaPosterImage({
+    super.key,
+    required this.obra,
+    this.memCacheWidth = 420,
+    this.iconSize = 36,
+  });
+
+  @override
+  State<CinemaPosterImage> createState() => _CinemaPosterImageState();
+}
+
+class _CinemaPosterImageState extends State<CinemaPosterImage> {
+  static final Map<String, String> _tmdbPosterCache = {};
+  static final Set<String> _tmdbEmAndamento = {};
+
+  bool _capaFalhou = false;
+  bool _bannerFalhou = false;
+  String? _urlTmdbRecuperada;
+
+  @override
+  void initState() {
+    super.initState();
+    _urlTmdbRecuperada = _tmdbPosterCache[widget.obra.chaveGrupo];
+    if (_precisaBuscarTmdb()) {
+      _buscarPosterTmdb();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant CinemaPosterImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.obra.chaveGrupo != widget.obra.chaveGrupo) {
+      _capaFalhou = false;
+      _bannerFalhou = false;
+      _urlTmdbRecuperada = _tmdbPosterCache[widget.obra.chaveGrupo];
+      if (_precisaBuscarTmdb()) {
+        _buscarPosterTmdb();
+      }
+    }
+  }
+
+  bool _precisaBuscarTmdb() {
+    if (widget.obra.isTvAoVivo) return false;
+    if ((_urlTmdbRecuperada ?? '').isNotEmpty) return false;
+    final temCapa = widget.obra.capaUrl.trim().isNotEmpty && !_capaFalhou;
+    final temBanner = widget.obra.bannerUrl.trim().isNotEmpty && !_bannerFalhou;
+    return !temCapa && !temBanner;
+  }
+
+  Future<void> _buscarPosterTmdb() async {
+    final key = widget.obra.chaveGrupo;
+    if (key.isEmpty || _tmdbPosterCache.containsKey(key) || _tmdbEmAndamento.contains(key)) return;
+    _tmdbEmAndamento.add(key);
+    try {
+      final enr = await SupabaseService.enriquecerComTmdb(widget.obra);
+      final url = enr.capaUrl.trim().isNotEmpty ? enr.capaUrl.trim() : enr.bannerUrl.trim();
+      _tmdbPosterCache[key] = url;
+      if (mounted && url.isNotEmpty) {
+        setState(() => _urlTmdbRecuperada = url);
+      }
+    } catch (_) {
+      _tmdbPosterCache[key] = '';
+    } finally {
+      _tmdbEmAndamento.remove(key);
+    }
+  }
+
+  Widget _placeholder() => Center(
+        child: Icon(Icons.movie_outlined, color: Colors.white30, size: widget.iconSize),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final capa = widget.obra.capaUrl.trim();
+    final banner = widget.obra.bannerUrl.trim();
+    final tmdb = (_urlTmdbRecuperada ?? '').trim();
+
+    if (capa.isNotEmpty && !_capaFalhou) {
+      return CachedNetworkImage(
+        imageUrl: capa,
+        fit: BoxFit.cover,
+        memCacheWidth: widget.memCacheWidth,
+        fadeInDuration: Duration.zero,
+        errorWidget: (_, __, ___) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted || _capaFalhou) return;
+            setState(() => _capaFalhou = true);
+            if (_precisaBuscarTmdb()) _buscarPosterTmdb();
+          });
+          return _placeholder();
+        },
+      );
+    }
+
+    if (banner.isNotEmpty && banner != capa && !_bannerFalhou) {
+      return CachedNetworkImage(
+        imageUrl: banner,
+        fit: BoxFit.cover,
+        memCacheWidth: widget.memCacheWidth,
+        fadeInDuration: Duration.zero,
+        errorWidget: (_, __, ___) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted || _bannerFalhou) return;
+            setState(() => _bannerFalhou = true);
+            if (_precisaBuscarTmdb()) _buscarPosterTmdb();
+          });
+          return _placeholder();
+        },
+      );
+    }
+
+    if (tmdb.isNotEmpty) {
+      return CachedNetworkImage(
+        imageUrl: tmdb,
+        fit: BoxFit.cover,
+        memCacheWidth: widget.memCacheWidth,
+        fadeInDuration: Duration.zero,
+        errorWidget: (_, __, ___) => _placeholder(),
+      );
+    }
+
+    return _placeholder();
   }
 }

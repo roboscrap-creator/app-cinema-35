@@ -61,6 +61,15 @@ mx_ov = ler("lib/widgets/max_assistant_overlay.dart")
 if "[BLINDADO - MAX AUTO ESCUTA TV]" not in mx_ov or "iniciarEscuta()" not in mx_ov:
     erros.append("REGRESSAO: controle 1-clique com auto-escuta removido de max_assistant_overlay.dart")
 
+
+# 7) Capas fallback TMDB + Filtro Filmes nas Plataformas
+cw_t = ler("lib/widgets/cinema_widgets.dart")
+if "[BLINDADO - POSTER FALLBACK TMDB]" not in cw_t or "class CinemaPosterImage" not in cw_t:
+    erros.append("REGRESSAO: CinemaPosterImage (fallback banner/TMDB) removido de cinema_widgets.dart")
+aux_t = ler("lib/screens/tv_aux_screens.dart")
+if "[BLINDADO - FILTRO PLATAFORMA FILMES]" not in aux_t or "[BLINDADO - CHIPS SEM DUPLICAR]" not in aux_t:
+    erros.append("REGRESSAO: correcao de filtro Filmes nas plataformas removida de tv_aux_screens.dart")
+
 if erros:
     print("BLINDAGEM ANTI-REGRESSAO BLOQUEOU O COMMIT/BUILD:")
     for e in erros:

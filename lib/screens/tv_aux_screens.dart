@@ -5,6 +5,7 @@ import '../models/midia_model.dart';
 import '../services/supabase_service.dart';
 import '../services/live_sports_service.dart';
 import '../widgets/max_assistant_overlay.dart';
+import '../widgets/cinema_widgets.dart';
 
 class TvFiltroScreen extends StatefulWidget {
   final String tituloPagina;
@@ -65,6 +66,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
           setState(() {
             _catalogoPlataformaResolvido = filtrados;
             _carregandoPlataforma = false;
+            _generosCache = _extrairGenerosDisponiveis(filtrados);
             _recalcularBase();
           });
         }
@@ -235,14 +237,35 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
     return 2;
   }
 
+  // [BLINDADO - CHIPS SEM DUPLICAR] Deduplica generos ignorando maiusculas/acentos e separa Filmes/Series.
   List<String> _extrairGenerosDisponiveis(List<ObraAgrupada> base) {
     final contagem = <String, int>{};
+    final rotuloPorChave = <String, String>{};
+    final ehPlat = widget.filtroPlataforma != null && widget.filtroPlataforma!.isNotEmpty;
+    bool temFilmes = false;
+    bool temSeries = false;
+
     for (final o in base) {
-      for (final g in o.generos) {
-        if (g.length > 2) contagem[g] = (contagem[g] ?? 0) + 1;
+      final tLow = o.tipo.toLowerCase();
+      if (tLow.contains('filme') && !o.isSerie) temFilmes = true;
+      if (o.isSerie || tLow.contains('série') || tLow.contains('serie')) temSeries = true;
+      for (final gRaw in o.generos) {
+        final g = gRaw.trim();
+        if (g.length <= 2) continue;
+        final k = SupabaseService.normalizarTexto(g);
+        if (k.isEmpty || k == 'todos') continue;
+        if (ehPlat && (k == 'filmes' || k == 'filme' || k == 'series' || k == 'serie')) continue;
+        contagem[k] = (contagem[k] ?? 0) + 1;
+        final atual = rotuloPorChave[k];
+        if (atual == null || (atual == atual.toUpperCase() && g != g.toUpperCase())) {
+          rotuloPorChave[k] = g;
+        }
       }
     }
-    final ordenados = contagem.keys.toList()..sort((a, b) {
+
+    final chaves = contagem.keys.toList()..sort((ka, kb) {
+      final a = rotuloPorChave[ka] ?? ka;
+      final b = rotuloPorChave[kb] ?? kb;
       if (_isAbaTv) {
         if (_ordemCustomTv.isNotEmpty) {
           final ia = _ordemCustomTv.indexOf(a);
@@ -255,19 +278,44 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
         final pb = _prioridadeChipTv(b);
         if (pa != pb) return pa.compareTo(pb);
       }
-      return (contagem[b] ?? 0).compareTo(contagem[a] ?? 0);
+      return (contagem[kb] ?? 0).compareTo(contagem[ka] ?? 0);
     });
-    return ['Todos', ...ordenados];
+
+    final ordenados = chaves.map((k) => rotuloPorChave[k] ?? k).toList();
+    return [
+      'Todos',
+      if (ehPlat && temFilmes) 'Filmes',
+      if (ehPlat && temSeries) 'Séries',
+      ...ordenados,
+    ];
   }
 
   List<ObraAgrupada> _filtrarBase() {
+    // [BLINDADO - FILTRO PLATAFORMA FILMES] Chip Filmes/Series filtra pelo tipo real da obra e respeita ordenacao.
     if (widget.filtroPlataforma != null && widget.filtroPlataforma!.isNotEmpty) {
       var listaPlat = List<ObraAgrupada>.from(_catalogoPlataformaResolvido ?? const []);
       if (_generoSelecionado != 'Todos') {
-        final gSel = _generoSelecionado.toLowerCase();
-        listaPlat = listaPlat.where((o) => o.genero.toLowerCase().contains(gSel)).toList();
+        final gNorm = SupabaseService.normalizarTexto(_generoSelecionado);
+        if (gNorm == 'filmes' || gNorm == 'filme') {
+          listaPlat = listaPlat.where((o) => o.tipo.toLowerCase().contains('filme') && !o.isSerie).toList();
+        } else if (gNorm == 'series' || gNorm == 'serie') {
+          listaPlat = listaPlat.where((o) => o.isSerie || o.tipo.toLowerCase().contains('série') || o.tipo.toLowerCase().contains('serie')).toList();
+        } else {
+          listaPlat = listaPlat.where((o) => SupabaseService.normalizarTexto(o.genero).contains(gNorm)).toList();
+        }
       }
-      listaPlat.sort(SupabaseService.compararRelevanciaCatalogo);
+      listaPlat.sort((a, b) {
+        if (_ordenacao == 'nota') {
+          final cmpNota = b.notaImdb.compareTo(a.notaImdb);
+          return cmpNota != 0 ? cmpNota : b.anoInt.compareTo(a.anoInt);
+        } else if (_ordenacao == 'ano') {
+          final cmpAno = b.anoInt.compareTo(a.anoInt);
+          return cmpAno != 0 ? cmpAno : b.notaImdb.compareTo(a.notaImdb);
+        } else if (_ordenacao == 'az') {
+          return a.titulo.toLowerCase().compareTo(b.titulo.toLowerCase());
+        }
+        return SupabaseService.compararRelevanciaCatalogo(a, b);
+      });
       return listaPlat;
     }
     if (widget.tituloPagina.toLowerCase().contains('sport')) {
@@ -454,8 +502,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
                                         child: Stack(
                                           fit: StackFit.expand,
                                           children: [
-                                            if (obra.capaUrl.isNotEmpty)
-                                              CachedNetworkImage(imageUrl: obra.capaUrl, fit: BoxFit.cover, memCacheWidth: 540, fadeInDuration: Duration.zero, errorWidget: (_, __, ___) => const Icon(Icons.movie, color: Colors.white30, size: 40)),
+                                            CinemaPosterImage(obra: obra, memCacheWidth: 540, iconSize: 40),
                                             Positioned(
                                               left: 0, right: 0, bottom: 0,
                                               child: Container(
@@ -771,8 +818,7 @@ class _TvBuscaScreenState extends State<TvBuscaScreen> {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  if (obra.capaUrl.isNotEmpty)
-                    CachedNetworkImage(imageUrl: obra.capaUrl, fit: BoxFit.cover, memCacheWidth: 540, fadeInDuration: Duration.zero),
+                  CinemaPosterImage(obra: obra, memCacheWidth: 540, iconSize: 38),
                   Positioned(
                     left: 0, right: 0, bottom: 0,
                     child: Container(

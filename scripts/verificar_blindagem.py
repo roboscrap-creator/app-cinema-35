@@ -203,6 +203,14 @@ pf19 = ler("lib/widgets/perfis_usuario_screen.dart")
 if "[BLINDADO - PAREAMENTO 6 DIGITOS TV CELULAR]" not in pf19 or "_abrirDialogoPareamento" not in pf19:
     erros.append("REGRESSAO: dialogo de pareamento 6 digitos removido de perfis_usuario_screen.dart")
 
+
+# 20) Bloco 20 - VPS Relay em HTTPS (vps-e2db130e.vps.ovh.ca) + RELAY_KEY via dart-define
+pl20 = ler("lib/screens/player_screen.dart")
+if "[BLINDADO - RELAY HTTPS OVH]" not in pl20 or "https://vps-e2db130e.vps.ovh.ca" not in pl20:
+    erros.append("REGRESSAO: VPS Relay HTTPS (vps-e2db130e.vps.ovh.ca) removido de player_screen.dart")
+if "http://51.161.161.190:8080" in pl20:
+    erros.append("REGRESSAO: URL HTTP antiga da VPS voltou em player_screen.dart")
+
 if erros:
     print("BLINDAGEM ANTI-REGRESSAO BLOQUEOU O COMMIT/BUILD:")
     for e in erros:

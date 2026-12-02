@@ -245,7 +245,8 @@ jobs:
             --dart-define=GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }} \
             --dart-define=GEMINI_API_KEY_2=${{ secrets.GEMINI_API_KEY_2 }} \
             --dart-define=CINEMAX_APP_SECRET=${{ secrets.CINEMAX_APP_SECRET }} \
-            --dart-define=TMDB_API_KEY=${{ secrets.TMDB_API_KEY }}
+            --dart-define=TMDB_API_KEY=${{ secrets.TMDB_API_KEY }} \
+            --dart-define=RELAY_KEY=${{ secrets.RELAY_KEY }}
           ls -lh build/app/outputs/flutter-apk/*.apk
       - name: Gerar version.json OTA
         run: |

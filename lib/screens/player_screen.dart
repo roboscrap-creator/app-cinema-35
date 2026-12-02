@@ -2102,8 +2102,9 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
 }
 
 
-const String _relayBaseUrl = 'http://51.161.161.190:8080';
-const String _relayKey = 'cinemax2026relay';
+// [BLINDADO - RELAY HTTPS OVH] Trafego criptografado via HTTPS + chave configuravel via dart-define.
+const String _relayBaseUrl = 'https://vps-e2db130e.vps.ovh.ca';
+const String _relayKey = String.fromEnvironment('RELAY_KEY', defaultValue: 'cinemax2026relay');
 
 String _gerarCidDeterministico(String url) {
   int hash = 2166136261;

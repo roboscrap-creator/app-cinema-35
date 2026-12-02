@@ -129,7 +129,8 @@ class _CinemaBootstrapScreenState extends State<CinemaBootstrapScreen> {
 
   void _irAba(int i, String n) { Navigator.of(context).popUntil((r) => r.isFirst); _abaNotifier.value = i; MaxAssistantService.instance.definirObraEmVisualizacao(null); MaxAssistantService.instance.definirContextoTela(tela: 'home', aba: n); }
 
-  Future<void> _reproduzirObraDireto(ObraAgrupada obra) async {
+  // [BLINDADO - MAX EPISODIO EXATO] Abre temporada e episodio exatos quando pedidos por voz para a IA MAX.
+  Future<void> _reproduzirObraDireto(ObraAgrupada obra, {int? temporada, int? episodio}) async {
     var alvo = obra;
     if (alvo.fontes.isEmpty) {
       final fontes = await SupabaseService.carregarFontesDaObra(alvo);
@@ -137,10 +138,16 @@ class _CinemaBootstrapScreenState extends State<CinemaBootstrapScreen> {
     }
     if (!mounted) return;
     if (alvo.fontes.isNotEmpty) {
+      FonteMidia fonteEscolhida = alvo.fontes.first;
+      int tempAlvo = temporada ?? alvo.temporadasDisponiveis.first;
+      if (alvo.isSerie && temporada != null && episodio != null) {
+        final matchEp = alvo.fontes.where((f) => (f.temporada ?? 1) == temporada && f.episodio == episodio);
+        if (matchEp.isNotEmpty) fonteEscolhida = matchEp.first;
+      }
       Navigator.push(context, MaterialPageRoute(builder: (_) => CinemaPlayerScreen(
         obra: alvo,
-        fonteInicial: alvo.fontes.first,
-        listaEpisodios: alvo.isSerie ? alvo.episodiosDaTemporada(alvo.temporadasDisponiveis.first) : const [],
+        fonteInicial: fonteEscolhida,
+        listaEpisodios: alvo.isSerie ? alvo.episodiosDaTemporada(tempAlvo) : const [],
       )));
     } else {
       _abrirObra(alvo);
@@ -194,7 +201,8 @@ class _CinemaBootstrapScreenState extends State<CinemaBootstrapScreen> {
         return (t.isNotEmpty && t.contains(q)) || (orig.isNotEmpty && orig.contains(q));
       }).toList();
       if (match.isNotEmpty) {
-        if (acao.autoPlay) { _reproduzirObraDireto(match.first); } else { _abrirObra(match.first); }
+        // [BLINDADO - MAX REPASSA EPISODIO]
+        if (acao.autoPlay) { _reproduzirObraDireto(match.first, temporada: acao.temporada, episodio: acao.episodio); } else { _abrirObra(match.first); }
         return;
       }
     }

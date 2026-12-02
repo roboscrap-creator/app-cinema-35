@@ -125,7 +125,8 @@ class ObraAgrupada {
 
   // Getters de compatibilidade entre Modo Celular, Modo TV e Serviços
   int get anoInt => int.tryParse(ano.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
-  bool get disponivelParaAssistir => fontes.isNotEmpty;
+  // [BLINDADO - DISPONIVEL TV E VIEW] Evita mostrar EM BREVE para canais TV e obras com fontes na nuvem.
+  bool get disponivelParaAssistir => fontes.isNotEmpty || totalFontes > 0 || isTvAoVivo;
   bool get isTvAoVivo => categoria.toLowerCase().contains('tv') || categoria.toLowerCase().contains('sport') || categoria.toLowerCase().contains('ao vivo');
   String get chaveAgrupamento => chaveGrupo;
   String get nome => titulo;
@@ -201,6 +202,7 @@ class ObraAgrupada {
     return list;
   }
 
+  // [BLINDADO - COPYWITH CAPA BANNER] Permite atualizar capaUrl e bannerUrl vindos do TMDB/Render.
   ObraAgrupada copyWith({
     String? tituloOriginal,
     String? pais,
@@ -208,6 +210,8 @@ class ObraAgrupada {
     String? elenco,
     String? sinopse,
     String? genero,
+    String? capaUrl,
+    String? bannerUrl,
     double? notaImdb,
     List<FonteMidia>? fontes,
   }) {
@@ -219,8 +223,8 @@ class ObraAgrupada {
       categoria: categoria,
       genero: (genero != null && genero.isNotEmpty) ? genero : this.genero,
       sinopse: (sinopse != null && sinopse.isNotEmpty) ? sinopse : this.sinopse,
-      capaUrl: capaUrl,
-      bannerUrl: bannerUrl,
+      capaUrl: (capaUrl != null && capaUrl.isNotEmpty) ? capaUrl : this.capaUrl,
+      bannerUrl: (bannerUrl != null && bannerUrl.isNotEmpty) ? bannerUrl : this.bannerUrl,
       ano: ano,
       pais: (pais != null && pais.isNotEmpty) ? pais : this.pais,
       diretor: (diretor != null && diretor.isNotEmpty) ? diretor : this.diretor,

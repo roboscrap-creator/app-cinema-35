@@ -259,8 +259,11 @@ class _MaxAssistantModalState extends State<MaxAssistantModal> {
         Navigator.of(context).pop();
       }
     };
+    // [BLINDADO - MAX TV ESTAVEL] Auto-escuta imediata no celular; na TV evita loop de microfone e libera ditado do controle.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) MaxAssistantService.instance.iniciarEscuta();
+      if (mounted && MediaQuery.of(context).size.width < 700) {
+        MaxAssistantService.instance.iniciarEscuta();
+      }
     });
   }
 
@@ -369,7 +372,8 @@ class _MaxAssistantModalState extends State<MaxAssistantModal> {
                       ),
                   ],
                 ),
-                if (ehCelular) ...[
+                // [BLINDADO - CAMPO VOZ CONTROLE TV] Campo acessivel tambem na TV para o botao de voz nativo do controle remoto.
+                ...[
                   const SizedBox(height: 12),
                   Row(
                     children: [
@@ -378,7 +382,7 @@ class _MaxAssistantModalState extends State<MaxAssistantModal> {
                           controller: _textoCtrl,
                           style: const TextStyle(color: Colors.white, fontSize: 13),
                           decoration: InputDecoration(
-                            hintText: 'Ou digite para a Max...',
+                            hintText: ehCelular ? 'Ou digite para a Max...' : 'Aperte o botão de voz do controle ou digite...',
                             hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
                             isDense: true,
                             filled: true,

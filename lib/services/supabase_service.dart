@@ -363,9 +363,9 @@ class SupabaseService {
       normalizarTexto(_limparNomeObra(texto))
           .replaceAll(RegExp(r'[^a-z0-9]'), '');
 
-  // [BLINDADO - QUALIDADE IMAGEM] Preserva resolucao alta e forca HTTPS em hosts conhecidos.
+  // [BLINDADO - CAPA LEVE TV W342] Evita forcar w780 em todas as capas para economizar RAM e cache na TV Box.
   static String _normalizarUrlImagem(String url) {
-    var u = url.trim().replaceAll("/t/p/w300/", "/t/p/w780/").replaceAll("/t/p/w500/", "/t/p/w780/");
+    var u = url.trim().replaceAll("/t/p/w780/", "/t/p/w342/").replaceAll("/t/p/w500/", "/t/p/w342/");
     if (u.startsWith("http://image.tmdb.org") ||
         u.startsWith("http://i.imgur.com")) {
       u = u.replaceFirst("http://", "https://");
@@ -1000,13 +1000,20 @@ class SupabaseService {
     if (obra.tmdbId != null && obra.tmdbId! > 0) {
       await fetchQuery("select=*&tmdb_id=eq.${obra.tmdbId}");
     }
+    // [BLINDADO - FONTES CURINGA COMPLETO] Busca canais e obras mesmo com prefixos/simbolos M3U.
     if (rawRows.isEmpty && tituloLimpo.isNotEmpty) {
       final encExact = Uri.encodeComponent(tituloLimpo);
-      final encPrefix = Uri.encodeComponent("$tituloLimpo*");
+      final encContains = Uri.encodeComponent("*$tituloLimpo*");
       await Future.wait([
         fetchQuery("select=*&serie_nome=ilike.$encExact"),
-        fetchQuery("select=*&titulo=ilike.$encPrefix"),
+        fetchQuery("select=*&titulo=ilike.$encContains"),
       ]);
+      if (rawRows.isEmpty && obra.isTvAoVivo) {
+        final palavras = tituloLimpo.split(RegExp(r'\s+')).where((w) => w.length >= 3).take(2).join('*');
+        if (palavras.length >= 3) {
+          await fetchQuery("select=*&titulo=ilike.${Uri.encodeComponent('*$palavras*')}");
+        }
+      }
     }
 
     final seenIds = <String>{};
@@ -1080,10 +1087,12 @@ class SupabaseService {
     } catch (_) {}
   }
 
+  // [BLINDADO - TMDB CAPA VIA RENDER] Recupera poster/banner via backend Render ou TMDB quando faltar capa.
   static Future<ObraAgrupada> enriquecerComTmdb(ObraAgrupada obra) async {
     if (obra.diretor.isNotEmpty &&
         obra.elenco.isNotEmpty &&
-        obra.pais.isNotEmpty) {
+        obra.pais.isNotEmpty &&
+        obra.capaUrl.isNotEmpty) {
       return obra;
     }
     if (_cacheCreditosTmdb.containsKey(obra.chaveGrupo)) {
@@ -1117,11 +1126,13 @@ class SupabaseService {
         }
       }
 
-      if (idTmdb != null && tmdbApiKey.isNotEmpty) {
-        final detUri = Uri.parse(
-            'https://api.themoviedb.org/3/$tipo/$idTmdb?api_key=$tmdbApiKey&language=pt-BR&append_to_response=credits');
+      // [BLINDADO - TMDB POSTER EXTRACT] Usa backend Render se tmdbApiKey estiver vazia no APK.
+      if (idTmdb != null) {
+        final detUri = tmdbApiKey.isNotEmpty
+            ? Uri.parse('https://api.themoviedb.org/3/$tipo/$idTmdb?api_key=$tmdbApiKey&language=pt-BR&append_to_response=credits')
+            : Uri.parse('https://roboscrap-backend-l9t8.onrender.com/tmdb/details/$tipo/$idTmdb');
         final dResp =
-            await http.get(detUri).timeout(const Duration(seconds: 6));
+            await http.get(detUri).timeout(const Duration(seconds: 7));
         if (dResp.statusCode == 200) {
           final data = jsonDecode(utf8.decode(dResp.bodyBytes));
           final orig =
@@ -1155,12 +1166,19 @@ class SupabaseService {
               ? (data['vote_average'] as num).toDouble()
               : 0.0;
 
+          // [BLINDADO - TMDB POSTER COPY] Extrai poster_path e backdrop_path oficiais do TMDB.
+          final posterP = (data['poster_path'] ?? '').toString();
+          final backP = (data['backdrop_path'] ?? '').toString();
+          final capaTmdb = posterP.isNotEmpty ? 'https://image.tmdb.org/t/p/w342$posterP' : '';
+          final bannerTmdb = backP.isNotEmpty ? 'https://image.tmdb.org/t/p/w780$backP' : '';
           final info = {
             'tituloOriginal': orig,
             'pais': paisNome,
             'diretor': diretores.isNotEmpty ? diretores : criadores,
             'elenco': elencoStr,
             'sinopse': sinopseTmdb,
+            'capaUrl': capaTmdb,
+            'bannerUrl': bannerTmdb,
             'nota': double.parse(vote.toStringAsFixed(1)),
           };
           if (_cacheCreditosTmdb.length > 80) {
@@ -1173,6 +1191,8 @@ class SupabaseService {
             diretor: info['diretor'] as String,
             elenco: elencoStr,
             sinopse: sinopseTmdb,
+            capaUrl: capaTmdb,
+            bannerUrl: bannerTmdb,
             notaImdb: info['nota'] as double,
           );
         }

@@ -485,9 +485,13 @@ class _CinemaFocusBoxState extends State<CinemaFocusBox> {
         child: Focus(
           focusNode: widget.focusNode,
           autofocus: widget.autofocus,
+          // [BLINDADO - FOCUS BOX LEVE TV] Foco rapido sem animacao pesada + scroll automatico na TV.
           onFocusChange: (f) {
             if (mounted) setState(() => _focused = f);
             widget.onFocusChanged?.call(f);
+            if (f) {
+              Scrollable.ensureVisible(context, alignment: 0.45, duration: const Duration(milliseconds: 110));
+            }
           },
           onKeyEvent: (node, event) {
             if (_isConfirmKey(event.logicalKey)) {
@@ -500,21 +504,16 @@ class _CinemaFocusBoxState extends State<CinemaFocusBox> {
           },
           child: GestureDetector(
             onTap: _acionar,
-            child: AnimatedScale(
-              scale: _ativo ? widget.scaleOnFocus : 1.0,
-              duration: const Duration(milliseconds: 140),
-              curve: Curves.easeOutCubic,
-              child: Container(
-                padding: widget.padding,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(widget.borderRadius),
-                  border: Border.all(
-                    color: _ativo ? const Color(0xFFF5B82E) : Colors.transparent,
-                    width: 2.5,
-                  ),
+            child: Container(
+              padding: widget.padding,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(widget.borderRadius),
+                border: Border.all(
+                  color: _ativo ? const Color(0xFFF5B82E) : Colors.transparent,
+                  width: 3.0,
                 ),
-                child: widget.child,
               ),
+              child: widget.child,
             ),
           ),
         ),
@@ -544,6 +543,7 @@ class CinemaPosterImage extends StatefulWidget {
 class _CinemaPosterImageState extends State<CinemaPosterImage> {
   static final Map<String, String> _tmdbPosterCache = {};
   static final Set<String> _tmdbEmAndamento = {};
+  static int _buscasAtivas = 0; // [BLINDADO - LIMITE BUSCA TMDB]
 
   bool _capaFalhou = false;
   bool _bannerFalhou = false;
@@ -581,8 +581,9 @@ class _CinemaPosterImageState extends State<CinemaPosterImage> {
 
   Future<void> _buscarPosterTmdb() async {
     final key = widget.obra.chaveGrupo;
-    if (key.isEmpty || _tmdbPosterCache.containsKey(key) || _tmdbEmAndamento.contains(key)) return;
+    if (key.isEmpty || _tmdbPosterCache.containsKey(key) || _tmdbEmAndamento.contains(key) || _buscasAtivas >= 3) return;
     _tmdbEmAndamento.add(key);
+    _buscasAtivas++; // [BLINDADO - THROTTLE TMDB]
     try {
       final enr = await SupabaseService.enriquecerComTmdb(widget.obra);
       final url = enr.capaUrl.trim().isNotEmpty ? enr.capaUrl.trim() : enr.bannerUrl.trim();
@@ -594,6 +595,7 @@ class _CinemaPosterImageState extends State<CinemaPosterImage> {
       _tmdbPosterCache[key] = '';
     } finally {
       _tmdbEmAndamento.remove(key);
+      if (_buscasAtivas > 0) _buscasAtivas--; // [BLINDADO - RELEASE THROTTLE]
     }
   }
 

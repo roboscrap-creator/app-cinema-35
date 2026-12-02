@@ -43,6 +43,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
   final Set<String> _lembretesJogos = {};
   List<ObraAgrupada> _filmes6Cache = [];
   List<ObraAgrupada> _series5Cache = [];
+  List<ObraAgrupada> _canaisSportsCache = []; // [BLINDADO - CACHE SPORTS HOME TV]
 
   @override
   void initState() {
@@ -57,6 +58,8 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
   void _recalcularDestaques() {
     _filmes6Cache = _obter6FilmesDestaque();
     _series5Cache = _obter5SeriesDestaque();
+    // [BLINDADO - POPULA CACHE SPORTS] Evita varrer 25k itens dentro do build() a cada 6 segundos.
+    _canaisSportsCache = widget.catalogo.where(LiveSportsService.ehCanalEsportivoAoVivo).toList();
   }
 
   void _onNotasAtualizadas() {
@@ -473,11 +476,18 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
                             const SizedBox(height: 6),
                             Text(filme.sinopse.isNotEmpty ? filme.sinopse : 'Lançamento disponível no catálogo CineMAX.', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 11.5)),
                             const Spacer(),
-                            ElevatedButton.icon(
-                              onPressed: () => widget.onAbrirObra(filme),
-                              icon: const Icon(Icons.play_arrow, size: 18),
-                              label: const Text('Assistir Agora'),
-                              style: ElevatedButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Colors.black, padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8), textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                            // [BLINDADO - SEM FOCO DUPLO BANNER] Evita prender foco do controle entre o card e o botao interno.
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.play_arrow, size: 18, color: Colors.black),
+                                  SizedBox(width: 6),
+                                  Text('Assistir Agora', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 12)),
+                                ],
+                              ),
                             ),
                           ],
                         ),
@@ -489,7 +499,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
                         fit: StackFit.expand,
                         children: [
                           if (imgUrl.isNotEmpty)
-                            CachedNetworkImage(imageUrl: imgUrl, fit: temBannerHorizontal ? BoxFit.cover : BoxFit.contain, alignment: const Alignment(0.0, -0.2), memCacheWidth: 1280, fadeInDuration: Duration.zero),
+                            CachedNetworkImage(imageUrl: imgUrl, fit: temBannerHorizontal ? BoxFit.cover : BoxFit.contain, alignment: const Alignment(0.0, -0.2), memCacheWidth: 720, fadeInDuration: Duration.zero), // [BLINDADO - MEMCACHE LEVE BANNER]
                           Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Color(0xFF111621), Colors.transparent], stops: [0.0, 0.22]))),
                         ],
                       ),
@@ -617,7 +627,8 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
                     children: [
                       Expanded(
                         child: Text(
-                          'Assistir em: ${LiveSportsService.instance.nomeCanalExibicao(jogo, widget.catalogo.where(LiveSportsService.ehCanalEsportivoAoVivo).toList())}',
+                          // [BLINDADO - USA CACHE SPORTS]
+                          'Assistir em: ${LiveSportsService.instance.nomeCanalExibicao(jogo, _canaisSportsCache)}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(color: Colors.amberAccent, fontSize: 10.5, fontWeight: FontWeight.w600),
@@ -758,35 +769,20 @@ class _TvFocusCardState extends State<_TvFocusCard> {
         }
         return KeyEventResult.ignored;
       },
+      // [BLINDADO - TV FOCUS CARD LEVE] Foco instantaneo sem BoxShadow/AnimatedScale pesados na TV Box.
       child: GestureDetector(
         onTap: widget.onTap,
-        child: AnimatedScale(
-          scale: _focused ? widget.focusScale : 1.0,
-          duration: const Duration(milliseconds: 120),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 120),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(widget.borderRadius),
-              border: Border.all(
-                color: _focused ? const Color(0xFFF5B82E) : Colors.transparent,
-                width: _focused ? 3.0 : 0.0,
-              ),
-              boxShadow: _focused
-                  ? [
-                      BoxShadow(
-                        color: const Color(0xFFF5B82E).withOpacity(0.45),
-                        blurRadius: 14,
-                        spreadRadius: 1,
-                      ),
-                    ]
-                  : null,
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(widget.borderRadius),
+            border: Border.all(
+              color: _focused ? const Color(0xFFF5B82E) : Colors.transparent,
+              width: 3.0,
             ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(
-                (widget.borderRadius - (_focused ? 2 : 0)).clamp(0, 40),
-              ),
-              child: widget.child,
-            ),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular((widget.borderRadius - 2).clamp(0, 40)),
+            child: widget.child,
           ),
         ),
       ),

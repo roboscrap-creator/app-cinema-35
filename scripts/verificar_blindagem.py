@@ -70,6 +70,32 @@ aux_t = ler("lib/screens/tv_aux_screens.dart")
 if "[BLINDADO - FILTRO PLATAFORMA FILMES]" not in aux_t or "[BLINDADO - CHIPS SEM DUPLICAR]" not in aux_t:
     erros.append("REGRESSAO: correcao de filtro Filmes nas plataformas removida de tv_aux_screens.dart")
 
+
+# 8) Canais TV (sem EM BREVE) + Fallback direto sem Relay + Capas TMDB via Render
+md_t = ler("lib/models/midia_model.dart")
+if "[BLINDADO - DISPONIVEL TV E VIEW]" not in md_t or "[BLINDADO - COPYWITH CAPA BANNER]" not in md_t:
+    erros.append("REGRESSAO: protecoes de disponibilidade TV e copyWith de capas removidas de midia_model.dart")
+if "[BLINDADO - FONTES CURINGA COMPLETO]" not in sb or "[BLINDADO - CAPA LEVE TV W342]" not in sb or "[BLINDADO - TMDB POSTER COPY]" not in sb:
+    erros.append("REGRESSAO: protecoes de busca curinga, capas w342 e poster TMDB removidas de supabase_service.dart")
+if "[BLINDADO - FALLBACK DIRETO SEM RELAY]" not in pl or "[BLINDADO - RELAY COM FALLBACK]" not in pl:
+    erros.append("REGRESSAO: fallback direto sem VPS Relay removido de player_screen.dart")
+
+# 9) Turbo Modo TV + Foco visivel em 100% das telas
+if "[BLINDADO - CACHE SPORTS HOME TV]" not in tv or "[BLINDADO - TV FOCUS CARD LEVE]" not in tv or "[BLINDADO - SEM FOCO DUPLO BANNER]" not in tv:
+    erros.append("REGRESSAO: otimizacoes de velocidade/foco removidas de tv_home_screen.dart")
+if "[BLINDADO - FOCUS BOX LEVE TV]" not in cw_t or "[BLINDADO - THROTTLE TMDB]" not in cw_t:
+    erros.append("REGRESSAO: CinemaFocusBox leve ou throttle TMDB removido de cinema_widgets.dart")
+if "[BLINDADO - FOCO GRADE FILTRO TV]" not in aux_t or "[BLINDADO - FOCO CHIPS GENERO TV]" not in aux_t or "[BLINDADO - FOCO TOPBAR FILTRO TV]" not in aux_t:
+    erros.append("REGRESSAO: CinemaFocusBox na tela de filtro/busca removido de tv_aux_screens.dart")
+
+# 10) IA MAX estavel na TV + episodio exato
+if "[BLINDADO - SEM LOOP MICROFONE TV]" not in mx_svc:
+    erros.append("REGRESSAO: protecao contra loop do microfone na TV removida de max_assistant_service.dart")
+if "[BLINDADO - MAX TV ESTAVEL]" not in mx_ov or "[BLINDADO - CAMPO VOZ CONTROLE TV]" not in mx_ov:
+    erros.append("REGRESSAO: correcao do controle de voz da MAX na TV removida de max_assistant_overlay.dart")
+if "[BLINDADO - MAX EPISODIO EXATO]" not in mn:
+    erros.append("REGRESSAO: abertura de episodio exato por voz removida de main.dart")
+
 if erros:
     print("BLINDAGEM ANTI-REGRESSAO BLOQUEOU O COMMIT/BUILD:")
     for e in erros:

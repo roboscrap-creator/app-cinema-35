@@ -256,14 +256,8 @@ class MaxAssistantService extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    if ((msg.contains('audio') || msg.contains('busy') || msg.contains('client')) && _tentativasAudio < 2) {
-      _tentativasAudio++;
-      _ultimaFalaMax = 'Ativando microfone...';
-      notifyListeners();
-      Future.delayed(const Duration(milliseconds: 550), () => iniciarEscuta(isRetry: true));
-      return;
-    }
-    _ultimaFalaMax = 'Microfone ocupado. Aperte OK no microfone para tentar novamente.';
+    // [BLINDADO - SEM LOOP MICROFONE TV] Nunca faz retry em loop que fica piscando o botao na Android TV.
+    _ultimaFalaMax = 'Microfone indisponível direto. Use o botão de voz do controle no campo abaixo.';
     notifyListeners();
   }
 

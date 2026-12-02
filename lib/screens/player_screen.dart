@@ -66,6 +66,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   String _viaAtual = '';
   String _urlFinalAberta = '';
   bool _forcandoP2pNaSessao = false;
+  bool _tentouDiretoSemRelay = false; // [BLINDADO - FLAG FALLBACK RELAY]
   Duration _ultimaPosicaoBoa = Duration.zero;
   int _segundosTravado = 0;
   int _recuperacoesSessao = 0;
@@ -258,6 +259,13 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
         return;
       }
 
+      // [BLINDADO - FALLBACK DIRETO SEM RELAY] Se VPS Relay falhar no canal TV, tenta stream direto antes de desistir.
+      if (_isCanalTv && !_tentouDiretoSemRelay && _urlFinalAberta.isNotEmpty) {
+        _tentouDiretoSemRelay = true;
+        if (mounted) setState(() { _carregandoStream = true; _statusCarregamento = 'Alternando para transmissão direta...'; });
+        if (ger == _geracaoPlayback) await _abrirMidia(_urlFinalAberta, geracao: ger);
+        return;
+      }
       // [BLINDADO - FAILOVER UNICO] Evita chamada duplicada de failover em canais de TV.
       final trocou = await _tentarProximaFonteOuBackup(err, geracao: ger);
       if (!trocou && mounted && ger == _geracaoPlayback) {
@@ -418,6 +426,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     _fontesTentadas.add(fonte.id);
     _retryAutoCount = 0;
     _forcandoP2pNaSessao = false;
+    _tentouDiretoSemRelay = false; // [BLINDADO - RESET FALLBACK RELAY]
     _viaAtual = '';
     _segundosTravado = 0;
     try { await _player.stop(); } catch (_) {}
@@ -545,7 +554,9 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       if (!mounted || ger != _geracaoPlayback) return;
       _urlFinalAberta = urlFinal;
       // [BLINDADO - RELAY TV AO VIVO] Passa forcarAoVivo para canais de TV tambem usarem VPS Relay em .m3u8.
-      await _player.open(Media(_converterParaRelay(urlFinal, forcarAoVivo: _isCanalTv), httpHeaders: headers), play: true);
+      // [BLINDADO - RELAY COM FALLBACK] Usa VPS Relay primeiro e abre direto se _tentouDiretoSemRelay for true.
+      final urlTocar = _tentouDiretoSemRelay ? urlFinal : _converterParaRelay(urlFinal, forcarAoVivo: _isCanalTv);
+      await _player.open(Media(urlTocar, httpHeaders: headers), play: true);
     } catch (e) {
       if (mounted && ger == _geracaoPlayback) {
         final trocou = await _tentarProximaFonteOuBackup(e.toString(), geracao: ger);

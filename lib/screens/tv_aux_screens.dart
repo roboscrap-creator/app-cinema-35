@@ -433,17 +433,27 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
                 itemBuilder: (context, index) {
                   final gen = generos[index];
                   final ativo = gen == _generoSelecionado;
-                  return ChoiceChip(
-                    label: Text(gen),
-                    selected: ativo,
-                    selectedColor: const Color(0xFFE50914),
-                    backgroundColor: const Color(0xFF161B26),
-                    labelStyle: TextStyle(color: ativo ? Colors.white : Colors.white70, fontWeight: ativo ? FontWeight.bold : FontWeight.normal),
-                    onSelected: (_) => setState(() {
-                      _generoSelecionado = gen;
-                      _limiteExibido = 60;
-                      _recalcularBase();
-                    }),
+                  // [BLINDADO - FOCO CHIPS GENERO TV] Chips com borda dourada visivel no controle remoto.
+                  return Center(
+                    child: CinemaFocusBox(
+                      borderRadius: 20,
+                      onTap: () => setState(() {
+                        _generoSelecionado = gen;
+                        _limiteExibido = 60;
+                        _recalcularBase();
+                      }),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: ativo ? const Color(0xFFE50914) : const Color(0xFF161B26),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          gen,
+                          style: TextStyle(color: ativo ? Colors.white : Colors.white70, fontSize: 12.5, fontWeight: ativo ? FontWeight.bold : FontWeight.w500),
+                        ),
+                      ),
+                    ),
                   );
                 },
               ),
@@ -492,17 +502,19 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
                                     if (obra.anoInt > 0) obra.ano,
                                     if (obra.notaImdb > 0) '★ ${obra.notaImdb.toStringAsFixed(1)}',
                                   ].join(' • ');
+                                  // [BLINDADO - FOCO GRADE FILTRO TV] Todos os cards da grade com foco dourado visivel.
                                   return RepaintBoundary(
-                                    child: InkWell(
+                                    child: CinemaFocusBox(
+                                      autofocus: index == 0,
                                       onTap: () => widget.onAbrirObra(obra),
-                                      borderRadius: BorderRadius.circular(10),
+                                      borderRadius: 10,
                                       child: Container(
                                         decoration: BoxDecoration(color: const Color(0xFF141923), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white12)),
                                         clipBehavior: Clip.antiAlias,
                                         child: Stack(
                                           fit: StackFit.expand,
                                           children: [
-                                            CinemaPosterImage(obra: obra, memCacheWidth: 540, iconSize: 40),
+                                            CinemaPosterImage(obra: obra, memCacheWidth: 320, iconSize: 40),
                                             Positioned(
                                               left: 0, right: 0, bottom: 0,
                                               child: Container(
@@ -671,11 +683,12 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
     );
   }
 
+  // [BLINDADO - FOCO SORT CHIPS TV] Botoes de ordenacao com foco visivel no controle remoto.
   Widget _buildSortChip(String label, String value) {
     final ativo = _ordenacao == value;
-    return InkWell(
+    return CinemaFocusBox(
       onTap: () => setState(() { _ordenacao = value; _recalcularBase(); }),
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: 20,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(color: ativo ? const Color(0xFFE50914) : const Color(0xFF161B26), borderRadius: BorderRadius.circular(20)),
@@ -691,10 +704,13 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
       color: const Color(0xFF0D111A),
       child: Row(
         children: [
-          IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.white),
-            onPressed: () => Navigator.of(context).pop(),
+          // [BLINDADO - FOCO TOPBAR FILTRO TV] Seta voltar e abas do topo com CinemaFocusBox.
+          CinemaFocusBox(
+            borderRadius: 20,
+            onTap: () => Navigator.of(context).pop(),
+            child: const Padding(padding: EdgeInsets.all(6), child: Icon(Icons.arrow_back, color: Colors.white)),
           ),
+          const SizedBox(width: 6),
           const Text('CineMAX', style: TextStyle(color: Color(0xFFE50914), fontSize: 20, fontWeight: FontWeight.w900)),
           const SizedBox(width: 14),
           if (widget.onNavegarAba != null)
@@ -706,13 +722,22 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
                 itemBuilder: (context, i) {
                   final aba = _abasTopo[i];
                   final ativa = aba.toLowerCase() == widget.tituloPagina.toLowerCase();
-                  return TextButton(
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                      widget.onNavegarAba!(aba);
-                    },
-                    style: TextButton.styleFrom(backgroundColor: ativa ? const Color(0xFFE50914) : Colors.transparent, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
-                    child: Text(aba, style: TextStyle(fontWeight: ativa ? FontWeight.bold : FontWeight.w500)),
+                  return Center(
+                    child: CinemaFocusBox(
+                      borderRadius: 20,
+                      onTap: () {
+                        Navigator.of(context).pop();
+                        widget.onNavegarAba!(aba);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: ativa ? const Color(0xFFE50914) : Colors.transparent,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(aba, style: TextStyle(color: Colors.white, fontWeight: ativa ? FontWeight.bold : FontWeight.w500)),
+                      ),
+                    ),
                   );
                 },
               ),
@@ -809,16 +834,17 @@ class _TvBuscaScreenState extends State<TvBuscaScreen> {
         itemCount: _resultados.length,
         itemBuilder: (context, index) {
           final obra = _resultados[index];
-          return InkWell(
+          // [BLINDADO - FOCO BUSCA TV] Cards da busca com foco dourado visivel.
+          return CinemaFocusBox(
             onTap: () => widget.onAbrirObra(obra),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: 10,
             child: Container(
               decoration: BoxDecoration(color: const Color(0xFF141923), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white12)),
               clipBehavior: Clip.antiAlias,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  CinemaPosterImage(obra: obra, memCacheWidth: 540, iconSize: 38),
+                  CinemaPosterImage(obra: obra, memCacheWidth: 320, iconSize: 38),
                   Positioned(
                     left: 0, right: 0, bottom: 0,
                     child: Container(

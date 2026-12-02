@@ -575,8 +575,10 @@ class _CinemaPosterImageState extends State<CinemaPosterImage> {
   bool _precisaBuscarTmdb() {
     if (widget.obra.isTvAoVivo) return false;
     if ((_urlTmdbRecuperada ?? '').isNotEmpty) return false;
-    final temCapa = widget.obra.capaUrl.trim().isNotEmpty && !_capaFalhou;
-    final temBanner = widget.obra.bannerUrl.trim().isNotEmpty && !_bannerFalhou;
+    final cLow = widget.obra.capaUrl.trim().toLowerCase();
+    final bLow = widget.obra.bannerUrl.trim().toLowerCase();
+    final temCapa = cLow.startsWith('http') && !cLow.contains('onixtv.top') && !_capaFalhou;
+    final temBanner = bLow.startsWith('http') && !bLow.contains('onixtv.top') && !_bannerFalhou;
     return !temCapa && !temBanner;
   }
 
@@ -606,8 +608,14 @@ class _CinemaPosterImageState extends State<CinemaPosterImage> {
 
   @override
   Widget build(BuildContext context) {
-    final capa = widget.obra.capaUrl.trim();
-    final banner = widget.obra.bannerUrl.trim();
+    // [BLINDADO - IGNORA CAPA HOST MORTO] Pula hosts mortos (ex: onixtv.top) direto para banner TMDB ou busca TMDB.
+    final capaRaw = widget.obra.capaUrl.trim();
+    final capaLow = capaRaw.toLowerCase();
+    final capaMorta = capaLow.contains('onixtv.top') || !capaLow.startsWith('http');
+    final capa = capaMorta ? '' : capaRaw;
+    final bannerRaw = widget.obra.bannerUrl.trim();
+    final bannerLow = bannerRaw.toLowerCase();
+    final banner = (bannerLow.contains('onixtv.top') || !bannerLow.startsWith('http')) ? '' : bannerRaw;
     final tmdb = (_urlTmdbRecuperada ?? '').trim();
 
     if (capa.isNotEmpty && !_capaFalhou) {

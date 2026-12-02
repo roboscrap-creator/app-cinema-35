@@ -1023,20 +1023,23 @@ class SupabaseService {
       await fetchQuery("select=*&tmdb_id=eq.${obra.tmdbId}");
     }
     // [BLINDADO - FONTES CURINGA COMPLETO] Busca canais e obras mesmo com prefixos/simbolos M3U.
+    // [BLINDADO - FONTES TV INDICE EQ] Busca exata (eq) com indice B-tree antes de ilike para evitar timeout 57014 em canais TV.
     if (rawRows.isEmpty && tituloLimpo.isNotEmpty) {
       final encExact = Uri.encodeComponent(tituloLimpo);
-      final encContains = Uri.encodeComponent("*$tituloLimpo*");
-      await Future.wait([
-        fetchQuery("select=*&serie_nome=ilike.$encExact"),
-        fetchQuery("select=*&titulo=ilike.$encContains"),
-      ]);
-      if (rawRows.isEmpty && obra.isTvAoVivo) {
-        final palavras = tituloLimpo.split(RegExp(r'\s+')).where((w) => w.length >= 3).take(2).join('*');
-        if (palavras.length >= 3) {
-          await fetchQuery("select=*&titulo=ilike.${Uri.encodeComponent('*$palavras*')}");
-        }
+      final encOrig = Uri.encodeComponent(obra.titulo.trim());
+      await fetchQuery("select=*&titulo=eq.$encOrig");
+      if (rawRows.isEmpty && encExact != encOrig) {
+        await fetchQuery("select=*&titulo=eq.$encExact");
+      }
+      if (rawRows.isEmpty) {
+        final encPrefix = Uri.encodeComponent("$tituloLimpo*");
+        await Future.wait([
+          fetchQuery("select=*&serie_nome=eq.$encExact"),
+          fetchQuery("select=*&titulo=ilike.$encPrefix"),
+        ]);
       }
     }
+
 
     final seenIds = <String>{};
     final fontes = <FonteMidia>[];

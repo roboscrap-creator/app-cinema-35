@@ -141,6 +141,15 @@ pl14 = ler("lib/screens/player_screen.dart")
 if "[BLINDADO - TIMEOUT FALLBACK RELAY TV]" not in pl14 or "_relayTimeoutTimer" not in pl14:
     erros.append("REGRESSAO: timeout fallback do VPS Relay removido de player_screen.dart")
 
+
+# 15) Bloco 15 - Fontes TV com eq indexado (sem timeout 57014) + pular hosts de capa mortos (onixtv.top)
+sb15 = ler("lib/services/supabase_service.dart")
+if "[BLINDADO - FONTES TV INDICE EQ]" not in sb15 or "titulo=eq." not in sb15:
+    erros.append("REGRESSAO: busca indexada titulo=eq em carregarFontesDaObra removida de supabase_service.dart")
+cw15 = ler("lib/widgets/cinema_widgets.dart")
+if "[BLINDADO - IGNORA CAPA HOST MORTO]" not in cw15 or "onixtv.top" not in cw15:
+    erros.append("REGRESSAO: filtro de host de capa morto (onixtv.top) removido de cinema_widgets.dart")
+
 if erros:
     print("BLINDAGEM ANTI-REGRESSAO BLOQUEOU O COMMIT/BUILD:")
     for e in erros:

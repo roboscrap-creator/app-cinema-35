@@ -371,7 +371,6 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
           ],
         ),
       ),
-      ),
     );
   }
 
@@ -537,6 +536,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

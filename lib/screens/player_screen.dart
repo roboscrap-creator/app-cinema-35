@@ -71,6 +71,8 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   int _segundosTravado = 0;
   int _recuperacoesSessao = 0;
   Timer? _watchdogTimer;
+  // [BLINDADO - TIMEOUT FALLBACK RELAY TV] Timer de 7s para cair no link direto se VPS Relay travar.
+  Timer? _relayTimeoutTimer;
   bool _operacaoWatchdogEmAndamento = false;
   bool _retomadaAplicada = false;
   int _alvoRetomadaPendenteSeg = 0;
@@ -301,8 +303,14 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
               _mostrarOsd(Icons.swap_horiz, 'Oscilação na CDN, alternando para P2P...');
               await _abrirMidia(_fonteAtual.urlStream, geracao: ger);
             } else {
-              if (!_isCanalTv) _mostrarOsd(Icons.swap_horiz, 'Buscando fonte mais rápida...');
-              await _tentarProximaFonteOuBackup('Buffering prolongado (>12s)', geracao: ger);
+              if (_isCanalTv && !_tentouDiretoSemRelay && _urlFinalAberta.isNotEmpty) {
+                _tentouDiretoSemRelay = true;
+                _mostrarOsd(Icons.swap_horiz, 'Relay oscilando, abrindo link direto...');
+                await _abrirMidia(_urlFinalAberta, geracao: ger);
+              } else {
+                if (!_isCanalTv) _mostrarOsd(Icons.swap_horiz, 'Buscando fonte mais rápida...');
+                await _tentarProximaFonteOuBackup('Buffering prolongado (>12s)', geracao: ger);
+              }
             }
           }
         } else {
@@ -440,6 +448,8 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       _preAqueceuProx = false;
       _contagemAutoPlay = 0;
     });
+    _relayTimeoutTimer?.cancel();
+    _relayTimeoutTimer = null;
     _autoPlayTimer?.cancel();
     _autoPlayTimer = null;
     SupabaseService.registrarVisualizacao(fonte.id);
@@ -556,6 +566,20 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       // [BLINDADO - RELAY TV AO VIVO] Passa forcarAoVivo para canais de TV tambem usarem VPS Relay em .m3u8.
       // [BLINDADO - RELAY COM FALLBACK] Usa VPS Relay primeiro e abre direto se _tentouDiretoSemRelay for true.
       final urlTocar = _tentouDiretoSemRelay ? urlFinal : _converterParaRelay(urlFinal, forcarAoVivo: _isCanalTv);
+      _relayTimeoutTimer?.cancel();
+      if (_isCanalTv && !_tentouDiretoSemRelay && urlTocar != urlFinal) {
+        _relayTimeoutTimer = Timer(const Duration(seconds: 7), () async {
+          if (!mounted || ger != _geracaoPlayback || _tentouDiretoSemRelay) return;
+          if (_carregandoStream && !_tocando) {
+            _tentouDiretoSemRelay = true;
+            if (mounted) setState(() => _statusCarregamento = 'Relay sem resposta, abrindo link direto...');
+            try { await _player.stop(); } catch (_) {}
+            if (mounted && ger == _geracaoPlayback) {
+              await _abrirMidia(urlFinal, geracao: ger);
+            }
+          }
+        });
+      }
       await _player.open(Media(urlTocar, httpHeaders: headers), play: true);
     } catch (e) {
       if (mounted && ger == _geracaoPlayback) {
@@ -667,6 +691,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     _hideTimer?.cancel();
     _osdTimer?.cancel();
     _watchdogTimer?.cancel();
+    _relayTimeoutTimer?.cancel();
     _autoPlayTimer?.cancel();
     _saveProgressTimer?.cancel();
     for (final sub in _subs) { sub.cancel(); }

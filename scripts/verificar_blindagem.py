@@ -135,6 +135,12 @@ up13 = ler("lib/services/app_updater_service.dart")
 if "[BLINDADO - OTA ADIAR 24H]" not in up13:
     erros.append("REGRESSAO: adiamento 24h da atualizacao OTA removido de app_updater_service.dart")
 
+
+# 14) Bloco 14 - Fallback automatico para link direto em caso de timeout do VPS Relay
+pl14 = ler("lib/screens/player_screen.dart")
+if "[BLINDADO - TIMEOUT FALLBACK RELAY TV]" not in pl14 or "_relayTimeoutTimer" not in pl14:
+    erros.append("REGRESSAO: timeout fallback do VPS Relay removido de player_screen.dart")
+
 if erros:
     print("BLINDAGEM ANTI-REGRESSAO BLOQUEOU O COMMIT/BUILD:")
     for e in erros:

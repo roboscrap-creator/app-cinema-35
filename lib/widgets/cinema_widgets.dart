@@ -577,28 +577,39 @@ class _CinemaPosterImageState extends State<CinemaPosterImage> {
     if ((_urlTmdbRecuperada ?? '').isNotEmpty) return false;
     final cLow = widget.obra.capaUrl.trim().toLowerCase();
     final bLow = widget.obra.bannerUrl.trim().toLowerCase();
-    final temCapa = cLow.startsWith('http') && !cLow.contains('onixtv.top') && !_capaFalhou;
+    final temCapa = cLow.startsWith('http') && !cLow.contains('onixtv.top') && !(cLow.startsWith('http://') && cLow.contains('/images/')) && !_capaFalhou;
     final temBanner = bLow.startsWith('http') && !bLow.contains('onixtv.top') && !_bannerFalhou;
     return !temCapa && !temBanner;
   }
 
   Future<void> _buscarPosterTmdb() async {
+    // [BLINDADO - THROTTLE TMDB] Limite de 4 buscas simultaneas em fila.
+    // [BLINDADO - FILA CAPAS TMDB SEM DESISTIR] Aguarda vaga na fila em vez de desistir do card; nunca fica vazio.
     final key = widget.obra.chaveGrupo;
-    if (key.isEmpty || _tmdbPosterCache.containsKey(key) || _tmdbEmAndamento.contains(key) || _buscasAtivas >= 3) return;
+    if (key.isEmpty || _tmdbPosterCache.containsKey(key) || _tmdbEmAndamento.contains(key)) return;
+    int espera = 0;
+    while (_tmdbEmAndamento.length >= 4 && espera < 20) {
+      await Future.delayed(const Duration(milliseconds: 250));
+      if (!mounted) return;
+      if (_tmdbPosterCache.containsKey(key)) {
+        final cached = _tmdbPosterCache[key] ?? '';
+        if (cached.isNotEmpty) setState(() => _urlTmdbRecuperada = cached);
+        return;
+      }
+      espera++;
+    }
+    if (_tmdbEmAndamento.contains(key)) return;
     _tmdbEmAndamento.add(key);
-    _buscasAtivas++; // [BLINDADO - THROTTLE TMDB]
     try {
       final enr = await SupabaseService.enriquecerComTmdb(widget.obra);
       final url = enr.capaUrl.trim().isNotEmpty ? enr.capaUrl.trim() : enr.bannerUrl.trim();
-      _tmdbPosterCache[key] = url;
+      if (url.isNotEmpty) _tmdbPosterCache[key] = url;
       if (mounted && url.isNotEmpty) {
         setState(() => _urlTmdbRecuperada = url);
       }
     } catch (_) {
-      _tmdbPosterCache[key] = '';
     } finally {
       _tmdbEmAndamento.remove(key);
-      if (_buscasAtivas > 0) _buscasAtivas--; // [BLINDADO - RELEASE THROTTLE]
     }
   }
 
@@ -611,7 +622,7 @@ class _CinemaPosterImageState extends State<CinemaPosterImage> {
     // [BLINDADO - IGNORA CAPA HOST MORTO] Pula hosts mortos (ex: onixtv.top) direto para banner TMDB ou busca TMDB.
     final capaRaw = widget.obra.capaUrl.trim();
     final capaLow = capaRaw.toLowerCase();
-    final capaMorta = capaLow.contains('onixtv.top') || !capaLow.startsWith('http');
+    final capaMorta = capaLow.contains('onixtv.top') || (capaLow.startsWith('http://') && capaLow.contains('/images/')) || !capaLow.startsWith('http');
     final capa = capaMorta ? '' : capaRaw;
     final bannerRaw = widget.obra.bannerUrl.trim();
     final bannerLow = bannerRaw.toLowerCase();
@@ -622,6 +633,7 @@ class _CinemaPosterImageState extends State<CinemaPosterImage> {
       return CachedNetworkImage(
         imageUrl: capa,
         fit: BoxFit.cover,
+        httpHeaders: const {'User-Agent': 'Mozilla/5.0'},
         memCacheWidth: widget.memCacheWidth,
         maxWidthDiskCache: 720,
         fadeInDuration: Duration.zero,
@@ -640,6 +652,7 @@ class _CinemaPosterImageState extends State<CinemaPosterImage> {
       return CachedNetworkImage(
         imageUrl: banner,
         fit: BoxFit.cover,
+        httpHeaders: const {'User-Agent': 'Mozilla/5.0'},
         memCacheWidth: widget.memCacheWidth,
         maxWidthDiskCache: 720,
         fadeInDuration: Duration.zero,
@@ -658,6 +671,7 @@ class _CinemaPosterImageState extends State<CinemaPosterImage> {
       return CachedNetworkImage(
         imageUrl: tmdb,
         fit: BoxFit.cover,
+        httpHeaders: const {'User-Agent': 'Mozilla/5.0'},
         memCacheWidth: widget.memCacheWidth,
         maxWidthDiskCache: 720,
         fadeInDuration: Duration.zero,

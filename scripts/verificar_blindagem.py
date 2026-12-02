@@ -211,6 +211,12 @@ if "[BLINDADO - RELAY HTTPS OVH]" not in pl20 or "https://vps-e2db130e.vps.ovh.c
 if "http://51.161.161.190:8080" in pl20:
     erros.append("REGRESSAO: URL HTTP antiga da VPS voltou em player_screen.dart")
 
+
+# 21) Bloco 21 - Fila TMDB sem desistir de capas + filtro de hosts http://.../images/ mortos
+cw21 = ler("lib/widgets/cinema_widgets.dart")
+if "[BLINDADO - FILA CAPAS TMDB SEM DESISTIR]" not in cw21 or "while (_tmdbEmAndamento.length >= 4" not in cw21:
+    erros.append("REGRESSAO: fila de capas TMDB sem desistir removida de cinema_widgets.dart")
+
 if erros:
     print("BLINDAGEM ANTI-REGRESSAO BLOQUEOU O COMMIT/BUILD:")
     for e in erros:

@@ -35,8 +35,7 @@ class CatalogAuditService extends ChangeNotifier {
   CatalogAuditService._();
 
   static const String _scrapeWebhookUrl = String.fromEnvironment('SCRAPE_WEBHOOK_URL', defaultValue: '');
-  static const String _githubToken = String.fromEnvironment('GITHUB_PEDIDOS_TOKEN', defaultValue: '');
-  static const String _githubRepo = 'roboscrap-creator/app-cinema-35';
+  // [BLINDADO - SEM GITHUB TOKEN NO APK] Nunca embutir token GitHub no APK; reportes vao apenas ao backend.
   static const String _kSeriesIncompletasKey = 'cinemax_series_incompletas_v1';
 
   final List<SerieIncompletaInfo> _seriesIncompletas = [];
@@ -165,7 +164,6 @@ class CatalogAuditService extends ChangeNotifier {
   }) async {
     final chaveUnica = '$categoria:${titulo.toLowerCase()}';
     if (_alertasJaEnviados.contains(chaveUnica)) return true;
-    _alertasJaEnviados.add(chaveUnica);
 
     bool ok = false;
     if (_scrapeWebhookUrl.isNotEmpty) {
@@ -187,26 +185,7 @@ class CatalogAuditService extends ChangeNotifier {
       } catch (_) {}
     }
 
-    if (_githubToken.isNotEmpty) {
-      try {
-        final resp = await http
-            .post(
-              Uri.parse('https://api.github.com/repos/$_githubRepo/issues'),
-              headers: {
-                'Authorization': 'Bearer $_githubToken',
-                'Accept': 'application/vnd.github+json',
-                'Content-Type': 'application/json',
-              },
-              body: jsonEncode({
-                'title': '[$categoria] $titulo',
-                'body': 'Categoria: `$categoria`\nTítulo: **$titulo**\nDiagnóstico: $detalhes',
-                'labels': ['auditoria-cinemax', categoria],
-              }),
-            )
-            .timeout(const Duration(seconds: 6));
-        if (resp.statusCode == 201 || resp.statusCode == 200) ok = true;
-      } catch (_) {}
-    }
+    if (ok) _alertasJaEnviados.add(chaveUnica);
     return ok;
   }
 }

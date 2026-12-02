@@ -182,6 +182,18 @@ mn17 = ler("lib/main.dart")
 if "[BLINDADO - KIDS FILTRO DETALHE E MAX]" not in mn17:
     erros.append("REGRESSAO: filtro Kids no Detalhe/MAX removido de main.dart")
 
+
+# 18) Bloco 18 - Sem GITHUB_PEDIDOS_TOKEN no APK, diagnostico falha CDN e guarda global de erros no main
+ca18 = ler("lib/services/catalog_audit_service.dart")
+if "GITHUB_PEDIDOS_TOKEN" in ca18 or "[BLINDADO - SEM GITHUB TOKEN NO APK]" not in ca18:
+    erros.append("REGRESSAO: GITHUB_PEDIDOS_TOKEN voltou em catalog_audit_service.dart")
+cdn18 = ler("lib/services/cdn_stream_service.dart")
+if "[BLINDADO - DIAGNOSTICO FALHA CDN]" not in cdn18:
+    erros.append("REGRESSAO: diagnostico de falha CDN removido de cdn_stream_service.dart")
+mn18 = ler("lib/main.dart")
+if "[BLINDADO - GUARDA ERROS GLOBAL MAIN]" not in mn18:
+    erros.append("REGRESSAO: guarda global de erros no main removida de main.dart")
+
 if erros:
     print("BLINDAGEM ANTI-REGRESSAO BLOQUEOU O COMMIT/BUILD:")
     for e in erros:

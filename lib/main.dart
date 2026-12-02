@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -25,6 +26,16 @@ class CinemaOrientation {
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  // [BLINDADO - GUARDA ERROS GLOBAL MAIN] Captura erros nao tratados e configura imageCache uma unica vez no boot.
+  PaintingBinding.instance.imageCache.maximumSize = 60;
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 35 * 1024 * 1024;
+  FlutterError.onError = (details) {
+    FlutterError.presentError(details);
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    debugPrint('[CineMAX GlobalError] $error');
+    return true;
+  };
   MediaKit.ensureInitialized();
   http.get(Uri.parse('https://roboscrap-backend-l9t8.onrender.com/ping')).catchError((_) => http.Response('', 500));
   runApp(const AppCinema());
@@ -35,8 +46,6 @@ class AppCinema extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    PaintingBinding.instance.imageCache.maximumSize = 50;
-    PaintingBinding.instance.imageCache.maximumSizeBytes = 35 * 1024 * 1024;
     return Shortcuts(
       shortcuts: <LogicalKeySet, Intent>{
         LogicalKeySet(LogicalKeyboardKey.select): const ActivateIntent(),

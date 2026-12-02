@@ -124,7 +124,11 @@ class CdnStreamService {
             return u;
           }
         }
-      } catch (_) {}
+        // [BLINDADO - DIAGNOSTICO FALHA CDN] Registra status HTTP/erro real em ultimoDiagnostico.
+        ultimoDiagnostico = 'CDN HTTP ${res.statusCode} -> fallback P2P';
+      } catch (e) {
+        ultimoDiagnostico = 'CDN erro (${e.runtimeType}) -> fallback P2P';
+      }
       return null;
     }();
 

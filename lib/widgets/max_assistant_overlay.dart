@@ -231,6 +231,7 @@ class _PedidosScreenModalState extends State<PedidosScreenModal> {
   }
 }
 
+// [BLINDADO - MAX AUTO ESCUTA TV] Controle 1-clique limpo na TV: abre ouvindo direto e fecha ao executar acao.
 class MaxAssistantModal extends StatefulWidget {
   const MaxAssistantModal({super.key});
 
@@ -251,7 +252,21 @@ class _MaxAssistantModalState extends State<MaxAssistantModal> {
   final TextEditingController _textoCtrl = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    MaxAssistantService.instance.onFecharModal = () {
+      if (mounted && Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      }
+    };
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) MaxAssistantService.instance.iniciarEscuta();
+    });
+  }
+
+  @override
   void dispose() {
+    MaxAssistantService.instance.onFecharModal = null;
     MaxAssistantService.instance.pararTudo();
     _textoCtrl.dispose();
     super.dispose();
@@ -259,20 +274,28 @@ class _MaxAssistantModalState extends State<MaxAssistantModal> {
 
   @override
   Widget build(BuildContext context) {
+    final ehCelular = MediaQuery.of(context).size.width < 700;
     return AnimatedBuilder(
       animation: MaxAssistantService.instance,
       builder: (context, _) {
         final max = MaxAssistantService.instance;
-        final nomeUsuario = MaxMemoryService.instance.nomeAtual;
+        final statusTxt = max.ouvindo
+            ? 'Ouvindo...'
+            : max.processando
+                ? 'Pensando...'
+                : 'Toque OK para falar';
         return Padding(
           padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
           child: Container(
-            margin: const EdgeInsets.all(16),
-            padding: const EdgeInsets.all(20),
+            margin: const EdgeInsets.all(14),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
             decoration: BoxDecoration(
-              color: const Color(0xFF121621),
+              color: const Color(0xFF10141F),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFF5B82E), width: 1.5),
+              border: Border.all(
+                color: max.ouvindo ? const Color(0xFFFFDF73) : const Color(0xFFF5B82E),
+                width: max.ouvindo ? 2.2 : 1.5,
+              ),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -280,32 +303,10 @@ class _MaxAssistantModalState extends State<MaxAssistantModal> {
               children: [
                 Row(
                   children: [
-                    const CircleAvatar(
-                      backgroundColor: Color(0xFFF5B82E),
-                      child: Icon(Icons.auto_awesome_rounded, color: Color(0xFF0B0D12)),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        nomeUsuario.isNotEmpty ? 'Max • Olá, $nomeUsuario!' : 'Max • Assistente CineMax',
-                        style: const TextStyle(color: Color(0xFFF5B82E), fontWeight: FontWeight.w900, fontSize: 16),
-                      ),
-                    ),
-                    CinemaFocusBox(
-                      borderRadius: 14,
-                      onTap: () {
-                        Navigator.pop(context);
-                        PedidosScreenModal.abrir(context);
-                      },
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        child: Text('Pedidos', style: TextStyle(color: Color(0xFFF5B82E), fontWeight: FontWeight.w800)),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
                     CinemaFocusBox(
                       autofocus: true,
-                      borderRadius: 24,
+                      borderRadius: 28,
+                      scaleOnFocus: 1.08,
                       onTap: () {
                         if (max.processando) return;
                         if (max.ouvindo) {
@@ -314,75 +315,98 @@ class _MaxAssistantModalState extends State<MaxAssistantModal> {
                           max.iniciarEscuta();
                         }
                       },
-                      child: Padding(
-                        padding: const EdgeInsets.all(6),
+                      child: Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: max.ouvindo ? const Color(0xFFE50914) : const Color(0xFFF5B82E),
+                        ),
                         child: Icon(
-                          max.ouvindo ? Icons.stop_circle_rounded : Icons.mic_rounded,
-                          color: const Color(0xFFF5B82E),
-                          size: 30,
+                          max.ouvindo ? Icons.graphic_eq_rounded : Icons.mic_rounded,
+                          color: max.ouvindo ? Colors.white : const Color(0xFF0B0D12),
+                          size: 26,
                         ),
                       ),
                     ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Max • $statusTxt',
+                            style: const TextStyle(
+                              color: Color(0xFFF5B82E),
+                              fontWeight: FontWeight.w900,
+                              fontSize: 15,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            max.textoReconhecido.isNotEmpty
+                                ? '"${max.textoReconhecido}"'
+                                : max.ultimaFalaMax,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFFFFF4D2),
+                              fontSize: 14.5,
+                              height: 1.3,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (max.processando)
+                      const Padding(
+                        padding: EdgeInsets.only(left: 10),
+                        child: SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2.2, color: Color(0xFFF5B82E)),
+                        ),
+                      ),
                   ],
                 ),
-                if (max.textoReconhecido.isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  Text('"${max.textoReconhecido}"',
-                      style: const TextStyle(color: Colors.white, fontStyle: FontStyle.italic)),
-                ],
-                const SizedBox(height: 12),
-                if (max.ouvindo || max.processando)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Row(
-                      children: [
-                        const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFF5B82E))),
-                        const SizedBox(width: 8),
-                        Text(max.ouvindo ? 'Ouvindo sua voz...' : 'Max está pensando...', style: const TextStyle(color: Color(0xFFF5B82E), fontSize: 12.5, fontWeight: FontWeight.w700)),
-                      ],
-                    ),
-                  ),
-                Text(max.ultimaFalaMax, style: const TextStyle(color: Color(0xFFFFF4D2), fontSize: 15, height: 1.35)),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _textoCtrl,
-                        style: const TextStyle(color: Colors.white, fontSize: 13),
-                        decoration: InputDecoration(
-                          hintText: 'Ou escreva para a Max...',
-                          hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
-                          isDense: true,
-                          filled: true,
-                          fillColor: const Color(0xFF1A1F2E),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                if (ehCelular) ...[
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _textoCtrl,
+                          style: const TextStyle(color: Colors.white, fontSize: 13),
+                          decoration: InputDecoration(
+                            hintText: 'Ou digite para a Max...',
+                            hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
+                            isDense: true,
+                            filled: true,
+                            fillColor: const Color(0xFF1A1F2E),
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                          ),
+                          onSubmitted: (v) {
+                            if (v.trim().isNotEmpty) {
+                              _textoCtrl.clear();
+                              max.processarComando(v.trim());
+                            }
+                          },
                         ),
-                        onSubmitted: (v) {
-                          if (v.trim().isNotEmpty) {
+                      ),
+                      const SizedBox(width: 6),
+                      IconButton(
+                        onPressed: () {
+                          final v = _textoCtrl.text.trim();
+                          if (v.isNotEmpty) {
                             _textoCtrl.clear();
-                            max.processarComando(v.trim());
+                            max.processarComando(v);
                           }
                         },
+                        icon: const Icon(Icons.send_rounded, color: Color(0xFFF5B82E)),
                       ),
-                    ),
-                    const SizedBox(width: 6),
-                    CinemaFocusBox(
-                      borderRadius: 20,
-                      onTap: () {
-                        final v = _textoCtrl.text.trim();
-                        if (v.isNotEmpty) {
-                          _textoCtrl.clear();
-                          max.processarComando(v);
-                        }
-                      },
-                      child: const Padding(
-                        padding: EdgeInsets.all(8),
-                        child: Icon(Icons.send_rounded, color: Color(0xFFF5B82E)),
-                      ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),

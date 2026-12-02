@@ -50,6 +50,17 @@ if "[BLINDADO - RANKING VITRINE MOBILE]" not in mn:
 if "[BLINDADO - MAX FILTRO SPORTS TV MOBILE]" not in mn:
     erros.append("REGRESSAO: filtro Sports/TV da IA MAX no mobile removido de main.dart")
 
+
+# 6) IA MAX V4 (voz rapida 1.4s + controle 1-clique na TV)
+mx_svc = ler("lib/services/max_assistant_service.dart")
+if "[BLINDADO - CAPTACAO RAPIDA 1.4S]" not in mx_svc or "Duration(milliseconds: 1400)" not in mx_svc:
+    erros.append("REGRESSAO: captacao rapida 1.4s removida de max_assistant_service.dart")
+if "[BLINDADO - MAX COMANDOS V4]" not in mx_svc:
+    erros.append("REGRESSAO: comandos V4 (EPG, jogos, episodios) removidos de max_assistant_service.dart")
+mx_ov = ler("lib/widgets/max_assistant_overlay.dart")
+if "[BLINDADO - MAX AUTO ESCUTA TV]" not in mx_ov or "iniciarEscuta()" not in mx_ov:
+    erros.append("REGRESSAO: controle 1-clique com auto-escuta removido de max_assistant_overlay.dart")
+
 if erros:
     print("BLINDAGEM ANTI-REGRESSAO BLOQUEOU O COMMIT/BUILD:")
     for e in erros:

@@ -36,7 +36,11 @@ class TvFiltroScreen extends StatefulWidget {
   State<TvFiltroScreen> createState() => _TvFiltroScreenState();
 }
 
-class _TvFiltroScreenState extends State<TvFiltroScreen> {
+// [BLINDADO - KEEP ALIVE SCROLL TV] Mantem posicao de rolagem ao trocar de aba.
+class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
   List<ObraAgrupada>? _catalogoPlataformaResolvido;
   bool _carregandoPlataforma = false;
   String _generoSelecionado = 'Todos';
@@ -241,6 +245,8 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
 
   // [BLINDADO - CHIPS SEM DUPLICAR] Deduplica generos ignorando maiusculas/acentos e separa Filmes/Series.
   List<String> _extrairGenerosDisponiveis(List<ObraAgrupada> base) {
+    // [BLINDADO - CACHE NORMALIZACAO GENEROS] Normaliza cada genero unico uma unica vez.
+    final Map<String, String> normCache = {};
     final contagem = <String, int>{};
     final rotuloPorChave = <String, String>{};
     final ehPlat = widget.filtroPlataforma != null && widget.filtroPlataforma!.isNotEmpty;
@@ -254,7 +260,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
       for (final gRaw in o.generos) {
         final g = gRaw.trim();
         if (g.length <= 2) continue;
-        final k = SupabaseService.normalizarTexto(g);
+        final k = normCache.putIfAbsent(g, () => SupabaseService.normalizarTexto(g));
         if (k.isEmpty || k == 'todos') continue;
         if (ehPlat && (k == 'filmes' || k == 'filme' || k == 'series' || k == 'serie')) continue;
         contagem[k] = (contagem[k] ?? 0) + 1;
@@ -383,6 +389,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final baseTipo = _baseCache;
     final generos = _generosCache;
     final exibidos = baseTipo.take(_limiteExibido).toList();
@@ -780,7 +787,10 @@ class TvBuscaScreen extends StatefulWidget {
   State<TvBuscaScreen> createState() => _TvBuscaScreenState();
 }
 
-class _TvBuscaScreenState extends State<TvBuscaScreen> {
+class _TvBuscaScreenState extends State<TvBuscaScreen> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
   final TextEditingController _ctrl = TextEditingController();
   List<ObraAgrupada> _resultados = [];
 
@@ -808,6 +818,7 @@ class _TvBuscaScreenState extends State<TvBuscaScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return Scaffold(
       backgroundColor: const Color(0xFF0A0D14),
       appBar: AppBar(

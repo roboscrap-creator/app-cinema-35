@@ -43,6 +43,9 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
   final Set<String> _lembretesJogos = {};
   List<ObraAgrupada> _filmes6Cache = [];
   List<ObraAgrupada> _series5Cache = [];
+  // [BLINDADO - MAPA RAPIDO CANAIS SPORTS] Indice O(1) de canais esportivos montado fora do clique.
+  List<ObraAgrupada> _canaisSportsIndiceLista = [];
+  Map<String, ObraAgrupada> _indiceCanaisSports = {};
   List<ObraAgrupada> _canaisSportsCache = []; // [BLINDADO - CACHE SPORTS HOME TV]
 
   @override
@@ -58,6 +61,10 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
   void _recalcularDestaques() {
     _filmes6Cache = _obter6FilmesDestaque();
     _series5Cache = _obter5SeriesDestaque();
+    _canaisSportsIndiceLista = widget.catalogo.where(LiveSportsService.ehCanalEsportivoAoVivo).toList();
+    _indiceCanaisSports = {
+      for (final c in _canaisSportsIndiceLista) c.titulo.toLowerCase().trim(): c,
+    };
     // [BLINDADO - POPULA CACHE SPORTS] Evita varrer 25k itens dentro do build() a cada 6 segundos.
     _canaisSportsCache = widget.catalogo.where(LiveSportsService.ehCanalEsportivoAoVivo).toList();
   }
@@ -232,8 +239,13 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
   }
 
   void _abrirCanalEsportivoParaJogo(JogoAoVivoInfo jogo) {
-    final canaisSports = widget.catalogo.where(LiveSportsService.ehCanalEsportivoAoVivo).toList();
-    final canal = LiveSportsService.instance.encontrarCanalParaJogo(jogo, canaisSports) ?? _resolverCanalAoVivoParaJogo(jogo);
+    final canaisSports = _canaisSportsIndiceLista.isNotEmpty
+        ? _canaisSportsIndiceLista
+        : widget.catalogo.where(LiveSportsService.ehCanalEsportivoAoVivo).toList();
+    final emLow = jogo.emissora.toLowerCase().trim();
+    final canal = (emLow.isNotEmpty ? _indiceCanaisSports[emLow] : null) ??
+        LiveSportsService.instance.encontrarCanalParaJogo(jogo, canaisSports) ??
+        _resolverCanalAoVivoParaJogo(jogo);
     if (canal != null) {
       widget.onAbrirObra(canal);
       return;
@@ -543,7 +555,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    if (thumb.isNotEmpty) CachedNetworkImage(imageUrl: thumb, fit: BoxFit.cover, alignment: const Alignment(0.0, -0.2), memCacheWidth: 540, fadeInDuration: Duration.zero),
+                    if (thumb.isNotEmpty) CachedNetworkImage(imageUrl: thumb, fit: BoxFit.cover, alignment: const Alignment(0.0, -0.2), memCacheWidth: 420, fadeInDuration: Duration.zero),
                     Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [Colors.black87, Colors.transparent]))),
                     Positioned(
                       left: 6, right: 6, bottom: 6,

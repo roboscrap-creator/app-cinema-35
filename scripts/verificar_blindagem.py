@@ -118,6 +118,23 @@ if "[BLINDADO - VOZ NATIVA ANDROID TV]" not in mx_svc or "iniciarEscutaNativaTv"
 if "[BLINDADO - BOTAO MIC NATIVO TV]" not in mx_ov:
     erros.append("REGRESSAO: botao microfone nativo TV removido de max_assistant_overlay.dart")
 
+
+# 13) Bloco 13 - Polimento final TV (mapa sports, cache imagens 360px, normalizacao generos, keepAlive scroll, OTA 24h)
+tv13 = ler("lib/screens/tv_home_screen.dart")
+if "[BLINDADO - MAPA RAPIDO CANAIS SPORTS]" not in tv13:
+    erros.append("REGRESSAO: mapa rapido de canais esportivos removido de tv_home_screen.dart")
+cw13 = ler("lib/widgets/cinema_widgets.dart")
+if "[BLINDADO - CACHE IMAGEM LEVE TV]" not in cw13:
+    erros.append("REGRESSAO: cache de imagem leve (360px) removido de cinema_widgets.dart")
+aux13 = ler("lib/screens/tv_aux_screens.dart")
+if "[BLINDADO - CACHE NORMALIZACAO GENEROS]" not in aux13:
+    erros.append("REGRESSAO: cache de normalizacao de generos removido de tv_aux_screens.dart")
+if "[BLINDADO - KEEP ALIVE SCROLL TV]" not in aux13:
+    erros.append("REGRESSAO: AutomaticKeepAliveClientMixin removido de tv_aux_screens.dart")
+up13 = ler("lib/services/app_updater_service.dart")
+if "[BLINDADO - OTA ADIAR 24H]" not in up13:
+    erros.append("REGRESSAO: adiamento 24h da atualizacao OTA removido de app_updater_service.dart")
+
 if erros:
     print("BLINDAGEM ANTI-REGRESSAO BLOQUEOU O COMMIT/BUILD:")
     for e in erros:

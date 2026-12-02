@@ -293,7 +293,7 @@ class _TvPosterCardState extends State<TvPosterCard> {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  CinemaPosterImage(obra: o, memCacheWidth: 420, iconSize: 36),
+                  CinemaPosterImage(obra: o, memCacheWidth: 360, iconSize: 36),
                   if (widget.modoEdicao)
                     Positioned(
                       top: 6,
@@ -532,7 +532,8 @@ class CinemaPosterImage extends StatefulWidget {
   const CinemaPosterImage({
     super.key,
     required this.obra,
-    this.memCacheWidth = 420,
+    // [BLINDADO - CACHE IMAGEM LEVE TV] Padrao 360px em RAM + limite de disco 720px para TV Box 1-2GB.
+    this.memCacheWidth = 360,
     this.iconSize = 36,
   });
 
@@ -614,6 +615,7 @@ class _CinemaPosterImageState extends State<CinemaPosterImage> {
         imageUrl: capa,
         fit: BoxFit.cover,
         memCacheWidth: widget.memCacheWidth,
+        maxWidthDiskCache: 720,
         fadeInDuration: Duration.zero,
         errorWidget: (_, __, ___) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -631,6 +633,7 @@ class _CinemaPosterImageState extends State<CinemaPosterImage> {
         imageUrl: banner,
         fit: BoxFit.cover,
         memCacheWidth: widget.memCacheWidth,
+        maxWidthDiskCache: 720,
         fadeInDuration: Duration.zero,
         errorWidget: (_, __, ___) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -648,6 +651,7 @@ class _CinemaPosterImageState extends State<CinemaPosterImage> {
         imageUrl: tmdb,
         fit: BoxFit.cover,
         memCacheWidth: widget.memCacheWidth,
+        maxWidthDiskCache: 720,
         fadeInDuration: Duration.zero,
         errorWidget: (_, __, ___) => _placeholder(),
       );

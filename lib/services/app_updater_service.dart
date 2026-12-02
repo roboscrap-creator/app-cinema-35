@@ -11,6 +11,9 @@ class AppUpdaterService {
       'https://api.github.com/repos/roboscrap-creator/app-cinema-35/releases/tags/latest-apk';
   static const String _prefUltimoAssetId = 'cinema_ultimo_apk_asset_id';
   static const String _prefUltimoUpdatedAt = 'cinema_ultimo_apk_updated_at';
+  // [BLINDADO - OTA ADIAR 24H] Nao insiste na mesma atualizacao por 24h se usuario clicar Depois.
+  static const String _prefAdiadoVersao = 'cinema_ultimo_apk_adiado_versao';
+  static const String _prefAdiadoTs = 'cinema_ultimo_apk_adiado_ts';
   static const MethodChannel _channel = MethodChannel('com.chiavegatti.cinema/torrserver');
 
   static Future<void> verificarAtualizacao(
@@ -69,6 +72,15 @@ class AppUpdaterService {
         return;
       }
 
+      if (silencioso) {
+        final adiada = prefs.getString(_prefAdiadoVersao) ?? '';
+        final adiadoTs = prefs.getInt(_prefAdiadoTs) ?? 0;
+        if (adiada == chaveVersao &&
+            (DateTime.now().millisecondsSinceEpoch - adiadoTs) < 86400000) {
+          return;
+        }
+      }
+
       if (!context.mounted) return;
       _exibirDialogoAtualizacao(
         context: context,
@@ -78,6 +90,10 @@ class AppUpdaterService {
         onConcluido: () async {
           await prefs.setString(_prefUltimoUpdatedAt, chaveVersao);
           await prefs.setString(_prefUltimoAssetId, assetId);
+        },
+        onAdiar: () async {
+          await prefs.setString(_prefAdiadoVersao, chaveVersao);
+          await prefs.setInt(_prefAdiadoTs, DateTime.now().millisecondsSinceEpoch);
         },
       );
     } catch (_) {
@@ -102,6 +118,7 @@ class AppUpdaterService {
     required int sizeBytes,
     required String updatedAt,
     required Future<void> Function() onConcluido,
+    Future<void> Function()? onAdiar,
   }) {
     final mb = sizeBytes > 0 ? '${(sizeBytes / (1024 * 1024)).toStringAsFixed(1)} MB' : '';
     final dataFmt = updatedAt.length >= 10 ? updatedAt.substring(0, 10) : updatedAt;
@@ -231,7 +248,10 @@ class AppUpdaterService {
                   : [
                       CinemaFocusBox(
                         borderRadius: 8,
-                        onTap: () => Navigator.pop(ctx),
+                        onTap: () async {
+                          if (onAdiar != null) await onAdiar();
+                          if (ctx.mounted) Navigator.pop(ctx);
+                        },
                         child: const Padding(
                           padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                           child: Text('Depois', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.bold)),

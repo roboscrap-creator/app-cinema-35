@@ -146,17 +146,17 @@ class MaxAssistantService extends ChangeNotifier {
     int? ep;
     RegExpMatch? m = r1.firstMatch(s);
     if (m != null) {
-      temp = int.tryParse(m.group(1)!);
-      ep = int.tryParse(m.group(2)!);
+      temp = int.tryParse(m!.group(1)!);
+      ep = int.tryParse(m!.group(2)!);
     } else if ((m = r2.firstMatch(s)) != null) {
-      ep = int.tryParse(m.group(1)!);
-      temp = int.tryParse(m.group(2)!);
+      ep = int.tryParse(m!.group(1)!);
+      temp = int.tryParse(m!.group(2)!);
     } else if ((m = r3.firstMatch(s)) != null) {
-      ep = int.tryParse(m.group(1)!);
-      temp = int.tryParse(m.group(2)!);
+      ep = int.tryParse(m!.group(1)!);
+      temp = int.tryParse(m!.group(2)!);
     } else if ((m = r4.firstMatch(s)) != null) {
-      temp = int.tryParse(m.group(1)!);
-      ep = int.tryParse(m.group(2)!);
+      temp = int.tryParse(m!.group(1)!);
+      ep = int.tryParse(m!.group(2)!);
     }
     if (temp == null || ep == null || m == null) return null;
 

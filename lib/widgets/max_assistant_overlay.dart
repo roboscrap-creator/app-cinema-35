@@ -270,7 +270,8 @@ class _MaxAssistantModalState extends State<MaxAssistantModal> {
   @override
   void dispose() {
     MaxAssistantService.instance.onFecharModal = null;
-    MaxAssistantService.instance.pararTudo();
+    // [BLINDADO - MAX FALA SEM CORTE PLAYER UNICO] Nao corta fala em andamento ao fechar modal.
+    MaxAssistantService.instance.pararEscutaSemCortarFala();
     _textoCtrl.dispose();
     super.dispose();
   }

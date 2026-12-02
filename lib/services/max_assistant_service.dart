@@ -274,17 +274,20 @@ class MaxAssistantService extends ChangeNotifier {
     _ultimaFalaMax = limpo;
     notifyListeners();
     try {
+      // [BLINDADO - MAX FALA SEM CORTE PLAYER UNICO] Reutiliza unica instancia de Player para economizar RAM.
       await _tts.stop();
-      await _descartarAudioPlayer();
+      try { await _audioPlayer?.stop(); } catch (_) {}
       if (audioBase64 != null && audioBase64.isNotEmpty) {
         final bytes = base64Decode(audioBase64);
         final file = File('${Directory.systemTemp.path}/max_voz_neural.mp3');
         await file.writeAsBytes(bytes, flush: true);
-        final p = Player();
-        _audioPlayer = p;
-        p.stream.completed.listen((done) {
-          if (done && _falando) { _descartarAudioPlayer(); _aoTerminarFala(); }
-        });
+        if (_audioPlayer == null) {
+          _audioPlayer = Player();
+          _audioPlayer!.stream.completed.listen((done) {
+            if (done && _falando) { _aoTerminarFala(); }
+          });
+        }
+        final p = _audioPlayer!;
         _falando = true;
         notifyListeners();
         await p.open(Media(file.path), play: true);
@@ -294,6 +297,16 @@ class MaxAssistantService extends ChangeNotifier {
     } catch (_) {
       try { await _tts.speak(limpo); } catch (_) { _falando = false; notifyListeners(); }
     }
+  }
+
+  Future<void> pararEscutaSemCortarFala() async {
+    _silencioTimer?.cancel();
+    if (_ouvindo) {
+      try { await _stt.stop(); } catch (_) {}
+      _ouvindo = false;
+    }
+    _processando = false;
+    notifyListeners();
   }
 
   Future<void> pararTudo() async {

@@ -171,7 +171,14 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
       return;
     }
     final tempAtiva = alvo.temporada ?? _temporadaSelecionada;
-    final eps = _obraAtual.isSerie ? _obraAtual.episodiosDaTemporada(tempAtiva) : <FonteMidia>[];
+    // [BLINDADO - EPISODIOS DEDUPLICADOS PLAYER] Remove duplicatas por episodio antes de abrir o player.
+    final epsBrutos = _obraAtual.isSerie ? _obraAtual.episodiosDaTemporada(tempAtiva) : <FonteMidia>[];
+    final epsVistos = <int>{};
+    final eps = <FonteMidia>[];
+    for (final ep in epsBrutos) {
+      final numEp = ep.episodio ?? -1;
+      if (numEp <= 0 || epsVistos.add(numEp)) eps.add(ep);
+    }
     final mesmoEpSalvo = !_obraAtual.isSerie ||
         fonteEspecifica == null ||
         alvo.id == _fonteSalvaId ||

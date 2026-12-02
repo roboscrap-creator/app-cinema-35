@@ -150,6 +150,38 @@ cw15 = ler("lib/widgets/cinema_widgets.dart")
 if "[BLINDADO - IGNORA CAPA HOST MORTO]" not in cw15 or "onixtv.top" not in cw15:
     erros.append("REGRESSAO: filtro de host de capa morto (onixtv.top) removido de cinema_widgets.dart")
 
+
+# 16) Bloco 16 - Auditoria (sem chave TMDB literal, guarda erro player, seek debounce 320ms, RegExp estatico, episodios deduplicados)
+pl16 = ler("lib/screens/player_screen.dart")
+if "15d2ea6d0dc1d476efbca3eba2b9bbfb" in pl16:
+    erros.append("REGRESSAO: chave TMDB literal voltou em player_screen.dart")
+if "[BLINDADO - GUARDA ERRO PLAYER]" not in pl16 or "[BLINDADO - SEEK DEBOUNCE 320MS]" not in pl16:
+    erros.append("REGRESSAO: guarda de erro ou seek debounce removidos de player_screen.dart")
+sb16 = ler("lib/services/supabase_service.dart")
+if "[BLINDADO - REGEXP ESTATICO CPU]" not in sb16:
+    erros.append("REGRESSAO: RegExp estatico removido de supabase_service.dart")
+mm16 = ler("lib/models/midia_model.dart")
+if "[BLINDADO - REGEXP ESTATICO CPU]" not in mm16:
+    erros.append("REGRESSAO: RegExp estatico removido de midia_model.dart")
+det16 = ler("lib/screens/detalhe_obra_screen.dart")
+if "[BLINDADO - EPISODIOS DEDUPLICADOS PLAYER]" not in det16:
+    erros.append("REGRESSAO: deduplicacao de episodios no player removida de detalhe_obra_screen.dart")
+
+
+# 17) Bloco 17 - Carrossel TV pausa no foco, didUpdateWidget Favoritos/Top100, debounce busca, MAX fala sem corte, Kids seguro
+tv17 = ler("lib/screens/tv_home_screen.dart")
+if "[BLINDADO - CARROSSEL PAUSA NO FOCO]" not in tv17:
+    erros.append("REGRESSAO: pausa do carrossel no foco removida de tv_home_screen.dart")
+aux17 = ler("lib/screens/tv_aux_screens.dart")
+if "[BLINDADO - FILTRO DIDUPDATEWIDGET]" not in aux17 or "[BLINDADO - BUSCA DEBOUNCE TOKEN]" not in aux17:
+    erros.append("REGRESSAO: didUpdateWidget ou debounce de busca removidos de tv_aux_screens.dart")
+mx17 = ler("lib/services/max_assistant_service.dart")
+if "[BLINDADO - MAX FALA SEM CORTE PLAYER UNICO]" not in mx17 or "pararEscutaSemCortarFala" not in mx17:
+    erros.append("REGRESSAO: protecao de fala/player unico removida de max_assistant_service.dart")
+mn17 = ler("lib/main.dart")
+if "[BLINDADO - KIDS FILTRO DETALHE E MAX]" not in mn17:
+    erros.append("REGRESSAO: filtro Kids no Detalhe/MAX removido de main.dart")
+
 if erros:
     print("BLINDAGEM ANTI-REGRESSAO BLOQUEOU O COMMIT/BUILD:")
     for e in erros:

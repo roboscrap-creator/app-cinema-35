@@ -37,6 +37,8 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
   final PageController _bannerPageController = PageController();
   Timer? _autoSlideTimer;
   int _bannerAtual = 0;
+  // [BLINDADO - CARROSSEL PAUSA NO FOCO] Nao troca o banner enquanto o foco do controle esta nele.
+  bool _bannerFocado = false;
   String _abaSelecionada = 'Início';
   List<JogoAoVivoInfo> _jogosAoVivo = [];
   bool _carregandoJogos = true;
@@ -93,7 +95,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
     _autoSlideTimer?.cancel();
     _autoSlideTimer = Timer.periodic(const Duration(seconds: 6), (_) {
       final filmes = _filmes6Cache;
-      if (!mounted || filmes.isEmpty || !_bannerPageController.hasClients) return;
+      if (!mounted || _bannerFocado || filmes.isEmpty || !_bannerPageController.hasClients) return;
       final proximo = (_bannerAtual + 1) % filmes.length;
       _bannerPageController.animateToPage(proximo, duration: const Duration(milliseconds: 500), curve: Curves.easeInOut);
     });
@@ -369,6 +371,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
           ],
         ),
       ),
+      ),
     );
   }
 
@@ -448,7 +451,10 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
     if (filmes.isEmpty) {
       return Container(decoration: BoxDecoration(color: const Color(0xFF141923), borderRadius: BorderRadius.circular(14)), child: const Center(child: Text('Carregando lançamentos em alta...', style: TextStyle(color: Colors.white60))));
     }
-    return Container(
+    return Focus(
+      canRequestFocus: false,
+      onFocusChange: (f) => _bannerFocado = f,
+      child: Container(
       decoration: BoxDecoration(color: const Color(0xFF121722), borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white12)),
       clipBehavior: Clip.antiAlias,
       child: Stack(

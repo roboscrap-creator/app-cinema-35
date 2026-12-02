@@ -236,6 +236,7 @@ class _CinemaBootstrapScreenState extends State<CinemaBootstrapScreen> {
           _catalogo = obras;
           _carregando = false;
         });
+        MaxAssistantService.instance.atualizarCatalogo(_catalogoFiltradoPerfil);
       }
     }
   }
@@ -250,9 +251,10 @@ class _CinemaBootstrapScreenState extends State<CinemaBootstrapScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
+        // [BLINDADO - KIDS FILTRO DETALHE E MAX] Passa catalogo filtrado por perfil para Detalhe e relacionados.
         builder: (_) => DetalheObraScreen(
           obra: obra,
-          catalogoCompleto: _catalogo,
+          catalogoCompleto: _catalogoFiltradoPerfil,
         ),
       ),
     );

@@ -350,18 +350,26 @@ class SupabaseService {
     return _separarCamelCase(base);
   }
 
+  // [BLINDADO - REGEXP ESTATICO CPU] Evita recriar RegExp em loops de ordenacao/busca.
+  static final RegExp _rxNormA = RegExp(r'[áàâãä]');
+  static final RegExp _rxNormE = RegExp(r'[éèêë]');
+  static final RegExp _rxNormI = RegExp(r'[íìîï]');
+  static final RegExp _rxNormO = RegExp(r'[óòôõö]');
+  static final RegExp _rxNormU = RegExp(r'[úùûü]');
+  static final RegExp _rxNaoAlfaNum = RegExp(r'[^a-z0-9]');
+
   static String normalizarTexto(String texto) => texto
       .toLowerCase()
-      .replaceAll(RegExp(r'[áàâãä]'), 'a')
-      .replaceAll(RegExp(r'[éèêë]'), 'e')
-      .replaceAll(RegExp(r'[íìîï]'), 'i')
-      .replaceAll(RegExp(r'[óòôõö]'), 'o')
-      .replaceAll(RegExp(r'[úùûü]'), 'u')
+      .replaceAll(_rxNormA, 'a')
+      .replaceAll(_rxNormE, 'e')
+      .replaceAll(_rxNormI, 'i')
+      .replaceAll(_rxNormO, 'o')
+      .replaceAll(_rxNormU, 'u')
       .replaceAll('ç', 'c');
 
   static String _normalizarChave(String texto) =>
       normalizarTexto(_limparNomeObra(texto))
-          .replaceAll(RegExp(r'[^a-z0-9]'), '');
+          .replaceAll(_rxNaoAlfaNum, '');
 
   // [BLINDADO - CAPA LEVE TV W342] Evita forcar w780 em todas as capas para economizar RAM e cache na TV Box.
   static String _normalizarUrlImagem(String url) {

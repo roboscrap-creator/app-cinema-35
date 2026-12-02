@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -100,6 +101,16 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
 
   void _recalcularBase() {
     _baseCache = _filtrarBase();
+  }
+
+  // [BLINDADO - FILTRO DIDUPDATEWIDGET] Atualiza Favoritos e Top 100 quando o Future conclui.
+  @override
+  void didUpdateWidget(covariant TvFiltroScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.catalogoCompleto != widget.catalogoCompleto) {
+      _generosCache = _extrairGenerosDisponiveis(widget.catalogoCompleto);
+      _recalcularBase();
+    }
   }
 
   void _onNotasAtualizadas() {
@@ -793,6 +804,9 @@ class _TvBuscaScreenState extends State<TvBuscaScreen> with AutomaticKeepAliveCl
 
   final TextEditingController _ctrl = TextEditingController();
   List<ObraAgrupada> _resultados = [];
+  // [BLINDADO - BUSCA DEBOUNCE TOKEN] Debounce 350ms e token anti-corrida na busca.
+  Timer? _buscaDebounce;
+  int _buscaToken = 0;
 
   @override
   void initState() {
@@ -802,18 +816,23 @@ class _TvBuscaScreenState extends State<TvBuscaScreen> with AutomaticKeepAliveCl
 
   @override
   void dispose() {
+    _buscaDebounce?.cancel();
     _ctrl.dispose();
     super.dispose();
   }
 
-  Future<void> _pesquisar(String termo) async {
+  void _pesquisar(String termo) {
+    _buscaDebounce?.cancel();
+    final tok = ++_buscaToken;
     final q = termo.trim();
     if (q.isEmpty) {
       setState(() => _resultados = List<ObraAgrupada>.from(widget.catalogo));
       return;
     }
-    final res = await SupabaseService.buscarComElencoEDiretores(q, widget.catalogo);
-    if (mounted) setState(() => _resultados = res);
+    _buscaDebounce = Timer(const Duration(milliseconds: 350), () async {
+      final res = await SupabaseService.buscarComElencoEDiretores(q, widget.catalogo);
+      if (mounted && tok == _buscaToken) setState(() => _resultados = res);
+    });
   }
 
   @override

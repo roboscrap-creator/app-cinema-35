@@ -124,7 +124,9 @@ class ObraAgrupada {
   });
 
   // Getters de compatibilidade entre Modo Celular, Modo TV e Serviços
-  int get anoInt => int.tryParse(ano.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+  // [BLINDADO - REGEXP ESTATICO CPU] Evita alocar RegExp a cada comparacao de anoInt.
+  static final RegExp _rxNaoDigito = RegExp(r'[^0-9]');
+  int get anoInt => int.tryParse(ano.replaceAll(_rxNaoDigito, '')) ?? 0;
   // [BLINDADO - DISPONIVEL TV E VIEW] Evita mostrar EM BREVE para canais TV e obras com fontes na nuvem.
   bool get disponivelParaAssistir => fontes.isNotEmpty || totalFontes > 0 || isTvAoVivo;
   bool get isTvAoVivo => categoria.toLowerCase().contains('tv') || categoria.toLowerCase().contains('sport') || categoria.toLowerCase().contains('ao vivo');

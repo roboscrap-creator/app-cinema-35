@@ -71,6 +71,9 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   int _segundosTravado = 0;
   int _recuperacoesSessao = 0;
   Timer? _watchdogTimer;
+  // [BLINDADO - GUARDA ERRO PLAYER] Impede failovers concorrentes quando mpv dispara multiplos erros.
+  bool _tratandoErroPlayer = false;
+  Timer? _seekDebounceTimer;
   // [BLINDADO - TIMEOUT FALLBACK RELAY TV] Timer de 7s para cair no link direto se VPS Relay travar.
   Timer? _relayTimeoutTimer;
   bool _operacaoWatchdogEmAndamento = false;
@@ -239,7 +242,9 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     }));
 
     _subs.add(_player.stream.error.listen((err) async {
-      if (!mounted) return;
+      if (!mounted || _tratandoErroPlayer) return;
+      _tratandoErroPlayer = true;
+      try {
       final errLow = err.toLowerCase();
       if (errLow.contains('could not open codec') || errLow.contains('subtitle')) return;
       final ger = _geracaoPlayback;
@@ -278,6 +283,9 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _fnRetry.requestFocus();
         });
+      }
+      } finally {
+        _tratandoErroPlayer = false;
       }
     }));
 
@@ -356,9 +364,10 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
           final ag = list.isNotEmpty && list[0] is Map ? decB64((list[0] as Map)['title']) : '';
           final pr = list.length > 1 && list[1] is Map ? decB64((list[1] as Map)['title']) : '';
           var sin = list.isNotEmpty && list[0] is Map ? decB64((list[0] as Map)['description']) : '';
-          if (sin.isEmpty && ag.length >= 3) {
+          // [BLINDADO - SEM CHAVE TMDB LITERAL] Nunca expoe chave TMDB fixa no codigo.
+          if (sin.isEmpty && ag.length >= 3 && SupabaseService.tmdbApiKey.isNotEmpty) {
             final q = Uri.encodeQueryComponent(ag.split('-').first.trim());
-            final tmdbR = await http.get(Uri.parse('https://api.themoviedb.org/3/search/multi?api_key=15d2ea6d0dc1d476efbca3eba2b9bbfb&language=pt-BR&query=$q')).timeout(const Duration(seconds: 5));
+            final tmdbR = await http.get(Uri.parse('https://api.themoviedb.org/3/search/multi?api_key=${SupabaseService.tmdbApiKey}&language=pt-BR&query=$q')).timeout(const Duration(seconds: 5));
             if (tmdbR.statusCode == 200) {
               final td = jsonDecode(utf8.decode(tmdbR.bodyBytes));
               if (td is Map && td['results'] is List && (td['results'] as List).isNotEmpty) {
@@ -433,6 +442,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     }
     _fontesTentadas.add(fonte.id);
     _retryAutoCount = 0;
+    _tratandoErroPlayer = false;
     _forcandoP2pNaSessao = false;
     _tentouDiretoSemRelay = false; // [BLINDADO - RESET FALLBACK RELAY]
     _viaAtual = '';
@@ -691,6 +701,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     _hideTimer?.cancel();
     _osdTimer?.cancel();
     _watchdogTimer?.cancel();
+    _seekDebounceTimer?.cancel();
     _relayTimeoutTimer?.cancel();
     _autoPlayTimer?.cancel();
     _saveProgressTimer?.cancel();
@@ -1451,7 +1462,11 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     final clamped = alvo < Duration.zero
         ? Duration.zero
         : (_duracao > Duration.zero && alvo > _duracao ? _duracao : alvo);
-    _player.seek(clamped);
+    // [BLINDADO - SEEK DEBOUNCE 320MS] Acumula teclas repetidas antes de disparar seek no mpv.
+    _seekDebounceTimer?.cancel();
+    _seekDebounceTimer = Timer(const Duration(milliseconds: 320), () {
+      if (mounted) _player.seek(clamped);
+    });
     _atualizarScrubPreview(clamped, _urlFinalAberta);
     _mostrarOsd(
       segundos < 0 ? Icons.replay_10 : Icons.forward_10,

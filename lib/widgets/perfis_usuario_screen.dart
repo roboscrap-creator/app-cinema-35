@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../services/max_assistant_service.dart';
 import '../services/max_memory_service.dart';
+import '../services/supabase_service.dart';
 import 'cinema_widgets.dart';
 
 class AvatarTematico {
@@ -392,6 +393,143 @@ class _PerfisSelectionOverlayState extends State<PerfisSelectionOverlay> {
     }
   }
 
+  // [BLINDADO - PAREAMENTO 6 DIGITOS TV CELULAR] Dialogo simples de pareamento por 6 digitos para controle remoto.
+  Future<void> _abrirDialogoPareamento() async {
+    final ctrl = TextEditingController();
+    String? codigoGerado;
+    bool carregando = false;
+    String status = 'Gere um código aqui para digitar no outro aparelho, ou digite o código de 6 números do outro aparelho abaixo.';
+    await showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModal) => AlertDialog(
+          backgroundColor: const Color(0xFF141821),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: const BorderSide(color: Color(0xFFF5B82E), width: 1.5),
+          ),
+          title: const Row(
+            children: [
+              Icon(Icons.devices_rounded, color: Color(0xFFF5B82E)),
+              SizedBox(width: 10),
+              Expanded(
+                child: Text('Parear TV e Celular', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18)),
+              ),
+            ],
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(status, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                const SizedBox(height: 14),
+                if (codigoGerado != null)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1E2433),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFF5B82E)),
+                    ),
+                    child: Center(
+                      child: Text(
+                        codigoGerado!,
+                        style: const TextStyle(color: Color(0xFFF5B82E), fontSize: 28, fontWeight: FontWeight.w900, letterSpacing: 6),
+                      ),
+                    ),
+                  )
+                else
+                  CinemaFocusBox(
+                    borderRadius: 10,
+                    onTap: () async {
+                      if (carregando) return;
+                      setModal(() { carregando = true; status = 'Gerando código...'; });
+                      final c = await SupabaseService.gerarCodigoPareamento();
+                      if (ctx.mounted) {
+                        setModal(() {
+                          carregando = false;
+                          codigoGerado = c;
+                          status = c != null
+                              ? 'Digite este código no outro aparelho para sincronizar histórico, favoritos e perfis:'
+                              : 'Não foi possível gerar o código agora. Verifique a internet.';
+                        });
+                      }
+                    },
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      decoration: BoxDecoration(color: Colors.white12, borderRadius: BorderRadius.circular(10)),
+                      child: const Center(
+                        child: Text('Gerar Código de 6 Dígitos', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: ctrl,
+                  keyboardType: TextInputType.number,
+                  maxLength: 6,
+                  style: const TextStyle(color: Colors.white, fontSize: 18, letterSpacing: 4, fontWeight: FontWeight.bold),
+                  decoration: InputDecoration(
+                    counterText: '',
+                    hintText: 'Digite 6 números',
+                    hintStyle: const TextStyle(color: Colors.white38, letterSpacing: 1, fontSize: 14),
+                    filled: true,
+                    fillColor: const Color(0xFF0E121B),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            CinemaFocusBox(
+              borderRadius: 8,
+              onTap: () => Navigator.pop(ctx),
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                child: Text('Fechar', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.bold)),
+              ),
+            ),
+            CinemaFocusBox(
+              borderRadius: 8,
+              onTap: () async {
+                if (carregando) return;
+                final cod = ctrl.text.trim();
+                if (cod.length != 6) {
+                  setModal(() => status = 'Digite exatamente os 6 números do código.');
+                  return;
+                }
+                setModal(() { carregando = true; status = 'Vinculando aparelho...'; });
+                final ok = await SupabaseService.aplicarCodigoPareamento(cod);
+                if (ok) {
+                  await MaxMemoryService.instance.inicializar();
+                  if (ctx.mounted) Navigator.pop(ctx);
+                  if (mounted) {
+                    setState(() {});
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Aparelho pareado! Histórico, favoritos e perfis sincronizados.')),
+                    );
+                  }
+                } else if (ctx.mounted) {
+                  setModal(() { carregando = false; status = 'Código não encontrado. Confira os 6 números.'; });
+                }
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+                decoration: BoxDecoration(color: const Color(0xFFF5B82E), borderRadius: BorderRadius.circular(8)),
+                child: const Text('Vincular', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    ctrl.dispose();
+  }
+
   Widget _buildConteudo() {
     final perfis = MaxMemoryService.instance.perfis;
     return Center(
@@ -503,6 +641,31 @@ class _PerfisSelectionOverlayState extends State<PerfisSelectionOverlay> {
                         fontWeight: FontWeight.w800,
                         fontSize: 13.5,
                       ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            CinemaFocusBox(
+              borderRadius: 22,
+              scaleOnFocus: 1.05,
+              onTap: _abrirDialogoPareamento,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                decoration: BoxDecoration(
+                  color: Colors.white10,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: Colors.white30),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.devices_rounded, color: Color(0xFFF5B82E), size: 19),
+                    SizedBox(width: 8),
+                    Text(
+                      'Parear TV / Celular',
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13.5),
                     ),
                   ],
                 ),

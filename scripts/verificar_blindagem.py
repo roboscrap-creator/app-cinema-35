@@ -194,6 +194,15 @@ mn18 = ler("lib/main.dart")
 if "[BLINDADO - GUARDA ERROS GLOBAL MAIN]" not in mn18:
     erros.append("REGRESSAO: guarda global de erros no main removida de main.dart")
 
+
+# 19) Bloco 19 - Pareamento de 6 digitos TV <-> Celular
+sb19 = ler("lib/services/supabase_service.dart")
+if "[BLINDADO - PAREAMENTO 6 DIGITOS TV CELULAR]" not in sb19 or "aplicarCodigoPareamento" not in sb19:
+    erros.append("REGRESSAO: pareamento 6 digitos removido de supabase_service.dart")
+pf19 = ler("lib/widgets/perfis_usuario_screen.dart")
+if "[BLINDADO - PAREAMENTO 6 DIGITOS TV CELULAR]" not in pf19 or "_abrirDialogoPareamento" not in pf19:
+    erros.append("REGRESSAO: dialogo de pareamento 6 digitos removido de perfis_usuario_screen.dart")
+
 if erros:
     print("BLINDAGEM ANTI-REGRESSAO BLOQUEOU O COMMIT/BUILD:")
     for e in erros:

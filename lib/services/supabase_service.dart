@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
@@ -34,6 +35,55 @@ class SupabaseService {
       await prefs.setString('cinemax_device_id_v1', id);
     }
     return id;
+  }
+
+  // [BLINDADO - PAREAMENTO 6 DIGITOS TV CELULAR] Espelha historico, favoritos e perfis entre TV e celular.
+  static Future<String?> gerarCodigoPareamento() async {
+    try {
+      final devId = await getDeviceId();
+      final key = await getAnonKey();
+      final rng = Random.secure();
+      final codigo = (100000 + rng.nextInt(900000)).toString();
+      final resp = await http.post(
+        Uri.parse('$baseUrl/rest/v1/contas_pareamento'),
+        headers: {
+          'apikey': key,
+          'Authorization': 'Bearer $key',
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal',
+        },
+        body: jsonEncode({'codigo': codigo, 'device_id': devId}),
+      ).timeout(const Duration(seconds: 8));
+      if (resp.statusCode >= 200 && resp.statusCode < 300) return codigo;
+    } catch (_) {}
+    return null;
+  }
+
+  static Future<bool> aplicarCodigoPareamento(String codigoRaw) async {
+    final codigo = codigoRaw.replaceAll(RegExp(r'[^0-9]'), '');
+    if (codigo.length != 6) return false;
+    try {
+      final key = await getAnonKey();
+      final resp = await http.get(
+        Uri.parse('$baseUrl/rest/v1/contas_pareamento?codigo=eq.$codigo&select=device_id&limit=1'),
+        headers: {
+          'apikey': key,
+          'Authorization': 'Bearer $key',
+        },
+      ).timeout(const Duration(seconds: 8));
+      if (resp.statusCode == 200) {
+        final list = jsonDecode(utf8.decode(resp.bodyBytes));
+        if (list is List && list.isNotEmpty && list.first is Map) {
+          final novoDevId = (list.first['device_id'] ?? '').toString().trim();
+          if (novoDevId.isNotEmpty) {
+            final prefs = await SharedPreferences.getInstance();
+            await prefs.setString('cinemax_device_id_v1', novoDevId);
+            return true;
+          }
+        }
+      }
+    } catch (_) {}
+    return false;
   }
 
   static Future<String> _perfilAtualChave() async {

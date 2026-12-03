@@ -751,14 +751,14 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   }
 
   void _abrirCanalDoGuia(ObraAgrupada canal) {
-    if (!mounted) return;
+    if (!mounted || canal.fontes.isEmpty) return;
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
         transitionDuration: Duration.zero,
         reverseTransitionDuration: Duration.zero,
         pageBuilder: (_, __, ___) => CinemaPlayerScreen(
           obra: canal,
-          fonteInicial: canal.fontes.isNotEmpty ? canal.fontes.first : null,
+          fonteInicial: canal.fontes.first,
         ),
       ),
     );

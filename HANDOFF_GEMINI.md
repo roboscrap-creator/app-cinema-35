@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-03 12:05:45
+Gerado em: 2026-12-03 12:19:42
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -163,6 +163,7 @@ Gerado em: 2026-12-03 12:05:45
 
 ## Ultimos 12 Commits
 ```
+464cc6e fix(player): corrigir nome da classe CinemaPlayerScreen no Zapping Bloco 33
 2d80114 feat(player): Bloco 33 - Zapping Canal +/- e Mini-Guia de canais ao vivo
 fc94c84 feat(connect): Bloco 32 - CineMAX Connect controle remoto e voz do Celular para TV
 fe600d3 perf(player): Blocos 30-31 - Player Hardware Turbo + Boot Instantaneo 0.2s (TV e Celular)
@@ -174,6 +175,5 @@ fe600d3 perf(player): Blocos 30-31 - Player Hardware Turbo + Boot Instantaneo 0.
 cfb3af2 fix(sports): Bloco 24 EPG + blindagem irrevogavel HMAC + manual Gemini
 22ca2fb feat: unificacao total TV <-> Celular (series, busca nuvem, plataformas oficiais e leveza mobile) - bloco 23
 fafc864 feat: botao manual Atualizar App nos modos Celular e TV (bloco 22)
-9e9299b fix: fila TMDB sem desistir de capas e filtro de hosts IPTV mortos (bloco 21)
 ```
 

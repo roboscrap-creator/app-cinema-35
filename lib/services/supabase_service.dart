@@ -237,8 +237,13 @@ class SupabaseService {
     return adicionado;
   }
 
-    static final Set<int> _trendingSemanaIds = <int>{};
+    // [BLINDADO - TENDENCIAS HOJE E SEMANA NO TOPO]
+  static final Set<int> _trendingHojeIds = <int>{};
+  static final Set<int> _trendingSemanaIds = <int>{};
   static final Set<int> _trendingMesIds = <int>{};
+  static final Map<int, int> _rankHojeTmdb = <int, int>{};
+  static final Map<int, int> _rankSemanaTmdb = <int, int>{};
+  static final List<Map<String, dynamic>> _itensTendenciasTmdb = <Map<String, dynamic>>[];
   static bool _trendingCarregado = false;
 
   static Future<void> sincronizarTendenciasTmdb() async {
@@ -246,22 +251,97 @@ class SupabaseService {
     try {
       final resp = await http
           .get(Uri.parse('https://roboscrap-backend-l9t8.onrender.com/tmdb/trending'))
-          .timeout(const Duration(seconds: 8));
+          .timeout(const Duration(seconds: 10));
       if (resp.statusCode == 200) {
         final data = jsonDecode(utf8.decode(resp.bodyBytes));
+        final hoj = (data['hoje'] as List? ?? []);
         final sem = (data['semana'] as List? ?? []);
         final mes = (data['mes'] as List? ?? []);
-        _trendingSemanaIds
-          ..clear()
-          ..addAll(sem.map((e) => int.tryParse('$e') ?? 0).where((e) => e > 0));
+        final itens = (data['itens'] as List? ?? []);
+
+        _trendingHojeIds.clear();
+        _rankHojeTmdb.clear();
+        for (int i = 0; i < hoj.length; i++) {
+          final id = int.tryParse('${hoj[i]}') ?? 0;
+          if (id > 0) {
+            _trendingHojeIds.add(id);
+            _rankHojeTmdb.putIfAbsent(id, () => i);
+          }
+        }
+
+        _trendingSemanaIds.clear();
+        _rankSemanaTmdb.clear();
+        for (int i = 0; i < sem.length; i++) {
+          final id = int.tryParse('${sem[i]}') ?? 0;
+          if (id > 0) {
+            _trendingSemanaIds.add(id);
+            _rankSemanaTmdb.putIfAbsent(id, () => i);
+          }
+        }
+
         _trendingMesIds
           ..clear()
           ..addAll(mes.map((e) => int.tryParse('$e') ?? 0).where((e) => e > 0));
-        if (_trendingSemanaIds.isNotEmpty || _trendingMesIds.isNotEmpty) {
+
+        _itensTendenciasTmdb.clear();
+        for (final it in itens) {
+          if (it is Map) {
+            final m = Map<String, dynamic>.from(it);
+            final tid = int.tryParse('${m['tmdb_id'] ?? ''}') ?? 0;
+            if (tid > 0) {
+              final ph = int.tryParse('${m['posicao_hoje'] ?? 999}') ?? 999;
+              final ps = int.tryParse('${m['posicao_semana'] ?? 999}') ?? 999;
+              if (ph < 999) _rankHojeTmdb[tid] = ph;
+              if (ps < 999) _rankSemanaTmdb[tid] = ps;
+              _itensTendenciasTmdb.add(m);
+            }
+          }
+        }
+
+        if (_trendingHojeIds.isNotEmpty || _trendingSemanaIds.isNotEmpty || _trendingMesIds.isNotEmpty) {
           _trendingCarregado = true;
         }
       }
     } catch (_) {}
+  }
+
+  static void _mesclarTendenciasEmBreve(List<ObraAgrupada> obras) {
+    if (_itensTendenciasTmdb.isEmpty) return;
+    final idsExistentes = <int>{};
+    final titulosExistentes = <String>{};
+    for (final o in obras) {
+      if (o.tmdbId != null && o.tmdbId! > 0) idsExistentes.add(o.tmdbId!);
+      final nt = normalizarTexto(o.titulo);
+      if (nt.isNotEmpty) titulosExistentes.add(nt);
+    }
+    for (final it in _itensTendenciasTmdb) {
+      final tid = int.tryParse('${it['tmdb_id'] ?? ''}') ?? 0;
+      final tit = (it['titulo'] ?? '').toString().trim();
+      if (tid <= 0 || tit.isEmpty) continue;
+      final nt = normalizarTexto(tit);
+      if (idsExistentes.contains(tid) || titulosExistentes.contains(nt)) continue;
+      final ph = int.tryParse('${it['posicao_hoje'] ?? 999}') ?? 999;
+      final tagTr = ph < 999 ? 'trending_hoje' : 'trending_semana';
+      final o = _obraFromViewRow({
+        'titulo': tit,
+        'tmdb_id': tid,
+        'categoria': it['categoria'] ?? (it['is_serie'] == true ? 'Série' : 'Filme'),
+        'genero': it['genero'] ?? '',
+        'sinopse': it['sinopse'] ?? '',
+        'capa_url': it['capa_url'] ?? '',
+        'banner_url': it['banner_url'] ?? '',
+        'ano': it['ano'] ?? '',
+        'nota_imdb': it['nota_imdb'] ?? 0.0,
+        'tags': ['em breve', tagTr],
+        'total_fontes': 0,
+        'is_serie': it['is_serie'] == true,
+      });
+      if (!ehConteudoAdulto(o.titulo, o.genero, o.categoria)) {
+        obras.add(o);
+        idsExistentes.add(tid);
+        titulosExistentes.add(nt);
+      }
+    }
   }
 
   // [BLINDADO - CLASSIFICACAO ESPELHO] Evita que UFC/lutas contaminem a aba Filmes.
@@ -288,10 +368,17 @@ class SupabaseService {
     return RegExp(r"^(?:ufc|bellator|one championship|pfl|wwe|aew|boxe|fight night)\b").hasMatch(tit);
   }
 
+  static bool estaEmAltaHoje(ObraAgrupada o) {
+    if (o.tmdbId != null && _trendingHojeIds.contains(o.tmdbId)) return true;
+    final low = '${o.tags} ${o.sinopse}'.toLowerCase();
+    return low.contains('trending_hoje');
+  }
+
   static bool estaEmAltaNaSemana(ObraAgrupada o) {
+    if (estaEmAltaHoje(o)) return true;
     if (o.tmdbId != null && _trendingSemanaIds.contains(o.tmdbId)) return true;
     final low = '${o.tags} ${o.sinopse}'.toLowerCase();
-    return low.contains('trending_week') || low.contains('em alta na semana');
+    return low.contains('trending_week') || low.contains('trending_semana') || low.contains('em alta na semana');
   }
 
   static bool estaEmAltaNoMes(ObraAgrupada o) {
@@ -305,17 +392,26 @@ class SupabaseService {
     return estaEmAltaNaSemana(o) || estaEmAltaNoMes(o) || o.notaImdb >= 7.5;
   }
 
-  /// Ordenacao oficial CineMAX:
-  /// 1) Em alta na semana (TMDB/IMDb)
-  /// 2) Em alta no mes (TMDB/IMDb)
-  /// 3) Melhor classificacao (nota IMDb/TMDB)
-  /// 4) Ano decrescente (2026 -> 2025 -> ...)
-  // [BLINDADO - RANKING SEMANA MES ANO IMDB] Semana (por IMDb) -> Mes (por IMDb) -> Ano decrescente -> Nota IMDb.
+  // [BLINDADO - RANKING SEMANA MES ANO IMDB] Hoje -> Semana -> Mes -> Ano decrescente -> Nota IMDb.
   static int compararRelevanciaCatalogo(ObraAgrupada a, ObraAgrupada b) {
+    final aHoj = estaEmAltaHoje(a) ? 1 : 0;
+    final bHoj = estaEmAltaHoje(b) ? 1 : 0;
+    if (aHoj != bHoj) return bHoj.compareTo(aHoj);
+    if (aHoj == 1) {
+      final pa = (a.tmdbId != null ? _rankHojeTmdb[a.tmdbId!] : null) ?? 9999;
+      final pb = (b.tmdbId != null ? _rankHojeTmdb[b.tmdbId!] : null) ?? 9999;
+      if (pa != pb) return pa.compareTo(pb);
+      final cmpNotaHoj = b.notaImdb.compareTo(a.notaImdb);
+      if (cmpNotaHoj != 0) return cmpNotaHoj;
+    }
+
     final aSem = estaEmAltaNaSemana(a) ? 1 : 0;
     final bSem = estaEmAltaNaSemana(b) ? 1 : 0;
     if (aSem != bSem) return bSem.compareTo(aSem);
     if (aSem == 1) {
+      final pa = (a.tmdbId != null ? _rankSemanaTmdb[a.tmdbId!] : null) ?? 9999;
+      final pb = (b.tmdbId != null ? _rankSemanaTmdb[b.tmdbId!] : null) ?? 9999;
+      if (pa != pb) return pa.compareTo(pb);
       final cmpNotaSem = b.notaImdb.compareTo(a.notaImdb);
       if (cmpNotaSem != 0) return cmpNotaSem;
     }
@@ -1052,6 +1148,7 @@ class SupabaseService {
         .where((o) => !ehConteudoAdulto(o.titulo, o.genero, o.categoria))
         .toList();
     if (agrupado.isNotEmpty) {
+      _mesclarTendenciasEmBreve(agrupado);
       agrupado.sort(compararRelevanciaCatalogo);
       _memoriaRapida = agrupado;
       _enriquecerNotasEmSegundoPlano(agrupado);

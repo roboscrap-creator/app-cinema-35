@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-03 01:21:39
+Gerado em: 2026-12-03 09:40:08
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -45,6 +45,7 @@ Gerado em: 2026-12-03 01:21:39
 - `lib/main.dart` -> `[BLINDADO - MAX EPISODIO EXATO]`
 - `lib/main.dart` -> `[BLINDADO - MAX FILTRO SPORTS TV MOBILE]`
 - `lib/main.dart` -> `[BLINDADO - MAX REPASSA EPISODIO]`
+- `lib/main.dart` -> `[BLINDADO - PARIDADE CATALOGO NUVEM MOBILE]`
 - `lib/main.dart` -> `[BLINDADO - RANKING VITRINE MOBILE]`
 - `lib/main.dart` -> `[BLINDADO - UNIFICACAO E LEVEZA CELULAR]`
 - `lib/models/midia_model.dart` -> `[BLINDADO - COPYWITH CAPA BANNER]`
@@ -82,6 +83,7 @@ Gerado em: 2026-12-03 01:21:39
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - FOCO TOPBAR FILTRO TV]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - KEEP ALIVE SCROLL TV]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - REGRAS UNIFICADAS TV CELULAR]`
+- `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - SCROLL INFINITO NUVEM TVFILTRO]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - SCROLL SEM DISPARO INFINITO]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - BOTAO ATUALIZAR APP]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - BUSCA NUVEM UNIFICADA TV]`
@@ -108,6 +110,7 @@ Gerado em: 2026-12-03 01:21:39
 - `lib/services/max_assistant_service.dart` -> `[BLINDADO - SEM LOOP MICROFONE TV]`
 - `lib/services/max_assistant_service.dart` -> `[BLINDADO - VOZ NATIVA ANDROID TV]`
 - `lib/services/max_memory_service.dart` -> `[BLINDADO - IA MAX V3.5]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - BOOT RAPIDO SEM VIEW 57014]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CACHE TMDB COM CAPA]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CAPA LEVE TV W342]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CLASSIFICACAO ESPELHO]`
@@ -116,11 +119,14 @@ Gerado em: 2026-12-03 01:21:39
 - `lib/services/supabase_service.dart` -> `[BLINDADO - FONTES CURINGA COMPLETO]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - FONTES TV INDICE EQ]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - GARANTE CANAIS TV VIEW]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - PAGINACAO INFINITA NUVEM MAT]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - PAREAMENTO 6 DIGITOS TV CELULAR]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - PLATAFORMAS OFICIAIS]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - RANKING SEMANA MES ANO IMDB]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - REGEXP ESTATICO CPU]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - REGRAS UNIFICADAS TV CELULAR]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - SEM ORDER BY PESADO NA VIEW]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - TENDENCIAS HOJE E SEMANA NO TOPO]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - TMDB CAPA VIA RENDER]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - TMDB POSTER COPY]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - TMDB POSTER EXTRACT]`
@@ -149,6 +155,10 @@ Gerado em: 2026-12-03 01:21:39
 
 ## Ultimos 12 Commits
 ```
+9af97ed fix(catalogo): Bloco 27 - boot rapido direto nos indices (fim timeout 57014)
+9a1a273 fix(catalogo): Bloco 26 - remover ORDER BY pesado da view (fim timeout 57014)
+40ac069 feat(tmdb): Bloco 25 - Tendencias Hoje/Semana no topo + Em Breve (TV e Celular)
+cfb3af2 fix(sports): Bloco 24 EPG + blindagem irrevogavel HMAC + manual Gemini
 22ca2fb feat: unificacao total TV <-> Celular (series, busca nuvem, plataformas oficiais e leveza mobile) - bloco 23
 fafc864 feat: botao manual Atualizar App nos modos Celular e TV (bloco 22)
 9e9299b fix: fila TMDB sem desistir de capas e filtro de hosts IPTV mortos (bloco 21)
@@ -157,9 +167,5 @@ f15e9e0 feat: VPS Relay em HTTPS (vps-e2db130e.vps.ovh.ca) e chave via dart-defi
 6d8db63 fix: remove referencia GITHUB_PEDIDOS_TOKEN, diagnostico CDN e guarda global de erros (bloco 18)
 c27d4cd fix: corrige fechamento Focus no carrossel de tv_home_screen
 ea28fb5 fix: auditoria completa app (player, cpu, carrossel tv, busca, max e kids) - blocos 16 e 17
-f427d03 fix: busca indexada para canais TV (sem timeout 57014) e fallback para capas de host morto (bloco 15)
-2b07a97 feat: espelho leve TV, voz nativa Android TV, polimento e fallback timeout Relay (blocos 11-14)
-7ab42fd feat: espelho leve TV, voz nativa Android TV e polimento completo (blocos 11-13)
-73fe727 feat: espelho leve TV, voz nativa Android TV (RecognizerIntent) e blindagem bloco 12
 ```
 

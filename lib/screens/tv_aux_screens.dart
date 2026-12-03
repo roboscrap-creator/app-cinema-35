@@ -47,6 +47,57 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
   String _generoSelecionado = 'Todos';
   String _ordenacao = 'lancamentos';
   int _limiteExibido = 60;
+  // [BLINDADO - SCROLL INFINITO NUVEM TVFILTRO]
+  List<ObraAgrupada> _nuvemItens = [];
+  int _nuvemTotal = 0;
+  bool _carregandoNuvem = false;
+  bool _fimNuvem = false;
+  int _nuvemToken = 0;
+
+  bool get _usaPaginacaoNuvem {
+    if (widget.filtroPlataforma != null && widget.filtroPlataforma!.isNotEmpty) return false;
+    final t = widget.tituloPagina.toLowerCase();
+    return t.contains('filme') || t.contains('série') || t.contains('serie') || t.contains('anime') || t.contains('kid') || t.contains('infantil') || t == 'tv' || t.contains('sport');
+  }
+
+  Future<void> _carregarMaisNuvem({bool reset = false}) async {
+    if (!_usaPaginacaoNuvem) return;
+    if (!reset && (_carregandoNuvem || _fimNuvem)) return;
+    final token = ++_nuvemToken;
+    if (mounted) {
+      setState(() {
+        _carregandoNuvem = true;
+        if (reset) {
+          _nuvemItens = [];
+          _fimNuvem = false;
+        }
+      });
+    }
+    final off = reset ? 0 : _nuvemItens.length;
+    final res = await SupabaseService.carregarPaginaCatalogoNuvem(
+      aba: widget.tituloPagina,
+      genero: _generoSelecionado,
+      ordenacao: _ordenacao,
+      offset: off,
+      limit: 60,
+    );
+    if (!mounted || token != _nuvemToken) return;
+    final novos = (res['itens'] as List<ObraAgrupada>? ?? <ObraAgrupada>[]);
+    final tot = (res['total'] as int? ?? 0);
+    setState(() {
+      if (reset) {
+        _nuvemItens = List<ObraAgrupada>.from(novos);
+      } else {
+        final chaves = _nuvemItens.map((e) => '${e.tmdbId}_${e.titulo}').toSet();
+        for (final it in novos) {
+          if (chaves.add('${it.tmdbId}_${it.titulo}')) _nuvemItens.add(it);
+        }
+      }
+      if (tot > 0) _nuvemTotal = tot;
+      if (novos.length < 60) _fimNuvem = true;
+      _carregandoNuvem = false;
+    });
+  }
   List<JogoAoVivoInfo> _jogosDoDia = [];
   List<ObraAgrupada> _baseCache = [];
   List<String> _generosCache = const ['Todos'];
@@ -93,10 +144,16 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
       });
     }
     // [BLINDADO - SCROLL SEM DISPARO INFINITO] So aumenta limite se ainda houver itens para mostrar.
+    if (_usaPaginacaoNuvem) {
+      Future.microtask(() => _carregarMaisNuvem(reset: true));
+    }
     _scrollController.addListener(() {
-      if (_limiteExibido < _baseCache.length &&
-          _scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 400) {
-        setState(() => _limiteExibido = (_limiteExibido + 60).clamp(60, _baseCache.length));
+      if (_scrollController.hasClients && _scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 500) {
+        if (_usaPaginacaoNuvem) {
+          _carregarMaisNuvem(reset: false);
+        } else if (_limiteExibido < _baseCache.length) {
+          setState(() => _limiteExibido += 60);
+        }
       }
     });
   }
@@ -406,7 +463,9 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
     super.build(context);
     final baseTipo = _baseCache;
     final generos = _generosCache;
-    final exibidos = baseTipo.take(_limiteExibido).toList();
+    final listaAtiva = (_usaPaginacaoNuvem && _nuvemItens.isNotEmpty) ? _nuvemItens : baseTipo;
+    final exibidos = _usaPaginacaoNuvem ? listaAtiva : listaAtiva.take(_limiteExibido).toList();
+    final totalExibido = (_usaPaginacaoNuvem && _nuvemTotal > 0) ? _nuvemTotal : baseTipo.length;
 
     return Scaffold(
       backgroundColor: const Color(0xFF0A0D14),
@@ -419,7 +478,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
               child: Row(
                 children: [
                   Expanded(
-                    child: Text('${widget.tituloPagina} (${baseTipo.length})', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+                    child: Text('${widget.tituloPagina} ($totalExibido)', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
                   ),
                   _buildSortChip('2026 → Antigos', 'lancamentos'),
                   const SizedBox(width: 8),
@@ -710,7 +769,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
   Widget _buildSortChip(String label, String value) {
     final ativo = _ordenacao == value;
     return CinemaFocusBox(
-      onTap: () => setState(() { _ordenacao = value; _recalcularBase(); }),
+      onTap: () { setState(() { _ordenacao = value; _recalcularBase(); }); if (_usaPaginacaoNuvem) _carregarMaisNuvem(reset: true); },
       borderRadius: 20,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),

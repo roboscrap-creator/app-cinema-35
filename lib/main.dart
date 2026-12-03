@@ -580,6 +580,36 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                   ),
                   const SizedBox(height: 14),
                   _buildCarrosselStreamingsMobile(),
+                  // [BLINDADO - PARIDADE CATALOGO NUVEM MOBILE]
+                  if (_abaIndex > 0)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFFE50914),
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 11),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          ),
+                          icon: const Icon(Icons.explore, size: 18),
+                          label: Text('Explorar catálogo completo de ${_abas[_abaIndex]} (Nuvem)', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => TvFiltroScreen(
+                                tituloPagina: _abas[_abaIndex],
+                                catalogoCompleto: widget.catalogo,
+                                onAbrirObra: widget.onAbrirObra,
+                                onNavegarAba: (_) {},
+                                onAlternarModoMobile: widget.onAlternarModoTv,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   if (_abaIndex == 0 && _jogosHoje.isNotEmpty) _buildFaixaJogosMobile(),
                   const SizedBox(height: 14),
                   if (_abaIndex == 0 && continuar.isNotEmpty)

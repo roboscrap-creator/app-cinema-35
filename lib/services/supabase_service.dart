@@ -977,6 +977,101 @@ class SupabaseService {
     return out;
   }
 
+  // [BLINDADO - PAGINACAO INFINITA NUVEM MAT] Paginacao real 60 em 60 direto na catalogo_agrupado_mat.
+  static Future<Map<String, dynamic>> carregarPaginaCatalogoNuvem({
+    required String aba,
+    String genero = 'Todos',
+    String ordenacao = 'lancamentos',
+    int offset = 0,
+    int limit = 60,
+  }) async {
+    try {
+      final key = await getAnonKey();
+      final a = aba.toLowerCase().trim();
+      final filtros = <String>[];
+      if (a.contains('filme')) {
+        filtros.add('is_serie=eq.false');
+        filtros.add('categoria=not.ilike.*tv*');
+        filtros.add('categoria=not.ilike.*anime*');
+      } else if (a.contains('série') || a.contains('serie')) {
+        filtros.add('is_serie=eq.true');
+        filtros.add('categoria=not.ilike.*anime*');
+      } else if (a.contains('anime')) {
+        filtros.add('or=(categoria.ilike.*anime*,genero.ilike.*anime*)');
+      } else if (a.contains('kid') || a.contains('infantil')) {
+        filtros.add('or=(categoria.ilike.*kid*,categoria.ilike.*infantil*,genero.ilike.*anima*,genero.ilike.*fam*)');
+      } else if (a.contains('sport')) {
+        filtros.add('or=(categoria.ilike.*sport*,categoria.ilike.*esporte*,titulo.ilike.*espn*,titulo.ilike.*sportv*,titulo.ilike.*premiere*,titulo.ilike.*caze*,titulo.ilike.*combate*)');
+      } else if (a == 'tv' || a.contains('tv ao vivo')) {
+        filtros.add('categoria=ilike.*tv*');
+      }
+
+      final g = genero.trim();
+      if (g.isNotEmpty && g != 'Todos' && g != 'Filmes' && g != 'Séries') {
+        filtros.add('genero=ilike.*${Uri.encodeQueryComponent(g)}*');
+      }
+
+      String orderParam = 'ano.desc.nullslast,nota_imdb.desc.nullslast';
+      if (ordenacao == 'nota') {
+        orderParam = 'nota_imdb.desc.nullslast,ano.desc.nullslast';
+      } else if (ordenacao == 'az') {
+        orderParam = 'titulo.asc';
+      }
+
+      final qStr = filtros.isNotEmpty ? '&${filtros.join('&')}' : '';
+      final uri = Uri.parse(
+        '$baseUrl/rest/v1/catalogo_agrupado_mat?select=*$qStr&order=$orderParam&limit=$limit&offset=$offset',
+      );
+      final resp = await http.get(
+        uri,
+        headers: {
+          'apikey': key,
+          'Authorization': 'Bearer $key',
+          'Prefer': 'count=exact',
+        },
+      ).timeout(const Duration(seconds: 8));
+
+      if (resp.statusCode == 200 || resp.statusCode == 206) {
+        int total = 0;
+        final cr = resp.headers['content-range'] ?? '';
+        if (cr.contains('/')) {
+          total = int.tryParse(cr.split('/').last.trim()) ?? 0;
+        }
+        final rows = jsonDecode(utf8.decode(resp.bodyBytes));
+        final lista = <ObraAgrupada>[];
+        if (rows is List) {
+          for (final e in rows) {
+            if (e is Map) {
+              final o = _obraFromViewRow(Map<String, dynamic>.from(e));
+              if (!ehConteudoAdulto(o.titulo, o.genero, o.categoria)) {
+                lista.add(o);
+              }
+            }
+          }
+        }
+        // Na pagina 0 de Filmes/Series em lancamentos, garante Tendencias TMDB no topo
+        if (offset == 0 && g == 'Todos' && ordenacao == 'lancamentos' && (a.contains('filme') || a.contains('série') || a.contains('serie'))) {
+          final ehS = a.contains('série') || a.contains('serie');
+          final tend = <ObraAgrupada>[];
+          _mesclarTendenciasEmBreve(tend);
+          final tendFiltrado = tend.where((t) => ehS ? t.isSerie : !t.isSerie).toList()
+            ..sort(compararRelevanciaCatalogo);
+          final vistos = <String>{};
+          final unificado = <ObraAgrupada>[];
+          for (final item in [...tendFiltrado, ...lista]) {
+            final k = (item.tmdbId != null && item.tmdbId! > 0)
+                ? 'id_${item.tmdbId}_${item.isSerie}'
+                : normalizarTexto(item.titulo);
+            if (k.isNotEmpty && vistos.add(k)) unificado.add(item);
+          }
+          return {'itens': unificado, 'total': total > unificado.length ? total : unificado.length};
+        }
+        return {'itens': lista, 'total': total > lista.length ? total : lista.length};
+      }
+    } catch (_) {}
+    return {'itens': <ObraAgrupada>[], 'total': 0};
+  }
+
   static Future<void> _enriquecerNotasEmSegundoPlano(List<ObraAgrupada> obras) async {
     final semNota = obras.where((o) => o.notaImdb <= 0.0 && !o.isTvAoVivo).toList();
     if (semNota.isEmpty) return;

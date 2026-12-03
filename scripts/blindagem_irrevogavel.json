@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-03T11:13:12Z",
+  "atualizado_em": "2026-12-03T12:40:08Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -27,6 +27,10 @@
     {
       "arquivo": "lib/main.dart",
       "padrao": "[BLINDADO - MAX REPASSA EPISODIO]"
+    },
+    {
+      "arquivo": "lib/main.dart",
+      "padrao": "[BLINDADO - PARIDADE CATALOGO NUVEM MOBILE]"
     },
     {
       "arquivo": "lib/main.dart",
@@ -178,6 +182,10 @@
     },
     {
       "arquivo": "lib/screens/tv_aux_screens.dart",
+      "padrao": "[BLINDADO - SCROLL INFINITO NUVEM TVFILTRO]"
+    },
+    {
+      "arquivo": "lib/screens/tv_aux_screens.dart",
       "padrao": "[BLINDADO - SCROLL SEM DISPARO INFINITO]"
     },
     {
@@ -318,6 +326,10 @@
     },
     {
       "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - PAGINACAO INFINITA NUVEM MAT]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
       "padrao": "[BLINDADO - PAREAMENTO 6 DIGITOS TV CELULAR]"
     },
     {
@@ -439,5 +451,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "d9203f69bf7f457ac052e3e40c5f62f48fa58c595c5afc8985aa61f7c84a9df6"
+  "assinatura_hmac": "a4ace6c8fdaeddf1b376f0f56cbcda60d998baa0642faf4e158482a220618400"
 }

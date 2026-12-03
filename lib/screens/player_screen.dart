@@ -756,7 +756,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       PageRouteBuilder(
         transitionDuration: Duration.zero,
         reverseTransitionDuration: Duration.zero,
-        pageBuilder: (_, __, ___) => PlayerScreen(
+        pageBuilder: (_, __, ___) => CinemaPlayerScreen(
           obra: canal,
           fonteInicial: canal.fontes.isNotEmpty ? canal.fontes.first : null,
         ),

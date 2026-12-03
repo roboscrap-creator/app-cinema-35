@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-03 12:19:42
+Gerado em: 2026-12-03 18:54:09
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -120,6 +120,7 @@ Gerado em: 2026-12-03 12:19:42
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CACHE TMDB COM CAPA]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CANAIS TV ZAPPING]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CAPA LEVE TV W342]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - CHAVE GRUPO UNICA SEM COLISAO]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CLASSIFICACAO ESPELHO]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - ESPELHO LEVE 3000]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - FALLBACK COMPLETO 341K]`
@@ -163,6 +164,7 @@ Gerado em: 2026-12-03 12:19:42
 
 ## Ultimos 12 Commits
 ```
+789d776 fix(player): passar fonteInicial nao-nulo no Zapping Bloco 33
 464cc6e fix(player): corrigir nome da classe CinemaPlayerScreen no Zapping Bloco 33
 2d80114 feat(player): Bloco 33 - Zapping Canal +/- e Mini-Guia de canais ao vivo
 fc94c84 feat(connect): Bloco 32 - CineMAX Connect controle remoto e voz do Celular para TV
@@ -174,6 +176,5 @@ fe600d3 perf(player): Blocos 30-31 - Player Hardware Turbo + Boot Instantaneo 0.
 40ac069 feat(tmdb): Bloco 25 - Tendencias Hoje/Semana no topo + Em Breve (TV e Celular)
 cfb3af2 fix(sports): Bloco 24 EPG + blindagem irrevogavel HMAC + manual Gemini
 22ca2fb feat: unificacao total TV <-> Celular (series, busca nuvem, plataformas oficiais e leveza mobile) - bloco 23
-fafc864 feat: botao manual Atualizar App nos modos Celular e TV (bloco 22)
 ```
 

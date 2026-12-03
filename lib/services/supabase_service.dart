@@ -325,6 +325,7 @@ class SupabaseService {
       final ph = int.tryParse('${it['posicao_hoje'] ?? 999}') ?? 999;
       final tagTr = ph < 999 ? 'trending_hoje' : 'trending_semana';
       final o = _obraFromViewRow({
+        'chave_grupo': 'tmdb_${it['is_serie'] == true ? 's' : 'm'}_$tid',
         'titulo': tit,
         'tmdb_id': tid,
         'categoria': it['categoria'] ?? (it['is_serie'] == true ? 'Série' : 'Filme'),
@@ -761,12 +762,22 @@ class SupabaseService {
             .where((e) => e.isNotEmpty && !e.contains('it.grupo'))
             .toList()
         : <String>[];
+    // [BLINDADO - CHAVE GRUPO UNICA SEM COLISAO] Nunca permite chaveGrupo vazia no cache TMDB/favoritos/busca.
+    final tidParsed = r['tmdb_id'] is int
+        ? r['tmdb_id'] as int
+        : int.tryParse('${r['tmdb_id'] ?? ''}');
+    final titParsed = (r['titulo'] ?? 'Sem Título').toString();
+    final rawChave = (r['chave_grupo'] ?? '').toString().trim();
+    final isSerieFlag = r['is_serie'] == true;
+    final chaveSegura = rawChave.isNotEmpty
+        ? rawChave
+        : ((tidParsed != null && tidParsed > 0)
+            ? 'tmdb_${isSerieFlag ? 's' : 'm'}_$tidParsed'
+            : 'tit_${isSerieFlag ? 's' : 'm'}_${normalizarTexto(titParsed)}');
     return ObraAgrupada(
-      chaveGrupo: (r['chave_grupo'] ?? '').toString(),
-      tmdbId: r['tmdb_id'] is int
-          ? r['tmdb_id']
-          : int.tryParse('${r['tmdb_id'] ?? ''}'),
-      titulo: (r['titulo'] ?? 'Sem Título').toString(),
+      chaveGrupo: chaveSegura,
+      tmdbId: tidParsed,
+      titulo: titParsed,
       categoria: (r['categoria'] ?? 'Filme').toString(),
       genero: (r['genero'] ?? '').toString(),
       sinopse: (r['sinopse'] ?? '').toString(),
@@ -1362,8 +1373,11 @@ class SupabaseService {
         obra.capaUrl.isNotEmpty) {
       return obra;
     }
-    if (_cacheCreditosTmdb.containsKey(obra.chaveGrupo)) {
-      final c = _cacheCreditosTmdb[obra.chaveGrupo]!;
+    final cacheKey = obra.chaveGrupo.trim().isNotEmpty
+        ? obra.chaveGrupo.trim()
+        : 'tmdb_${obra.isSerie ? 's' : 'm'}_${obra.tmdbId ?? normalizarTexto(obra.titulo)}';
+    if (_cacheCreditosTmdb.containsKey(cacheKey)) {
+      final c = _cacheCreditosTmdb[cacheKey]!;
       return obra.copyWith(
         tituloOriginal: c['tituloOriginal'],
         pais: c['pais'],
@@ -1454,7 +1468,7 @@ class SupabaseService {
           if (_cacheCreditosTmdb.length > 80) {
             _cacheCreditosTmdb.remove(_cacheCreditosTmdb.keys.first);
           }
-          _cacheCreditosTmdb[obra.chaveGrupo] = info;
+          _cacheCreditosTmdb[cacheKey] = info;
           return obra.copyWith(
             tituloOriginal: orig,
             pais: paisNome,

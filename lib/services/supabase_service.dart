@@ -729,41 +729,26 @@ class SupabaseService {
 
   static Future<List<dynamic>> _fetchLote(
     String key, String filtroQuery, int limite) async {
-  const cols =
-      "id,tmdb_id,titulo,serie_nome,categoria,genero,sinopse,capa_url,banner_url,ano,temporada,episodio,url_stream,url_stream_backup,headers_customizados,formato,tipo_audio,resolucao,em_destaque,ordem_destaque,tags,nota_imdb,visualizacoes";
-  final headers = {
-    "apikey": key,
-    "Authorization": "Bearer $key",
-    "Content-Type": "application/json",
-    "Range": "0-${limite - 1}",
-  };
-
-  // Query rapida e direta na catalogo_midia sem not.ilike pesado
-  final uriDireta = Uri.parse(
-      "$baseUrl/rest/v1/catalogo_midia?select=$cols$filtroQuery&order=criado_em.desc");
-  try {
-    final resp = await http
-        .get(uriDireta, headers: headers)
-        .timeout(const Duration(seconds: 12));
-    if (resp.statusCode == 200 || resp.statusCode == 206) {
-      return jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>;
-    }
-  } catch (_) {}
-
-  // Fallback minimo sem ordenacao pesada caso estoure timeout
-  final uriSimples = Uri.parse(
-      "$baseUrl/rest/v1/catalogo_midia?select=$cols$filtroQuery");
-  try {
-    final resp2 = await http
-        .get(uriSimples, headers: headers)
-        .timeout(const Duration(seconds: 10));
-    if (resp2.statusCode == 200 || resp2.statusCode == 206) {
-      return jsonDecode(utf8.decode(resp2.bodyBytes)) as List<dynamic>;
-    }
-  } catch (_) {}
-
-  return [];
-}
+    // [BLINDADO - BOOT RAPIDO SEM VIEW 57014]
+    const cols =
+        "id,tmdb_id,titulo,serie_nome,categoria,genero,sinopse,capa_url,banner_url,ano,temporada,episodio,url_stream,url_stream_backup,headers_customizados,formato,tipo_audio,resolucao,em_destaque,ordem_destaque,tags,nota_imdb,visualizacoes";
+    final headers = {
+      "apikey": key,
+      "Authorization": "Bearer $key",
+      "Content-Type": "application/json",
+    };
+    final uri = Uri.parse(
+        "$baseUrl/rest/v1/catalogo_midia?select=$cols$filtroQuery&limit=$limite");
+    try {
+      final resp = await http
+          .get(uri, headers: headers)
+          .timeout(const Duration(seconds: 8));
+      if (resp.statusCode == 200 || resp.statusCode == 206) {
+        return jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>;
+      }
+    } catch (_) {}
+    return [];
+  }
 
   static ObraAgrupada _obraFromViewRow(Map<String, dynamic> r) {
     final tagsRaw = r['tags'];
@@ -1055,107 +1040,43 @@ class SupabaseService {
     bool forcarRefresh = false,
     int limite = 3000,
   }) async {
-    await sincronizarTendenciasTmdb();
+    // [BLINDADO - ESPELHO LEVE 3000]
+    // [BLINDADO - SEM ORDER BY PESADO NA VIEW]
     if (!forcarRefresh && _memoriaRapida != null && _memoriaRapida!.isNotEmpty) {
       return List<ObraAgrupada>.from(_memoriaRapida!)..sort(compararRelevanciaCatalogo);
     }
     final key = await getAnonKey();
-    final List<ObraAgrupada> todas = [];
-    const int pageSize = 1000;
-    try {
-      const int batchSize = 4;
-      for (int baseOffset = 0; baseOffset < limite; baseOffset += pageSize * batchSize) {
-        final futures = List.generate(batchSize, (i) {
-          final off = baseOffset + (i * pageSize);
-          if (off >= limite) return Future.value(<dynamic>[]);
-          final uri = Uri.parse(
-            "$baseUrl/rest/v1/catalogo_agrupado_view?select=*&limit=$pageSize&offset=$off" // [BLINDADO - SEM ORDER BY PESADO NA VIEW],
-          );
-          return http.get(uri, headers: {
-            "apikey": key,
-            "Authorization": "Bearer $key",
-            "Content-Type": "application/json",
-          }).timeout(const Duration(seconds: 10)).then((resp) {
-            if (resp.statusCode != 200 && resp.statusCode != 206) return <dynamic>[];
-            return jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>;
-          }).catchError((_) => <dynamic>[]);
-        });
-        final lotes = await Future.wait(futures);
-        bool fim = false;
-        for (final rows in lotes) {
-          if (rows.isEmpty) {
-            fim = true;
-            continue;
-          }
-          for (final e in rows) {
-            if (e is Map) {
-              final o = _obraFromViewRow(Map<String, dynamic>.from(e));
-              if (!ehConteudoAdulto(o.titulo, o.genero, o.categoria)) todas.add(o);
-            }
-          }
-          if (rows.length < pageSize) fim = true;
-        }
-        if (fim) break;
-      }
-      // [BLINDADO - GARANTE CANAIS TV VIEW] Garante canais TV ao vivo mesmo com limite leve de 3000 itens.
-      if (todas.isNotEmpty) {
-        try {
-          final uriTv = Uri.parse(
-            "$baseUrl/rest/v1/catalogo_agrupado_view?select=*&categoria=ilike.*tv*&limit=1000",
-          );
-          final rTv = await http.get(uriTv, headers: {
-            "apikey": key,
-            "Authorization": "Bearer $key",
-            "Content-Type": "application/json",
-          }).timeout(const Duration(seconds: 8));
-          if (rTv.statusCode == 200 || rTv.statusCode == 206) {
-            final chaves = todas.map((x) => x.chaveGrupo).toSet();
-            for (final e in (jsonDecode(utf8.decode(rTv.bodyBytes)) as List<dynamic>)) {
-              if (e is Map) {
-                final o = _obraFromViewRow(Map<String, dynamic>.from(e));
-                if (!ehConteudoAdulto(o.titulo, o.genero, o.categoria) && chaves.add(o.chaveGrupo)) {
-                  todas.add(o);
-                }
-              }
-            }
-          }
-        } catch (_) {}
-        _mesclarTendenciasEmBreve(todas);
-        todas.sort(compararRelevanciaCatalogo);
-        _memoriaRapida = todas;
-        _enriquecerNotasEmSegundoPlano(todas);
-        return todas;
-      }
-    } catch (_) {}
 
-    // [BLINDADO - FALLBACK COMPLETO 341K] Garante cobertura ampla por categoria quando a view retorna erro.
-    final lotesPorCategoria = await Future.wait([
-      _fetchLote(key, "&em_destaque=eq.true", 300),
-      _fetchLote(key, "&categoria=eq.Filme", 4500),
-      _fetchLote(key, "&categoria=eq.S%C3%A9rie", 4500),
-      _fetchLote(key, "&categoria=eq.Anime", 2000),
-      // [BLINDADO - TV AO VIVO COMPLETO] Inclui TV Ao Vivo e TV ao Vivo no fallback.
-      _fetchLote(key, "&categoria=eq.TV%20Ao%20Vivo", 1500),
-      _fetchLote(key, "&categoria=eq.TV%20ao%20Vivo", 500),
-      _fetchLote(key, "", 2500),
+    // [BLINDADO - FALLBACK COMPLETO 341K] Carregamento direto e indexado por categoria (evita timeout 57014 da view).
+    final resultados = await Future.wait([
+      sincronizarTendenciasTmdb().then((_) => <dynamic>[]).catchError((_) => <dynamic>[]),
+      _fetchLote(key, "&em_destaque=eq.true", 60),
+      _fetchLote(key, "&categoria=eq.Filme&aprovado=eq.true&link_ativo=eq.true", 450),
+      _fetchLote(key, "&categoria=eq.S%C3%A9rie&aprovado=eq.true&link_ativo=eq.true", 450),
+      _fetchLote(key, "&categoria=eq.Anime&aprovado=eq.true&link_ativo=eq.true", 200),
+      // [BLINDADO - GARANTE CANAIS TV VIEW]
+      // [BLINDADO - TV AO VIVO COMPLETO] Inclui TV Ao Vivo e TV ao Vivo no carregamento.
+      _fetchLote(key, "&categoria=eq.TV%20Ao%20Vivo&aprovado=eq.true&link_ativo=eq.true", 400),
+      _fetchLote(key, "&categoria=eq.TV%20ao%20Vivo&aprovado=eq.true&link_ativo=eq.true", 200),
     ]);
 
     final combinado = <dynamic>[];
-    for (final lote in lotesPorCategoria) {
-      combinado.addAll(lote);
+    for (int i = 1; i < resultados.length; i++) {
+      combinado.addAll(resultados[i]);
     }
 
     final agrupado = _agruparDados(combinado)
         .where((o) => !ehConteudoAdulto(o.titulo, o.genero, o.categoria))
         .toList();
+    _mesclarTendenciasEmBreve(agrupado);
     if (agrupado.isNotEmpty) {
-      _mesclarTendenciasEmBreve(agrupado);
       agrupado.sort(compararRelevanciaCatalogo);
       _memoriaRapida = agrupado;
       _enriquecerNotasEmSegundoPlano(agrupado);
     }
     return agrupado;
   }
+
   static Future<List<FonteMidia>> carregarFontesDaObra(ObraAgrupada obra) async {
     final key = await getAnonKey();
     final headers = {

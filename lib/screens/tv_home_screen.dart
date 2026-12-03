@@ -783,49 +783,71 @@ class _TvFocusCard extends StatefulWidget {
 }
 
 class _TvFocusCardState extends State<_TvFocusCard> {
-  bool _focused = false;
+  // [BLINDADO - TV FOCUS CARD LEVE]
+  // [BLINDADO - DPAD FLUIDO 60FPS TV] Foco leve sem BoxShadow GPU + scroll nao-bloqueante.
+  final ValueNotifier<bool> _focused = ValueNotifier<bool>(false);
+
+  @override
+  void dispose() {
+    _focused.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Focus(
-      autofocus: widget.autofocus,
-      onFocusChange: (hasFocus) {
-        if (mounted) setState(() => _focused = hasFocus);
-        if (hasFocus) {
-          Scrollable.ensureVisible(
-            context,
-            alignment: 0.5,
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOut,
-          );
-        }
-      },
-      onKeyEvent: (node, event) {
-        if (event is KeyDownEvent &&
-            (event.logicalKey == LogicalKeyboardKey.select ||
-                event.logicalKey == LogicalKeyboardKey.enter ||
-                event.logicalKey == LogicalKeyboardKey.numpadEnter ||
-                event.logicalKey == LogicalKeyboardKey.space ||
-                event.logicalKey == LogicalKeyboardKey.gameButtonA)) {
-          widget.onTap();
-          return KeyEventResult.handled;
-        }
-        return KeyEventResult.ignored;
-      },
-      // [BLINDADO - TV FOCUS CARD LEVE] Foco instantaneo sem BoxShadow/AnimatedScale pesados na TV Box.
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(widget.borderRadius),
-            border: Border.all(
-              color: _focused ? const Color(0xFFF5B82E) : Colors.transparent,
-              width: 3.0,
+    return RepaintBoundary(
+      child: Focus(
+        autofocus: widget.autofocus,
+        onFocusChange: (hasFocus) {
+          if (_focused.value != hasFocus) _focused.value = hasFocus;
+          if (hasFocus && mounted) {
+            Scrollable.ensureVisible(
+              context,
+              alignment: 0.5,
+              alignmentPolicy: ScrollPositionAlignmentPolicy.explicit,
+              duration: const Duration(milliseconds: 85),
+              curve: Curves.easeOutCubic,
+            );
+          }
+        },
+        onKeyEvent: (node, event) {
+          if (event is KeyDownEvent &&
+              (event.logicalKey == LogicalKeyboardKey.select ||
+                  event.logicalKey == LogicalKeyboardKey.enter ||
+                  event.logicalKey == LogicalKeyboardKey.numpadEnter ||
+                  event.logicalKey == LogicalKeyboardKey.space ||
+                  event.logicalKey == LogicalKeyboardKey.gameButtonA)) {
+            widget.onTap();
+            return KeyEventResult.handled;
+          }
+          return KeyEventResult.ignored;
+        },
+        child: GestureDetector(
+          onTap: widget.onTap,
+          child: ValueListenableBuilder<bool>(
+            valueListenable: _focused,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(widget.borderRadius),
+              child: widget.child,
             ),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular((widget.borderRadius - 2).clamp(0, 40)),
-            child: widget.child,
+            builder: (context, isFocused, child) {
+              return AnimatedScale(
+                scale: isFocused ? widget.focusScale : 1.0,
+                duration: const Duration(milliseconds: 70),
+                curve: Curves.easeOut,
+                child: DecoratedBox(
+                  position: DecorationPosition.foreground,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(widget.borderRadius),
+                    border: Border.all(
+                      color: isFocused ? const Color(0xFFF5B82E) : Colors.transparent,
+                      width: isFocused ? 3.0 : 0.0,
+                    ),
+                  ),
+                  child: child,
+                ),
+              );
+            },
           ),
         ),
       ),

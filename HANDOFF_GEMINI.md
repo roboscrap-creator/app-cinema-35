@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-03 09:40:08
+Gerado em: 2026-12-03 11:05:38
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -90,6 +90,7 @@ Gerado em: 2026-12-03 09:40:08
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - CACHE SPORTS HOME TV]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - CARROSSEL PAUSA NO FOCO]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - DISPOSE BUSCA TV]`
+- `lib/screens/tv_home_screen.dart` -> `[BLINDADO - DPAD FLUIDO 60FPS TV]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - MAPA RAPIDO CANAIS SPORTS]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - MEMCACHE LEVE BANNER]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - POPULA CACHE SPORTS]`
@@ -155,6 +156,7 @@ Gerado em: 2026-12-03 09:40:08
 
 ## Ultimos 12 Commits
 ```
+7c32af4 feat(catalogo): Bloco 28 - paginacao infinita na nuvem (catalogo_agrupado_mat) TV e Celular
 9af97ed fix(catalogo): Bloco 27 - boot rapido direto nos indices (fim timeout 57014)
 9a1a273 fix(catalogo): Bloco 26 - remover ORDER BY pesado da view (fim timeout 57014)
 40ac069 feat(tmdb): Bloco 25 - Tendencias Hoje/Semana no topo + Em Breve (TV e Celular)
@@ -166,6 +168,5 @@ f15e9e0 feat: VPS Relay em HTTPS (vps-e2db130e.vps.ovh.ca) e chave via dart-defi
 8f74616 feat: pareamento de 6 digitos TV <-> Celular para sincronizar historico, favoritos e perfis (bloco 19)
 6d8db63 fix: remove referencia GITHUB_PEDIDOS_TOKEN, diagnostico CDN e guarda global de erros (bloco 18)
 c27d4cd fix: corrige fechamento Focus no carrossel de tv_home_screen
-ea28fb5 fix: auditoria completa app (player, cpu, carrossel tv, busca, max e kids) - blocos 16 e 17
 ```
 

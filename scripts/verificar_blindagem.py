@@ -226,6 +226,21 @@ tv22 = ler("lib/screens/tv_home_screen.dart")
 if "[BLINDADO - BOTAO ATUALIZAR APP]" not in tv22:
     erros.append("REGRESSAO: botao Atualizar App removido do Modo TV em lib/screens/tv_home_screen.dart")
 
+
+# 23) Bloco 23 - Unificacao total TV <-> Celular (regras series/filmes, busca nuvem, plataformas oficiais e leveza mobile)
+sb23 = ler("lib/services/supabase_service.dart")
+if "[BLINDADO - REGRAS UNIFICADAS TV CELULAR]" not in sb23 or "ehSerieCatalogo" not in sb23:
+    erros.append("REGRESSAO: regras unificadas ehSerieCatalogo/ehFilmeCatalogo removidas de supabase_service.dart")
+tv23 = ler("lib/screens/tv_home_screen.dart")
+if "[BLINDADO - BUSCA NUVEM UNIFICADA TV]" not in tv23 or "TvBuscaScreen(" not in tv23:
+    erros.append("REGRESSAO: busca na nuvem unificada (TvBuscaScreen) removida de tv_home_screen.dart")
+aux23 = ler("lib/screens/tv_aux_screens.dart")
+if "[BLINDADO - REGRAS UNIFICADAS TV CELULAR]" not in aux23:
+    erros.append("REGRESSAO: regras unificadas removidas de tv_aux_screens.dart")
+mn23 = ler("lib/main.dart")
+if "[BLINDADO - UNIFICACAO E LEVEZA CELULAR]" not in mn23 or ".take(25)" not in mn23:
+    erros.append("REGRESSAO: unificacao e otimizacao do Modo Celular removidas de lib/main.dart")
+
 if erros:
     print("BLINDAGEM ANTI-REGRESSAO BLOQUEOU O COMMIT/BUILD:")
     for e in erros:

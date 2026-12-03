@@ -265,6 +265,20 @@ class SupabaseService {
   }
 
   // [BLINDADO - CLASSIFICACAO ESPELHO] Evita que UFC/lutas contaminem a aba Filmes.
+  // [BLINDADO - REGRAS UNIFICADAS TV CELULAR] Mesma regra de Serie/Filme para TV e Celular.
+  static bool ehSerieCatalogo(ObraAgrupada o) {
+    final t = o.categoria.toLowerCase();
+    final g = o.genero.toLowerCase();
+    return (o.isSerie || t.contains('série') || t.contains('serie')) &&
+        !t.contains('anime') &&
+        !g.contains('anime');
+  }
+
+  static bool ehFilmeCatalogo(ObraAgrupada o) {
+    final t = o.categoria.toLowerCase();
+    return t.contains('filme') && !o.isSerie && !ehEventoEsportivo(o);
+  }
+
   static bool ehEventoEsportivo(ObraAgrupada o) {
     final tit = normalizarTexto(o.titulo);
     final cat = normalizarTexto(o.categoria);
@@ -1187,6 +1201,9 @@ class SupabaseService {
         elenco: c['elenco'],
         sinopse: c['sinopse'],
         notaImdb: c['nota'],
+        // [BLINDADO - CACHE TMDB COM CAPA] Preserva capa e banner recuperados na 2a abertura.
+        capaUrl: (c['capaUrl'] ?? '').toString().isNotEmpty ? c['capaUrl'].toString() : null,
+        bannerUrl: (c['bannerUrl'] ?? '').toString().isNotEmpty ? c['bannerUrl'].toString() : null,
       );
     }
 

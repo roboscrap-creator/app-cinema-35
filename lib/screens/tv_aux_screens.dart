@@ -75,6 +75,8 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
             _recalcularBase();
           });
         }
+      }).catchError((_) {
+        if (mounted) setState(() => _carregandoPlataforma = false);
       });
     }
     if (widget.filtroGeneroInicial != null && widget.filtroGeneroInicial!.isNotEmpty) {
@@ -357,8 +359,9 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
         final t = o.tipo.toLowerCase();
         final g = o.genero.toLowerCase();
         if (f == 'anime') return t.contains('anime') || g.contains('anime');
-        if (f == 'série' || f == 'serie') return (t.contains('série') || t.contains('serie')) && !t.contains('anime');
-        if (f == 'filme') return t.contains('filme') && !o.isSerie && !SupabaseService.ehEventoEsportivo(o);
+        // [BLINDADO - REGRAS UNIFICADAS TV CELULAR] Mesma regra de Serie/Filme do Modo Celular.
+        if (f == 'série' || f == 'serie') return SupabaseService.ehSerieCatalogo(o);
+        if (f == 'filme') return SupabaseService.ehFilmeCatalogo(o);
       }
       if (widget.filtroPlataforma != null && widget.filtroPlataforma!.isNotEmpty) {
         final p = widget.filtroPlataforma!.toLowerCase();

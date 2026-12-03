@@ -280,7 +280,8 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
     }
 
     if (lower == 'procurar') {
-      _abrirBuscaRapidaTv();
+      // [BLINDADO - BUSCA NUVEM UNIFICADA TV] Usa TvBuscaScreen (busca completa na nuvem igual ao Celular).
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => TvBuscaScreen(catalogo: widget.catalogo, onAbrirObra: widget.onAbrirObra)));
       return;
     }
 

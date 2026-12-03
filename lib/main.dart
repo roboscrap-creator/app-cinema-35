@@ -357,13 +357,17 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
     }
   }
 
+  static final RegExp _rxLimpoMobile = RegExp(r'[^a-z0-9]');
+  List<ObraAgrupada> _canaisSportsMobileCache = [];
+
   List<ObraAgrupada> get _listaAba {
     if (_abaIndex == 0) return widget.catalogo;
+    // [BLINDADO - UNIFICACAO E LEVEZA CELULAR] Mesma regra de Filmes e Series do Modo TV.
     if (_abaIndex == 1) {
-      return widget.catalogo.where((o) => o.categoria.toLowerCase().contains('filme') && !o.isSerie && !SupabaseService.ehEventoEsportivo(o)).toList();
+      return widget.catalogo.where(SupabaseService.ehFilmeCatalogo).toList();
     }
     if (_abaIndex == 2) {
-      return widget.catalogo.where((o) => o.isSerie).toList();
+      return widget.catalogo.where(SupabaseService.ehSerieCatalogo).toList();
     }
     bool ehAnimeObra(ObraAgrupada o) {
       final c = SupabaseService.normalizarTexto(o.categoria);
@@ -395,13 +399,13 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
       final g = SupabaseService.normalizarTexto(o.genero);
       final t = o.tags.map((e) => SupabaseService.normalizarTexto(e)).toList();
       return g.contains(q) || t.any((x) => x.contains(q));
-    }).toList();
+    }).take(25).toList();
   }
 
   @override
   Widget build(BuildContext context) {
     final base = _listaAba;
-    final vm = <String>{}; final baseComCapa = base.where((o) { if (o.capaUrl.isEmpty && o.bannerUrl.isEmpty) return false; final k = SupabaseService.normalizarTexto(o.titulo).replaceAll(RegExp(r'[^a-z0-9]'), ''); return k.isNotEmpty && vm.add(k); }).toList();
+    final vm = <String>{}; final baseComCapa = base.where((o) { if (o.capaUrl.isEmpty && o.bannerUrl.isEmpty) return false; final k = SupabaseService.normalizarTexto(o.titulo).replaceAll(_rxLimpoMobile, ''); return k.isNotEmpty && vm.add(k); }).toList();
     final listaVitrine = baseComCapa.isNotEmpty ? baseComCapa : base;
     // [BLINDADO - RANKING VITRINE MOBILE] Banner rotativo e Top 10 seguem ranking oficial (Semana -> Mes -> Ano -> IMDb).
     final vitrineOrdenada = List<ObraAgrupada>.from(listaVitrine)
@@ -675,6 +679,20 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
   }
 
   void _abrirPlataformaMobile(String nome, {bool aoVivo = false}) {
+    if (!aoVivo) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => TvFiltroScreen(
+            tituloPagina: nome,
+            catalogoCompleto: widget.catalogo,
+            filtroPlataforma: nome,
+            onAbrirObra: widget.onAbrirObra,
+          ),
+        ),
+      );
+      return;
+    }
     final termos = nome.toLowerCase().split('/').map((e) => SupabaseService.normalizarTexto(e.trim())).toList();
     final filtrados = widget.catalogo.where((o) {
       if (aoVivo && !o.isTvAoVivo) return false;
@@ -713,8 +731,15 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
     );
   }
 
+  List<ObraAgrupada> _getCanaisSportsMobile() {
+    if (_canaisSportsMobileCache.isEmpty && widget.catalogo.isNotEmpty) {
+      _canaisSportsMobileCache = widget.catalogo.where(LiveSportsService.ehCanalEsportivoAoVivo).toList();
+    }
+    return _canaisSportsMobileCache;
+  }
+
   void _abrirJogoMobile(dynamic jogo) {
-    final canaisSports = widget.catalogo.where(LiveSportsService.ehCanalEsportivoAoVivo).toList();
+    final canaisSports = _getCanaisSportsMobile();
     final canal = LiveSportsService.instance.encontrarCanalParaJogo(jogo, canaisSports);
     if (canal != null) {
       widget.onAbrirObra(canal);
@@ -727,7 +752,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
   }
 
   Widget _buildCardJogoMobile(dynamic jogo, {double? width}) {
-    final canaisSports = widget.catalogo.where(LiveSportsService.ehCanalEsportivoAoVivo).toList();
+    final canaisSports = _getCanaisSportsMobile();
     final canalNome = LiveSportsService.instance.nomeCanalExibicao(jogo, canaisSports);
     return InkWell(
       onTap: () => _abrirJogoMobile(jogo),
@@ -881,7 +906,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                       leading: ClipRRect(
                         borderRadius: BorderRadius.circular(8),
                         child: canal.capaUrl.isNotEmpty
-                            ? CachedNetworkImage(imageUrl: canal.capaUrl, width: 48, height: 48, fit: BoxFit.cover, errorWidget: (_, __, ___) => const Icon(Icons.live_tv, color: Color(0xFFF5B82E)))
+                            ? CachedNetworkImage(imageUrl: canal.capaUrl, width: 48, height: 48, memCacheWidth: 120, fadeInDuration: Duration.zero, fit: BoxFit.cover, errorWidget: (_, __, ___) => const Icon(Icons.live_tv, color: Color(0xFFF5B82E)))
                             : const Icon(Icons.live_tv, color: Color(0xFFF5B82E), size: 32),
                       ),
                       title: Text(canal.titulo, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),

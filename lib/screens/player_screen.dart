@@ -137,23 +137,35 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       DeviceOrientation.landscapeRight,
     ]);
 
+    // [BLINDADO - PLAYER HARDWARE TURBO TV] Decodificacao hardware + perfil leve Ao Vivo vs VOD.
+    final bool ehAoVivoInit = widget.obra.isTvAoVivo;
     _player = Player(
-      configuration: const PlayerConfiguration(bufferSize: 20 * 1024 * 1024),
+      configuration: PlayerConfiguration(
+        bufferSize: ehAoVivoInit ? 12 * 1024 * 1024 : 24 * 1024 * 1024,
+      ),
     );
     if (_player.platform is NativePlayer) {
       final np = _player.platform as NativePlayer;
-      np.setProperty('hwdec', 'auto-safe');
+      np.setProperty('hwdec', 'auto');
+      np.setProperty('vd-lavc-fast', 'yes');
+      np.setProperty('framedrop', 'vo');
+      np.setProperty('video-sync', 'audio');
       np.setProperty('demuxer-lavf-o', 'reconnect=1,reconnect_streamed=1,reconnect_delay_max=3,rw_timeout=5000000');
       np.setProperty('force-seekable', 'yes');
-      np.setProperty('network-timeout', '25');
+      np.setProperty('network-timeout', ehAoVivoInit ? '12' : '20');
       np.setProperty('cache', 'yes');
-      np.setProperty('cache-secs', '15');
+      np.setProperty('cache-secs', ehAoVivoInit ? '4' : '12');
       np.setProperty('cache-pause-initial', 'yes');
-      np.setProperty('cache-pause-wait', '1.5');
-      np.setProperty('demuxer-readahead-secs', '12');
-      np.setProperty('demuxer-max-bytes', '41943040');
+      np.setProperty('cache-pause-wait', ehAoVivoInit ? '0.5' : '1.0');
+      np.setProperty('demuxer-readahead-secs', ehAoVivoInit ? '3' : '10');
+      np.setProperty('demuxer-max-bytes', ehAoVivoInit ? '12582912' : '25165824');
     }
-    _videoCtrl = VideoController(_player);
+    _videoCtrl = VideoController(
+      _player,
+      configuration: const VideoControllerConfiguration(
+        enableHardwareAcceleration: true,
+      ),
+    );
 
     _subs.add(_player.stream.position.listen((p) {
       _posicao = p;

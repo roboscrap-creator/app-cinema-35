@@ -1131,6 +1131,45 @@ class SupabaseService {
   }
 
   // [BLINDADO - ESPELHO LEVE 3000] Carrega apenas 3000 obras principais + canais TV (busca completa continua na nuvem).
+  static const String _prefCacheVitrine = 'cinemax_vitrine_cache_v1';
+
+  static Future<void> _salvarCacheVitrineLocal(List<ObraAgrupada> obras) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final amostra = obras.take(100).map((o) => {
+        'chave_grupo': o.chaveGrupo,
+        'tmdb_id': o.tmdbId,
+        'titulo': o.titulo,
+        'categoria': o.categoria,
+        'genero': o.genero,
+        'sinopse': o.sinopse.length > 260 ? o.sinopse.substring(0, 260) : o.sinopse,
+        'capa_url': o.capaUrl,
+        'banner_url': o.bannerUrl,
+        'ano': o.ano,
+        'em_destaque': o.emDestaque,
+        'ordem_destaque': o.ordemDestaque,
+        'tags': o.tags,
+        'nota_imdb': o.notaImdb,
+        'total_fontes': o.totalFontes,
+        'is_serie': o.isSerie,
+      }).toList();
+      await prefs.setString(_prefCacheVitrine, jsonEncode(amostra));
+    } catch (_) {}
+  }
+
+  static Future<List<ObraAgrupada>> _lerCacheVitrineLocal() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_prefCacheVitrine);
+      if (raw == null || raw.isEmpty) return [];
+      final dec = jsonDecode(raw);
+      if (dec is! List) return [];
+      return dec.whereType<Map>().map((e) => _obraFromViewRow(Map<String, dynamic>.from(e))).toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
   static Future<List<ObraAgrupada>> carregarCatalogoAgrupado({
     bool forcarRefresh = false,
     int limite = 3000,
@@ -1139,6 +1178,20 @@ class SupabaseService {
     // [BLINDADO - SEM ORDER BY PESADO NA VIEW]
     if (!forcarRefresh && _memoriaRapida != null && _memoriaRapida!.isNotEmpty) {
       return List<ObraAgrupada>.from(_memoriaRapida!)..sort(compararRelevanciaCatalogo);
+    }
+    // [BLINDADO - BOOT INSTANTANEO CACHE VITRINE] Abre a vitrine em 0.2s e atualiza em segundo plano.
+    if (!forcarRefresh && _memoriaRapida == null) {
+      final cacheLocal = await _lerCacheVitrineLocal();
+      if (cacheLocal.isNotEmpty) {
+        _memoriaRapida = cacheLocal;
+        Future.microtask(() async {
+          try {
+            final fresco = await carregarCatalogoAgrupado(forcarRefresh: true, limite: limite);
+            if (fresco.isNotEmpty) catalogoAtualizadoNotifier.value++;
+          } catch (_) {}
+        });
+        return cacheLocal;
+      }
     }
     final key = await getAnonKey();
 
@@ -1167,6 +1220,7 @@ class SupabaseService {
     if (agrupado.isNotEmpty) {
       agrupado.sort(compararRelevanciaCatalogo);
       _memoriaRapida = agrupado;
+      _salvarCacheVitrineLocal(agrupado);
       _enriquecerNotasEmSegundoPlano(agrupado);
     }
     return agrupado;

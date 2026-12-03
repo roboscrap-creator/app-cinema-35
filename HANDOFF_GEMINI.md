@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-03 11:05:38
+Gerado em: 2026-12-03 11:10:22
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -64,6 +64,7 @@ Gerado em: 2026-12-03 11:05:38
 - `lib/screens/player_screen.dart` -> `[BLINDADO - FALLBACK DIRETO SEM RELAY]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - FLAG FALLBACK RELAY]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - GUARDA ERRO PLAYER]`
+- `lib/screens/player_screen.dart` -> `[BLINDADO - PLAYER HARDWARE TURBO TV]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - RELAY COM FALLBACK]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - RELAY HTTPS OVH]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - RELAY TV AO VIVO]`
@@ -111,6 +112,7 @@ Gerado em: 2026-12-03 11:05:38
 - `lib/services/max_assistant_service.dart` -> `[BLINDADO - SEM LOOP MICROFONE TV]`
 - `lib/services/max_assistant_service.dart` -> `[BLINDADO - VOZ NATIVA ANDROID TV]`
 - `lib/services/max_memory_service.dart` -> `[BLINDADO - IA MAX V3.5]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - BOOT INSTANTANEO CACHE VITRINE]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - BOOT RAPIDO SEM VIEW 57014]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CACHE TMDB COM CAPA]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CAPA LEVE TV W342]`
@@ -156,6 +158,7 @@ Gerado em: 2026-12-03 11:05:38
 
 ## Ultimos 12 Commits
 ```
+24b2f83 perf(tv): Bloco 29 - foco D-pad 60fps sem blur GPU na TV Home
 7c32af4 feat(catalogo): Bloco 28 - paginacao infinita na nuvem (catalogo_agrupado_mat) TV e Celular
 9af97ed fix(catalogo): Bloco 27 - boot rapido direto nos indices (fim timeout 57014)
 9a1a273 fix(catalogo): Bloco 26 - remover ORDER BY pesado da view (fim timeout 57014)
@@ -167,6 +170,5 @@ fafc864 feat: botao manual Atualizar App nos modos Celular e TV (bloco 22)
 f15e9e0 feat: VPS Relay em HTTPS (vps-e2db130e.vps.ovh.ca) e chave via dart-define (bloco 20)
 8f74616 feat: pareamento de 6 digitos TV <-> Celular para sincronizar historico, favoritos e perfis (bloco 19)
 6d8db63 fix: remove referencia GITHUB_PEDIDOS_TOKEN, diagnostico CDN e guarda global de erros (bloco 18)
-c27d4cd fix: corrige fechamento Focus no carrossel de tv_home_screen
 ```
 

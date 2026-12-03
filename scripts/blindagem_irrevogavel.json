@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-03T14:05:37Z",
+  "atualizado_em": "2026-12-03T14:10:22Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -103,6 +103,10 @@
     {
       "arquivo": "lib/screens/player_screen.dart",
       "padrao": "[BLINDADO - GUARDA ERRO PLAYER]"
+    },
+    {
+      "arquivo": "lib/screens/player_screen.dart",
+      "padrao": "[BLINDADO - PLAYER HARDWARE TURBO TV]"
     },
     {
       "arquivo": "lib/screens/player_screen.dart",
@@ -294,6 +298,10 @@
     },
     {
       "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - BOOT INSTANTANEO CACHE VITRINE]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
       "padrao": "[BLINDADO - BOOT RAPIDO SEM VIEW 57014]"
     },
     {
@@ -455,5 +463,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "4b0da8eb9ae65548667d68ab549c5afa8f2b693476f4fc9b1d4d591fc1ad5ae2"
+  "assinatura_hmac": "f8df06d28884f5fb0a56fd16940cdb85ebe2f3ff7f363ae5830731e2c0adeb87"
 }

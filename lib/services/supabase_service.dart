@@ -1073,13 +1073,26 @@ class SupabaseService {
           _mesclarTendenciasEmBreve(tend);
           final tendFiltrado = tend.where((t) => ehS ? t.isSerie : !t.isSerie).toList()
             ..sort(compararRelevanciaCatalogo);
+          // [BLINDADO - TENDENCIA PRESERVA LINKS REAIS] Prioriza obra real do catalogo sobre stub em_breve.
+          final mapaReais = <String, ObraAgrupada>{};
+          for (final r in [...lista, ...(_memoriaRapida ?? const <ObraAgrupada>[])]) {
+            if (r.isSerie != ehS) continue;
+            if (r.totalFontes > 0 || r.fontes.isNotEmpty) {
+              if (r.tmdbId != null && r.tmdbId! > 0) mapaReais['id_${r.tmdbId}'] = r;
+              final nt = normalizarTexto(r.titulo);
+              if (nt.isNotEmpty) mapaReais['t_$nt'] = r;
+            }
+          }
           final vistos = <String>{};
           final unificado = <ObraAgrupada>[];
           for (final item in [...tendFiltrado, ...lista]) {
-            final k = (item.tmdbId != null && item.tmdbId! > 0)
-                ? 'id_${item.tmdbId}_${item.isSerie}'
-                : normalizarTexto(item.titulo);
-            if (k.isNotEmpty && vistos.add(k)) unificado.add(item);
+            final real = (item.tmdbId != null && item.tmdbId! > 0 ? mapaReais['id_${item.tmdbId}'] : null) ??
+                mapaReais['t_${normalizarTexto(item.titulo)}'];
+            final escolhido = (real != null && item.totalFontes == 0 && item.fontes.isEmpty) ? real : item;
+            final k = (escolhido.tmdbId != null && escolhido.tmdbId! > 0)
+                ? 'id_${escolhido.tmdbId}_${escolhido.isSerie}'
+                : normalizarTexto(escolhido.titulo);
+            if (k.isNotEmpty && vistos.add(k)) unificado.add(escolhido);
           }
           return {'itens': unificado, 'total': total > unificado.length ? total : unificado.length};
         }
@@ -1286,14 +1299,16 @@ class SupabaseService {
     }
     // [BLINDADO - FONTES CURINGA COMPLETO] Busca canais e obras mesmo com prefixos/simbolos M3U.
     // [BLINDADO - FONTES TV INDICE EQ] Busca exata (eq) com indice B-tree antes de ilike para evitar timeout 57014 em canais TV.
-    if (rawRows.isEmpty && tituloLimpo.isNotEmpty) {
+    // [BLINDADO - BUSCA FONTES REAIS IGNORA EM BREVE] Se tmdb_id so trouxe em_breve sem link, busca pelo titulo/prefixo no catalogo todo.
+    bool temLinkReal() => rawRows.any((r) => (r["url_stream"] ?? "").toString().trim().isNotEmpty);
+    if (!temLinkReal() && tituloLimpo.isNotEmpty) {
       final encExact = Uri.encodeComponent(tituloLimpo);
       final encOrig = Uri.encodeComponent(obra.titulo.trim());
       await fetchQuery("select=*&titulo=eq.$encOrig");
-      if (rawRows.isEmpty && encExact != encOrig) {
+      if (!temLinkReal() && encExact != encOrig) {
         await fetchQuery("select=*&titulo=eq.$encExact");
       }
-      if (rawRows.isEmpty) {
+      if (!temLinkReal()) {
         final encPrefix = Uri.encodeComponent("$tituloLimpo*");
         await Future.wait([
           fetchQuery("select=*&serie_nome=eq.$encExact"),

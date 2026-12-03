@@ -61,7 +61,8 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
   }
 
   Future<void> _carregarDetalhesExtras() async {
-    if (_obraAtual.fontes.isEmpty && (_obraAtual.totalFontes > 0 || _obraAtual.isTvAoVivo)) {
+    // [BLINDADO - VERIFICA LINKS REAIS ANTES DE EM BREVE] Sempre consulta catalogo_midia antes de marcar Em Breve.
+    if (_obraAtual.fontes.isEmpty) {
       final fontesNuvem = await SupabaseService.carregarFontesDaObra(_obraAtual);
       if (mounted && fontesNuvem.isNotEmpty) {
         setState(() {
@@ -146,7 +147,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
 
   Future<void> _reproduzir([FonteMidia? fonteEspecifica]) async {
     // [BLINDADO - REPRODUZIR TV SEMPRE] Carrega fontes da nuvem mesmo se totalFontes vier zerado em canais TV.
-    if (fonteEspecifica == null && _obraAtual.fontes.isEmpty && (_obraAtual.totalFontes > 0 || _obraAtual.isTvAoVivo)) {
+    if (fonteEspecifica == null && _obraAtual.fontes.isEmpty) {
       final fontesNuvem = await SupabaseService.carregarFontesDaObra(_obraAtual);
       if (mounted && fontesNuvem.isNotEmpty) {
         setState(() => _obraAtual = _obraAtual.copyWith(fontes: fontesNuvem));

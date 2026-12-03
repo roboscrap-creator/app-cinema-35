@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-03 19:39:18
+Gerado em: 2026-12-03 20:19:41
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -59,6 +59,7 @@ Gerado em: 2026-12-03 19:39:18
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - METODO RELACIONADOS CACHE]`
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - REPRODUZIR TV SEMPRE]`
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - RETORNO LEVE PLAYER]`
+- `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - VERIFICA LINKS REAIS ANTES DE EM BREVE]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - CONVERTER RELAY V2]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - DISPOSE SCRUB TIMER]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - FAILOVER UNICO]`
@@ -117,6 +118,7 @@ Gerado em: 2026-12-03 19:39:18
 - `lib/services/max_memory_service.dart` -> `[BLINDADO - IA MAX V3.5]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - BOOT INSTANTANEO CACHE VITRINE]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - BOOT RAPIDO SEM VIEW 57014]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - BUSCA FONTES REAIS IGNORA EM BREVE]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CACHE TMDB COM CAPA]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CACHE VITRINE COM TV E SPORTS]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CANAIS TV ZAPPING]`
@@ -135,6 +137,7 @@ Gerado em: 2026-12-03 19:39:18
 - `lib/services/supabase_service.dart` -> `[BLINDADO - REGEXP ESTATICO CPU]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - REGRAS UNIFICADAS TV CELULAR]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - SEM ORDER BY PESADO NA VIEW]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - TENDENCIA PRESERVA LINKS REAIS]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - TENDENCIAS HOJE E SEMANA NO TOPO]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - TENDENCIAS SEMPRE GARANTIDAS NA NUVEM]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - TMDB CAPA VIA RENDER]`
@@ -166,6 +169,7 @@ Gerado em: 2026-12-03 19:39:18
 
 ## Ultimos 12 Commits
 ```
+d012176 fix(boot): incluir canais TV/Sports no cache v2 e garantir Tendencias TMDB no topo
 b02befb fix(catalogo): garantir chaveGrupo unica para evitar colisao de cache TMDB nas tendencias
 789d776 fix(player): passar fonteInicial nao-nulo no Zapping Bloco 33
 464cc6e fix(player): corrigir nome da classe CinemaPlayerScreen no Zapping Bloco 33
@@ -177,6 +181,5 @@ fe600d3 perf(player): Blocos 30-31 - Player Hardware Turbo + Boot Instantaneo 0.
 9af97ed fix(catalogo): Bloco 27 - boot rapido direto nos indices (fim timeout 57014)
 9a1a273 fix(catalogo): Bloco 26 - remover ORDER BY pesado da view (fim timeout 57014)
 40ac069 feat(tmdb): Bloco 25 - Tendencias Hoje/Semana no topo + Em Breve (TV e Celular)
-cfb3af2 fix(sports): Bloco 24 EPG + blindagem irrevogavel HMAC + manual Gemini
 ```
 

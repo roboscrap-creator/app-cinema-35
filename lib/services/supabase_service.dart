@@ -1065,6 +1065,10 @@ class SupabaseService {
         // Na pagina 0 de Filmes/Series em lancamentos, garante Tendencias TMDB no topo
         if (offset == 0 && g == 'Todos' && ordenacao == 'lancamentos' && (a.contains('filme') || a.contains('série') || a.contains('serie'))) {
           final ehS = a.contains('série') || a.contains('serie');
+          // [BLINDADO - TENDENCIAS SEMPRE GARANTIDAS NA NUVEM] Carrega /tmdb/trending mesmo se abriu via cache instantaneo.
+          if (_itensTendenciasTmdb.isEmpty) {
+            await sincronizarTendenciasTmdb();
+          }
           final tend = <ObraAgrupada>[];
           _mesclarTendenciasEmBreve(tend);
           final tendFiltrado = tend.where((t) => ehS ? t.isSerie : !t.isSerie).toList()
@@ -1144,12 +1148,15 @@ class SupabaseService {
   }
 
   // [BLINDADO - ESPELHO LEVE 3000] Carrega apenas 3000 obras principais + canais TV (busca completa continua na nuvem).
-  static const String _prefCacheVitrine = 'cinemax_vitrine_cache_v1';
+  static const String _prefCacheVitrine = 'cinemax_vitrine_cache_v2';
 
   static Future<void> _salvarCacheVitrineLocal(List<ObraAgrupada> obras) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final amostra = obras.take(100).map((o) => {
+      // [BLINDADO - CACHE VITRINE COM TV E SPORTS] Inclui filmes/series + canais TV/Sports no boot instantaneo.
+      final vodTop = obras.where((o) => !o.isTvAoVivo).take(80);
+      final tvTop = obras.where((o) => o.isTvAoVivo).take(120);
+      final amostra = [...vodTop, ...tvTop].map((o) => {
         'chave_grupo': o.chaveGrupo,
         'tmdb_id': o.tmdbId,
         'titulo': o.titulo,
@@ -1177,7 +1184,9 @@ class SupabaseService {
       if (raw == null || raw.isEmpty) return [];
       final dec = jsonDecode(raw);
       if (dec is! List) return [];
-      return dec.whereType<Map>().map((e) => _obraFromViewRow(Map<String, dynamic>.from(e))).toList();
+      final listaCache = dec.whereType<Map>().map((e) => _obraFromViewRow(Map<String, dynamic>.from(e))).toList();
+      if (!listaCache.any((o) => o.isTvAoVivo)) return [];
+      return listaCache;
     } catch (_) {
       return [];
     }

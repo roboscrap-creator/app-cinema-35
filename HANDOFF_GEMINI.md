@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-03 18:54:09
+Gerado em: 2026-12-03 19:39:18
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -118,6 +118,7 @@ Gerado em: 2026-12-03 18:54:09
 - `lib/services/supabase_service.dart` -> `[BLINDADO - BOOT INSTANTANEO CACHE VITRINE]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - BOOT RAPIDO SEM VIEW 57014]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CACHE TMDB COM CAPA]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - CACHE VITRINE COM TV E SPORTS]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CANAIS TV ZAPPING]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CAPA LEVE TV W342]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CHAVE GRUPO UNICA SEM COLISAO]`
@@ -135,6 +136,7 @@ Gerado em: 2026-12-03 18:54:09
 - `lib/services/supabase_service.dart` -> `[BLINDADO - REGRAS UNIFICADAS TV CELULAR]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - SEM ORDER BY PESADO NA VIEW]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - TENDENCIAS HOJE E SEMANA NO TOPO]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - TENDENCIAS SEMPRE GARANTIDAS NA NUVEM]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - TMDB CAPA VIA RENDER]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - TMDB POSTER COPY]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - TMDB POSTER EXTRACT]`
@@ -164,6 +166,7 @@ Gerado em: 2026-12-03 18:54:09
 
 ## Ultimos 12 Commits
 ```
+b02befb fix(catalogo): garantir chaveGrupo unica para evitar colisao de cache TMDB nas tendencias
 789d776 fix(player): passar fonteInicial nao-nulo no Zapping Bloco 33
 464cc6e fix(player): corrigir nome da classe CinemaPlayerScreen no Zapping Bloco 33
 2d80114 feat(player): Bloco 33 - Zapping Canal +/- e Mini-Guia de canais ao vivo
@@ -175,6 +178,5 @@ fe600d3 perf(player): Blocos 30-31 - Player Hardware Turbo + Boot Instantaneo 0.
 9a1a273 fix(catalogo): Bloco 26 - remover ORDER BY pesado da view (fim timeout 57014)
 40ac069 feat(tmdb): Bloco 25 - Tendencias Hoje/Semana no topo + Em Breve (TV e Celular)
 cfb3af2 fix(sports): Bloco 24 EPG + blindagem irrevogavel HMAC + manual Gemini
-22ca2fb feat: unificacao total TV <-> Celular (series, busca nuvem, plataformas oficiais e leveza mobile) - bloco 23
 ```
 

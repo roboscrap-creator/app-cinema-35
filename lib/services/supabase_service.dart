@@ -251,7 +251,7 @@ class SupabaseService {
     try {
       final resp = await http
           .get(Uri.parse('https://roboscrap-backend-l9t8.onrender.com/tmdb/trending'))
-          .timeout(const Duration(seconds: 10));
+          .timeout(const Duration(seconds: 4));
       if (resp.statusCode == 200) {
         final data = jsonDecode(utf8.decode(resp.bodyBytes));
         final hoj = (data['hoje'] as List? ?? []);
@@ -1069,7 +1069,7 @@ class SupabaseService {
           final off = baseOffset + (i * pageSize);
           if (off >= limite) return Future.value(<dynamic>[]);
           final uri = Uri.parse(
-            "$baseUrl/rest/v1/catalogo_agrupado_view?select=*&order=em_destaque.desc,ordem_destaque.asc&limit=$pageSize&offset=$off",
+            "$baseUrl/rest/v1/catalogo_agrupado_view?select=*&limit=$pageSize&offset=$off" // [BLINDADO - SEM ORDER BY PESADO NA VIEW],
           );
           return http.get(uri, headers: {
             "apikey": key,
@@ -1120,6 +1120,7 @@ class SupabaseService {
             }
           }
         } catch (_) {}
+        _mesclarTendenciasEmBreve(todas);
         todas.sort(compararRelevanciaCatalogo);
         _memoriaRapida = todas;
         _enriquecerNotasEmSegundoPlano(todas);

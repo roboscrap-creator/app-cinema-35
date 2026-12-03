@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-03T05:04:22Z",
+  "atualizado_em": "2026-12-03T09:27:05Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -334,6 +334,10 @@
     },
     {
       "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - SEM ORDER BY PESADO NA VIEW]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
       "padrao": "[BLINDADO - TENDENCIAS HOJE E SEMANA NO TOPO]"
     },
     {
@@ -431,5 +435,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "802c85df76813c3cd1f32d554b647673b1eac1412ec03ca1969f076737cd20ac"
+  "assinatura_hmac": "1e4256f6a269a1c20154d050a91da764fa3e89d35f568c34ef59b0b66ef46bce"
 }

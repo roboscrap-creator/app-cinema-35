@@ -335,78 +335,28 @@ class LiveSportsService {
     JogoAoVivoInfo jogo,
     List<ObraAgrupada> canaisSports,
   ) {
+    // [BLINDADO - JOGO SO COM CANAL EPG CONFIRMADO]
     if (canaisSports.isEmpty) return null;
 
-    if (jogo.canalExato.isNotEmpty) {
-      final ex = _norm(jogo.canalExato);
-      for (final c in canaisSports) {
-        if (_norm(c.titulo) == ex) return c;
-      }
-      for (final c in canaisSports) {
-        if (_norm(c.titulo).contains(ex)) return c;
-      }
-    }
+    final canalExatoLimpo = jogo.canalExato.trim();
+    if (canalExatoLimpo.isEmpty) return null;
 
-    final casa = _norm(jogo.timeCasa);
-    final fora = _norm(jogo.timeFora);
-    final em = _norm(jogo.emissora);
-    final camp = _norm(jogo.campeonato);
-
+    final ex = _norm(canalExatoLimpo);
     for (final c in canaisSports) {
-      final t = _norm('${c.titulo} ${c.categoria} ${c.tags}');
-      if ((casa.length >= 4 && t.contains(casa)) ||
-          (fora.length >= 4 && t.contains(fora))) {
-        return c;
-      }
+      if (_norm(c.titulo) == ex) return c;
     }
-
-    final termosEmissora = <String>[];
-    if (em.contains('caze')) termosEmissora.addAll(['caze', 'cazetv']);
-    if (em.contains('disney')) termosEmissora.addAll(['disney', 'espn']);
-    if (em.contains('premiere')) termosEmissora.add('premiere');
-    if (em.contains('sportv')) termosEmissora.add('sportv');
-    if (em.contains('espn')) termosEmissora.add('espn');
-    if (em.contains('globo')) termosEmissora.add('globo');
-    if (em.contains('tnt')) termosEmissora.add('tnt');
-    if (em.contains('max') || em.contains('hbo')) termosEmissora.addAll(['tnt', 'max', 'hbo']);
-    if (em.contains('band')) termosEmissora.addAll(['band sports', 'bandsports', 'band']);
-    if (em.contains('sbt')) termosEmissora.add('sbt');
-    if (em.contains('record')) termosEmissora.add('record');
-    if (em.contains('paramount')) termosEmissora.add('paramount');
-    if (em.contains('youtube')) termosEmissora.addAll(['caze', 'espn']);
-
-    for (final termo in termosEmissora) {
-      for (final c in canaisSports) {
-        final t = _norm('${c.titulo} ${c.categoria}');
-        if (t.contains(termo)) return c;
-      }
+    for (final c in canaisSports) {
+      final t = _norm(c.titulo);
+      if (t.contains(ex) || ex.contains(t)) return c;
     }
-
-    final preferencias = <String>[];
-    if (camp.contains('brasileir') || camp.contains('copa do brasil')) {
-      preferencias.addAll(['premiere', 'sportv', 'globo', 'caze', 'espn']);
-    } else if (camp.contains('champions')) {
-      preferencias.addAll(['tnt', 'max', 'sbt', 'espn']);
-    } else if (camp.contains('italia') || camp.contains('espanh') || camp.contains('la liga') || camp.contains('serie a')) {
-      preferencias.addAll(['disney', 'caze', 'espn']);
-    } else {
-      preferencias.addAll(['espn', 'disney', 'caze', 'sportv', 'tnt']);
-    }
-
-    for (final pref in preferencias) {
-      for (final c in canaisSports) {
-        final t = _norm('${c.titulo} ${c.categoria}');
-        if (t.contains(pref)) return c;
-      }
-    }
-    return canaisSports.first;
+    return null;
   }
 
   String nomeCanalExibicao(JogoAoVivoInfo jogo, List<ObraAgrupada> canaisSports) {
     final canal = encontrarCanalParaJogo(jogo, canaisSports);
-    if (canal != null) return canal.titulo;
-    if (jogo.canalExato.isNotEmpty) return jogo.canalExato;
-    if (jogo.emissora.isNotEmpty) return jogo.emissora;
-    return 'Canal Esportivo';
+    if (canal != null) return '${canal.titulo} (EPG ✓)';
+    if (jogo.canalExato.trim().isNotEmpty) return '${jogo.canalExato.trim()} (EPG ✓)';
+    if (jogo.emissora.trim().isNotEmpty) return '${jogo.emissora.trim()} (a confirmar)';
+    return 'A confirmar no EPG';
   }
 }

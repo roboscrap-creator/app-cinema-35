@@ -1,0 +1,431 @@
+{
+  "versao": 1,
+  "repositorio": "app-cinema-35",
+  "atualizado_em": "2026-12-03T04:21:19Z",
+  "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
+  "obrigatorios": [
+    {
+      "arquivo": "lib/main.dart",
+      "padrao": "[BLINDADO - BOTAO ATUALIZAR APP]"
+    },
+    {
+      "arquivo": "lib/main.dart",
+      "padrao": "[BLINDADO - GUARDA ERROS GLOBAL MAIN]"
+    },
+    {
+      "arquivo": "lib/main.dart",
+      "padrao": "[BLINDADO - KIDS FILTRO DETALHE E MAX]"
+    },
+    {
+      "arquivo": "lib/main.dart",
+      "padrao": "[BLINDADO - MAX EPISODIO EXATO]"
+    },
+    {
+      "arquivo": "lib/main.dart",
+      "padrao": "[BLINDADO - MAX FILTRO SPORTS TV MOBILE]"
+    },
+    {
+      "arquivo": "lib/main.dart",
+      "padrao": "[BLINDADO - MAX REPASSA EPISODIO]"
+    },
+    {
+      "arquivo": "lib/main.dart",
+      "padrao": "[BLINDADO - RANKING VITRINE MOBILE]"
+    },
+    {
+      "arquivo": "lib/main.dart",
+      "padrao": "[BLINDADO - UNIFICACAO E LEVEZA CELULAR]"
+    },
+    {
+      "arquivo": "lib/models/midia_model.dart",
+      "padrao": "[BLINDADO - COPYWITH CAPA BANNER]"
+    },
+    {
+      "arquivo": "lib/models/midia_model.dart",
+      "padrao": "[BLINDADO - DISPONIVEL TV E VIEW]"
+    },
+    {
+      "arquivo": "lib/models/midia_model.dart",
+      "padrao": "[BLINDADO - REGEXP ESTATICO CPU]"
+    },
+    {
+      "arquivo": "lib/screens/detalhe_obra_screen.dart",
+      "padrao": "[BLINDADO - CACHE RELACIONADOS DETALHE]"
+    },
+    {
+      "arquivo": "lib/screens/detalhe_obra_screen.dart",
+      "padrao": "[BLINDADO - DETALHES EM PARALELO]"
+    },
+    {
+      "arquivo": "lib/screens/detalhe_obra_screen.dart",
+      "padrao": "[BLINDADO - EPISODIOS DEDUPLICADOS PLAYER]"
+    },
+    {
+      "arquivo": "lib/screens/detalhe_obra_screen.dart",
+      "padrao": "[BLINDADO - INIT CACHE RELACIONADOS]"
+    },
+    {
+      "arquivo": "lib/screens/detalhe_obra_screen.dart",
+      "padrao": "[BLINDADO - METODO RELACIONADOS CACHE]"
+    },
+    {
+      "arquivo": "lib/screens/detalhe_obra_screen.dart",
+      "padrao": "[BLINDADO - REPRODUZIR TV SEMPRE]"
+    },
+    {
+      "arquivo": "lib/screens/detalhe_obra_screen.dart",
+      "padrao": "[BLINDADO - RETORNO LEVE PLAYER]"
+    },
+    {
+      "arquivo": "lib/screens/player_screen.dart",
+      "padrao": "[BLINDADO - CONVERTER RELAY V2]"
+    },
+    {
+      "arquivo": "lib/screens/player_screen.dart",
+      "padrao": "[BLINDADO - DISPOSE SCRUB TIMER]"
+    },
+    {
+      "arquivo": "lib/screens/player_screen.dart",
+      "padrao": "[BLINDADO - FAILOVER UNICO]"
+    },
+    {
+      "arquivo": "lib/screens/player_screen.dart",
+      "padrao": "[BLINDADO - FALLBACK DIRETO SEM RELAY]"
+    },
+    {
+      "arquivo": "lib/screens/player_screen.dart",
+      "padrao": "[BLINDADO - FLAG FALLBACK RELAY]"
+    },
+    {
+      "arquivo": "lib/screens/player_screen.dart",
+      "padrao": "[BLINDADO - GUARDA ERRO PLAYER]"
+    },
+    {
+      "arquivo": "lib/screens/player_screen.dart",
+      "padrao": "[BLINDADO - RELAY COM FALLBACK]"
+    },
+    {
+      "arquivo": "lib/screens/player_screen.dart",
+      "padrao": "[BLINDADO - RELAY HTTPS OVH]"
+    },
+    {
+      "arquivo": "lib/screens/player_screen.dart",
+      "padrao": "[BLINDADO - RELAY TV AO VIVO]"
+    },
+    {
+      "arquivo": "lib/screens/player_screen.dart",
+      "padrao": "[BLINDADO - RESET FALLBACK RELAY]"
+    },
+    {
+      "arquivo": "lib/screens/player_screen.dart",
+      "padrao": "[BLINDADO - SEEK DEBOUNCE 320MS]"
+    },
+    {
+      "arquivo": "lib/screens/player_screen.dart",
+      "padrao": "[BLINDADO - SEM CHAVE TMDB LITERAL]"
+    },
+    {
+      "arquivo": "lib/screens/player_screen.dart",
+      "padrao": "[BLINDADO - TIMEOUT FALLBACK RELAY TV]"
+    },
+    {
+      "arquivo": "lib/screens/tv_aux_screens.dart",
+      "padrao": "[BLINDADO - BUSCA DEBOUNCE TOKEN]"
+    },
+    {
+      "arquivo": "lib/screens/tv_aux_screens.dart",
+      "padrao": "[BLINDADO - CACHE NORMALIZACAO GENEROS]"
+    },
+    {
+      "arquivo": "lib/screens/tv_aux_screens.dart",
+      "padrao": "[BLINDADO - CHIPS SEM DUPLICAR]"
+    },
+    {
+      "arquivo": "lib/screens/tv_aux_screens.dart",
+      "padrao": "[BLINDADO - FILTRO DIDUPDATEWIDGET]"
+    },
+    {
+      "arquivo": "lib/screens/tv_aux_screens.dart",
+      "padrao": "[BLINDADO - FILTRO PLATAFORMA FILMES]"
+    },
+    {
+      "arquivo": "lib/screens/tv_aux_screens.dart",
+      "padrao": "[BLINDADO - FOCO BUSCA TV]"
+    },
+    {
+      "arquivo": "lib/screens/tv_aux_screens.dart",
+      "padrao": "[BLINDADO - FOCO CHIPS GENERO TV]"
+    },
+    {
+      "arquivo": "lib/screens/tv_aux_screens.dart",
+      "padrao": "[BLINDADO - FOCO GRADE FILTRO TV]"
+    },
+    {
+      "arquivo": "lib/screens/tv_aux_screens.dart",
+      "padrao": "[BLINDADO - FOCO SORT CHIPS TV]"
+    },
+    {
+      "arquivo": "lib/screens/tv_aux_screens.dart",
+      "padrao": "[BLINDADO - FOCO TOPBAR FILTRO TV]"
+    },
+    {
+      "arquivo": "lib/screens/tv_aux_screens.dart",
+      "padrao": "[BLINDADO - KEEP ALIVE SCROLL TV]"
+    },
+    {
+      "arquivo": "lib/screens/tv_aux_screens.dart",
+      "padrao": "[BLINDADO - REGRAS UNIFICADAS TV CELULAR]"
+    },
+    {
+      "arquivo": "lib/screens/tv_aux_screens.dart",
+      "padrao": "[BLINDADO - SCROLL SEM DISPARO INFINITO]"
+    },
+    {
+      "arquivo": "lib/screens/tv_home_screen.dart",
+      "padrao": "[BLINDADO - BOTAO ATUALIZAR APP]"
+    },
+    {
+      "arquivo": "lib/screens/tv_home_screen.dart",
+      "padrao": "[BLINDADO - BUSCA NUVEM UNIFICADA TV]"
+    },
+    {
+      "arquivo": "lib/screens/tv_home_screen.dart",
+      "padrao": "[BLINDADO - CACHE SPORTS HOME TV]"
+    },
+    {
+      "arquivo": "lib/screens/tv_home_screen.dart",
+      "padrao": "[BLINDADO - CARROSSEL PAUSA NO FOCO]"
+    },
+    {
+      "arquivo": "lib/screens/tv_home_screen.dart",
+      "padrao": "[BLINDADO - DISPOSE BUSCA TV]"
+    },
+    {
+      "arquivo": "lib/screens/tv_home_screen.dart",
+      "padrao": "[BLINDADO - MAPA RAPIDO CANAIS SPORTS]"
+    },
+    {
+      "arquivo": "lib/screens/tv_home_screen.dart",
+      "padrao": "[BLINDADO - MEMCACHE LEVE BANNER]"
+    },
+    {
+      "arquivo": "lib/screens/tv_home_screen.dart",
+      "padrao": "[BLINDADO - POPULA CACHE SPORTS]"
+    },
+    {
+      "arquivo": "lib/screens/tv_home_screen.dart",
+      "padrao": "[BLINDADO - SEM CRASH FONTES VAZIAS]"
+    },
+    {
+      "arquivo": "lib/screens/tv_home_screen.dart",
+      "padrao": "[BLINDADO - SEM FOCO DUPLO BANNER]"
+    },
+    {
+      "arquivo": "lib/screens/tv_home_screen.dart",
+      "padrao": "[BLINDADO - TV FOCUS CARD LEVE]"
+    },
+    {
+      "arquivo": "lib/screens/tv_home_screen.dart",
+      "padrao": "[BLINDADO - USA CACHE SPORTS]"
+    },
+    {
+      "arquivo": "lib/services/app_updater_service.dart",
+      "padrao": "[BLINDADO - OTA ADIAR 24H]"
+    },
+    {
+      "arquivo": "lib/services/app_updater_service.dart",
+      "padrao": "[BLINDADO - TIMEOUT GETPATHS]"
+    },
+    {
+      "arquivo": "lib/services/app_updater_service.dart",
+      "padrao": "[BLINDADO - TIMEOUT INSTALLAPK]"
+    },
+    {
+      "arquivo": "lib/services/catalog_audit_service.dart",
+      "padrao": "[BLINDADO - SEM GITHUB TOKEN NO APK]"
+    },
+    {
+      "arquivo": "lib/services/cdn_stream_service.dart",
+      "padrao": "[BLINDADO - DIAGNOSTICO FALHA CDN]"
+    },
+    {
+      "arquivo": "lib/services/live_sports_service.dart",
+      "padrao": "[BLINDADO - JOGO SO COM CANAL EPG CONFIRMADO]"
+    },
+    {
+      "arquivo": "lib/services/max_assistant_service.dart",
+      "padrao": "[BLINDADO - CAPTACAO RAPIDA 1.4S]"
+    },
+    {
+      "arquivo": "lib/services/max_assistant_service.dart",
+      "padrao": "[BLINDADO - CAPTURA NATIVA TV]"
+    },
+    {
+      "arquivo": "lib/services/max_assistant_service.dart",
+      "padrao": "[BLINDADO - MAX COMANDOS V4]"
+    },
+    {
+      "arquivo": "lib/services/max_assistant_service.dart",
+      "padrao": "[BLINDADO - MAX FALA SEM CORTE PLAYER UNICO]"
+    },
+    {
+      "arquivo": "lib/services/max_assistant_service.dart",
+      "padrao": "[BLINDADO - SEM LOOP MICROFONE TV]"
+    },
+    {
+      "arquivo": "lib/services/max_assistant_service.dart",
+      "padrao": "[BLINDADO - VOZ NATIVA ANDROID TV]"
+    },
+    {
+      "arquivo": "lib/services/max_memory_service.dart",
+      "padrao": "[BLINDADO - IA MAX V3.5]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - CACHE TMDB COM CAPA]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - CAPA LEVE TV W342]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - CLASSIFICACAO ESPELHO]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - ESPELHO LEVE 3000]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - FALLBACK COMPLETO 341K]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - FONTES CURINGA COMPLETO]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - FONTES TV INDICE EQ]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - GARANTE CANAIS TV VIEW]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - PAREAMENTO 6 DIGITOS TV CELULAR]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - PLATAFORMAS OFICIAIS]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - RANKING SEMANA MES ANO IMDB]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - REGEXP ESTATICO CPU]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - REGRAS UNIFICADAS TV CELULAR]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - TMDB CAPA VIA RENDER]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - TMDB POSTER COPY]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - TMDB POSTER EXTRACT]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - TV AO VIVO COMPLETO]"
+    },
+    {
+      "arquivo": "lib/widgets/cinema_widgets.dart",
+      "padrao": "[BLINDADO - CACHE IMAGEM LEVE TV]"
+    },
+    {
+      "arquivo": "lib/widgets/cinema_widgets.dart",
+      "padrao": "[BLINDADO - FILA CAPAS TMDB SEM DESISTIR]"
+    },
+    {
+      "arquivo": "lib/widgets/cinema_widgets.dart",
+      "padrao": "[BLINDADO - FOCUS BOX LEVE TV]"
+    },
+    {
+      "arquivo": "lib/widgets/cinema_widgets.dart",
+      "padrao": "[BLINDADO - IGNORA CAPA HOST MORTO]"
+    },
+    {
+      "arquivo": "lib/widgets/cinema_widgets.dart",
+      "padrao": "[BLINDADO - LIMITE BUSCA TMDB]"
+    },
+    {
+      "arquivo": "lib/widgets/cinema_widgets.dart",
+      "padrao": "[BLINDADO - POSTER FALLBACK TMDB]"
+    },
+    {
+      "arquivo": "lib/widgets/cinema_widgets.dart",
+      "padrao": "[BLINDADO - THROTTLE TMDB]"
+    },
+    {
+      "arquivo": "lib/widgets/max_assistant_overlay.dart",
+      "padrao": "[BLINDADO - BOTAO MIC NATIVO TV]"
+    },
+    {
+      "arquivo": "lib/widgets/max_assistant_overlay.dart",
+      "padrao": "[BLINDADO - CAMPO VOZ CONTROLE TV]"
+    },
+    {
+      "arquivo": "lib/widgets/max_assistant_overlay.dart",
+      "padrao": "[BLINDADO - IA MAX V3.5]"
+    },
+    {
+      "arquivo": "lib/widgets/max_assistant_overlay.dart",
+      "padrao": "[BLINDADO - MAX AUTO ESCUTA TV]"
+    },
+    {
+      "arquivo": "lib/widgets/max_assistant_overlay.dart",
+      "padrao": "[BLINDADO - MAX FALA SEM CORTE PLAYER UNICO]"
+    },
+    {
+      "arquivo": "lib/widgets/max_assistant_overlay.dart",
+      "padrao": "[BLINDADO - MAX TV ESTAVEL]"
+    },
+    {
+      "arquivo": "lib/widgets/perfis_usuario_screen.dart",
+      "padrao": "[BLINDADO - PAREAMENTO 6 DIGITOS TV CELULAR]"
+    }
+  ],
+  "proibidos": [
+    {
+      "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "criado_em.desc.nullslast",
+      "motivo": "Timeout 57014 Supabase"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "rawRows = >[]",
+      "motivo": "Sintaxe corrompida"
+    },
+    {
+      "arquivo": "lib/services/live_sports_service.dart",
+      "padrao": "return canaisSports.first;",
+      "motivo": "Chute canal esportivo aleatorio (Bloco 24)"
+    },
+    {
+      "arquivo": "lib/screens/tv_home_screen.dart",
+      "padrao": "?? _resolverCanalAoVivoParaJogo(jogo)",
+      "motivo": "Fallback aleatorio na TV (Bloco 24)"
+    }
+  ],
+  "assinatura_hmac": "bc81f06d4925c473467198de101271d31e29b80d5da4d1f2c3376ad7cb777736"
+}

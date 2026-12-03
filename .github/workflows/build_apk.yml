@@ -236,6 +236,8 @@ jobs:
         continue-on-error: true
         run: flutter test test/visual_audit_test.dart
       - name: Verificar Blindagem Anti-Regressao
+        env:
+          BLINDAGEM_MASTER_KEY: ${{ secrets.BLINDAGEM_MASTER_KEY }}
         run: python3 scripts/verificar_blindagem.py
 
       - name: Compilar APK Release (arm64)

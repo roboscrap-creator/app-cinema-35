@@ -5,6 +5,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../models/midia_model.dart';
 import '../services/live_sports_service.dart';
 import '../services/supabase_service.dart';
+import '../services/app_updater_service.dart';
 import 'player_screen.dart';
 import 'tv_aux_screens.dart';
 import '../widgets/max_assistant_overlay.dart';
@@ -420,6 +421,29 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
           const SizedBox(width: 8),
           MaxMicButton(onPressed: () => MaxAssistantModal.abrir(context)),
           const SizedBox(width: 10),
+          // [BLINDADO - BOTAO ATUALIZAR APP] Botao manual de atualizacao OTA focavel no Modo TV.
+          _TvFocusCard(
+            borderRadius: 20,
+            focusScale: 1.05,
+            onTap: () => AppUpdaterService.verificarAtualizacao(context, silencioso: false),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              decoration: BoxDecoration(
+                color: const Color(0xFF141923),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0xFFF5B82E)),
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.system_update_alt_rounded, size: 15, color: Color(0xFFF5B82E)),
+                  SizedBox(width: 5),
+                  Text('Atualizar', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
           _TvFocusCard(
             borderRadius: 20,
             focusScale: 1.05,

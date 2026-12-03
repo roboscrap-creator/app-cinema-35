@@ -422,6 +422,13 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
             icon: const Icon(Icons.search),
             onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TvBuscaScreen(catalogo: widget.catalogo, onAbrirObra: widget.onAbrirObra))),
           ),
+          // [BLINDADO - BOTAO ATUALIZAR APP] Botao manual de atualizacao OTA no Modo Celular.
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            tooltip: 'Atualizar App',
+            icon: const Icon(Icons.system_update_alt_rounded, color: Color(0xFFF5B82E)),
+            onPressed: () => AppUpdaterService.verificarAtualizacao(context, silencioso: false),
+          ),
           IconButton(
             visualDensity: VisualDensity.compact,
             tooltip: 'Modo TV Box',
@@ -440,6 +447,8 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                 Navigator.push(context, MaterialPageRoute(builder: (_) => TvFiltroScreen(catalogo: widget.catalogo, onAbrirObra: widget.onAbrirObra)));
               } else if (v == 'historico') {
                 Navigator.push(context, MaterialPageRoute(builder: (_) => TvHistoricoFavoritosScreen(catalogo: widget.catalogo, onAbrirObra: widget.onAbrirObra)));
+              } else if (v == 'atualizar') {
+                AppUpdaterService.verificarAtualizacao(context, silencioso: false);
               }
             },
             itemBuilder: (_) => const [
@@ -447,6 +456,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
               PopupMenuItem(value: 'pedidos', child: ListTile(dense: true, leading: Icon(Icons.playlist_add_rounded, color: Color(0xFFF5B82E)), title: Text('Pedidos'))),
               PopupMenuItem(value: 'filtro', child: ListTile(dense: true, leading: Icon(Icons.filter_alt_outlined, color: Colors.white), title: Text('Filtro Avançado'))),
               PopupMenuItem(value: 'historico', child: ListTile(dense: true, leading: Icon(Icons.history, color: Colors.white), title: Text('Favoritos e Histórico'))),
+              PopupMenuItem(value: 'atualizar', child: ListTile(dense: true, leading: Icon(Icons.system_update_alt_rounded, color: Color(0xFFF5B82E)), title: Text('Atualizar App'))),
             ],
           ),
         ],

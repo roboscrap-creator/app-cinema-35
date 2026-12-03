@@ -217,6 +217,15 @@ cw21 = ler("lib/widgets/cinema_widgets.dart")
 if "[BLINDADO - FILA CAPAS TMDB SEM DESISTIR]" not in cw21 or "while (_tmdbEmAndamento.length >= 4" not in cw21:
     erros.append("REGRESSAO: fila de capas TMDB sem desistir removida de cinema_widgets.dart")
 
+
+# 22) Bloco 22 - Botao manual Atualizar App no Modo Celular e no Modo TV
+mn22 = ler("lib/main.dart")
+if "[BLINDADO - BOTAO ATUALIZAR APP]" not in mn22:
+    erros.append("REGRESSAO: botao Atualizar App removido do Modo Celular em lib/main.dart")
+tv22 = ler("lib/screens/tv_home_screen.dart")
+if "[BLINDADO - BOTAO ATUALIZAR APP]" not in tv22:
+    erros.append("REGRESSAO: botao Atualizar App removido do Modo TV em lib/screens/tv_home_screen.dart")
+
 if erros:
     print("BLINDAGEM ANTI-REGRESSAO BLOQUEOU O COMMIT/BUILD:")
     for e in erros:

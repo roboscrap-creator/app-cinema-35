@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-03 11:29:45
+Gerado em: 2026-12-03 11:52:16
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -73,6 +73,7 @@ Gerado em: 2026-12-03 11:29:45
 - `lib/screens/player_screen.dart` -> `[BLINDADO - SEEK DEBOUNCE 320MS]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - SEM CHAVE TMDB LITERAL]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - TIMEOUT FALLBACK RELAY TV]`
+- `lib/screens/player_screen.dart` -> `[BLINDADO - ZAPPING E MINI GUIA PLAYER]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - BUSCA DEBOUNCE TOKEN]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - CACHE NORMALIZACAO GENEROS]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - CHIPS SEM DUPLICAR]`
@@ -117,6 +118,7 @@ Gerado em: 2026-12-03 11:29:45
 - `lib/services/supabase_service.dart` -> `[BLINDADO - BOOT INSTANTANEO CACHE VITRINE]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - BOOT RAPIDO SEM VIEW 57014]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CACHE TMDB COM CAPA]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - CANAIS TV ZAPPING]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CAPA LEVE TV W342]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CLASSIFICACAO ESPELHO]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - ESPELHO LEVE 3000]`
@@ -161,6 +163,7 @@ Gerado em: 2026-12-03 11:29:45
 
 ## Ultimos 12 Commits
 ```
+fc94c84 feat(connect): Bloco 32 - CineMAX Connect controle remoto e voz do Celular para TV
 fe600d3 perf(player): Blocos 30-31 - Player Hardware Turbo + Boot Instantaneo 0.2s (TV e Celular)
 24b2f83 perf(tv): Bloco 29 - foco D-pad 60fps sem blur GPU na TV Home
 7c32af4 feat(catalogo): Bloco 28 - paginacao infinita na nuvem (catalogo_agrupado_mat) TV e Celular
@@ -172,6 +175,5 @@ cfb3af2 fix(sports): Bloco 24 EPG + blindagem irrevogavel HMAC + manual Gemini
 fafc864 feat: botao manual Atualizar App nos modos Celular e TV (bloco 22)
 9e9299b fix: fila TMDB sem desistir de capas e filtro de hosts IPTV mortos (bloco 21)
 f15e9e0 feat: VPS Relay em HTTPS (vps-e2db130e.vps.ovh.ca) e chave via dart-define (bloco 20)
-8f74616 feat: pareamento de 6 digitos TV <-> Celular para sincronizar historico, favoritos e perfis (bloco 19)
 ```
 

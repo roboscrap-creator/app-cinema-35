@@ -741,6 +741,80 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
         _fnLegendas,
       ];
 
+  void _zappingCanalTv(int delta) {
+    final canais = SupabaseService.canaisTvEmMemoria;
+    if (canais.length < 2) return;
+    int idx = canais.indexWhere((c) => c.titulo == widget.obra.titulo);
+    if (idx < 0) idx = 0;
+    final prox = canais[(idx + delta + canais.length) % canais.length];
+    _abrirCanalDoGuia(prox);
+  }
+
+  void _abrirCanalDoGuia(ObraAgrupada canal) {
+    if (!mounted) return;
+    Navigator.of(context).pushReplacement(
+      PageRouteBuilder(
+        transitionDuration: Duration.zero,
+        reverseTransitionDuration: Duration.zero,
+        pageBuilder: (_, __, ___) => PlayerScreen(
+          obra: canal,
+          fonteInicial: canal.fontes.isNotEmpty ? canal.fontes.first : null,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _abrirMiniGuiaCanais() async {
+    final canais = SupabaseService.canaisTvEmMemoria;
+    if (canais.isEmpty || !mounted) return;
+    setState(() => _modalAberto = true);
+    await showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xF010141D),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
+      builder: (ctx) => SizedBox(
+        height: MediaQuery.of(ctx).size.height * 0.62,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 8),
+              child: Row(
+                children: [
+                  const Icon(Icons.live_tv, color: Color(0xFFF5B82E)),
+                  const SizedBox(width: 10),
+                  Text('Mini-Guia ao Vivo (${canais.length} canais)', style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                  const Spacer(),
+                  IconButton(icon: const Icon(Icons.close, color: Colors.white70), onPressed: () => Navigator.pop(ctx)),
+                ],
+              ),
+            ),
+            const Divider(height: 1, color: Colors.white12),
+            Expanded(
+              child: ListView.builder(
+                itemCount: canais.length,
+                itemBuilder: (_, i) {
+                  final c = canais[i];
+                  final atual = c.titulo == widget.obra.titulo;
+                  return ListTile(
+                    autofocus: atual,
+                    dense: true,
+                    leading: Icon(atual ? Icons.play_arrow : Icons.tv, color: atual ? const Color(0xFFF5B82E) : Colors.white54),
+                    title: Text(c.titulo, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: atual ? const Color(0xFFF5B82E) : Colors.white, fontWeight: atual ? FontWeight.bold : FontWeight.normal)),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      if (!atual) _abrirCanalDoGuia(c);
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (mounted) setState(() => _modalAberto = false);
+  }
+
   KeyEventResult _tratarTeclaDpad(LogicalKeyboardKey k, {bool isRepeat = false}) {
     if (_modalAberto) return KeyEventResult.ignored;
 
@@ -756,6 +830,19 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     }
     if (k == LogicalKeyboardKey.mediaRewind) {
       _buscarRelativo(-15);
+      return KeyEventResult.handled;
+    }
+    // [BLINDADO - ZAPPING E MINI GUIA PLAYER] Troca rapida de canal (Canal +/-) e Mini-Guia ao vivo.
+    if (widget.obra.isTvAoVivo && (k == LogicalKeyboardKey.channelUp || k == LogicalKeyboardKey.pageUp)) {
+      _zappingCanalTv(1);
+      return KeyEventResult.handled;
+    }
+    if (widget.obra.isTvAoVivo && (k == LogicalKeyboardKey.channelDown || k == LogicalKeyboardKey.pageDown)) {
+      _zappingCanalTv(-1);
+      return KeyEventResult.handled;
+    }
+    if (widget.obra.isTvAoVivo && (k == LogicalKeyboardKey.contextMenu || k == LogicalKeyboardKey.guide)) {
+      _abrirMiniGuiaCanais();
       return KeyEventResult.handled;
     }
 

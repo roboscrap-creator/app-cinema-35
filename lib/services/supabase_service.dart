@@ -14,6 +14,8 @@ class SupabaseService {
 
   static final ValueNotifier<int> catalogoAtualizadoNotifier = ValueNotifier<int>(0);
   static List<ObraAgrupada>? _memoriaRapida;
+  // [BLINDADO - CANAIS TV ZAPPING]
+  static List<ObraAgrupada> get canaisTvEmMemoria => (_memoriaRapida ?? const []).where((o) => o.isTvAoVivo).toList();
   static final Map<String, Map<String, dynamic>> _cacheCreditosTmdb = {};
 
   static Future<String> getAnonKey() async {

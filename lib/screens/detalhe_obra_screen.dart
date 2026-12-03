@@ -1,3 +1,4 @@
+import '../services/tv_connect_service.dart';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../models/midia_model.dart';
@@ -573,6 +574,40 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
                     Icon(_favorito ? Icons.favorite : Icons.favorite_border, color: _favorito ? const Color(0xFFF5B82E) : Colors.white),
                     const SizedBox(width: 8),
                     Text(_favorito ? 'Favoritado' : 'Favoritar', style: TextStyle(color: _favorito ? const Color(0xFFF5B82E) : Colors.white, fontWeight: FontWeight.w700)),
+                  ],
+                ),
+              ),
+            ),
+            // [BLINDADO - BOTAO ENVIAR PARA TV] Envia obra direto para a TV pareada (CineMAX Connect).
+            CinemaFocusBox(
+              borderRadius: 24,
+              scaleOnFocus: 1.06,
+              onTap: () async {
+                final ok = await TvConnectService.enviarComando(
+                  acao: 'abrir_obra',
+                  payload: {'titulo': _obraAtual.titulo, 'tmdb_id': _obraAtual.tmdbId},
+                );
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(ok ? 'Enviado "${_obraAtual.titulo}" para a TV!' : 'Configure o código da TV no ícone Conectar TV.'),
+                      backgroundColor: ok ? Colors.green.shade700 : Colors.red.shade700,
+                    ),
+                  );
+                }
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: Colors.amber.withOpacity(0.7)),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.cast_connected, color: Color(0xFFF5B82E), size: 20),
+                    SizedBox(width: 8),
+                    Text('Enviar p/ TV', style: TextStyle(color: Color(0xFFF5B82E), fontWeight: FontWeight.w700)),
                   ],
                 ),
               ),

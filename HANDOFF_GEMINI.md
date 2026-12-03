@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-03 11:10:22
+Gerado em: 2026-12-03 11:29:45
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -51,6 +51,7 @@ Gerado em: 2026-12-03 11:10:22
 - `lib/models/midia_model.dart` -> `[BLINDADO - COPYWITH CAPA BANNER]`
 - `lib/models/midia_model.dart` -> `[BLINDADO - DISPONIVEL TV E VIEW]`
 - `lib/models/midia_model.dart` -> `[BLINDADO - REGEXP ESTATICO CPU]`
+- `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - BOTAO ENVIAR PARA TV]`
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - CACHE RELACIONADOS DETALHE]`
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - DETALHES EM PARALELO]`
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - EPISODIOS DEDUPLICADOS PLAYER]`
@@ -92,6 +93,7 @@ Gerado em: 2026-12-03 11:10:22
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - CARROSSEL PAUSA NO FOCO]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - DISPOSE BUSCA TV]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - DPAD FLUIDO 60FPS TV]`
+- `lib/screens/tv_home_screen.dart` -> `[BLINDADO - ESCUTA CINEMAX CONNECT TV]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - MAPA RAPIDO CANAIS SPORTS]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - MEMCACHE LEVE BANNER]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - POPULA CACHE SPORTS]`
@@ -134,6 +136,7 @@ Gerado em: 2026-12-03 11:10:22
 - `lib/services/supabase_service.dart` -> `[BLINDADO - TMDB POSTER COPY]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - TMDB POSTER EXTRACT]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - TV AO VIVO COMPLETO]`
+- `lib/services/tv_connect_service.dart` -> `[BLINDADO - CINEMAX CONNECT SERVICO]`
 - `lib/widgets/cinema_widgets.dart` -> `[BLINDADO - CACHE IMAGEM LEVE TV]`
 - `lib/widgets/cinema_widgets.dart` -> `[BLINDADO - FILA CAPAS TMDB SEM DESISTIR]`
 - `lib/widgets/cinema_widgets.dart` -> `[BLINDADO - FOCUS BOX LEVE TV]`
@@ -158,6 +161,7 @@ Gerado em: 2026-12-03 11:10:22
 
 ## Ultimos 12 Commits
 ```
+fe600d3 perf(player): Blocos 30-31 - Player Hardware Turbo + Boot Instantaneo 0.2s (TV e Celular)
 24b2f83 perf(tv): Bloco 29 - foco D-pad 60fps sem blur GPU na TV Home
 7c32af4 feat(catalogo): Bloco 28 - paginacao infinita na nuvem (catalogo_agrupado_mat) TV e Celular
 9af97ed fix(catalogo): Bloco 27 - boot rapido direto nos indices (fim timeout 57014)
@@ -169,6 +173,5 @@ fafc864 feat: botao manual Atualizar App nos modos Celular e TV (bloco 22)
 9e9299b fix: fila TMDB sem desistir de capas e filtro de hosts IPTV mortos (bloco 21)
 f15e9e0 feat: VPS Relay em HTTPS (vps-e2db130e.vps.ovh.ca) e chave via dart-define (bloco 20)
 8f74616 feat: pareamento de 6 digitos TV <-> Celular para sincronizar historico, favoritos e perfis (bloco 19)
-6d8db63 fix: remove referencia GITHUB_PEDIDOS_TOKEN, diagnostico CDN e guarda global de erros (bloco 18)
 ```
 

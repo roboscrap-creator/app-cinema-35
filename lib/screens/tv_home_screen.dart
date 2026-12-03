@@ -1,3 +1,4 @@
+import '../services/tv_connect_service.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -56,6 +57,39 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
     super.initState();
     _recalcularDestaques();
     SupabaseService.catalogoAtualizadoNotifier.addListener(_onNotasAtualizadas);
+    // [BLINDADO - ESCUTA CINEMAX CONNECT TV] Recebe comandos e buscas enviados pelo celular.
+    TvConnectService.iniciarEscutaTv((acao, pl) async {
+      if (!mounted) return;
+      if (acao == 'abrir_obra') {
+        final tid = int.tryParse('${pl['tmdb_id'] ?? ''}') ?? 0;
+        final tit = (pl['titulo'] ?? '').toString().trim().toLowerCase();
+        ObraAgrupada? achada;
+        for (final o in widget.catalogo) {
+          if (tid > 0 && o.tmdbId == tid) { achada = o; break; }
+          if (tit.isNotEmpty && o.titulo.toLowerCase() == tit) { achada = o; break; }
+        }
+        if (achada == null && tit.isNotEmpty) {
+          final res = await SupabaseService.buscarComElencoEDiretores(tit, widget.catalogo);
+          if (res.isNotEmpty) achada = res.first;
+        }
+        if (achada != null && mounted) widget.onAbrirObra(achada);
+      } else if (acao == 'buscar') {
+        final q = (pl['texto'] ?? '').toString().trim();
+        if (q.isNotEmpty && mounted) {
+          final res = await SupabaseService.buscarComElencoEDiretores(q, widget.catalogo);
+          if (!mounted) return;
+          Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => TvFiltroScreen(
+              tituloPagina: 'Busca: $q',
+              catalogoCompleto: res.isNotEmpty ? res : widget.catalogo,
+              onAbrirObra: widget.onAbrirObra,
+              onNavegarAba: _navegarParaAba,
+              onAlternarModoMobile: widget.onAlternarModoMobile,
+            ),
+          ));
+        }
+      }
+    });
     _carregarJogosEsporte();
     _iniciarCarrosselAutomatico();
     widget.abaExternaNotifier?.addListener(_onAbaExterna);
@@ -113,6 +147,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
 
   @override
   void dispose() {
+    TvConnectService.pararEscutaTv();
     SupabaseService.catalogoAtualizadoNotifier.removeListener(_onNotasAtualizadas);
     widget.abaExternaNotifier?.removeListener(_onAbaExterna);
     _autoSlideTimer?.cancel();

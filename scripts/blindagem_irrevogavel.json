@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-03T14:10:22Z",
+  "atualizado_em": "2026-12-03T14:29:45Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -51,6 +51,10 @@
     {
       "arquivo": "lib/models/midia_model.dart",
       "padrao": "[BLINDADO - REGEXP ESTATICO CPU]"
+    },
+    {
+      "arquivo": "lib/screens/detalhe_obra_screen.dart",
+      "padrao": "[BLINDADO - BOTAO ENVIAR PARA TV]"
     },
     {
       "arquivo": "lib/screens/detalhe_obra_screen.dart",
@@ -215,6 +219,10 @@
     {
       "arquivo": "lib/screens/tv_home_screen.dart",
       "padrao": "[BLINDADO - DPAD FLUIDO 60FPS TV]"
+    },
+    {
+      "arquivo": "lib/screens/tv_home_screen.dart",
+      "padrao": "[BLINDADO - ESCUTA CINEMAX CONNECT TV]"
     },
     {
       "arquivo": "lib/screens/tv_home_screen.dart",
@@ -385,6 +393,10 @@
       "padrao": "[BLINDADO - TV AO VIVO COMPLETO]"
     },
     {
+      "arquivo": "lib/services/tv_connect_service.dart",
+      "padrao": "[BLINDADO - CINEMAX CONNECT SERVICO]"
+    },
+    {
       "arquivo": "lib/widgets/cinema_widgets.dart",
       "padrao": "[BLINDADO - CACHE IMAGEM LEVE TV]"
     },
@@ -463,5 +475,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "f8df06d28884f5fb0a56fd16940cdb85ebe2f3ff7f363ae5830731e2c0adeb87"
+  "assinatura_hmac": "d59c13ec08143810c88dce7b63b8079be2759d60cce537c8c942d68514286641"
 }

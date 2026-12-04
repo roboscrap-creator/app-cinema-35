@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-03 20:19:41
+Gerado em: 2026-12-03 22:43:13
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -101,6 +101,7 @@ Gerado em: 2026-12-03 20:19:41
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - POPULA CACHE SPORTS]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - SEM CRASH FONTES VAZIAS]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - SEM FOCO DUPLO BANNER]`
+- `lib/screens/tv_home_screen.dart` -> `[BLINDADO - THROTTLE SCROLL FOCO TV]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - TV FOCUS CARD LEVE]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - USA CACHE SPORTS]`
 - `lib/services/app_updater_service.dart` -> `[BLINDADO - OTA ADIAR 24H]`
@@ -116,9 +117,11 @@ Gerado em: 2026-12-03 20:19:41
 - `lib/services/max_assistant_service.dart` -> `[BLINDADO - SEM LOOP MICROFONE TV]`
 - `lib/services/max_assistant_service.dart` -> `[BLINDADO - VOZ NATIVA ANDROID TV]`
 - `lib/services/max_memory_service.dart` -> `[BLINDADO - IA MAX V3.5]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - AGRUPAMENTO EM COMPUTE ISOLATE]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - BOOT INSTANTANEO CACHE VITRINE]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - BOOT RAPIDO SEM VIEW 57014]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - BUSCA FONTES REAIS IGNORA EM BREVE]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - CACHE MEMORIA ANON KEY]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CACHE TMDB COM CAPA]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CACHE VITRINE COM TV E SPORTS]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CANAIS TV ZAPPING]`
@@ -140,10 +143,12 @@ Gerado em: 2026-12-03 20:19:41
 - `lib/services/supabase_service.dart` -> `[BLINDADO - TENDENCIA PRESERVA LINKS REAIS]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - TENDENCIAS HOJE E SEMANA NO TOPO]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - TENDENCIAS SEMPRE GARANTIDAS NA NUVEM]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - THROTTLE SYNC NOTAS 6H]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - TMDB CAPA VIA RENDER]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - TMDB POSTER COPY]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - TMDB POSTER EXTRACT]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - TV AO VIVO COMPLETO]`
+- `lib/services/tv_connect_service.dart` -> `[BLINDADO - BACKOFF PROGRESSIVO CONNECT]`
 - `lib/services/tv_connect_service.dart` -> `[BLINDADO - CINEMAX CONNECT SERVICO]`
 - `lib/widgets/cinema_widgets.dart` -> `[BLINDADO - CACHE IMAGEM LEVE TV]`
 - `lib/widgets/cinema_widgets.dart` -> `[BLINDADO - FILA CAPAS TMDB SEM DESISTIR]`
@@ -169,6 +174,8 @@ Gerado em: 2026-12-03 20:19:41
 
 ## Ultimos 12 Commits
 ```
+be9ec22 docs(dna): criar cerebro de memorias e diario permanente do CineMAX
+b0c2b11 fix(catalogo): buscar links reais no catalogo todo antes de exibir Em Breve
 d012176 fix(boot): incluir canais TV/Sports no cache v2 e garantir Tendencias TMDB no topo
 b02befb fix(catalogo): garantir chaveGrupo unica para evitar colisao de cache TMDB nas tendencias
 789d776 fix(player): passar fonteInicial nao-nulo no Zapping Bloco 33
@@ -179,7 +186,5 @@ fe600d3 perf(player): Blocos 30-31 - Player Hardware Turbo + Boot Instantaneo 0.
 24b2f83 perf(tv): Bloco 29 - foco D-pad 60fps sem blur GPU na TV Home
 7c32af4 feat(catalogo): Bloco 28 - paginacao infinita na nuvem (catalogo_agrupado_mat) TV e Celular
 9af97ed fix(catalogo): Bloco 27 - boot rapido direto nos indices (fim timeout 57014)
-9a1a273 fix(catalogo): Bloco 26 - remover ORDER BY pesado da view (fim timeout 57014)
-40ac069 feat(tmdb): Bloco 25 - Tendencias Hoje/Semana no topo + Em Breve (TV e Celular)
 ```
 

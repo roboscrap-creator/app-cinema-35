@@ -65,7 +65,14 @@ class TvConnectService {
 
   static void iniciarEscutaTv(void Function(String acao, Map<String, dynamic> payload) onComando) {
     _pollTimer?.cancel();
-    _pollTimer = Timer.periodic(const Duration(milliseconds: 2500), (_) async {
+    // [BLINDADO - BACKOFF PROGRESSIVO CONNECT] Polls a 2.5s ativo e desacelera ate 8s ocioso.
+    int intervaloMs = 2500;
+    bool ativo = true;
+    void agendar() {
+      _pollTimer?.cancel();
+      if (!ativo) return;
+      _pollTimer = Timer(Duration(milliseconds: intervaloMs), () async {
+        int antes = _ultimoIdProcessado;
       if (_consultando) return;
       _consultando = true;
       try {
@@ -94,7 +101,15 @@ class TvConnectService {
         }
       } catch (_) {}
       _consultando = false;
-    });
+        if (_ultimoIdProcessado != antes) {
+          intervaloMs = 2500;
+        } else if (intervaloMs < 8000) {
+          intervaloMs = (intervaloMs + 1500).clamp(2500, 8000);
+        }
+        agendar();
+      });
+    }
+    agendar();
   }
 
   static void pararEscutaTv() {

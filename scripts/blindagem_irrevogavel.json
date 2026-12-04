@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-03T23:19:40Z",
+  "atualizado_em": "2026-12-04T01:43:13Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -254,6 +254,10 @@
     },
     {
       "arquivo": "lib/screens/tv_home_screen.dart",
+      "padrao": "[BLINDADO - THROTTLE SCROLL FOCO TV]"
+    },
+    {
+      "arquivo": "lib/screens/tv_home_screen.dart",
       "padrao": "[BLINDADO - TV FOCUS CARD LEVE]"
     },
     {
@@ -314,6 +318,10 @@
     },
     {
       "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - AGRUPAMENTO EM COMPUTE ISOLATE]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
       "padrao": "[BLINDADO - BOOT INSTANTANEO CACHE VITRINE]"
     },
     {
@@ -323,6 +331,10 @@
     {
       "arquivo": "lib/services/supabase_service.dart",
       "padrao": "[BLINDADO - BUSCA FONTES REAIS IGNORA EM BREVE]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - CACHE MEMORIA ANON KEY]"
     },
     {
       "arquivo": "lib/services/supabase_service.dart",
@@ -410,6 +422,10 @@
     },
     {
       "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - THROTTLE SYNC NOTAS 6H]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
       "padrao": "[BLINDADO - TMDB CAPA VIA RENDER]"
     },
     {
@@ -423,6 +439,10 @@
     {
       "arquivo": "lib/services/supabase_service.dart",
       "padrao": "[BLINDADO - TV AO VIVO COMPLETO]"
+    },
+    {
+      "arquivo": "lib/services/tv_connect_service.dart",
+      "padrao": "[BLINDADO - BACKOFF PROGRESSIVO CONNECT]"
     },
     {
       "arquivo": "lib/services/tv_connect_service.dart",
@@ -507,5 +527,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "d08a1530945309de9c50b3174686fa1a95d7c2bb11faeeeb2d703a66197e1bbb"
+  "assinatura_hmac": "9df39d784422a80adcbe644074b0b7199bb974cacd3658a6fd0a093d5b0d171d"
 }

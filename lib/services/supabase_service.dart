@@ -18,13 +18,21 @@ class SupabaseService {
   static List<ObraAgrupada> get canaisTvEmMemoria => (_memoriaRapida ?? const []).where((o) => o.isTvAoVivo).toList();
   static final Map<String, Map<String, dynamic>> _cacheCreditosTmdb = {};
 
+  // [BLINDADO - CACHE MEMORIA ANON KEY] Evita leituras repetidas do SharedPreferences na mesma sessao.
+  static String? _cachedAnonKey;
+
   static Future<String> getAnonKey() async {
+    if (_cachedAnonKey != null && _cachedAnonKey!.isNotEmpty) {
+      return _cachedAnonKey!;
+    }
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getString('cinema_anon_key') ?? '';
-    return saved.isNotEmpty ? saved : defaultAnonKey;
+    _cachedAnonKey = saved.isNotEmpty ? saved : defaultAnonKey;
+    return _cachedAnonKey!;
   }
 
   static Future<void> salvarAnonKey(String key) async {
+    _cachedAnonKey = key.trim().isNotEmpty ? key.trim() : defaultAnonKey;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('cinema_anon_key', key.trim());
   }
@@ -1106,9 +1114,18 @@ class SupabaseService {
     final semNota = obras.where((o) => o.notaImdb <= 0.0 && !o.isTvAoVivo).toList();
     if (semNota.isEmpty) return;
 
-    http.post(
-      Uri.parse('https://roboscrap-backend-l9t8.onrender.com/catalog/sync-notas?limite=200'),
-    ).catchError((_) => http.Response('', 500));
+    // [BLINDADO - THROTTLE SYNC NOTAS 6H] Evita acordar o backend a cada abertura do app.
+    try {
+      final prefsSync = await SharedPreferences.getInstance();
+      final agoraMs = DateTime.now().millisecondsSinceEpoch;
+      final ultimoMs = prefsSync.getInt('cinemax_last_sync_notas_ms') ?? 0;
+      if (agoraMs - ultimoMs >= 21600000) {
+        await prefsSync.setInt('cinemax_last_sync_notas_ms', agoraMs);
+        http.post(
+          Uri.parse('https://roboscrap-backend-l9t8.onrender.com/catalog/sync-notas?limite=200'),
+        ).catchError((_) => http.Response('', 500));
+      }
+    } catch (_) {}
 
     try {
       final key = await getAnonKey();
@@ -1248,7 +1265,9 @@ class SupabaseService {
       combinado.addAll(resultados[i]);
     }
 
-    final agrupado = _agruparDados(combinado)
+    // [BLINDADO - AGRUPAMENTO EM COMPUTE ISOLATE] Mantem o agrupamento pesado fora da UI thread.
+    final agrupadoBruto = await compute(_agruparDados, combinado);
+    final agrupado = agrupadoBruto
         .where((o) => !ehConteudoAdulto(o.titulo, o.genero, o.categoria))
         .toList();
     _mesclarTendenciasEmBreve(agrupado);

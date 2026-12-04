@@ -1,3 +1,4 @@
+int _tvUltimoScrollFocoMs = 0;
 import '../services/tv_connect_service.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -836,13 +837,18 @@ class _TvFocusCardState extends State<_TvFocusCard> {
         onFocusChange: (hasFocus) {
           if (_focused.value != hasFocus) _focused.value = hasFocus;
           if (hasFocus && mounted) {
-            Scrollable.ensureVisible(
+            // [BLINDADO - THROTTLE SCROLL FOCO TV] Evita empilhar animacoes ao segurar D-pad.
+            final agoraMs = DateTime.now().millisecondsSinceEpoch;
+            if (agoraMs - _tvUltimoScrollFocoMs >= 85) {
+              _tvUltimoScrollFocoMs = agoraMs;
+              Scrollable.ensureVisible(
               context,
               alignment: 0.5,
               alignmentPolicy: ScrollPositionAlignmentPolicy.explicit,
               duration: const Duration(milliseconds: 85),
               curve: Curves.easeOutCubic,
             );
+            }
           }
         },
         onKeyEvent: (node, event) {

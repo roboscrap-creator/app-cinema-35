@@ -55,3 +55,4 @@
 - **Bloco 38 (Seguranca Maxima & Nuvem-Primeiro):** `RELAY_KEY` exclusivo via GitHub Secret; pareamento 6 digitos via RPC com TTL e uso unico; notas IMDb embutidas na `catalogo_agrupado_mat` via `LEFT JOIN` (conferindo `COUNT(*)`); chamadas TMDB/elenco via Render com cache.
 
 ## 5. REGISTROS RECENTES (APPEND-ONLY)
+- **[2026-12-03 22:43] Bloco 35 - Performance e Leveza Interna:** Cache em memoria de getAnonKey, throttle 6h sync-notas, _agruparDados em compute isolate, throttle 85ms scroll D-pad TV e backoff progressivo no CineMAX Connect.

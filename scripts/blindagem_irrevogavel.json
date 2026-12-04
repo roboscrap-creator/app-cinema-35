@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-04T14:36:29Z",
+  "atualizado_em": "2026-12-04T14:58:36Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -91,6 +91,10 @@
     {
       "arquivo": "lib/screens/detalhe_obra_screen.dart",
       "padrao": "[BLINDADO - VERIFICA LINKS REAIS ANTES DE EM BREVE]"
+    },
+    {
+      "arquivo": "lib/screens/player_screen.dart",
+      "padrao": "[BLINDADO - BOTAO TRANSMITIR DLNA PLAYER]"
     },
     {
       "arquivo": "lib/screens/player_screen.dart",
@@ -307,6 +311,10 @@
     {
       "arquivo": "lib/services/cdn_stream_service.dart",
       "padrao": "[BLINDADO - DIAGNOSTICO FALHA CDN]"
+    },
+    {
+      "arquivo": "lib/services/dlna_cast_service.dart",
+      "padrao": "[BLINDADO - DLNA CAST UNIVERSAL REDE LOCAL]"
     },
     {
       "arquivo": "lib/services/live_sports_service.dart",
@@ -579,5 +587,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "38e115d8d4dcda01d951fe0f2ab2468f5112d4ed052d6b80e6a045dbbe01469b"
+  "assinatura_hmac": "9056658a458583b9e38b7881932b3c7421127546a783da9a07d4075f227d4e75"
 }

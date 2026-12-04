@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-04 11:36:29
+Gerado em: 2026-12-04 11:58:36
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -61,6 +61,7 @@ Gerado em: 2026-12-04 11:36:29
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - REPRODUZIR TV SEMPRE]`
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - RETORNO LEVE PLAYER]`
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - VERIFICA LINKS REAIS ANTES DE EM BREVE]`
+- `lib/screens/player_screen.dart` -> `[BLINDADO - BOTAO TRANSMITIR DLNA PLAYER]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - CONVERTER RELAY V2]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - DISPOSE SCRUB TIMER]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - FAILOVER UNICO]`
@@ -115,6 +116,7 @@ Gerado em: 2026-12-04 11:36:29
 - `lib/services/app_updater_service.dart` -> `[BLINDADO - TIMEOUT INSTALLAPK]`
 - `lib/services/catalog_audit_service.dart` -> `[BLINDADO - SEM GITHUB TOKEN NO APK]`
 - `lib/services/cdn_stream_service.dart` -> `[BLINDADO - DIAGNOSTICO FALHA CDN]`
+- `lib/services/dlna_cast_service.dart` -> `[BLINDADO - DLNA CAST UNIVERSAL REDE LOCAL]`
 - `lib/services/live_sports_service.dart` -> `[BLINDADO - JOGO SO COM CANAL EPG CONFIRMADO]`
 - `lib/services/max_assistant_service.dart` -> `[BLINDADO - AUTO DESCARTE PLAYER MAX OCIOSO]`
 - `lib/services/max_assistant_service.dart` -> `[BLINDADO - CAPTACAO RAPIDA 1.4S]`
@@ -187,6 +189,7 @@ Gerado em: 2026-12-04 11:36:29
 
 ## Ultimos 12 Commits
 ```
+c0c5ec7 fix(espn): carregar hub ESPN direto da catalogo_agrupado_mat
 ce13d46 feat(plataformas): Bloco 40 - catalogo oficial TMDB BR na nuvem com lancamentos no topo
 00ca630 fix(filtros): Bloco 39 - chips recarregam nuvem, generos por aba e categorias completas de TV/Sports
 e672561 sec(app): Bloco 38 - remover default RELAY_KEY, pareamento RPC TTL e busca na view materializada
@@ -198,6 +201,5 @@ eaf2aeb perf(ram): Bloco 36 - auto-descarte libmpv da Max ocioso e limpeza previ
 be9ec22 docs(dna): criar cerebro de memorias e diario permanente do CineMAX
 b0c2b11 fix(catalogo): buscar links reais no catalogo todo antes de exibir Em Breve
 d012176 fix(boot): incluir canais TV/Sports no cache v2 e garantir Tendencias TMDB no topo
-b02befb fix(catalogo): garantir chaveGrupo unica para evitar colisao de cache TMDB nas tendencias
 ```
 

@@ -1,3 +1,4 @@
+import '../services/dlna_cast_service.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -770,6 +771,130 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
         ),
       ),
     );
+  }
+
+  // [BLINDADO - BOTAO TRANSMITIR DLNA PLAYER] Transmissao direta DLNA para qualquer Smart TV na mesma rede Wi-Fi.
+  Future<void> _abrirModalTransmitirTv() async {
+    if (!mounted) return;
+    setState(() => _modalAberto = true);
+    String urlAtiva = _fonteAtual.urlStream.trim();
+    try {
+      if (_player.state.playlist.medias.isNotEmpty) {
+        final uPlay = _player.state.playlist.medias.first.uri.trim();
+        if (uPlay.startsWith('http')) urlAtiva = uPlay;
+      }
+    } catch (_) {}
+
+    List<DlnaDispositivo> tvs = [];
+    bool buscando = true;
+    String statusMsg = 'Procurando Smart TVs na rede Wi-Fi...';
+
+    await showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xF210141D),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModal) {
+          if (buscando && tvs.isEmpty && statusMsg.startsWith('Procurando')) {
+            DlnaCastService.descobrirTvs().then((achadas) {
+              if (!ctx.mounted) return;
+              setModal(() {
+                tvs = achadas;
+                buscando = false;
+                statusMsg = achadas.isEmpty
+                    ? 'Nenhuma Smart TV DLNA encontrada neste Wi-Fi. Verifique se a TV esta ligada na mesma rede ou use o Smart View / Transmitir Tela do celular.'
+                    : 'Toque na TV para transmitir direto em alta velocidade:';
+              });
+            });
+          }
+          final ativa = DlnaCastService.dispositivoAtivo;
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.cast_connected, color: Color(0xFFF5B82E)),
+                    const SizedBox(width: 10),
+                    const Expanded(
+                      child: Text('Transmitir para Smart TV (Sem App)', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.refresh, color: Colors.white70),
+                      onPressed: () {
+                        setModal(() {
+                          buscando = true;
+                          tvs = [];
+                          statusMsg = 'Procurando Smart TVs na rede Wi-Fi...';
+                        });
+                      },
+                    ),
+                    IconButton(icon: const Icon(Icons.close, color: Colors.white70), onPressed: () => Navigator.pop(ctx)),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(statusMsg, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                const SizedBox(height: 12),
+                if (buscando)
+                  const Center(child: Padding(padding: EdgeInsets.all(14), child: CircularProgressIndicator(color: Color(0xFFF5B82E)))),
+                if (!buscando && tvs.isNotEmpty)
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 210),
+                    child: ListView.builder(
+                      shrinkWrap: true,
+                      itemCount: tvs.length,
+                      itemBuilder: (_, i) {
+                        final tv = tvs[i];
+                        final selecionada = ativa?.controlUrl == tv.controlUrl;
+                        return ListTile(
+                          dense: true,
+                          leading: Icon(Icons.tv, color: selecionada ? const Color(0xFFF5B82E) : Colors.white70),
+                          title: Text(tv.nome, style: TextStyle(color: selecionada ? const Color(0xFFF5B82E) : Colors.white, fontWeight: FontWeight.bold)),
+                          subtitle: Text(tv.host, style: const TextStyle(color: Colors.white38, fontSize: 11)),
+                          trailing: const Icon(Icons.play_circle_fill, color: Color(0xFFF5B82E)),
+                          onTap: () async {
+                            if (!urlAtiva.startsWith('http')) {
+                              setModal(() => statusMsg = 'Este link nao e HTTP direto. Use o Smart View / Transmitir Tela do celular.');
+                              return;
+                            }
+                            setModal(() => statusMsg = 'Enviando video para ${tv.nome}...');
+                            final ok = await DlnaCastService.transmitirUrl(tv, urlAtiva, widget.obra.titulo);
+                            if (ok) {
+                              try { await _player.pause(); } catch (_) {}
+                            }
+                            if (ctx.mounted) {
+                              setModal(() => statusMsg = ok
+                                  ? 'Reproduzindo em ${tv.nome}! Voce pode controlar abaixo.'
+                                  : 'A TV ${tv.nome} recusou este formato. Tente outra fonte ou Smart View do celular.');
+                            }
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                if (ativa != null) ...[
+                  const Divider(color: Colors.white12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      TextButton.icon(icon: const Icon(Icons.play_arrow, color: Colors.white), label: const Text('Play', style: TextStyle(color: Colors.white)), onPressed: () => DlnaCastService.retomar(ativa)),
+                      TextButton.icon(icon: const Icon(Icons.pause, color: Colors.white), label: const Text('Pausar', style: TextStyle(color: Colors.white)), onPressed: () => DlnaCastService.pausar(ativa)),
+                      TextButton.icon(icon: const Icon(Icons.stop, color: Colors.redAccent), label: const Text('Parar TV', style: TextStyle(color: Colors.redAccent)), onPressed: () async {
+                        await DlnaCastService.parar(ativa);
+                        if (ctx.mounted) setModal(() => statusMsg = 'Transmissao encerrada.');
+                      }),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          );
+        },
+      ),
+    );
+    if (mounted) setState(() => _modalAberto = false);
   }
 
   Future<void> _abrirMiniGuiaCanais() async {
@@ -1851,11 +1976,34 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
                                     widget.obra.titulo,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800),
+                                  ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      if (widget.obra.isTvAoVivo)
+                                        Padding(
+                                          padding: const EdgeInsets.only(right: 6),
+                                          child: ActionChip(
+                                            avatar: const Icon(Icons.live_tv, size: 15, color: Colors.black),
+                                            label: const Text('Canais', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 11)),
+                                            backgroundColor: const Color(0xFFF5B82E),
+                                            onPressed: _abrirMiniGuiaCanais,
+                                          ),
+                                        ),
+                                      ActionChip(
+                                        avatar: const Icon(Icons.cast, size: 15, color: Colors.white),
+                                        label: const Text('Transmitir', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11)),
+                                        backgroundColor: Colors.white12,
+                                        onPressed: _abrirModalTransmitirTv,
+                                      ),
+                                    ],
                                   ),
                                   Text(
                                     _isCanalTv

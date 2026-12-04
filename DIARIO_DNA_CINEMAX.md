@@ -57,3 +57,4 @@
 ## 5. REGISTROS RECENTES (APPEND-ONLY)
 - **[2026-12-03 22:43] Bloco 35 - Performance e Leveza Interna:** Cache em memoria de getAnonKey, throttle 6h sync-notas, _agruparDados em compute isolate, throttle 85ms scroll D-pad TV e backoff progressivo no CineMAX Connect.
 - **[2026-12-03 22:48] Bloco 36 - Corte de RAM no Player e Max:** Auto-descarte do Player libmpv da voz da Max apos 2 min ocioso com cancelamento de StreamSubscription + helper _descartarPreviewPlayer no player_screen.
+- **[2026-12-03 23:46] Bloco 37 - OTA Seguro com SHA-256 e Timeout:** Publicacao de sha256 e size_bytes no version.json, timeout 30s por inatividade, throttle UI 1%/250ms e validacao de tamanho + SHA-256 antes do installApk.

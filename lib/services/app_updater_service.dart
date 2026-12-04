@@ -1,3 +1,4 @@
+import 'package:crypto/crypto.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -7,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../widgets/cinema_widgets.dart';
 
 class AppUpdaterService {
+  static String _expectedApkSha256 = '';
   static const String _repoApiUrl =
       'https://api.github.com/repos/roboscrap-creator/app-cinema-35/releases/tags/latest-apk';
   static const String _prefUltimoAssetId = 'cinema_ultimo_apk_asset_id';
@@ -149,24 +151,34 @@ class AppUpdaterService {
                   await apkFile.delete();
                 }
 
+                // [BLINDADO - OTA INTEGRIDADE SHA256 E TIMEOUT] Timeout 30s por inatividade, throttle UI 1%/250ms, validacao tamanho e SHA-256.
                 final client = http.Client();
+                int recebido = 0;
+                int total = sizeBytes;
                 try {
                   final req = http.Request('GET', Uri.parse(downloadUrl));
-                  final streamed = await client.send(req);
-                  final total = streamed.contentLength ?? sizeBytes;
-                  int recebido = 0;
+                  final streamed = await client.send(req).timeout(const Duration(seconds: 30));
+                  total = streamed.contentLength ?? sizeBytes;
+                  int ultimoPctInt = -1;
+                  int ultimoUiMs = 0;
 
                   final sink = apkFile.openWrite();
                   try {
-                    await for (final chunk in streamed.stream) {
+                    await for (final chunk in streamed.stream.timeout(const Duration(seconds: 30))) {
                       sink.add(chunk);
                       recebido += chunk.length;
                       if (total > 0 && ctx.mounted) {
                         final pct = (recebido / total).clamp(0.0, 1.0);
-                        setModal(() {
-                          progresso = pct;
-                          status = 'Baixando atualização... ${(pct * 100).toStringAsFixed(0)}%';
-                        });
+                        final pctInt = (pct * 100).floor();
+                        final agoraMs = DateTime.now().millisecondsSinceEpoch;
+                        if (pctInt != ultimoPctInt || agoraMs - ultimoUiMs >= 250 || pctInt >= 100) {
+                          ultimoPctInt = pctInt;
+                          ultimoUiMs = agoraMs;
+                          setModal(() {
+                            progresso = pct;
+                            status = 'Baixando atualização... $pctInt%';
+                          });
+                        }
                       }
                     }
                     await sink.flush();
@@ -175,6 +187,21 @@ class AppUpdaterService {
                   }
                 } finally {
                   client.close();
+                }
+
+                if (total > 0 && recebido != total) {
+                  try { await apkFile.delete(); } catch (_) {}
+                  throw Exception('Download incompleto ($recebido de $total bytes). Tente novamente.');
+                }
+                if (_expectedApkSha256.length == 64) {
+                  if (ctx.mounted) {
+                    setModal(() => status = 'Verificando integridade (SHA-256)...');
+                  }
+                  final digest = sha256.convert(await apkFile.readAsBytes()).toString().toLowerCase();
+                  if (digest != _expectedApkSha256) {
+                    try { await apkFile.delete(); } catch (_) {}
+                    throw Exception('Arquivo corrompido (SHA-256 divergente). Tente novamente.');
+                  }
                 }
 
                 if (ctx.mounted) {

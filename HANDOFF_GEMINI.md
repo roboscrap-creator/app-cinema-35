@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-03 23:12:55
+Gerado em: 2026-12-03 23:46:13
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -39,6 +39,7 @@ Gerado em: 2026-12-03 23:12:55
 
 ## Contratos Irrevogaveis Ativos (PROIBIDO REMOVER OU DESFAZER)
 
+- `.github/workflows/build_apk.yml` -> `[BLINDADO - OTA SHA256 VERSION JSON]`
 - `lib/main.dart` -> `[BLINDADO - BOTAO ATUALIZAR APP]`
 - `lib/main.dart` -> `[BLINDADO - GUARDA ERROS GLOBAL MAIN]`
 - `lib/main.dart` -> `[BLINDADO - KIDS FILTRO DETALHE E MAX]`
@@ -106,6 +107,7 @@ Gerado em: 2026-12-03 23:12:55
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - TV FOCUS CARD LEVE]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - USA CACHE SPORTS]`
 - `lib/services/app_updater_service.dart` -> `[BLINDADO - OTA ADIAR 24H]`
+- `lib/services/app_updater_service.dart` -> `[BLINDADO - OTA INTEGRIDADE SHA256 E TIMEOUT]`
 - `lib/services/app_updater_service.dart` -> `[BLINDADO - TIMEOUT GETPATHS]`
 - `lib/services/app_updater_service.dart` -> `[BLINDADO - TIMEOUT INSTALLAPK]`
 - `lib/services/catalog_audit_service.dart` -> `[BLINDADO - SEM GITHUB TOKEN NO APK]`
@@ -176,6 +178,7 @@ Gerado em: 2026-12-03 23:12:55
 
 ## Ultimos 12 Commits
 ```
+e23f568 fix(connect): remover referencia indefinida no backoff progressivo do Bloco 35
 11cac80 fix(tv): mover declaracao _tvUltimoScrollFocoMs para depois dos imports
 eaf2aeb perf(ram): Bloco 36 - auto-descarte libmpv da Max ocioso e limpeza preview player
 9df9791 perf(app): Bloco 35 - cache anonKey, compute isolate, throttle D-pad e backoff Connect
@@ -187,6 +190,5 @@ b02befb fix(catalogo): garantir chaveGrupo unica para evitar colisao de cache TM
 464cc6e fix(player): corrigir nome da classe CinemaPlayerScreen no Zapping Bloco 33
 2d80114 feat(player): Bloco 33 - Zapping Canal +/- e Mini-Guia de canais ao vivo
 fc94c84 feat(connect): Bloco 32 - CineMAX Connect controle remoto e voz do Celular para TV
-fe600d3 perf(player): Blocos 30-31 - Player Hardware Turbo + Boot Instantaneo 0.2s (TV e Celular)
 ```
 

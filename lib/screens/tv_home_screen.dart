@@ -1,4 +1,3 @@
-int _tvUltimoScrollFocoMs = 0;
 import '../services/tv_connect_service.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -11,6 +10,8 @@ import '../services/app_updater_service.dart';
 import 'player_screen.dart';
 import 'tv_aux_screens.dart';
 import '../widgets/max_assistant_overlay.dart';
+
+int _tvUltimoScrollFocoMs = 0;
 
 class TvHomeScreen extends StatefulWidget {
   final List<ObraAgrupada> catalogo;

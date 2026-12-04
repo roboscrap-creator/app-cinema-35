@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-03 22:48:04
+Gerado em: 2026-12-03 22:53:11
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -176,6 +176,7 @@ Gerado em: 2026-12-03 22:48:04
 
 ## Ultimos 12 Commits
 ```
+eaf2aeb perf(ram): Bloco 36 - auto-descarte libmpv da Max ocioso e limpeza preview player
 9df9791 perf(app): Bloco 35 - cache anonKey, compute isolate, throttle D-pad e backoff Connect
 be9ec22 docs(dna): criar cerebro de memorias e diario permanente do CineMAX
 b0c2b11 fix(catalogo): buscar links reais no catalogo todo antes de exibir Em Breve
@@ -187,6 +188,5 @@ b02befb fix(catalogo): garantir chaveGrupo unica para evitar colisao de cache TM
 fc94c84 feat(connect): Bloco 32 - CineMAX Connect controle remoto e voz do Celular para TV
 fe600d3 perf(player): Blocos 30-31 - Player Hardware Turbo + Boot Instantaneo 0.2s (TV e Celular)
 24b2f83 perf(tv): Bloco 29 - foco D-pad 60fps sem blur GPU na TV Home
-7c32af4 feat(catalogo): Bloco 28 - paginacao infinita na nuvem (catalogo_agrupado_mat) TV e Celular
 ```
 

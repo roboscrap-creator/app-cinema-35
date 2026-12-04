@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-03 22:43:13
+Gerado em: 2026-12-03 22:48:04
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -67,6 +67,7 @@ Gerado em: 2026-12-03 22:43:13
 - `lib/screens/player_screen.dart` -> `[BLINDADO - FLAG FALLBACK RELAY]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - GUARDA ERRO PLAYER]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - PLAYER HARDWARE TURBO TV]`
+- `lib/screens/player_screen.dart` -> `[BLINDADO - PREVIEW SCRUB SOB DEMANDA]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - RELAY COM FALLBACK]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - RELAY HTTPS OVH]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - RELAY TV AO VIVO]`
@@ -110,6 +111,7 @@ Gerado em: 2026-12-03 22:43:13
 - `lib/services/catalog_audit_service.dart` -> `[BLINDADO - SEM GITHUB TOKEN NO APK]`
 - `lib/services/cdn_stream_service.dart` -> `[BLINDADO - DIAGNOSTICO FALHA CDN]`
 - `lib/services/live_sports_service.dart` -> `[BLINDADO - JOGO SO COM CANAL EPG CONFIRMADO]`
+- `lib/services/max_assistant_service.dart` -> `[BLINDADO - AUTO DESCARTE PLAYER MAX OCIOSO]`
 - `lib/services/max_assistant_service.dart` -> `[BLINDADO - CAPTACAO RAPIDA 1.4S]`
 - `lib/services/max_assistant_service.dart` -> `[BLINDADO - CAPTURA NATIVA TV]`
 - `lib/services/max_assistant_service.dart` -> `[BLINDADO - MAX COMANDOS V4]`
@@ -174,6 +176,7 @@ Gerado em: 2026-12-03 22:43:13
 
 ## Ultimos 12 Commits
 ```
+9df9791 perf(app): Bloco 35 - cache anonKey, compute isolate, throttle D-pad e backoff Connect
 be9ec22 docs(dna): criar cerebro de memorias e diario permanente do CineMAX
 b0c2b11 fix(catalogo): buscar links reais no catalogo todo antes de exibir Em Breve
 d012176 fix(boot): incluir canais TV/Sports no cache v2 e garantir Tendencias TMDB no topo
@@ -185,6 +188,5 @@ fc94c84 feat(connect): Bloco 32 - CineMAX Connect controle remoto e voz do Celul
 fe600d3 perf(player): Blocos 30-31 - Player Hardware Turbo + Boot Instantaneo 0.2s (TV e Celular)
 24b2f83 perf(tv): Bloco 29 - foco D-pad 60fps sem blur GPU na TV Home
 7c32af4 feat(catalogo): Bloco 28 - paginacao infinita na nuvem (catalogo_agrupado_mat) TV e Celular
-9af97ed fix(catalogo): Bloco 27 - boot rapido direto nos indices (fim timeout 57014)
 ```
 

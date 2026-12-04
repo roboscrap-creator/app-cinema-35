@@ -56,3 +56,4 @@
 
 ## 5. REGISTROS RECENTES (APPEND-ONLY)
 - **[2026-12-03 22:43] Bloco 35 - Performance e Leveza Interna:** Cache em memoria de getAnonKey, throttle 6h sync-notas, _agruparDados em compute isolate, throttle 85ms scroll D-pad TV e backoff progressivo no CineMAX Connect.
+- **[2026-12-03 22:48] Bloco 36 - Corte de RAM no Player e Max:** Auto-descarte do Player libmpv da voz da Max apos 2 min ocioso com cancelamento de StreamSubscription + helper _descartarPreviewPlayer no player_screen.

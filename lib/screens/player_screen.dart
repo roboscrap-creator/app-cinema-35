@@ -87,6 +87,14 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   VideoController? _previewVideoCtrl;
   String _previewUrlAberta = '';
   bool _previewPronto = false;
+  // [BLINDADO - PREVIEW SCRUB SOB DEMANDA] Garante descarte imediato do decoder de preview fora do arrasto.
+  void _descartarPreviewPlayer() {
+    try { _previewPlayer?.dispose(); } catch (_) {}
+    _previewPlayer = null;
+    _previewVideoCtrl = null;
+    _previewUrlAberta = '';
+    _previewPronto = false;
+  }
   DateTime _ultimoSeekPreview = DateTime.fromMillisecondsSinceEpoch(0);
   bool _preAqueceuProx = false;
   int _contagemAutoPlay = 0;
@@ -727,7 +735,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     ]) {
       fn.dispose();
     }
-    _previewPlayer?.dispose();
+    _descartarPreviewPlayer();
     _player.dispose();
     TorrServerService.encerrar();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);

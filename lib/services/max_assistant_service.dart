@@ -67,6 +67,20 @@ class MaxAssistantService extends ChangeNotifier {
   final SpeechToText _stt = SpeechToText();
   final FlutterTts _tts = FlutterTts();
   Player? _audioPlayer;
+  // [BLINDADO - AUTO DESCARTE PLAYER MAX OCIOSO] Libera instancia libmpv da Max apos 2 min ocioso.
+  StreamSubscription<bool>? _audioCompletedSub;
+  Timer? _audioIdleTimer;
+
+  void _agendarDescarteAudioOcioso() {
+    _audioIdleTimer?.cancel();
+    _audioIdleTimer = Timer(const Duration(minutes: 2), () async {
+      if (_falando) return;
+      try { await _audioCompletedSub?.cancel(); } catch (_) {}
+      _audioCompletedSub = null;
+      try { await _audioPlayer?.dispose(); } catch (_) {}
+      _audioPlayer = null;
+    });
+  }
 
   bool _inicializado = false;
   bool _sttPronto = false;
@@ -281,10 +295,14 @@ class MaxAssistantService extends ChangeNotifier {
         final bytes = base64Decode(audioBase64);
         final file = File('${Directory.systemTemp.path}/max_voz_neural.mp3');
         await file.writeAsBytes(bytes, flush: true);
+        _audioIdleTimer?.cancel();
         if (_audioPlayer == null) {
           _audioPlayer = Player();
-          _audioPlayer!.stream.completed.listen((done) {
-            if (done && _falando) { _aoTerminarFala(); }
+          _audioCompletedSub = _audioPlayer!.stream.completed.listen((done) {
+            if (done && _falando) {
+              _aoTerminarFala();
+              _agendarDescarteAudioOcioso();
+            }
           });
         }
         final p = _audioPlayer!;

@@ -72,7 +72,7 @@ class TvConnectService {
       _pollTimer?.cancel();
       if (!ativo) return;
       _pollTimer = Timer(Duration(milliseconds: intervaloMs), () async {
-        int antes = _ultimoIdProcessado;
+
       if (_consultando) return;
       _consultando = true;
       try {
@@ -101,10 +101,8 @@ class TvConnectService {
         }
       } catch (_) {}
       _consultando = false;
-        if (_ultimoIdProcessado != antes) {
-          intervaloMs = 2500;
-        } else if (intervaloMs < 8000) {
-          intervaloMs = (intervaloMs + 1500).clamp(2500, 8000);
+        if (intervaloMs < 7000) {
+          intervaloMs = (intervaloMs + 1500).clamp(2500, 7000);
         }
         agendar();
       });

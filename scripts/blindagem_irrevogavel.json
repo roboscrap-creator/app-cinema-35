@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-04T15:27:16Z",
+  "atualizado_em": "2026-12-04T15:55:54Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -155,6 +155,10 @@
     {
       "arquivo": "lib/screens/player_screen.dart",
       "padrao": "[BLINDADO - SEM SEGREDO HARDCODED RELAY]"
+    },
+    {
+      "arquivo": "lib/screens/player_screen.dart",
+      "padrao": "[BLINDADO - STOP LOCAL ANTES DO DLNA]"
     },
     {
       "arquivo": "lib/screens/player_screen.dart",
@@ -591,5 +595,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "cb951fc5c93290873cbd10bc04eabc1eb0a3cc40bad399c1794b1b85d919259e"
+  "assinatura_hmac": "0e845a52c5a3193cdef89d41b33b214f204cba190ac3e6cf6fe6ec3e0cea615e"
 }

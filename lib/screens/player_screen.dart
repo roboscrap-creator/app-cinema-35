@@ -859,11 +859,11 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                               setModal(() => statusMsg = 'Este link nao e HTTP direto. Use o Smart View / Transmitir Tela do celular.');
                               return;
                             }
-                            setModal(() => statusMsg = 'Enviando video para ${tv.nome}...');
+                            setModal(() => statusMsg = 'Encerrando player local e enviando para ${tv.nome}...');
+                            // [BLINDADO - STOP LOCAL ANTES DO DLNA] Libera conexao e decoder do celular antes da TV abrir.
+                            try { await _player.stop(); } catch (_) {}
+                            await Future.delayed(const Duration(milliseconds: 500));
                             final ok = await DlnaCastService.transmitirUrl(tv, urlAtiva, widget.obra.titulo);
-                            if (ok) {
-                              try { await _player.pause(); } catch (_) {}
-                            }
                             if (ctx.mounted) {
                               setModal(() => statusMsg = ok
                                   ? 'Reproduzindo em ${tv.nome}! Voce pode controlar abaixo.'

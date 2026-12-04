@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-04 12:27:16
+Gerado em: 2026-12-04 12:55:54
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -77,6 +77,7 @@ Gerado em: 2026-12-04 12:27:16
 - `lib/screens/player_screen.dart` -> `[BLINDADO - SEEK DEBOUNCE 320MS]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - SEM CHAVE TMDB LITERAL]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - SEM SEGREDO HARDCODED RELAY]`
+- `lib/screens/player_screen.dart` -> `[BLINDADO - STOP LOCAL ANTES DO DLNA]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - TIMEOUT FALLBACK RELAY TV]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - ZAPPING E MINI GUIA PLAYER]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - BUSCA DEBOUNCE TOKEN]`
@@ -190,6 +191,7 @@ Gerado em: 2026-12-04 12:27:16
 
 ## Ultimos 12 Commits
 ```
+4a5474e fix(cast): Bloco 41.2 - DLNA LG webOS com IP LAN para Torrent, MIME .ts e ponte HTTP local
 cccf732 feat(cast): Bloco 41 - transmissao direta DLNA para Smart TVs na rede sem app
 c0c5ec7 fix(espn): carregar hub ESPN direto da catalogo_agrupado_mat
 ce13d46 feat(plataformas): Bloco 40 - catalogo oficial TMDB BR na nuvem com lancamentos no topo
@@ -201,6 +203,5 @@ e23f568 fix(connect): remover referencia indefinida no backoff progressivo do Bl
 eaf2aeb perf(ram): Bloco 36 - auto-descarte libmpv da Max ocioso e limpeza preview player
 9df9791 perf(app): Bloco 35 - cache anonKey, compute isolate, throttle D-pad e backoff Connect
 be9ec22 docs(dna): criar cerebro de memorias e diario permanente do CineMAX
-b0c2b11 fix(catalogo): buscar links reais no catalogo todo antes de exibir Em Breve
 ```
 

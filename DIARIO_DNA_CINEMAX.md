@@ -64,3 +64,4 @@
 - **[2026-12-04 11:36] Fix Hub ESPN na Nuvem:** Conectado hub ESPN direto na catalogo_agrupado_mat (titulo/genero/categoria ilike *espn*) com blindagem [BLINDADO - HUB ESPN NUVEM MAT].
 - **[2026-12-04 11:58] Bloco 41 - Transmissao DLNA Universal Sem App na TV:** Criado lib/services/dlna_cast_service.dart (100% Dart puro, descoberta SSDP 2.2s, SOAP SetAVTransportURI + Play/Pause/Stop) e botao Transmitir + Canais na barra superior do player_screen.dart.
 - **[2026-12-04 12:27] Bloco 41.2 - DLNA LG webOS Torrent LAN e TS:** Adicionado mapeamento IP LAN para TorrServer 127.0.0.1, MIME video/mp2t para .ts, fallback SetAVTransportURI sem DIDL e ponte HTTP local com headers DLNA.ORG para LG webOS.
+- **[2026-12-04 12:55] Fix Stop Local Antes do DLNA:** Encerra _player.stop() + 500ms no celular antes de enviar o video via DLNA para liberar a conexao local (blindado [BLINDADO - STOP LOCAL ANTES DO DLNA]).

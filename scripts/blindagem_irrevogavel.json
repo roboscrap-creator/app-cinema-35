@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-04T02:46:12Z",
+  "atualizado_em": "2026-12-04T11:51:38Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -147,6 +147,10 @@
     {
       "arquivo": "lib/screens/player_screen.dart",
       "padrao": "[BLINDADO - SEM CHAVE TMDB LITERAL]"
+    },
+    {
+      "arquivo": "lib/screens/player_screen.dart",
+      "padrao": "[BLINDADO - SEM SEGREDO HARDCODED RELAY]"
     },
     {
       "arquivo": "lib/screens/player_screen.dart",
@@ -350,6 +354,10 @@
     },
     {
       "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - BUSCA NA VIEW MATERIALIZADA]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
       "padrao": "[BLINDADO - CACHE MEMORIA ANON KEY]"
     },
     {
@@ -403,6 +411,10 @@
     {
       "arquivo": "lib/services/supabase_service.dart",
       "padrao": "[BLINDADO - PAREAMENTO 6 DIGITOS TV CELULAR]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - PAREAMENTO RPC TTL USO UNICO]"
     },
     {
       "arquivo": "lib/services/supabase_service.dart",
@@ -543,5 +555,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "9bbf7e0a9ae5bc8b7841a396ac8ab95c6b1bcd169fc6922af31e609bbc325630"
+  "assinatura_hmac": "ee9678724106db5fdb00cad1c72b099e88b602b61f229073a44320ac5b1ee0e2"
 }

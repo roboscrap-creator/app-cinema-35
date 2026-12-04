@@ -74,6 +74,25 @@ class SupabaseService {
     if (codigo.length != 6) return false;
     try {
       final key = await getAnonKey();
+      // [BLINDADO - PAREAMENTO RPC TTL USO UNICO] Valida codigo via RPC com expiracao 10 min e uso unico.
+      final respRpc = await http.post(
+        Uri.parse('$baseUrl/rest/v1/rpc/consumir_codigo_pareamento'),
+        headers: {
+          'apikey': key,
+          'Authorization': 'Bearer $key',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({'p_codigo': codigo}),
+      ).timeout(const Duration(seconds: 8));
+      if (respRpc.statusCode == 200) {
+        final devRpc = (jsonDecode(respRpc.body) ?? '').toString().trim();
+        if (devRpc.isNotEmpty) {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString('cinema_device_id', devRpc);
+          return true;
+        }
+        return false;
+      }
       final resp = await http.get(
         Uri.parse('$baseUrl/rest/v1/contas_pareamento?codigo=eq.$codigo&select=device_id&limit=1'),
         headers: {
@@ -1538,7 +1557,8 @@ class SupabaseService {
       final key = await getAnonKey();
       final enc = Uri.encodeComponent(query.trim());
       final uri = Uri.parse(
-          '$baseUrl/rest/v1/catalogo_agrupado_view?select=*&or=(titulo.ilike.*$enc*,genero.ilike.*$enc*)&limit=80');
+          // [BLINDADO - BUSCA NA VIEW MATERIALIZADA] Evita sobrecarga de CPU/Disk IO no Supabase.
+          '$baseUrl/rest/v1/catalogo_agrupado_mat?select=*&or=(titulo.ilike.*$enc*,genero.ilike.*$enc*)&limit=80');
       final resp = await http.get(uri, headers: {
         'apikey': key,
         'Authorization': 'Bearer $key',

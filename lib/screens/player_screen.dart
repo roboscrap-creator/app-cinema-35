@@ -2211,7 +2211,8 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
 
 // [BLINDADO - RELAY HTTPS OVH] Trafego criptografado via HTTPS + chave configuravel via dart-define.
 const String _relayBaseUrl = 'https://vps-e2db130e.vps.ovh.ca';
-const String _relayKey = String.fromEnvironment('RELAY_KEY', defaultValue: 'cinemax2026relay');
+// [BLINDADO - SEM SEGREDO HARDCODED RELAY] Chave injetada exclusivamente via GitHub Secret --dart-define.
+const String _relayKey = String.fromEnvironment('RELAY_KEY', defaultValue: '');
 
 String _gerarCidDeterministico(String url) {
   int hash = 2166136261;

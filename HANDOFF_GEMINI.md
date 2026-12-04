@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-03 23:46:13
+Gerado em: 2026-12-04 08:51:38
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -75,6 +75,7 @@ Gerado em: 2026-12-03 23:46:13
 - `lib/screens/player_screen.dart` -> `[BLINDADO - RESET FALLBACK RELAY]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - SEEK DEBOUNCE 320MS]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - SEM CHAVE TMDB LITERAL]`
+- `lib/screens/player_screen.dart` -> `[BLINDADO - SEM SEGREDO HARDCODED RELAY]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - TIMEOUT FALLBACK RELAY TV]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - ZAPPING E MINI GUIA PLAYER]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - BUSCA DEBOUNCE TOKEN]`
@@ -125,6 +126,7 @@ Gerado em: 2026-12-03 23:46:13
 - `lib/services/supabase_service.dart` -> `[BLINDADO - BOOT INSTANTANEO CACHE VITRINE]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - BOOT RAPIDO SEM VIEW 57014]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - BUSCA FONTES REAIS IGNORA EM BREVE]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - BUSCA NA VIEW MATERIALIZADA]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CACHE MEMORIA ANON KEY]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CACHE TMDB COM CAPA]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CACHE VITRINE COM TV E SPORTS]`
@@ -139,6 +141,7 @@ Gerado em: 2026-12-03 23:46:13
 - `lib/services/supabase_service.dart` -> `[BLINDADO - GARANTE CANAIS TV VIEW]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - PAGINACAO INFINITA NUVEM MAT]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - PAREAMENTO 6 DIGITOS TV CELULAR]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - PAREAMENTO RPC TTL USO UNICO]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - PLATAFORMAS OFICIAIS]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - RANKING SEMANA MES ANO IMDB]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - REGEXP ESTATICO CPU]`
@@ -178,6 +181,7 @@ Gerado em: 2026-12-03 23:46:13
 
 ## Ultimos 12 Commits
 ```
+d1c774c sec(ota): Bloco 37 - integridade SHA-256, validacao de tamanho, timeout 30s e throttle UI
 e23f568 fix(connect): remover referencia indefinida no backoff progressivo do Bloco 35
 11cac80 fix(tv): mover declaracao _tvUltimoScrollFocoMs para depois dos imports
 eaf2aeb perf(ram): Bloco 36 - auto-descarte libmpv da Max ocioso e limpeza preview player
@@ -189,6 +193,5 @@ b02befb fix(catalogo): garantir chaveGrupo unica para evitar colisao de cache TM
 789d776 fix(player): passar fonteInicial nao-nulo no Zapping Bloco 33
 464cc6e fix(player): corrigir nome da classe CinemaPlayerScreen no Zapping Bloco 33
 2d80114 feat(player): Bloco 33 - Zapping Canal +/- e Mini-Guia de canais ao vivo
-fc94c84 feat(connect): Bloco 32 - CineMAX Connect controle remoto e voz do Celular para TV
 ```
 

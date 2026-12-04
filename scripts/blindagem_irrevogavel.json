@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-04T11:51:38Z",
+  "atualizado_em": "2026-12-04T13:15:09Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -170,6 +170,10 @@
     },
     {
       "arquivo": "lib/screens/tv_aux_screens.dart",
+      "padrao": "[BLINDADO - CHIP GENERO RECARREGA NUVEM]"
+    },
+    {
+      "arquivo": "lib/screens/tv_aux_screens.dart",
       "padrao": "[BLINDADO - CHIPS SEM DUPLICAR]"
     },
     {
@@ -199,6 +203,10 @@
     {
       "arquivo": "lib/screens/tv_aux_screens.dart",
       "padrao": "[BLINDADO - FOCO TOPBAR FILTRO TV]"
+    },
+    {
+      "arquivo": "lib/screens/tv_aux_screens.dart",
+      "padrao": "[BLINDADO - GENEROS ISOLADOS POR ABA]"
     },
     {
       "arquivo": "lib/screens/tv_aux_screens.dart",
@@ -394,6 +402,10 @@
     },
     {
       "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - FILTRO GENERO E TV NUVEM]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
       "padrao": "[BLINDADO - FONTES CURINGA COMPLETO]"
     },
     {
@@ -555,5 +567,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "ee9678724106db5fdb00cad1c72b099e88b602b61f229073a44320ac5b1ee0e2"
+  "assinatura_hmac": "bd949e171a7cafea4d579c20769664a4ed2c414e6e0bc2bbdc5fb2b8bc0cdf3d"
 }

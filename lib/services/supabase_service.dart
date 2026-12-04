@@ -1046,9 +1046,47 @@ class SupabaseService {
         filtros.add('categoria=ilike.*tv*');
       }
 
+      // [BLINDADO - FILTRO GENERO E TV NUVEM] Suporta categorias reais de TV, Sports e generos VOD na catalogo_agrupado_mat.
       final g = genero.trim();
+      final gNorm = normalizarTexto(g);
       if (g.isNotEmpty && g != 'Todos' && g != 'Filmes' && g != 'Séries') {
-        filtros.add('genero=ilike.*${Uri.encodeQueryComponent(g)}*');
+        if (a == 'tv' || a.contains('tv ao vivo')) {
+          if (gNorm.contains('aberto')) {
+            filtros.add('or=(titulo.ilike.*globo*,titulo.ilike.*sbt*,titulo.ilike.*record*,titulo.ilike.*band*,titulo.ilike.*rede*tv*,titulo.ilike.*cultura*,genero.ilike.*aberto*)');
+          } else if (gNorm.contains('esporte')) {
+            filtros.add('or=(titulo.ilike.*espn*,titulo.ilike.*sportv*,titulo.ilike.*premiere*,titulo.ilike.*combate*,titulo.ilike.*caze*,titulo.ilike.*band*sport*,titulo.ilike.*fox*sport*,genero.ilike.*esport*,genero.ilike.*sport*)');
+          } else if (gNorm.contains('filme') || gNorm.contains('serie')) {
+            filtros.add('or=(titulo.ilike.*hbo*,titulo.ilike.*telecine*,titulo.ilike.*megapix*,titulo.ilike.*tnt*,titulo.ilike.*warner*,titulo.ilike.*axn*,titulo.ilike.*sony*,titulo.ilike.*universal*,titulo.ilike.*paramount*,titulo.ilike.*cinemax*,titulo.ilike.*star*,genero.ilike.*filme*,genero.ilike.*serie*)');
+          } else if (gNorm.contains('noticia')) {
+            filtros.add('or=(titulo.ilike.*news*,titulo.ilike.*cnn*,titulo.ilike.*jovem*pan*,titulo.ilike.*bandnews*,titulo.ilike.*record*news*,genero.ilike.*notic*)');
+          } else if (gNorm.contains('infantil')) {
+            filtros.add('or=(titulo.ilike.*cartoon*,titulo.ilike.*disney*,titulo.ilike.*nick*,titulo.ilike.*gloob*,titulo.ilike.*discovery*kids*,titulo.ilike.*kids*,genero.ilike.*infantil*,genero.ilike.*kids*)');
+          } else if (gNorm.contains('document')) {
+            filtros.add('or=(titulo.ilike.*discovery*,titulo.ilike.*history*,titulo.ilike.*nat*geo*,titulo.ilike.*national*,titulo.ilike.*animal*planet*,genero.ilike.*document*)');
+          } else if (gNorm.contains('variedade')) {
+            filtros.add('or=(titulo.ilike.*multishow*,titulo.ilike.*gnt*,titulo.ilike.*viva*,titulo.ilike.*tlc*,titulo.ilike.*mtv*,titulo.ilike.*bis*,titulo.ilike.*off*,genero.ilike.*variedad*)');
+          } else if (gNorm.contains('24h')) {
+            filtros.add('or=(titulo.ilike.*24h*,genero.ilike.*24h*,categoria.ilike.*24h*)');
+          } else {
+            filtros.add('or=(genero.ilike.*${Uri.encodeQueryComponent(g)}*,titulo.ilike.*${Uri.encodeQueryComponent(g)}*)');
+          }
+        } else if (a.contains('sport')) {
+          if (gNorm.contains('premiere')) {
+            filtros.add('titulo=ilike.*premiere*');
+          } else if (gNorm.contains('sportv')) {
+            filtros.add('titulo=ilike.*sportv*');
+          } else if (gNorm.contains('espn')) {
+            filtros.add('titulo=ilike.*espn*');
+          } else if (gNorm.contains('combate')) {
+            filtros.add('or=(titulo.ilike.*combate*,titulo.ilike.*ufc*)');
+          } else if (gNorm.contains('caze')) {
+            filtros.add('titulo=ilike.*caze*');
+          } else {
+            filtros.add('or=(titulo.ilike.*band*sport*,titulo.ilike.*fox*sport*,titulo.ilike.*dazn*,titulo.ilike.*nba*,titulo.ilike.*tnt*sport*,titulo.ilike.*nosso*futebol*)');
+          }
+        } else {
+          filtros.add('genero=ilike.*${Uri.encodeQueryComponent(g)}*');
+        }
       }
 
       String orderParam = 'ano.desc.nullslast,nota_imdb.desc.nullslast';

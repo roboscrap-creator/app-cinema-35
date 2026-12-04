@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-04 08:51:38
+Gerado em: 2026-12-04 10:15:09
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -80,6 +80,7 @@ Gerado em: 2026-12-04 08:51:38
 - `lib/screens/player_screen.dart` -> `[BLINDADO - ZAPPING E MINI GUIA PLAYER]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - BUSCA DEBOUNCE TOKEN]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - CACHE NORMALIZACAO GENEROS]`
+- `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - CHIP GENERO RECARREGA NUVEM]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - CHIPS SEM DUPLICAR]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - FILTRO DIDUPDATEWIDGET]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - FILTRO PLATAFORMA FILMES]`
@@ -88,6 +89,7 @@ Gerado em: 2026-12-04 08:51:38
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - FOCO GRADE FILTRO TV]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - FOCO SORT CHIPS TV]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - FOCO TOPBAR FILTRO TV]`
+- `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - GENEROS ISOLADOS POR ABA]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - KEEP ALIVE SCROLL TV]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - REGRAS UNIFICADAS TV CELULAR]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - SCROLL INFINITO NUVEM TVFILTRO]`
@@ -136,6 +138,7 @@ Gerado em: 2026-12-04 08:51:38
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CLASSIFICACAO ESPELHO]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - ESPELHO LEVE 3000]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - FALLBACK COMPLETO 341K]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - FILTRO GENERO E TV NUVEM]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - FONTES CURINGA COMPLETO]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - FONTES TV INDICE EQ]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - GARANTE CANAIS TV VIEW]`
@@ -181,6 +184,7 @@ Gerado em: 2026-12-04 08:51:38
 
 ## Ultimos 12 Commits
 ```
+e672561 sec(app): Bloco 38 - remover default RELAY_KEY, pareamento RPC TTL e busca na view materializada
 d1c774c sec(ota): Bloco 37 - integridade SHA-256, validacao de tamanho, timeout 30s e throttle UI
 e23f568 fix(connect): remover referencia indefinida no backoff progressivo do Bloco 35
 11cac80 fix(tv): mover declaracao _tvUltimoScrollFocoMs para depois dos imports
@@ -192,6 +196,5 @@ d012176 fix(boot): incluir canais TV/Sports no cache v2 e garantir Tendencias TM
 b02befb fix(catalogo): garantir chaveGrupo unica para evitar colisao de cache TMDB nas tendencias
 789d776 fix(player): passar fonteInicial nao-nulo no Zapping Bloco 33
 464cc6e fix(player): corrigir nome da classe CinemaPlayerScreen no Zapping Bloco 33
-2d80114 feat(player): Bloco 33 - Zapping Canal +/- e Mini-Guia de canais ao vivo
 ```
 

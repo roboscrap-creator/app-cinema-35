@@ -316,6 +316,66 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
   // [BLINDADO - CHIPS SEM DUPLICAR] Deduplica generos ignorando maiusculas/acentos e separa Filmes/Series.
   List<String> _extrairGenerosDisponiveis(List<ObraAgrupada> base) {
     // [BLINDADO - CACHE NORMALIZACAO GENEROS] Normaliza cada genero unico uma unica vez.
+    // [BLINDADO - GENEROS ISOLADOS POR ABA] Separa categorias reais de TV, Sports, Animes e VOD sem misturar 24H.
+    final titAba = widget.tituloPagina.trim().toLowerCase();
+    final ehPlatCheck = widget.filtroPlataforma != null && widget.filtroPlataforma!.isNotEmpty;
+    if (!ehPlatCheck) {
+      if (titAba == 'tv' || titAba.contains('tv ao vivo')) {
+        final padraoTv = <String>[
+          'Canais Abertos',
+          'Esportes',
+          'Filmes e Séries',
+          'Notícias',
+          'Infantil',
+          'Documentários',
+          'Variedades',
+          '24H',
+        ];
+        if (_ordemCustomTv.isNotEmpty) {
+          final ord = <String>[];
+          for (final c in _ordemCustomTv) {
+            if (padraoTv.contains(c) && !ord.contains(c)) ord.add(c);
+          }
+          for (final c in padraoTv) {
+            if (!ord.contains(c)) ord.add(c);
+          }
+          return ['Todos', ...ord];
+        }
+        return ['Todos', ...padraoTv];
+      }
+      if (titAba.contains('sport')) {
+        return const [
+          'Todos',
+          'Premiere',
+          'SporTV',
+          'ESPN',
+          'Combate',
+          'CazéTV',
+          'Outros Esportes',
+        ];
+      }
+      if (titAba.contains('anime')) {
+        return const [
+          'Todos',
+          'Ação',
+          'Aventura',
+          'Fantasia',
+          'Comédia',
+          'Drama',
+          'Ficção Científica',
+          'Suspense',
+          'Romance',
+        ];
+      }
+    }
+    final baseFiltrada = ehPlatCheck
+        ? base
+        : base.where((o) {
+            if (titAba.contains('filme')) return !o.isSerie && !o.isTvAoVivo;
+            if (titAba.contains('série') || titAba.contains('serie')) return o.isSerie && !o.isTvAoVivo;
+            if (titAba.contains('kid') || titAba.contains('infantil')) return !o.isTvAoVivo;
+            return true;
+          }).toList();
     final Map<String, String> normCache = {};
     final contagem = <String, int>{};
     final rotuloPorChave = <String, String>{};
@@ -323,7 +383,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
     bool temFilmes = false;
     bool temSeries = false;
 
-    for (final o in base) {
+    for (final o in baseFiltrada) {
       final tLow = o.tipo.toLowerCase();
       if (tLow.contains('filme') && !o.isSerie) temFilmes = true;
       if (o.isSerie || tLow.contains('série') || tLow.contains('serie')) temSeries = true;
@@ -331,7 +391,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
         final g = gRaw.trim();
         if (g.length <= 2) continue;
         final k = normCache.putIfAbsent(g, () => SupabaseService.normalizarTexto(g));
-        if (k.isEmpty || k == 'todos') continue;
+        if (k.isEmpty || k == 'todos' || k.contains('24h') || k.contains('novela') || k.contains('canais') || k.contains('tv ao vivo')) continue;
         if (ehPlat && (k == 'filmes' || k == 'filme' || k == 'series' || k == 'serie')) continue;
         contagem[k] = (contagem[k] ?? 0) + 1;
         final atual = rotuloPorChave[k];
@@ -519,11 +579,18 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
                   return Center(
                     child: CinemaFocusBox(
                       borderRadius: 20,
-                      onTap: () => setState(() {
-                        _generoSelecionado = gen;
-                        _limiteExibido = 60;
-                        _recalcularBase();
-                      }),
+                      // [BLINDADO - CHIP GENERO RECARREGA NUVEM] Recarrega a grade da nuvem ao trocar o chip de genero.
+                      onTap: () {
+                        if (_generoSelecionado == gen) return;
+                        setState(() {
+                          _generoSelecionado = gen;
+                          _limiteExibido = 60;
+                          _recalcularBase();
+                        });
+                        if (_usaPaginacaoNuvem) {
+                          _carregarMaisNuvem(reset: true);
+                        }
+                      },
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                         decoration: BoxDecoration(

@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-04T14:06:53Z",
+  "atualizado_em": "2026-12-04T14:36:29Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -422,6 +422,10 @@
     },
     {
       "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - HUB ESPN NUVEM MAT]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
       "padrao": "[BLINDADO - LANCAMENTOS PLATAFORMA NO TOPO]"
     },
     {
@@ -575,5 +579,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "1d44d245174592f510a7b16d65da4395758c198bc649a0cf277a1b48658cb8f5"
+  "assinatura_hmac": "38e115d8d4dcda01d951fe0f2ab2468f5112d4ed052d6b80e6a045dbbe01469b"
 }

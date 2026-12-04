@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-04 11:06:53
+Gerado em: 2026-12-04 11:36:29
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -143,6 +143,7 @@ Gerado em: 2026-12-04 11:06:53
 - `lib/services/supabase_service.dart` -> `[BLINDADO - FONTES CURINGA COMPLETO]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - FONTES TV INDICE EQ]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - GARANTE CANAIS TV VIEW]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - HUB ESPN NUVEM MAT]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - LANCAMENTOS PLATAFORMA NO TOPO]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - PAGINACAO INFINITA NUVEM MAT]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - PAREAMENTO 6 DIGITOS TV CELULAR]`
@@ -186,6 +187,7 @@ Gerado em: 2026-12-04 11:06:53
 
 ## Ultimos 12 Commits
 ```
+ce13d46 feat(plataformas): Bloco 40 - catalogo oficial TMDB BR na nuvem com lancamentos no topo
 00ca630 fix(filtros): Bloco 39 - chips recarregam nuvem, generos por aba e categorias completas de TV/Sports
 e672561 sec(app): Bloco 38 - remover default RELAY_KEY, pareamento RPC TTL e busca na view materializada
 d1c774c sec(ota): Bloco 37 - integridade SHA-256, validacao de tamanho, timeout 30s e throttle UI
@@ -197,6 +199,5 @@ be9ec22 docs(dna): criar cerebro de memorias e diario permanente do CineMAX
 b0c2b11 fix(catalogo): buscar links reais no catalogo todo antes de exibir Em Breve
 d012176 fix(boot): incluir canais TV/Sports no cache v2 e garantir Tendencias TMDB no topo
 b02befb fix(catalogo): garantir chaveGrupo unica para evitar colisao de cache TMDB nas tendencias
-789d776 fix(player): passar fonteInicial nao-nulo no Zapping Bloco 33
 ```
 

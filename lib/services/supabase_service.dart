@@ -1012,8 +1012,27 @@ class SupabaseService {
     final vistos = <String>{};
     final out = <ObraAgrupada>[];
 
-    // Busca direta na catalogo_agrupado_mat (32k+ obras) por todos os tmdb_ids oficiais da plataforma
+    // [BLINDADO - HUB ESPN NUVEM MAT] Carrega todos os canais e programas ESPN direto da catalogo_agrupado_mat.
     final fonteBusca = <ObraAgrupada>[...catalogoCompleto];
+    if (chave.contains("espn")) {
+      try {
+        final key = await getAnonKey();
+        final rEspn = await http.get(
+          Uri.parse('$baseUrl/rest/v1/catalogo_agrupado_mat?select=*&or=(titulo.ilike.*espn*,genero.ilike.*espn*,categoria.ilike.*espn*)&limit=150'),
+          headers: {'apikey': key, 'Authorization': 'Bearer $key'},
+        ).timeout(const Duration(seconds: 8));
+        if (rEspn.statusCode == 200 || rEspn.statusCode == 206) {
+          final rows = jsonDecode(utf8.decode(rEspn.bodyBytes));
+          if (rows is List) {
+            for (final e in rows) {
+              if (e is Map) {
+                fonteBusca.add(_obraFromViewRow(Map<String, dynamic>.from(e)));
+              }
+            }
+          }
+        }
+      } catch (_) {}
+    }
     if (idsPlat.isNotEmpty && chave != "espn") {
       try {
         final key = await getAnonKey();
@@ -1049,7 +1068,7 @@ class SupabaseService {
       if (o.isTvAoVivo && chave != "espn") continue;
       if (ehEventoEsportivo(o) && chave != "espn") continue;
 
-      bool pertence = false;
+      bool pertence = chave.contains("espn") && normalizarTexto("${o.titulo} ${o.genero} ${o.categoria}").contains("espn");
       if (o.tmdbId != null && o.tmdbId! > 0 && idsPlat.contains(o.tmdbId)) {
         pertence = true;
       } else {

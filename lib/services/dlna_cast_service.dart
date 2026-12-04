@@ -1,4 +1,5 @@
 // [BLINDADO - DLNA CAST UNIVERSAL REDE LOCAL] Descoberta SSDP rapida (~2s) e transmissao direta SOAP para Smart TVs sem app instalado.
+// [BLINDADO - DLNA LG WEBOS TORRENT E TS] Suporte a IP LAN para Torrent, MIME .ts/.mkv/.mp4, fallback sem DIDL e ponte HTTP local.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -20,6 +21,90 @@ class DlnaDispositivo {
 
 class DlnaCastService {
   static DlnaDispositivo? dispositivoAtivo;
+  static HttpServer? _localBridge;
+  static String _bridgeTargetUrl = '';
+  static String _bridgeMime = 'video/mp4';
+
+  static Future<String?> _obterIpLanParaTv(String tvHost) async {
+    try {
+      final prefixoTv = tvHost.split('.').take(3).join('.');
+      String? fallback;
+      final ifaces = await NetworkInterface.list(type: InternetAddressType.IPv4, includeLoopback: false);
+      for (final iface in ifaces) {
+        for (final addr in iface.addresses) {
+          final ip = addr.address;
+          if (ip.startsWith(prefixoTv)) return ip;
+          if (ip.startsWith('192.168.') || ip.startsWith('10.') || ip.startsWith('172.')) {
+            fallback ??= ip;
+          }
+        }
+      }
+      return fallback;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static String _detectarMime(String url) {
+    final u = url.toLowerCase();
+    if (u.contains('.m3u8')) return 'application/vnd.apple.mpegurl';
+    if (u.contains('.ts') || u.contains('output=ts') || u.contains('output=mpegts')) return 'video/mp2t';
+    if (u.contains('.mkv')) return 'video/x-matroska';
+    if (u.contains('.webm')) return 'video/webm';
+    return 'video/mp4';
+  }
+
+  static String _extPorMime(String mime) {
+    if (mime.contains('mpegurl')) return 'stream.m3u8';
+    if (mime.contains('mp2t')) return 'stream.ts';
+    if (mime.contains('matroska')) return 'video.mkv';
+    return 'video.mp4';
+  }
+
+  static Future<String?> _iniciarPonteHttpLocal(String targetUrl, String tvHost, String mime) async {
+    final lanIp = await _obterIpLanParaTv(tvHost);
+    if (lanIp == null) return null;
+    _bridgeTargetUrl = targetUrl;
+    _bridgeMime = mime;
+    if (_localBridge == null) {
+      _localBridge = await HttpServer.bind(InternetAddress.anyIPv4, 0, shared: true);
+      _localBridge!.listen((HttpRequest req) async {
+        HttpClient? hc;
+        try {
+          req.response.headers.set('Access-Control-Allow-Origin', '*');
+          req.response.headers.set('Accept-Ranges', 'bytes');
+          req.response.headers.set('transferMode.dlna.org', 'Streaming');
+          req.response.headers.set('contentFeatures.dlna.org', 'DLNA.ORG_OP=01;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=01700000000000000000000000000000');
+          if (req.method == 'HEAD') {
+            req.response.statusCode = 200;
+            req.response.headers.set('Content-Type', _bridgeMime);
+            await req.response.close();
+            return;
+          }
+          hc = HttpClient()..badCertificateCallback = (_, __, ___) => true;
+          final upReq = await hc.getUrl(Uri.parse(_bridgeTargetUrl));
+          upReq.headers.set('User-Agent', 'VLC/3.0.20 LibVLC/3.0.20');
+          final range = req.headers.value('range');
+          if (range != null && range.isNotEmpty) upReq.headers.set('Range', range);
+          final upResp = await upReq.close();
+          req.response.statusCode = upResp.statusCode;
+          req.response.headers.set('Content-Type', _bridgeMime);
+          if (upResp.contentLength > 0) {
+            req.response.headers.set('Content-Length', upResp.contentLength.toString());
+          }
+          final cr = upResp.headers.value('content-range');
+          if (cr != null) req.response.headers.set('Content-Range', cr);
+          await req.response.addStream(upResp);
+          await req.response.close();
+        } catch (_) {
+          try { await req.response.close(); } catch (_) {}
+        } finally {
+          hc?.close(force: true);
+        }
+      });
+    }
+    return 'http://$lanIp:${_localBridge!.port}/${_extPorMime(mime)}';
+  }
 
   static Future<List<DlnaDispositivo>> descobrirTvs({Duration tempo = const Duration(milliseconds: 2200)}) async {
     final locations = <String>{};
@@ -130,30 +215,57 @@ class DlnaCastService {
     }
   }
 
-  static Future<bool> transmitirUrl(DlnaDispositivo tv, String url, String titulo) async {
+  static Future<bool> _tentarSetEPlay(DlnaDispositivo tv, String url, String titulo, String mime, {bool comDidl = true}) async {
     final uEsc = _escXml(url);
     final tEsc = _escXml(titulo);
-    final isHls = url.toLowerCase().contains('.m3u8');
-    final proto = isHls
-        ? 'http-get:*:application/vnd.apple.mpegurl:*'
-        : 'http-get:*:video/mp4:*';
-    final didl = '<DIDL-Lite xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" '
-        'xmlns:dc="http://purl.org/dc/elements/1.1/" '
-        'xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/">'
-        '<item id="0" parentID="-1" restricted="1">'
-        '<dc:title>$tEsc</dc:title>'
-        '<upnp:class>object.item.videoItem</upnp:class>'
-        '<res protocolInfo="$proto">$uEsc</res>'
-        '</item></DIDL-Lite>';
+    String meta = '';
+    if (comDidl) {
+      final proto = 'http-get:*:$mime:DLNA.ORG_OP=01;DLNA.ORG_CI=0';
+      final didl = '<DIDL-Lite xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" '
+          'xmlns:dc="http://purl.org/dc/elements/1.1/" '
+          'xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/">'
+          '<item id="0" parentID="-1" restricted="1">'
+          '<dc:title>$tEsc</dc:title>'
+          '<upnp:class>object.item.videoItem</upnp:class>'
+          '<res protocolInfo="$proto">$uEsc</res>'
+          '</item></DIDL-Lite>';
+      meta = _escXml(didl);
+    }
     final okSet = await _enviarSoap(
       tv,
       'SetAVTransportURI',
-      '<InstanceID>0</InstanceID><CurrentURI>$uEsc</CurrentURI><CurrentURIMetaData>${_escXml(didl)}</CurrentURIMetaData>',
+      '<InstanceID>0</InstanceID><CurrentURI>$uEsc</CurrentURI><CurrentURIMetaData>$meta</CurrentURIMetaData>',
     );
     if (!okSet) return false;
     final okPlay = await _enviarSoap(tv, 'Play', '<InstanceID>0</InstanceID><Speed>1</Speed>');
     if (okPlay) dispositivoAtivo = tv;
     return okPlay;
+  }
+
+  static Future<bool> transmitirUrl(DlnaDispositivo tv, String urlOriginal, String titulo) async {
+    final mime = _detectarMime(urlOriginal);
+    String urlFinal = urlOriginal;
+
+    // 1) Se for TorrServer local (127.0.0.1 / localhost), troca pelo IP real do celular na rede Wi-Fi!
+    if (urlFinal.contains('127.0.0.1') || urlFinal.contains('localhost')) {
+      final lanIp = await _obterIpLanParaTv(tv.host);
+      if (lanIp != null) {
+        urlFinal = urlFinal.replaceAll('127.0.0.1', lanIp).replaceAll('localhost', lanIp);
+      }
+    }
+
+    // 2) Tenta enviar direto (com DIDL e depois sem DIDL — LG webOS costuma preferir sem DIDL)
+    await _enviarSoap(tv, 'Stop', '<InstanceID>0</InstanceID>');
+    if (await _tentarSetEPlay(tv, urlFinal, titulo, mime, comDidl: true)) return true;
+    if (await _tentarSetEPlay(tv, urlFinal, titulo, mime, comDidl: false)) return true;
+
+    // 3) Fallback inteligente: ponte HTTP local na LAN do celular (resolve HTTPS/redirects/TS/LG webOS!)
+    final urlPonte = await _iniciarPonteHttpLocal(urlFinal, tv.host, mime);
+    if (urlPonte != null) {
+      if (await _tentarSetEPlay(tv, urlPonte, titulo, mime, comDidl: true)) return true;
+      if (await _tentarSetEPlay(tv, urlPonte, titulo, mime, comDidl: false)) return true;
+    }
+    return false;
   }
 
   static Future<bool> pausar(DlnaDispositivo tv) =>
@@ -165,6 +277,8 @@ class DlnaCastService {
   static Future<bool> parar(DlnaDispositivo tv) async {
     final ok = await _enviarSoap(tv, 'Stop', '<InstanceID>0</InstanceID>');
     if (dispositivoAtivo?.controlUrl == tv.controlUrl) dispositivoAtivo = null;
+    try { await _localBridge?.close(force: true); } catch (_) {}
+    _localBridge = null;
     return ok;
   }
 }

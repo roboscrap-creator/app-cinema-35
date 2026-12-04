@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-04T14:58:36Z",
+  "atualizado_em": "2026-12-04T15:27:16Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -317,6 +317,10 @@
       "padrao": "[BLINDADO - DLNA CAST UNIVERSAL REDE LOCAL]"
     },
     {
+      "arquivo": "lib/services/dlna_cast_service.dart",
+      "padrao": "[BLINDADO - DLNA LG WEBOS TORRENT E TS]"
+    },
+    {
       "arquivo": "lib/services/live_sports_service.dart",
       "padrao": "[BLINDADO - JOGO SO COM CANAL EPG CONFIRMADO]"
     },
@@ -587,5 +591,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "9056658a458583b9e38b7881932b3c7421127546a783da9a07d4075f227d4e75"
+  "assinatura_hmac": "cb951fc5c93290873cbd10bc04eabc1eb0a3cc40bad399c1794b1b85d919259e"
 }

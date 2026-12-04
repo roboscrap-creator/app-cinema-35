@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-04 10:15:09
+Gerado em: 2026-12-04 11:06:53
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -134,6 +134,7 @@ Gerado em: 2026-12-04 10:15:09
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CACHE VITRINE COM TV E SPORTS]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CANAIS TV ZAPPING]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CAPA LEVE TV W342]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - CATALOGO PLATAFORMAS TMDB BR NUVEM]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CHAVE GRUPO UNICA SEM COLISAO]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CLASSIFICACAO ESPELHO]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - ESPELHO LEVE 3000]`
@@ -142,6 +143,7 @@ Gerado em: 2026-12-04 10:15:09
 - `lib/services/supabase_service.dart` -> `[BLINDADO - FONTES CURINGA COMPLETO]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - FONTES TV INDICE EQ]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - GARANTE CANAIS TV VIEW]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - LANCAMENTOS PLATAFORMA NO TOPO]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - PAGINACAO INFINITA NUVEM MAT]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - PAREAMENTO 6 DIGITOS TV CELULAR]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - PAREAMENTO RPC TTL USO UNICO]`
@@ -184,6 +186,7 @@ Gerado em: 2026-12-04 10:15:09
 
 ## Ultimos 12 Commits
 ```
+00ca630 fix(filtros): Bloco 39 - chips recarregam nuvem, generos por aba e categorias completas de TV/Sports
 e672561 sec(app): Bloco 38 - remover default RELAY_KEY, pareamento RPC TTL e busca na view materializada
 d1c774c sec(ota): Bloco 37 - integridade SHA-256, validacao de tamanho, timeout 30s e throttle UI
 e23f568 fix(connect): remover referencia indefinida no backoff progressivo do Bloco 35
@@ -195,6 +198,5 @@ b0c2b11 fix(catalogo): buscar links reais no catalogo todo antes de exibir Em Br
 d012176 fix(boot): incluir canais TV/Sports no cache v2 e garantir Tendencias TMDB no topo
 b02befb fix(catalogo): garantir chaveGrupo unica para evitar colisao de cache TMDB nas tendencias
 789d776 fix(player): passar fonteInicial nao-nulo no Zapping Bloco 33
-464cc6e fix(player): corrigir nome da classe CinemaPlayerScreen no Zapping Bloco 33
 ```
 

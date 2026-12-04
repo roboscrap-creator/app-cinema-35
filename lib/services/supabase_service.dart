@@ -934,6 +934,40 @@ class SupabaseService {
       } catch (_) {}
     }
 
+    // [BLINDADO - CATALOGO PLATAFORMAS TMDB BR NUVEM] Busca ate 240 titulos oficiais BR (populares + lancamentos) via Render com cache 6h.
+    if (!_cachePlataformaIds.containsKey(chave) && chave != "espn") {
+      try {
+        final slugPlat = chave.replaceAll(RegExp(r'[^a-z0-9+]'), '');
+        final rBe = await http.get(
+          Uri.parse('https://roboscrap-backend-l9t8.onrender.com/tmdb/plataforma/$slugPlat'),
+        ).timeout(const Duration(seconds: 10));
+        if (rBe.statusCode == 200) {
+          final dec = jsonDecode(utf8.decode(rBe.bodyBytes));
+          if (dec is Map && dec['ok'] == true) {
+            final ids = <int>{};
+            final tits = <String>{};
+            for (final idRaw in (dec['tmdb_ids'] as List? ?? const [])) {
+              final idInt = int.tryParse('$idRaw');
+              if (idInt != null && idInt > 0) ids.add(idInt);
+            }
+            for (final it in (dec['itens'] as List? ?? const [])) {
+              if (it is Map) {
+                for (final kTit in ['titulo', 'titulo_original']) {
+                  final rawT = (it[kTit] ?? '').toString().replaceAll(RegExp(r'\s*\(\d{4}\)|\s*\[[^\]]+\]'), '');
+                  final tn = normalizarTexto(rawT).replaceAll(RegExp(r'[^a-z0-9]'), '');
+                  if (tn.length >= 3) tits.add(tn);
+                }
+              }
+            }
+            if (ids.isNotEmpty || tits.isNotEmpty) {
+              _cachePlataformaIds[chave] = ids;
+              _cachePlataformaTitulos[chave] = tits;
+            }
+          }
+        }
+      } catch (_) {}
+    }
+
     if (!_cachePlataformaIds.containsKey(chave) && tmdbApiKey.isNotEmpty) {
       const provMap = {
         "netflix": "8",
@@ -978,7 +1012,40 @@ class SupabaseService {
     final vistos = <String>{};
     final out = <ObraAgrupada>[];
 
-    for (final o in catalogoCompleto) {
+    // Busca direta na catalogo_agrupado_mat (32k+ obras) por todos os tmdb_ids oficiais da plataforma
+    final fonteBusca = <ObraAgrupada>[...catalogoCompleto];
+    if (idsPlat.isNotEmpty && chave != "espn") {
+      try {
+        final key = await getAnonKey();
+        final idList = idsPlat.toList();
+        final futsMat = <Future<http.Response>>[];
+        for (int i = 0; i < idList.length; i += 80) {
+          final lote = idList.sublist(i, (i + 80).clamp(0, idList.length)).join(',');
+          futsMat.add(http.get(
+            Uri.parse('$baseUrl/rest/v1/catalogo_agrupado_mat?select=*&tmdb_id=in.($lote)&limit=200'),
+            headers: {'apikey': key, 'Authorization': 'Bearer $key'},
+          ).timeout(const Duration(seconds: 8)));
+        }
+        final resMat = await Future.wait(futsMat);
+        for (final rm in resMat) {
+          if (rm.statusCode == 200 || rm.statusCode == 206) {
+            final rows = jsonDecode(utf8.decode(rm.bodyBytes));
+            if (rows is List) {
+              for (final e in rows) {
+                if (e is Map) {
+                  final oMat = _obraFromViewRow(Map<String, dynamic>.from(e));
+                  if (!ehConteudoAdulto(oMat.titulo, oMat.genero, oMat.categoria)) {
+                    fonteBusca.add(oMat);
+                  }
+                }
+              }
+            }
+          }
+        }
+      } catch (_) {}
+    }
+
+    for (final o in fonteBusca) {
       if (o.isTvAoVivo && chave != "espn") continue;
       if (ehEventoEsportivo(o) && chave != "espn") continue;
 
@@ -986,7 +1053,7 @@ class SupabaseService {
       if (o.tmdbId != null && o.tmdbId! > 0 && idsPlat.contains(o.tmdbId)) {
         pertence = true;
       } else {
-        final titChave = normalizarTexto(o.titulo).replaceAll(RegExp(r"[^a-z0-9]"), "");
+        final titChave = normalizarTexto(o.titulo.replaceAll(RegExp(r"\s*\(\d{4}\)|\s*\[[^\]]+\]"), "")).replaceAll(RegExp(r"[^a-z0-9]"), "");
         final origChave = normalizarTexto(o.tituloOriginal).replaceAll(RegExp(r"[^a-z0-9]"), "");
         if ((titChave.length >= 3 && titsPlat.contains(titChave)) ||
             (origChave.length >= 3 && titsPlat.contains(origChave))) {
@@ -1013,7 +1080,14 @@ class SupabaseService {
       }
     }
 
-    out.sort(compararRelevanciaCatalogo);
+    // [BLINDADO - LANCAMENTOS PLATAFORMA NO TOPO] Ordena lancamentos mais recentes primeiro em cada plataforma.
+    out.sort((a, b) {
+      final cAno = b.anoInt.compareTo(a.anoInt);
+      if (cAno != 0) return cAno;
+      final cNota = b.notaImdb.compareTo(a.notaImdb);
+      if (cNota != 0) return cNota;
+      return compararRelevanciaCatalogo(a, b);
+    });
     return out;
   }
 

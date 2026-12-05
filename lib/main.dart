@@ -130,6 +130,7 @@ class _CinemaBootstrapScreenState extends State<CinemaBootstrapScreen> {
     } catch (_) {
     } finally {
       if (mounted) {
+        if (modoSalvo == true) SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
         setState(() {
           _modoTvForcado = modoSalvo;
           _catalogo = obras;
@@ -264,6 +265,8 @@ class _CinemaBootstrapScreenState extends State<CinemaBootstrapScreen> {
   Future<void> _alternarModo(bool paraTv) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('modo_tv_forcado', paraTv);
+    // [BLINDADO - ORIENTACAO MODO TV HORIZONTAL CELULAR LIVRE]
+    await SystemChrome.setPreferredOrientations(paraTv ? [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight] : DeviceOrientation.values);
     if (mounted) setState(() => _modoTvForcado = paraTv);
   }
 

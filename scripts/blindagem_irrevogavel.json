@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-05T18:56:09Z",
+  "atualizado_em": "2026-12-05T19:12:12Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -43,6 +43,10 @@
     {
       "arquivo": "lib/main.dart",
       "padrao": "[BLINDADO - MAX REPASSA EPISODIO]"
+    },
+    {
+      "arquivo": "lib/main.dart",
+      "padrao": "[BLINDADO - ORIENTACAO MODO TV HORIZONTAL CELULAR LIVRE]"
     },
     {
       "arquivo": "lib/main.dart",
@@ -703,5 +707,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "563692c9346527249ff6c1580b4580efea1491d0de3004c12b2c278e93f65a75"
+  "assinatura_hmac": "4242fd8280811e5d06e8485ce1afec178617f45b253ca86cbd98437c243ca81b"
 }

@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-05 15:56:09
+Gerado em: 2026-12-05 16:12:13
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -49,6 +49,7 @@ Gerado em: 2026-12-05 15:56:09
 - `lib/main.dart` -> `[BLINDADO - MAX EPISODIO EXATO]`
 - `lib/main.dart` -> `[BLINDADO - MAX FILTRO SPORTS TV MOBILE]`
 - `lib/main.dart` -> `[BLINDADO - MAX REPASSA EPISODIO]`
+- `lib/main.dart` -> `[BLINDADO - ORIENTACAO MODO TV HORIZONTAL CELULAR LIVRE]`
 - `lib/main.dart` -> `[BLINDADO - PARIDADE CATALOGO NUVEM MOBILE]`
 - `lib/main.dart` -> `[BLINDADO - RANKING VITRINE MOBILE]`
 - `lib/main.dart` -> `[BLINDADO - UNIFICACAO E LEVEZA CELULAR]`
@@ -218,6 +219,7 @@ Gerado em: 2026-12-05 15:56:09
 
 ## Ultimos 12 Commits
 ```
+495e256 fix(bloco44.3): barra TV scroll, RAM 15s suave, M3U User-Agent+parser+CazeTV, jogos ao vivo e offset infinito
 6b3c2f0 fix(bloco44.2): scroll total sem trava + limpeza RAM 5s + canais curtos TV M3U
 1e13feb fix(bloco44): janela deslizante 180 + limpeza RAM 15s + ano real view + Sports completo
 9382635 fix(bloco43.5): normalizar prefixos de canais ao vivo e preservar fontes M3U no player
@@ -229,6 +231,5 @@ faa9c4b fix(bloco43.4): aba Sports conectada a lista pessoal M3U
 b6ebc97 fix(bloco42.2): validar campo ok e tipo_liberacao do RPC validar_acesso_usuario
 6c275f4 feat(bloco42.2): acesso 12h/total e listas pessoais isoladas por usuario
 e7810a6 fix(banner): exibir apenas lancamentos recentes 2025/2026 no banner rotativo TV e Celular
-abb7f6a fix(cast): encerrar player local antes de iniciar transmissao DLNA
 ```
 

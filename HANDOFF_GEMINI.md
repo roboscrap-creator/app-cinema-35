@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-05 01:24:38
+Gerado em: 2026-12-05 01:36:41
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -205,6 +205,7 @@ Gerado em: 2026-12-05 01:24:38
 
 ## Ultimos 12 Commits
 ```
+222ebdb fix(bloco43): sports lista pessoal, ano real IMDb, legendas e player blindado
 b6ebc97 fix(bloco42.2): validar campo ok e tipo_liberacao do RPC validar_acesso_usuario
 6c275f4 feat(bloco42.2): acesso 12h/total e listas pessoais isoladas por usuario
 e7810a6 fix(banner): exibir apenas lancamentos recentes 2025/2026 no banner rotativo TV e Celular
@@ -216,6 +217,5 @@ ce13d46 feat(plataformas): Bloco 40 - catalogo oficial TMDB BR na nuvem com lanc
 00ca630 fix(filtros): Bloco 39 - chips recarregam nuvem, generos por aba e categorias completas de TV/Sports
 e672561 sec(app): Bloco 38 - remover default RELAY_KEY, pareamento RPC TTL e busca na view materializada
 d1c774c sec(ota): Bloco 37 - integridade SHA-256, validacao de tamanho, timeout 30s e throttle UI
-e23f568 fix(connect): remover referencia indefinida no backoff progressivo do Bloco 35
 ```
 

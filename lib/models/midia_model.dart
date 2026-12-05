@@ -216,6 +216,7 @@ class ObraAgrupada {
     String? capaUrl,
     String? bannerUrl,
     double? notaImdb,
+    String? ano,
     List<FonteMidia>? fontes,
   }) {
     return ObraAgrupada(
@@ -263,12 +264,12 @@ class ObraAgrupada {
         double.tryParse((map['nota_imdb'] ?? map['nota'] ?? '0').toString()) ??
             0.0;
     var ano = (map['ano'] ?? '').toString();
-    // [BLINDADO - SEM ANO 2026 FALSO SEM IMDB]
-    if (tmdb == null && ano == '2026') ano = '';
     final sinopse = (map['sinopse'] ?? '').toString();
     final imdb = (map['imdb_id'] ?? map['imdbId'] ?? '').toString();
     final tmdb =
         int.tryParse((map['tmdb_id'] ?? map['tmdbId'] ?? '').toString());
+    // [BLINDADO - SEM ANO 2026 FALSO SEM IMDB]
+    if (tmdb == null && ano == '2026') ano = '';
     final urlDireta = (map['url_stream'] ?? map['url'] ?? '').toString();
     final fontes = <FonteMidia>[];
     if (urlDireta.isNotEmpty) {

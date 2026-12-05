@@ -147,8 +147,8 @@ class UsuarioAcessoService {
         out.add(FonteMidia(id: 'usr_${out.length}', titulo: tit, categoria: (m['categoria'] ?? '').toString(),
           temporada: m['temporada'] is int ? m['temporada'] as int : int.tryParse('${m['temporada'] ?? ""}'),
           episodio: m['episodio'] is int ? m['episodio'] as int : int.tryParse('${m['episodio'] ?? ""}'),
-          urlStream: u, formato: u.contains('.m3u8') ? 'm3u8' : (u.contains('.mp4') ? 'mp4' : 'ts'),
-          resolucao: 'HD', tipoAudio: 'Dublado', idiomasAudio: const ['PT'], ativo: true));
+          urlStream: u, urlStreamBackup: '', formato: u.contains('.m3u8') ? 'm3u8' : (u.contains('.mp4') ? 'mp4' : 'ts'),
+          resolucao: 'HD', tipoAudio: 'Dublado', idiomasAudio: const ['PT'], headers: const {'User-Agent': 'VLC/3.0.18 LibVLC/3.0.18'}));
       }
       if (_cache.length >= 40) _cache.remove(_cache.keys.first);
       _cache[cKey] = out;

@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-05T04:36:41Z",
+  "atualizado_em": "2026-12-05T11:39:17Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -63,6 +63,10 @@
     {
       "arquivo": "lib/models/midia_model.dart",
       "padrao": "[BLINDADO - DISPONIVEL TV E VIEW]"
+    },
+    {
+      "arquivo": "lib/models/midia_model.dart",
+      "padrao": "[BLINDADO - EXTRAI ANO REAL DO TITULO]"
     },
     {
       "arquivo": "lib/models/midia_model.dart",
@@ -538,6 +542,10 @@
     },
     {
       "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - TENDENCIAS TMDB TOPO FILMES E SERIES]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
       "padrao": "[BLINDADO - THROTTLE SYNC NOTAS 6H]"
     },
     {
@@ -651,5 +659,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "13b3d58c6054eca65ec813d2d184f892cff35e7bde4bb8f12c619be5fff7f46d"
+  "assinatura_hmac": "15854f13dc0f17ad778c1ceea67b5ea7586bafceff28b63aa1eadd299326df90"
 }

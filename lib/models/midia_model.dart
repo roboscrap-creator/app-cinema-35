@@ -269,6 +269,11 @@ class ObraAgrupada {
     final tmdb =
         int.tryParse((map['tmdb_id'] ?? map['tmdbId'] ?? '').toString());
     // [BLINDADO - SEM ANO 2026 FALSO SEM IMDB]
+    // [BLINDADO - EXTRAI ANO REAL DO TITULO]
+    final mAnoTit = RegExp(r'\((19\d{2}|20[0-2]\d)\)').firstMatch(titulo);
+    if (mAnoTit != null && (ano.isEmpty || ano == '2026')) {
+      ano = mAnoTit.group(1)!;
+    }
     if (tmdb == null && ano == '2026') ano = '';
     final urlDireta = (map['url_stream'] ?? map['url'] ?? '').toString();
     final fontes = <FonteMidia>[];

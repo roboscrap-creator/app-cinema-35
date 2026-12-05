@@ -1183,7 +1183,8 @@ class SupabaseService {
         }
       }
 
-      String orderParam = 'ano.desc.nullslast,nota_imdb.desc.nullslast';
+      // [BLINDADO - TENDENCIAS TMDB TOPO FILMES E SERIES]
+      String orderParam = 'em_destaque.desc.nullslast,ordem_destaque.asc.nullslast,ano.desc.nullslast,nota_imdb.desc.nullslast';
       if (ordenacao == 'nota') {
         orderParam = 'nota_imdb.desc.nullslast,ano.desc.nullslast';
       } else if (ordenacao == 'az') {

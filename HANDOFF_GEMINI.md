@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-05 01:36:41
+Gerado em: 2026-12-05 08:39:17
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -54,6 +54,7 @@ Gerado em: 2026-12-05 01:36:41
 - `lib/models/midia_model.dart` -> `[BLINDADO - ANO REAL COPYWITH]`
 - `lib/models/midia_model.dart` -> `[BLINDADO - COPYWITH CAPA BANNER]`
 - `lib/models/midia_model.dart` -> `[BLINDADO - DISPONIVEL TV E VIEW]`
+- `lib/models/midia_model.dart` -> `[BLINDADO - EXTRAI ANO REAL DO TITULO]`
 - `lib/models/midia_model.dart` -> `[BLINDADO - REGEXP ESTATICO CPU]`
 - `lib/models/midia_model.dart` -> `[BLINDADO - SEM ANO 2026 FALSO SEM IMDB]`
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - BOTAO ENVIAR PARA TV]`
@@ -172,6 +173,7 @@ Gerado em: 2026-12-05 01:36:41
 - `lib/services/supabase_service.dart` -> `[BLINDADO - TENDENCIA PRESERVA LINKS REAIS]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - TENDENCIAS HOJE E SEMANA NO TOPO]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - TENDENCIAS SEMPRE GARANTIDAS NA NUVEM]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - TENDENCIAS TMDB TOPO FILMES E SERIES]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - THROTTLE SYNC NOTAS 6H]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - TMDB CAPA VIA RENDER]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - TMDB POSTER COPY]`
@@ -205,6 +207,7 @@ Gerado em: 2026-12-05 01:36:41
 
 ## Ultimos 12 Commits
 ```
+1927063 fix(build): corrigir ordem tmdb, copyWith ano e import SharedPreferences
 222ebdb fix(bloco43): sports lista pessoal, ano real IMDb, legendas e player blindado
 b6ebc97 fix(bloco42.2): validar campo ok e tipo_liberacao do RPC validar_acesso_usuario
 6c275f4 feat(bloco42.2): acesso 12h/total e listas pessoais isoladas por usuario
@@ -216,6 +219,5 @@ c0c5ec7 fix(espn): carregar hub ESPN direto da catalogo_agrupado_mat
 ce13d46 feat(plataformas): Bloco 40 - catalogo oficial TMDB BR na nuvem com lancamentos no topo
 00ca630 fix(filtros): Bloco 39 - chips recarregam nuvem, generos por aba e categorias completas de TV/Sports
 e672561 sec(app): Bloco 38 - remover default RELAY_KEY, pareamento RPC TTL e busca na view materializada
-d1c774c sec(ota): Bloco 37 - integridade SHA-256, validacao de tamanho, timeout 30s e throttle UI
 ```
 

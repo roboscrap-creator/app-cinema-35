@@ -439,7 +439,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
             onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TvBuscaScreen(catalogo: widget.catalogo, onAbrirObra: widget.onAbrirObra))),
           ),
           // [BLINDADO - BOTAO ACESSO MOBILE]
-          IconButton(visualDensity: VisualDensity.compact, tooltip: 'Codigo de Acesso', icon: const Icon(Icons.vpn_key_rounded, color: Color(0xFFF5B82E)), onPressed: () => UsuarioAcessoService.abrirModalAcesso(context)),
+          ValueListenableBuilder<bool>(valueListenable: UsuarioAcessoService.statusNotifier, builder: (_, ativa, __) => InkWell(onTap: () => UsuarioAcessoService.abrirModalAcesso(context), borderRadius: BorderRadius.circular(14), child: Container(padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4), decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: ativa ? Colors.greenAccent : Colors.transparent)), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.vpn_key_rounded, size: 18, color: ativa ? Colors.greenAccent : const Color(0xFFF5B82E)), if (ativa) ...[const SizedBox(width: 4), const Text('Ativada', style: TextStyle(color: Colors.greenAccent, fontSize: 11, fontWeight: FontWeight.w700))]])))),
           // [BLINDADO - BOTAO ATUALIZAR APP] Botao manual de atualizacao OTA no Modo Celular.
           IconButton(
             visualDensity: VisualDensity.compact,

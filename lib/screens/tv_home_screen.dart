@@ -469,13 +469,16 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
           MaxMicButton(onPressed: () => MaxAssistantModal.abrir(context)),
           const SizedBox(width: 10),
           // [BLINDADO - BOTAO ACESSO TV]
-          _TvFocusCard(
-            borderRadius: 20, focusScale: 1.05,
-            onTap: () => UsuarioAcessoService.abrirModalAcesso(context),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-              decoration: BoxDecoration(color: const Color(0xFF141923), borderRadius: BorderRadius.circular(20), border: Border.all(color: Colors.white24)),
-              child: const Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.vpn_key_rounded, size: 15, color: Color(0xFFF5B82E)), SizedBox(width: 5), Text('Acesso', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700))]),
+          ValueListenableBuilder<bool>(
+            valueListenable: UsuarioAcessoService.statusNotifier,
+            builder: (_, ativa, __) => _TvFocusCard(
+              borderRadius: 20, focusScale: 1.05,
+              onTap: () => UsuarioAcessoService.abrirModalAcesso(context),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                decoration: BoxDecoration(color: const Color(0xFF141923), borderRadius: BorderRadius.circular(20), border: Border.all(color: ativa ? Colors.greenAccent : Colors.white24)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.vpn_key_rounded, size: 15, color: ativa ? Colors.greenAccent : const Color(0xFFF5B82E)), const SizedBox(width: 5), Text(ativa ? 'Ativada' : 'Acesso', style: TextStyle(color: ativa ? Colors.greenAccent : Colors.white, fontSize: 12, fontWeight: FontWeight.w700))]),
+              ),
             ),
           ),
           const SizedBox(width: 8),

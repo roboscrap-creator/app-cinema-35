@@ -19,6 +19,7 @@ class UsuarioAcessoService {
   static String tipoAcesso = '';
   static DateTime? expiraEm;
   static bool acessoValido = false;
+  static final ValueNotifier<bool> statusNotifier = ValueNotifier<bool>(false);
   static String statusMensagem = 'Sem codigo ativo (somente fontes globais)';
   static List<Map<String, dynamic>> listasDoUsuario = [];
   static final Map<String, List<FonteMidia>> _cache = {};
@@ -61,7 +62,7 @@ class UsuarioAcessoService {
   static Future<void> sair() async {
     final cod = codigoAtual;
     codigoAtual = ''; nomeUsuario = ''; tipoAcesso = ''; expiraEm = null;
-    acessoValido = false; listasDoUsuario = []; _cache.clear();
+    acessoValido = false; statusNotifier.value = false; listasDoUsuario = []; _cache.clear();
     statusMensagem = 'Sem codigo ativo (somente fontes globais)';
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -88,7 +89,7 @@ class UsuarioAcessoService {
       if (res.statusCode != 200) { statusMensagem = 'Erro ao validar codigo (${res.statusCode})'; return false; }
       final data = jsonDecode(utf8.decode(res.bodyBytes));
       if (data is! Map || data['ok'] != true) {
-        acessoValido = false; _cache.clear();
+        acessoValido = false; statusNotifier.value = false; _cache.clear();
         statusMensagem = (data is Map ? (data['motivo'] ?? 'Acesso invalido ou bloqueado') : 'Codigo invalido').toString();
         return false;
       }
@@ -107,24 +108,29 @@ class UsuarioAcessoService {
   }
 
   static Future<void> _sincronizarNuvem(String cod) async {
-    try {
-      final r = await http.post(Uri.parse('$_beUrl/acesso/sincronizar'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'codigo': cod})).timeout(const Duration(seconds: 12));
-      if (r.statusCode == 200) {
-        final j = jsonDecode(utf8.decode(r.bodyBytes));
-        final tot = j['total'] ?? 0;
-        final idx = j['indexando'] == true;
-        statusMensagem = idx ? '$nomeUsuario ($tipoAcesso) • Indexando nuvem ($tot)...' : '$nomeUsuario ($tipoAcesso) • Nuvem ($tot links)';
-      }
-    } catch (_) {}
+    for (int i = 0; i < 5; i++) {
+      try {
+        final r = await http.post(Uri.parse('$_beUrl/acesso/sincronizar'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({'codigo': cod})).timeout(const Duration(seconds: 12));
+        if (r.statusCode == 200) {
+          final j = jsonDecode(utf8.decode(r.bodyBytes));
+          final tot = int.tryParse('${j['total'] ?? 0}') ?? 0;
+          final idx = j['indexando'] == true;
+          statusNotifier.value = acessoValido && tot > 0;
+          statusMensagem = tot > 0 ? '$nomeUsuario ($tipoAcesso) • Nuvem ($tot links)' : (idx ? '$nomeUsuario ($tipoAcesso) • Indexando nuvem...' : 'Lista vazia ou offline');
+          if (tot > 0 || !idx) return;
+        }
+      } catch (_) {}
+      await Future.delayed(const Duration(seconds: 6));
+    }
   }
 
   // [BLINDADO - MATCH CANAIS CURTOS TV M3U]
   static Future<List<FonteMidia>> buscarFontesNaListaDoUsuario(ObraAgrupada obra) async {
     if (!acessoValido || codigoAtual.isEmpty) return const [];
     if (expiraEm != null && DateTime.now().isAfter(expiraEm!)) {
-      acessoValido = false; _cache.clear(); statusMensagem = 'Acesso 12h expirado'; return const [];
+      acessoValido = false; statusNotifier.value = false; _cache.clear(); statusMensagem = 'Acesso 12h expirado'; return const [];
     }
     final kBase = _normKey(_limparTituloBase(obra.titulo));
     if (kBase.length < (obra.isTvAoVivo ? 2 : 3)) return const [];

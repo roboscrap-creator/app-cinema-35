@@ -634,8 +634,8 @@ class _CinemaPosterImageState extends State<CinemaPosterImage> {
         imageUrl: capa,
         fit: BoxFit.cover,
         httpHeaders: const {'User-Agent': 'Mozilla/5.0'},
-        memCacheWidth: widget.memCacheWidth,
-        maxWidthDiskCache: 720,
+        memCacheWidth: widget.memCacheWidth ?? 240,
+        maxWidthDiskCache: 320,
         fadeInDuration: Duration.zero,
         errorWidget: (_, __, ___) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -653,8 +653,8 @@ class _CinemaPosterImageState extends State<CinemaPosterImage> {
         imageUrl: banner,
         fit: BoxFit.cover,
         httpHeaders: const {'User-Agent': 'Mozilla/5.0'},
-        memCacheWidth: widget.memCacheWidth,
-        maxWidthDiskCache: 720,
+        memCacheWidth: widget.memCacheWidth ?? 240,
+        maxWidthDiskCache: 320,
         fadeInDuration: Duration.zero,
         errorWidget: (_, __, ___) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -672,8 +672,8 @@ class _CinemaPosterImageState extends State<CinemaPosterImage> {
         imageUrl: tmdb,
         fit: BoxFit.cover,
         httpHeaders: const {'User-Agent': 'Mozilla/5.0'},
-        memCacheWidth: widget.memCacheWidth,
-        maxWidthDiskCache: 720,
+        memCacheWidth: widget.memCacheWidth ?? 240,
+        maxWidthDiskCache: 320,
         fadeInDuration: Duration.zero,
         errorWidget: (_, __, ___) => _placeholder(),
       );

@@ -31,7 +31,7 @@ void main() {
   WidgetsFlutterBinding.ensureInitialized();
   // [BLINDADO - GUARDA ERROS GLOBAL MAIN] Captura erros nao tratados e configura imageCache uma unica vez no boot.
   PaintingBinding.instance.imageCache.maximumSize = 60;
-  PaintingBinding.instance.imageCache.maximumSizeBytes = 35 * 1024 * 1024;
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 25 * 1024 * 1024; // [BLINDADO - LIMPEZA RAM CACHE 15S] LRU nativo 25MB sem timer
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
   };
@@ -98,11 +98,6 @@ class _CinemaBootstrapScreenState extends State<CinemaBootstrapScreen> {
   void initState() {
     super.initState();
     UsuarioAcessoService.inicializarEmSegundoPlano();
-    // [BLINDADO - LIMPEZA RAM CACHE 15S]
-    _ramCleanTimer = Timer.periodic(const Duration(seconds: 15), (_) {
-      final ic = PaintingBinding.instance.imageCache;
-      if (ic.currentSizeBytes > 24 * 1024 * 1024 || ic.currentSize > 60) { ic.clearLiveImages(); ic.clear(); }
-    });
     _inicializar();
   }
 

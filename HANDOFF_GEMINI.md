@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-05 16:12:13
+Gerado em: 2026-12-05 18:17:42
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -35,6 +35,12 @@ Gerado em: 2026-12-05 16:12:13
 - **Bloco 23:** Unificacao total TV <-> Celular (`ehSerieCatalogo`/`ehFilmeCatalogo`, busca nuvem na TV, plataformas oficiais no Celular, `.take(25)` mobile).
 - **Bloco 24 + Backend EPG:** EPG do dia todo (`get_simple_data_table`), cruzamento rigoroso de 2 times + horario, app vinculando jogo apenas com canal confirmado no EPG (`EPG ✓`), sem chutes na TV ou Celular.
 - **Admin RoboScrap:** Busca TMDB integrada no modal de editar midia.
+
+## [BLINDADO - REGRA MESTRA 1: APP SOMENTE ESPELHO DA NUVEM]
+- PROIBIDO baixar, parsear ou manter listas M3U/IPTV completas na RAM do celular/TV.
+- Toda lista pessoal deve ser indexada no servidor (Render + Supabase) e consultada item a item sob demanda.
+- PROIBIDO Timer.periodic limpando imageCache (usar apenas teto LRU nativo 25MB).
+- Toda IA que ler este projeto DEVE alertar o usuario imediatamente se houver violacao.
 
 
 ## Contratos Irrevogaveis Ativos (PROIBIDO REMOVER OU DESFAZER)
@@ -195,6 +201,7 @@ Gerado em: 2026-12-05 16:12:13
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - MATCH CANAIS CURTOS TV M3U]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - NORMALIZACAO CANAIS E ESPORTES M3U]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - PARSE M3U ISOLATE ZERO ANR]`
+- `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - REGRA MESTRA 1: APP SOMENTE ESPELHO DA NUVEM]`
 - `lib/widgets/cinema_widgets.dart` -> `[BLINDADO - CACHE IMAGEM LEVE TV]`
 - `lib/widgets/cinema_widgets.dart` -> `[BLINDADO - FILA CAPAS TMDB SEM DESISTIR]`
 - `lib/widgets/cinema_widgets.dart` -> `[BLINDADO - FOCUS BOX LEVE TV]`
@@ -219,6 +226,7 @@ Gerado em: 2026-12-05 16:12:13
 
 ## Ultimos 12 Commits
 ```
+51c941e fix(bloco44.4): orientacao horizontal no Modo TV + barra TV original com Acesso e Modo Celular
 495e256 fix(bloco44.3): barra TV scroll, RAM 15s suave, M3U User-Agent+parser+CazeTV, jogos ao vivo e offset infinito
 6b3c2f0 fix(bloco44.2): scroll total sem trava + limpeza RAM 5s + canais curtos TV M3U
 1e13feb fix(bloco44): janela deslizante 180 + limpeza RAM 15s + ano real view + Sports completo
@@ -230,6 +238,5 @@ faa9c4b fix(bloco43.4): aba Sports conectada a lista pessoal M3U
 222ebdb fix(bloco43): sports lista pessoal, ano real IMDb, legendas e player blindado
 b6ebc97 fix(bloco42.2): validar campo ok e tipo_liberacao do RPC validar_acesso_usuario
 6c275f4 feat(bloco42.2): acesso 12h/total e listas pessoais isoladas por usuario
-e7810a6 fix(banner): exibir apenas lancamentos recentes 2025/2026 no banner rotativo TV e Celular
 ```
 

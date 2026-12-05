@@ -150,10 +150,6 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
     if (_usaPaginacaoNuvem) {
       Future.microtask(() => _carregarMaisNuvem(reset: true));
     }
-    _ramLoopTimer = Timer.periodic(const Duration(seconds: 15), (_) {
-      final ic = PaintingBinding.instance.imageCache;
-      if (ic.currentSizeBytes > 24 * 1024 * 1024 || ic.currentSize > 60) { ic.clearLiveImages(); ic.clear(); }
-    });
     _scrollController.addListener(() {
       if (!_scrollController.hasClients) return;
       final pos = _scrollController.position;

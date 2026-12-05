@@ -66,3 +66,9 @@
 - **[2026-12-04 12:27] Bloco 41.2 - DLNA LG webOS Torrent LAN e TS:** Adicionado mapeamento IP LAN para TorrServer 127.0.0.1, MIME video/mp2t para .ts, fallback SetAVTransportURI sem DIDL e ponte HTTP local com headers DLNA.ORG para LG webOS.
 - **[2026-12-04 12:55] Fix Stop Local Antes do DLNA:** Encerra _player.stop() + 500ms no celular antes de enviar o video via DLNA para liberar a conexao local (blindado [BLINDADO - STOP LOCAL ANTES DO DLNA]).
 - **[2026-12-04 21:32] Fix Banner Rotativo So Lancamentos:** Filtrado banner rotativo da TV (tv_home_screen.dart) e Celular (main.dart) para exibir apenas lancamentos 2025/2026 (ano >= anoAtual - 1).
+
+## [BLINDADO - REGRA MESTRA 1: APP SOMENTE ESPELHO DA NUVEM]
+- PROIBIDO baixar, parsear ou manter listas M3U/IPTV completas na RAM do celular/TV.
+- Toda lista pessoal deve ser indexada no servidor (Render + Supabase) e consultada item a item sob demanda.
+- PROIBIDO Timer.periodic limpando imageCache (usar apenas teto LRU nativo 25MB).
+- Toda IA que ler este projeto DEVE alertar o usuario imediatamente se houver violacao.

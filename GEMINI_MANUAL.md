@@ -32,3 +32,9 @@
 - **Bloco 23:** Unificacao total TV <-> Celular (`ehSerieCatalogo`/`ehFilmeCatalogo`, busca nuvem na TV, plataformas oficiais no Celular, `.take(25)` mobile).
 - **Bloco 24 + Backend EPG:** EPG do dia todo (`get_simple_data_table`), cruzamento rigoroso de 2 times + horario, app vinculando jogo apenas com canal confirmado no EPG (`EPG ✓`), sem chutes na TV ou Celular.
 - **Admin RoboScrap:** Busca TMDB integrada no modal de editar midia.
+
+## [BLINDADO - REGRA MESTRA 1: APP SOMENTE ESPELHO DA NUVEM]
+- PROIBIDO baixar, parsear ou manter listas M3U/IPTV completas na RAM do celular/TV.
+- Toda lista pessoal deve ser indexada no servidor (Render + Supabase) e consultada item a item sob demanda.
+- PROIBIDO Timer.periodic limpando imageCache (usar apenas teto LRU nativo 25MB).
+- Toda IA que ler este projeto DEVE alertar o usuario imediatamente se houver violacao.

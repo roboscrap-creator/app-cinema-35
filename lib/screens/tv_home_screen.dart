@@ -293,10 +293,8 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
         : widget.catalogo.where(LiveSportsService.ehCanalEsportivoAoVivo).toList();
     final emLow = jogo.emissora.toLowerCase().trim();
     // [BLINDADO - SPORTS CRUZAMENTO LISTA PESSOAL E CATALOGO]
-    final canal = (emLow.isNotEmpty ? _indiceCanaisSports[emLow] : null) ??
-        LiveSportsService.instance.encontrarCanalParaJogo(jogo, canaisSports) ??
-        UsuarioAcessoService.buscarCanalEsportivoNaLista(jogo.emissora) ??
-        _resolverCanalAoVivoParaJogo(jogo);
+    final canalM3u = UsuarioAcessoService.buscarCanalEsportivoNaLista(jogo.emissora);
+    final canal = (canalM3u != null && canalM3u.fontes.isNotEmpty) ? canalM3u : ((emLow.isNotEmpty ? _indiceCanaisSports[emLow] : null) ?? LiveSportsService.instance.encontrarCanalParaJogo(jogo, canaisSports));
     if (canal != null) {
       widget.onAbrirObra(canal);
       return;
@@ -429,11 +427,14 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
       height: 54,
       padding: const EdgeInsets.symmetric(horizontal: 18),
       decoration: const BoxDecoration(color: Color(0xFF0D111A), border: Border(bottom: BorderSide(color: Colors.white10))),
-      child: Row(
-        children: [
-          const Text('CineMAX', style: TextStyle(color: Color(0xFFE50914), fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: 0.6)),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            const Text('CineMAX', style: TextStyle(color: Color(0xFFE50914), fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: 0.6)),
           const SizedBox(width: 16),
-          Expanded(
+          SizedBox(
+            width: MediaQuery.of(context).size.width < 720 ? 250 : (MediaQuery.of(context).size.width - 430).clamp(240.0, 900.0),
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: _abasSuperiores.length,
@@ -525,7 +526,8 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
               ),
             ),
           ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -99,9 +99,9 @@ class _CinemaBootstrapScreenState extends State<CinemaBootstrapScreen> {
     super.initState();
     UsuarioAcessoService.inicializarEmSegundoPlano();
     // [BLINDADO - LIMPEZA RAM CACHE 15S]
-    _ramCleanTimer = Timer.periodic(const Duration(seconds: 5), (_) {
-      PaintingBinding.instance.imageCache.clearLiveImages();
-      if (PaintingBinding.instance.imageCache.currentSize > 35) PaintingBinding.instance.imageCache.clear();
+    _ramCleanTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+      final ic = PaintingBinding.instance.imageCache;
+      if (ic.currentSizeBytes > 24 * 1024 * 1024 || ic.currentSize > 60) { ic.clearLiveImages(); ic.clear(); }
     });
     _inicializar();
   }

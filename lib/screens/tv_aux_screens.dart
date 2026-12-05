@@ -51,6 +51,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
   // [BLINDADO - SCROLL INFINITO NUVEM TVFILTRO]
   List<ObraAgrupada> _nuvemItens = [];
   int _janelaOffset = 0;
+  int _proxOffset = 0;
   int _nuvemTotal = 0;
   bool _carregandoNuvem = false;
   bool _fimNuvem = false;
@@ -70,8 +71,8 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
     if (!reset && !paraCima && _fimNuvem) return;
     if (!reset && paraCima && _janelaOffset <= 0) return;
     final token = ++_nuvemToken;
-    if (mounted) setState(() { _carregandoNuvem = true; if (reset) { _nuvemItens = []; _janelaOffset = 0; _fimNuvem = false; } });
-    final off = reset ? 0 : (paraCima ? (_janelaOffset - 60).clamp(0, _janelaOffset) : _janelaOffset + _nuvemItens.length);
+    if (mounted) setState(() { _carregandoNuvem = true; if (reset) { _nuvemItens = []; _janelaOffset = 0; _proxOffset = 0; _fimNuvem = false; } });
+    final off = reset ? 0 : (paraCima ? (_janelaOffset - 60).clamp(0, _janelaOffset) : _proxOffset);
     final res = await SupabaseService.carregarPaginaCatalogoNuvem(
       aba: widget.tituloPagina, genero: _generoSelecionado, ordenacao: _ordenacao, offset: off, limit: 60,
     );
@@ -81,6 +82,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
     setState(() {
       if (reset) {
         _nuvemItens = List<ObraAgrupada>.from(novos);
+        _proxOffset = 60;
       } else if (paraCima) {
         final vistos = _nuvemItens.map((e) => '${e.tmdbId}_${e.titulo}').toSet();
         final pref = novos.where((it) => vistos.add('${it.tmdbId}_${it.titulo}')).toList();
@@ -90,6 +92,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
       } else {
         final vistos = _nuvemItens.map((e) => '${e.tmdbId}_${e.titulo}').toSet();
         for (final it in novos) { if (vistos.add('${it.tmdbId}_${it.titulo}')) _nuvemItens.add(it); }
+        _proxOffset += 60;
         while (_nuvemItens.length > 180) { _nuvemItens.removeRange(0, 60); _janelaOffset += 60; }
         // [BLINDADO - NUNCA TRAVA FIM NUVEM POR DEDUP]
         if (novos.isEmpty) _fimNuvem = true;
@@ -147,9 +150,9 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
     if (_usaPaginacaoNuvem) {
       Future.microtask(() => _carregarMaisNuvem(reset: true));
     }
-    _ramLoopTimer = Timer.periodic(const Duration(seconds: 5), (_) {
-      PaintingBinding.instance.imageCache.clearLiveImages();
-      if (PaintingBinding.instance.imageCache.currentSize > 30) PaintingBinding.instance.imageCache.clear();
+    _ramLoopTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+      final ic = PaintingBinding.instance.imageCache;
+      if (ic.currentSizeBytes > 24 * 1024 * 1024 || ic.currentSize > 60) { ic.clearLiveImages(); ic.clear(); }
     });
     _scrollController.addListener(() {
       if (!_scrollController.hasClients) return;
@@ -735,7 +738,9 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
               itemBuilder: (context, idx) {
                 final jogo = _jogosDoDia[idx];
                 // [BLINDADO - ABA SPORTS CRUZAMENTO LISTA PESSOAL]
-                final canal = LiveSportsService.instance.encontrarCanalParaJogo(jogo, canaisSports) ?? UsuarioAcessoService.buscarCanalEsportivoNaLista(jogo.emissora);
+                final canalM3u = UsuarioAcessoService.buscarCanalEsportivoNaLista(jogo.emissora);
+                final canalCat = LiveSportsService.instance.encontrarCanalParaJogo(jogo, canaisSports);
+                final canal = (canalM3u != null && canalM3u.fontes.isNotEmpty) ? canalM3u : canalCat;
                 final nomeCanal = canal?.titulo ?? (jogo.emissora.isNotEmpty ? jogo.emissora : 'Canal Sports');
                 return InkWell(
                   onTap: () {

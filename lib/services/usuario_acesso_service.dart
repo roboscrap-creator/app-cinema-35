@@ -19,7 +19,8 @@ Map<String, List<Map<String, dynamic>>> _parseM3uIsolate(Map<String, String> arg
   final rxYear = RegExp(r'\b(19|20)\d{2}\b');
   final rxClean = RegExp(r'[^a-z0-9]');
   final rxBase = RegExp(r'[\|\-\[\(]?\s*((S|T)\s*\d{1,2}\s*[\|\-:\.\s]*E(P)?\s*\d{1,3}|TEMPORADA\s*\d{1,2}|EP(IS[OÓ]DIO)?\s*\d{1,3}).*$', caseSensitive: false);
-  String norm(String s) => SupabaseService.normalizarTexto(s).replaceAll(rxPrefix, '').replaceAll(rxYear, '').replaceAll(rxClean, '');
+  final rxChan = RegExp(r'^.*?\|\s*|\b(fhd|uhd|4k|hd|sd|h265|hevc)\b', caseSensitive: false);
+  String norm(String s) => SupabaseService.normalizarTexto(s.replaceAll(rxChan, ' ')).replaceAll(rxPrefix, '').replaceAll(rxYear, '').replaceAll(rxClean, '');
   String? tit; String cat = 'Lista'; int total = 0;
   for (final raw in LineSplitter.split(body)) {
     final l = raw.trim();
@@ -162,7 +163,7 @@ class UsuarioAcessoService {
       final url = (lista['url'] ?? '').toString().trim();
       final nome = (lista['nome'] ?? 'Lista').toString();
       try {
-        final r = await http.get(Uri.parse(url)).timeout(const Duration(seconds: 25));
+        final r = await http.get(Uri.parse(url), headers: {'User-Agent': 'VLC/3.0.18 LibVLC/3.0.18'}).timeout(const Duration(seconds: 45));
         if (r.statusCode != 200) continue;
         final body = utf8.decode(r.bodyBytes, allowMalformed: true);
         final parsed = await compute(_parseM3uIsolate, {'body': body, 'nome': nome});
@@ -186,7 +187,9 @@ class UsuarioAcessoService {
     if (!acessoValido || _indiceListas.isEmpty) return null;
     final tokens = emissora.toLowerCase().split(RegExp(r'[/,|+]+')).map((e) => e.trim()).where((e) => e.length >= 2).toList();
     for (final tok in tokens) {
-      final kTok = tok.replaceAll(RegExp(r'[^a-z0-9]'), '');
+      final tN = SupabaseService.normalizarTexto(tok).replaceAll(RegExp(r'[^a-z0-9]'), '');
+      final kTok = tN.contains('disney') ? 'espn' : (tN.contains('youtube') ? 'caze' : (tN == 'max' ? 'tnt' : tN));
+      if (kTok.length < 2) continue;
       for (final e in _indiceListas.entries) {
         if (e.key.contains(kTok) && e.value.isNotEmpty) {
           final f = e.value.first;

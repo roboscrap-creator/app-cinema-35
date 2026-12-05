@@ -160,9 +160,9 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       np.setProperty('vd-lavc-fast', 'yes');
       np.setProperty('framedrop', 'vo');
       np.setProperty('video-sync', 'audio');
-      np.setProperty('demuxer-lavf-o', 'reconnect=1,reconnect_streamed=1,reconnect_delay_max=3,rw_timeout=5000000');
-      np.setProperty('force-seekable', 'yes');
-      np.setProperty('network-timeout', ehAoVivoInit ? '12' : '20');
+      np.setProperty('demuxer-lavf-o', 'reconnect=1,reconnect_streamed=1,reconnect_delay_max=3,rw_timeout=15000000');
+      if (!ehAoVivoInit) np.setProperty('force-seekable', 'yes');
+      np.setProperty('network-timeout', '25');
       np.setProperty('cache', 'yes');
       np.setProperty('cache-secs', ehAoVivoInit ? '4' : '12');
       np.setProperty('cache-pause-initial', 'yes');
@@ -602,7 +602,8 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       _urlFinalAberta = urlFinal;
       // [BLINDADO - RELAY TV AO VIVO] Passa forcarAoVivo para canais de TV tambem usarem VPS Relay em .m3u8.
       // [BLINDADO - RELAY COM FALLBACK] Usa VPS Relay primeiro e abre direto se _tentouDiretoSemRelay for true.
-      final urlTocar = _tentouDiretoSemRelay ? urlFinal : _converterParaRelay(urlFinal, forcarAoVivo: _isCanalTv);
+      final ehListaUsr = _fonteAtual.id.startsWith('usr_');
+      final urlTocar = (_tentouDiretoSemRelay || ehListaUsr) ? urlFinal : _converterParaRelay(urlFinal, forcarAoVivo: _isCanalTv);
       _relayTimeoutTimer?.cancel();
       if (_isCanalTv && !_tentouDiretoSemRelay && urlTocar != urlFinal) {
         _relayTimeoutTimer = Timer(const Duration(seconds: 7), () async {
@@ -660,7 +661,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       if (mounted) { setState(() => _arrastandoBarra = false); _descartarPreviewPlayer(); }
     });
     // [BLINDADO - PREVIEW CENAS REAIS NO SCRUB]
-    if (urlStreamAtual.isEmpty || _isCanalTv) return;
+    if (urlStreamAtual.isEmpty || _isCanalTv || _fonteAtual.id.startsWith('usr_')) return;
     final agora = DateTime.now();
     if (agora.difference(_ultimoSeekPreview).inMilliseconds < 140) return;
     _ultimoSeekPreview = agora;

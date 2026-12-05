@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-05 10:32:42
+Gerado em: 2026-12-05 11:28:06
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -89,6 +89,7 @@ Gerado em: 2026-12-05 10:32:42
 - `lib/screens/player_screen.dart` -> `[BLINDADO - TIMEOUT FALLBACK RELAY TV]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - VOLTAR 1X FECHA CONTROLES 2X SAI PLAYER]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - ZAPPING E MINI GUIA PLAYER]`
+- `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - ABA SPORTS CRUZAMENTO LISTA PESSOAL]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - BUSCA DEBOUNCE TOKEN]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - CACHE NORMALIZACAO GENEROS]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - CHIP GENERO RECARREGA NUVEM]`
@@ -209,6 +210,7 @@ Gerado em: 2026-12-05 10:32:42
 
 ## Ultimos 12 Commits
 ```
+4cfdff4 fix(bloco43.3): parse M3U em isolate zero-ANR + login persistente 1 aparelho por codigo
 37b4120 fix(bloco43.2): tendencias TMDB no topo de Filmes/Series e extracao real de ano
 1927063 fix(build): corrigir ordem tmdb, copyWith ano e import SharedPreferences
 222ebdb fix(bloco43): sports lista pessoal, ano real IMDb, legendas e player blindado
@@ -220,6 +222,5 @@ abb7f6a fix(cast): encerrar player local antes de iniciar transmissao DLNA
 cccf732 feat(cast): Bloco 41 - transmissao direta DLNA para Smart TVs na rede sem app
 c0c5ec7 fix(espn): carregar hub ESPN direto da catalogo_agrupado_mat
 ce13d46 feat(plataformas): Bloco 40 - catalogo oficial TMDB BR na nuvem com lancamentos no topo
-00ca630 fix(filtros): Bloco 39 - chips recarregam nuvem, generos por aba e categorias completas de TV/Sports
 ```
 

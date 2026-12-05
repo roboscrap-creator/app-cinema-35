@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-05T13:32:42Z",
+  "atualizado_em": "2026-12-05T14:28:05Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -203,6 +203,10 @@
     {
       "arquivo": "lib/screens/player_screen.dart",
       "padrao": "[BLINDADO - ZAPPING E MINI GUIA PLAYER]"
+    },
+    {
+      "arquivo": "lib/screens/tv_aux_screens.dart",
+      "padrao": "[BLINDADO - ABA SPORTS CRUZAMENTO LISTA PESSOAL]"
     },
     {
       "arquivo": "lib/screens/tv_aux_screens.dart",
@@ -667,5 +671,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "6168cfb036e38b8c039e84764fd27d135c8a8ac0c4606dc05611e81b42cdb912"
+  "assinatura_hmac": "8ab2cd14f9bbb7e0e0917d3689db5db06125858ce6c8b87b3afdba3e45bc4766"
 }

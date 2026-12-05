@@ -5,6 +5,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../models/midia_model.dart';
 import '../services/supabase_service.dart';
 import '../services/live_sports_service.dart';
+import '../services/usuario_acesso_service.dart';
 import '../widgets/max_assistant_overlay.dart';
 import '../widgets/cinema_widgets.dart';
 
@@ -728,7 +729,8 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
               separatorBuilder: (_, __) => const SizedBox(width: 12),
               itemBuilder: (context, idx) {
                 final jogo = _jogosDoDia[idx];
-                final canal = LiveSportsService.instance.encontrarCanalParaJogo(jogo, canaisSports);
+                // [BLINDADO - ABA SPORTS CRUZAMENTO LISTA PESSOAL]
+                final canal = LiveSportsService.instance.encontrarCanalParaJogo(jogo, canaisSports) ?? UsuarioAcessoService.buscarCanalEsportivoNaLista(jogo.emissora);
                 final nomeCanal = canal?.titulo ?? (jogo.emissora.isNotEmpty ? jogo.emissora : 'Canal Sports');
                 return InkWell(
                   onTap: () {

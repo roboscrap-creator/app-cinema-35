@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-05 00:14:57
+Gerado em: 2026-12-05 00:41:19
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -197,6 +197,7 @@ Gerado em: 2026-12-05 00:14:57
 
 ## Ultimos 12 Commits
 ```
+6c275f4 feat(bloco42.2): acesso 12h/total e listas pessoais isoladas por usuario
 e7810a6 fix(banner): exibir apenas lancamentos recentes 2025/2026 no banner rotativo TV e Celular
 abb7f6a fix(cast): encerrar player local antes de iniciar transmissao DLNA
 4a5474e fix(cast): Bloco 41.2 - DLNA LG webOS com IP LAN para Torrent, MIME .ts e ponte HTTP local
@@ -208,6 +209,5 @@ e672561 sec(app): Bloco 38 - remover default RELAY_KEY, pareamento RPC TTL e bus
 d1c774c sec(ota): Bloco 37 - integridade SHA-256, validacao de tamanho, timeout 30s e throttle UI
 e23f568 fix(connect): remover referencia indefinida no backoff progressivo do Bloco 35
 11cac80 fix(tv): mover declaracao _tvUltimoScrollFocoMs para depois dos imports
-eaf2aeb perf(ram): Bloco 36 - auto-descarte libmpv da Max ocioso e limpeza preview player
 ```
 

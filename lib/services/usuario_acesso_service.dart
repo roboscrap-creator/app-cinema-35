@@ -69,12 +69,14 @@ class UsuarioAcessoService {
       dynamic data = jsonDecode(utf8.decode(resp.bodyBytes));
       if (data is List) data = data.isNotEmpty ? data.first : null;
       if (data is! Map) { acessoValido = false; _indiceListas.clear(); statusMensagem = 'Codigo nao encontrado'; return false; }
-      final ativo = data['ativo'] == true;
-      final tipo = (data['tipo_acesso'] ?? '12h').toString();
+      final ativo = data['ok'] == true || data['ativo'] == true;
+      final tipo = (data['tipo_liberacao'] ?? data['tipo_acesso'] ?? '12h').toString();
       final expStr = (data['expira_em'] ?? '').toString();
       final exp = expStr.isNotEmpty ? DateTime.tryParse(expStr) : null;
       if (!ativo || (exp != null && exp.isBefore(DateTime.now().toUtc()))) {
-        acessoValido = false; _indiceListas.clear(); statusMensagem = ativo ? 'Acesso 12h expirado' : 'Acesso bloqueado'; return false;
+        acessoValido = false; _indiceListas.clear();
+        statusMensagem = (data['motivo'] ?? (ativo ? 'Acesso 12h expirado' : 'Acesso bloqueado')).toString();
+        return false;
       }
       codigoAtual = cod; nomeUsuario = (data['nome'] ?? cod).toString(); tipoAcesso = tipo; expiraEm = exp; acessoValido = true;
       final rawListas = data['listas'];

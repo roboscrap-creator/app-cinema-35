@@ -338,16 +338,18 @@ class LiveSportsService {
     // [BLINDADO - JOGO SO COM CANAL EPG CONFIRMADO]
     if (canaisSports.isEmpty) return null;
 
-    final canalExatoLimpo = jogo.canalExato.trim();
-    if (canalExatoLimpo.isEmpty) return null;
-
-    final ex = _norm(canalExatoLimpo);
-    for (final c in canaisSports) {
-      if (_norm(c.titulo) == ex) return c;
-    }
-    for (final c in canaisSports) {
-      final t = _norm(c.titulo);
-      if (t.contains(ex) || ex.contains(t)) return c;
+    // [BLINDADO - MATCH CANAL SPORTS EXATO E EMISSORA]
+    final candidatos = <String>[
+      if (jogo.canalExato.trim().isNotEmpty) jogo.canalExato.trim(),
+      ...jogo.emissora.split(RegExp(r'[/,|+]+')).map((e) => e.trim()).where((e) => e.length >= 2),
+    ];
+    for (final alvo in candidatos) {
+      final ex = _norm(alvo).replaceAll(RegExp(r'[^a-z0-9]'), '');
+      if (ex.length < 2) continue;
+      for (final c in canaisSports) {
+        final t = _norm(c.titulo).replaceAll(RegExp(r'^.*?\||[^a-z0-9]'), '');
+        if (t == ex || t.contains(ex) || ex.contains(t)) return c;
+      }
     }
     return null;
   }

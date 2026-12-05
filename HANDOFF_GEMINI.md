@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-05 13:26:06
+Gerado em: 2026-12-05 14:33:57
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -45,6 +45,7 @@ Gerado em: 2026-12-05 13:26:06
 - `lib/main.dart` -> `[BLINDADO - BOTAO ATUALIZAR APP]`
 - `lib/main.dart` -> `[BLINDADO - GUARDA ERROS GLOBAL MAIN]`
 - `lib/main.dart` -> `[BLINDADO - KIDS FILTRO DETALHE E MAX]`
+- `lib/main.dart` -> `[BLINDADO - LIMPEZA RAM CACHE 15S]`
 - `lib/main.dart` -> `[BLINDADO - MAX EPISODIO EXATO]`
 - `lib/main.dart` -> `[BLINDADO - MAX FILTRO SPORTS TV MOBILE]`
 - `lib/main.dart` -> `[BLINDADO - MAX REPASSA EPISODIO]`
@@ -102,6 +103,7 @@ Gerado em: 2026-12-05 13:26:06
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - FOCO SORT CHIPS TV]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - FOCO TOPBAR FILTRO TV]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - GENEROS ISOLADOS POR ABA]`
+- `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - JANELA DESLIZANTE NUVEM E LIMPEZA RAM 15S]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - KEEP ALIVE SCROLL TV]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - REGRAS UNIFICADAS TV CELULAR]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - SCROLL INFINITO NUVEM TVFILTRO]`
@@ -133,6 +135,7 @@ Gerado em: 2026-12-05 13:26:06
 - `lib/services/dlna_cast_service.dart` -> `[BLINDADO - DLNA CAST UNIVERSAL REDE LOCAL]`
 - `lib/services/dlna_cast_service.dart` -> `[BLINDADO - DLNA LG WEBOS TORRENT E TS]`
 - `lib/services/live_sports_service.dart` -> `[BLINDADO - JOGO SO COM CANAL EPG CONFIRMADO]`
+- `lib/services/live_sports_service.dart` -> `[BLINDADO - MATCH CANAL SPORTS EXATO E EMISSORA]`
 - `lib/services/max_assistant_service.dart` -> `[BLINDADO - AUTO DESCARTE PLAYER MAX OCIOSO]`
 - `lib/services/max_assistant_service.dart` -> `[BLINDADO - CAPTACAO RAPIDA 1.4S]`
 - `lib/services/max_assistant_service.dart` -> `[BLINDADO - CAPTURA NATIVA TV]`
@@ -142,6 +145,7 @@ Gerado em: 2026-12-05 13:26:06
 - `lib/services/max_assistant_service.dart` -> `[BLINDADO - VOZ NATIVA ANDROID TV]`
 - `lib/services/max_memory_service.dart` -> `[BLINDADO - IA MAX V3.5]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - AGRUPAMENTO EM COMPUTE ISOLATE]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - ANO REAL VIEW MAT]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - BOOT INSTANTANEO CACHE VITRINE]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - BOOT RAPIDO SEM VIEW 57014]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - BUSCA FONTES REAIS IGNORA EM BREVE]`
@@ -212,6 +216,7 @@ Gerado em: 2026-12-05 13:26:06
 
 ## Ultimos 12 Commits
 ```
+9382635 fix(bloco43.5): normalizar prefixos de canais ao vivo e preservar fontes M3U no player
 faa9c4b fix(bloco43.4): aba Sports conectada a lista pessoal M3U
 4cfdff4 fix(bloco43.3): parse M3U em isolate zero-ANR + login persistente 1 aparelho por codigo
 37b4120 fix(bloco43.2): tendencias TMDB no topo de Filmes/Series e extracao real de ano
@@ -223,6 +228,5 @@ e7810a6 fix(banner): exibir apenas lancamentos recentes 2025/2026 no banner rota
 abb7f6a fix(cast): encerrar player local antes de iniciar transmissao DLNA
 4a5474e fix(cast): Bloco 41.2 - DLNA LG webOS com IP LAN para Torrent, MIME .ts e ponte HTTP local
 cccf732 feat(cast): Bloco 41 - transmissao direta DLNA para Smart TVs na rede sem app
-c0c5ec7 fix(espn): carregar hub ESPN direto da catalogo_agrupado_mat
 ```
 

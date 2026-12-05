@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'services/tv_connect_service.dart';
 import 'dart:ui';
 import 'package:http/http.dart' as http;
@@ -91,11 +92,17 @@ class _CinemaBootstrapScreenState extends State<CinemaBootstrapScreen> {
   bool _carregando = true;
   bool _perfilSelecionado = false;
   bool? _modoTvForcado;
+  Timer? _ramCleanTimer;
 
   @override
   void initState() {
     super.initState();
     UsuarioAcessoService.inicializarEmSegundoPlano();
+    // [BLINDADO - LIMPEZA RAM CACHE 15S]
+    _ramCleanTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+      PaintingBinding.instance.imageCache.clearLiveImages();
+      if (PaintingBinding.instance.imageCache.currentSize > 35) PaintingBinding.instance.imageCache.clear();
+    });
     _inicializar();
   }
 
@@ -104,6 +111,7 @@ class _CinemaBootstrapScreenState extends State<CinemaBootstrapScreen> {
     if (MaxAssistantService.instance.onExecutarAcao == _executarAcaoMax) {
       MaxAssistantService.instance.onExecutarAcao = null;
     }
+    _ramCleanTimer?.cancel();
     _abaNotifier.dispose();
     super.dispose();
   }
@@ -778,7 +786,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
 
   void _abrirJogoMobile(dynamic jogo) {
     final canaisSports = _getCanaisSportsMobile();
-    final canal = LiveSportsService.instance.encontrarCanalParaJogo(jogo, canaisSports);
+    final canal = LiveSportsService.instance.encontrarCanalParaJogo(jogo, canaisSports) ?? UsuarioAcessoService.buscarCanalEsportivoNaLista(jogo.emissora);
     if (canal != null) {
       widget.onAbrirObra(canal);
     } else {

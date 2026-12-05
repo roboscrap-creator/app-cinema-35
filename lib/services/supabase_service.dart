@@ -811,7 +811,14 @@ class SupabaseService {
       sinopse: (r['sinopse'] ?? '').toString(),
       capaUrl: _normalizarUrlImagem((r['capa_url'] ?? '').toString()),
       bannerUrl: _normalizarUrlImagem((r['banner_url'] ?? '').toString()),
-      ano: (r['ano'] ?? '').toString(),
+      // [BLINDADO - ANO REAL VIEW MAT]
+      ano: (() {
+        var a = (r['ano'] ?? '').toString().trim();
+        final m = RegExp(r'\((19\d{2}|20[0-2]\d)\)').firstMatch(titParsed);
+        if (m != null && (a.isEmpty || a == '2026')) a = m.group(1)!;
+        if (tidParsed == null && a == '2026') a = '';
+        return a;
+      })(),
       emDestaque: r['em_destaque'] == true,
       ordemDestaque: (r['ordem_destaque'] is num)
           ? (r['ordem_destaque'] as num).toInt()
@@ -1184,7 +1191,7 @@ class SupabaseService {
       }
 
       // [BLINDADO - TENDENCIAS TMDB TOPO FILMES E SERIES]
-      String orderParam = 'em_destaque.desc.nullslast,ordem_destaque.asc.nullslast,ano.desc.nullslast,nota_imdb.desc.nullslast';
+      String orderParam = 'ano.desc.nullslast,nota_imdb.desc.nullslast';
       if (ordenacao == 'nota') {
         orderParam = 'nota_imdb.desc.nullslast,ano.desc.nullslast';
       } else if (ordenacao == 'az') {
@@ -1330,7 +1337,7 @@ class SupabaseService {
   }
 
   // [BLINDADO - ESPELHO LEVE 3000] Carrega apenas 3000 obras principais + canais TV (busca completa continua na nuvem).
-  static const String _prefCacheVitrine = 'cinemax_vitrine_cache_v2';
+  static const String _prefCacheVitrine = 'cinemax_vitrine_cache_v3';
 
   static Future<void> _salvarCacheVitrineLocal(List<ObraAgrupada> obras) async {
     try {

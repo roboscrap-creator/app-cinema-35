@@ -50,10 +50,12 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
   int _limiteExibido = 60;
   // [BLINDADO - SCROLL INFINITO NUVEM TVFILTRO]
   List<ObraAgrupada> _nuvemItens = [];
+  int _janelaOffset = 0;
   int _nuvemTotal = 0;
   bool _carregandoNuvem = false;
   bool _fimNuvem = false;
   int _nuvemToken = 0;
+  Timer? _ramLoopTimer;
 
   bool get _usaPaginacaoNuvem {
     if (widget.filtroPlataforma != null && widget.filtroPlataforma!.isNotEmpty) return false;
@@ -61,26 +63,17 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
     return t.contains('filme') || t.contains('série') || t.contains('serie') || t.contains('anime') || t.contains('kid') || t.contains('infantil') || t == 'tv' || t.contains('sport');
   }
 
-  Future<void> _carregarMaisNuvem({bool reset = false}) async {
+  // [BLINDADO - JANELA DESLIZANTE NUVEM E LIMPEZA RAM 15S]
+  Future<void> _carregarMaisNuvem({bool reset = false, bool paraCima = false}) async {
     if (!_usaPaginacaoNuvem) return;
-    if (!reset && (_carregandoNuvem || _fimNuvem)) return;
+    if (!reset && _carregandoNuvem) return;
+    if (!reset && !paraCima && _fimNuvem) return;
+    if (!reset && paraCima && _janelaOffset <= 0) return;
     final token = ++_nuvemToken;
-    if (mounted) {
-      setState(() {
-        _carregandoNuvem = true;
-        if (reset) {
-          _nuvemItens = [];
-          _fimNuvem = false;
-        }
-      });
-    }
-    final off = reset ? 0 : _nuvemItens.length;
+    if (mounted) setState(() { _carregandoNuvem = true; if (reset) { _nuvemItens = []; _janelaOffset = 0; _fimNuvem = false; } });
+    final off = reset ? 0 : (paraCima ? (_janelaOffset - 60).clamp(0, _janelaOffset) : _janelaOffset + _nuvemItens.length);
     final res = await SupabaseService.carregarPaginaCatalogoNuvem(
-      aba: widget.tituloPagina,
-      genero: _generoSelecionado,
-      ordenacao: _ordenacao,
-      offset: off,
-      limit: 60,
+      aba: widget.tituloPagina, genero: _generoSelecionado, ordenacao: _ordenacao, offset: off, limit: 60,
     );
     if (!mounted || token != _nuvemToken) return;
     final novos = (res['itens'] as List<ObraAgrupada>? ?? <ObraAgrupada>[]);
@@ -88,14 +81,19 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
     setState(() {
       if (reset) {
         _nuvemItens = List<ObraAgrupada>.from(novos);
+      } else if (paraCima) {
+        final vistos = _nuvemItens.map((e) => '${e.tmdbId}_${e.titulo}').toSet();
+        final pref = novos.where((it) => vistos.add('${it.tmdbId}_${it.titulo}')).toList();
+        _nuvemItens.insertAll(0, pref);
+        _janelaOffset = off; _fimNuvem = false;
+        if (_nuvemItens.length > 180) _nuvemItens.removeRange(180, _nuvemItens.length);
       } else {
-        final chaves = _nuvemItens.map((e) => '${e.tmdbId}_${e.titulo}').toSet();
-        for (final it in novos) {
-          if (chaves.add('${it.tmdbId}_${it.titulo}')) _nuvemItens.add(it);
-        }
+        final vistos = _nuvemItens.map((e) => '${e.tmdbId}_${e.titulo}').toSet();
+        for (final it in novos) { if (vistos.add('${it.tmdbId}_${it.titulo}')) _nuvemItens.add(it); }
+        while (_nuvemItens.length > 180) { _nuvemItens.removeRange(0, 60); _janelaOffset += 60; }
+        if (novos.length < 60) _fimNuvem = true;
       }
       if (tot > 0) _nuvemTotal = tot;
-      if (novos.length < 60) _fimNuvem = true;
       _carregandoNuvem = false;
     });
   }
@@ -148,13 +146,18 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
     if (_usaPaginacaoNuvem) {
       Future.microtask(() => _carregarMaisNuvem(reset: true));
     }
+    _ramLoopTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+      PaintingBinding.instance.imageCache.clearLiveImages();
+      if (PaintingBinding.instance.imageCache.currentSize > 30) PaintingBinding.instance.imageCache.clear();
+    });
     _scrollController.addListener(() {
-      if (_scrollController.hasClients && _scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 500) {
-        if (_usaPaginacaoNuvem) {
-          _carregarMaisNuvem(reset: false);
-        } else if (_limiteExibido < _baseCache.length) {
-          setState(() => _limiteExibido += 60);
-        }
+      if (!_scrollController.hasClients) return;
+      final pos = _scrollController.position;
+      if (pos.pixels >= pos.maxScrollExtent - 500) {
+        if (_usaPaginacaoNuvem) _carregarMaisNuvem(reset: false);
+        else if (_limiteExibido < _baseCache.length) setState(() => _limiteExibido += 60);
+      } else if (pos.pixels <= 300 && _usaPaginacaoNuvem && _janelaOffset > 0) {
+        _carregarMaisNuvem(paraCima: true);
       }
     });
   }
@@ -181,6 +184,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
   @override
   void dispose() {
     SupabaseService.catalogoAtualizadoNotifier.removeListener(_onNotasAtualizadas);
+    _ramLoopTimer?.cancel();
     _scrollController.dispose();
     super.dispose();
   }

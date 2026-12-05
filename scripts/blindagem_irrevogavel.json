@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-05T16:26:05Z",
+  "atualizado_em": "2026-12-05T17:33:56Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -27,6 +27,10 @@
     {
       "arquivo": "lib/main.dart",
       "padrao": "[BLINDADO - KIDS FILTRO DETALHE E MAX]"
+    },
+    {
+      "arquivo": "lib/main.dart",
+      "padrao": "[BLINDADO - LIMPEZA RAM CACHE 15S]"
     },
     {
       "arquivo": "lib/main.dart",
@@ -258,6 +262,10 @@
     },
     {
       "arquivo": "lib/screens/tv_aux_screens.dart",
+      "padrao": "[BLINDADO - JANELA DESLIZANTE NUVEM E LIMPEZA RAM 15S]"
+    },
+    {
+      "arquivo": "lib/screens/tv_aux_screens.dart",
       "padrao": "[BLINDADO - KEEP ALIVE SCROLL TV]"
     },
     {
@@ -381,6 +389,10 @@
       "padrao": "[BLINDADO - JOGO SO COM CANAL EPG CONFIRMADO]"
     },
     {
+      "arquivo": "lib/services/live_sports_service.dart",
+      "padrao": "[BLINDADO - MATCH CANAL SPORTS EXATO E EMISSORA]"
+    },
+    {
       "arquivo": "lib/services/max_assistant_service.dart",
       "padrao": "[BLINDADO - AUTO DESCARTE PLAYER MAX OCIOSO]"
     },
@@ -415,6 +427,10 @@
     {
       "arquivo": "lib/services/supabase_service.dart",
       "padrao": "[BLINDADO - AGRUPAMENTO EM COMPUTE ISOLATE]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - ANO REAL VIEW MAT]"
     },
     {
       "arquivo": "lib/services/supabase_service.dart",
@@ -679,5 +695,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "3172e1b0f1744a400a232ec46c73e3f439565e23e5f0bf05f7f90d12fb7ca2fb"
+  "assinatura_hmac": "e2a49a2e5f6aeae39dc2da304de439746fed49c6876a2c8edc8f384da5f98d80"
 }

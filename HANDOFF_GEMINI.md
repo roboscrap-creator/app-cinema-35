@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-04 21:32:52
+Gerado em: 2026-12-05 00:14:57
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -41,6 +41,7 @@ Gerado em: 2026-12-04 21:32:52
 
 - `.github/workflows/build_apk.yml` -> `[BLINDADO - OTA SHA256 VERSION JSON]`
 - `lib/main.dart` -> `[BLINDADO - BANNER MOBILE SO LANCAMENTOS RECENTES]`
+- `lib/main.dart` -> `[BLINDADO - BOTAO ACESSO MOBILE]`
 - `lib/main.dart` -> `[BLINDADO - BOTAO ATUALIZAR APP]`
 - `lib/main.dart` -> `[BLINDADO - GUARDA ERROS GLOBAL MAIN]`
 - `lib/main.dart` -> `[BLINDADO - KIDS FILTRO DETALHE E MAX]`
@@ -98,6 +99,7 @@ Gerado em: 2026-12-04 21:32:52
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - SCROLL INFINITO NUVEM TVFILTRO]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - SCROLL SEM DISPARO INFINITO]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - BANNER TV SO LANCAMENTOS RECENTES]`
+- `lib/screens/tv_home_screen.dart` -> `[BLINDADO - BOTAO ACESSO TV]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - BOTAO ATUALIZAR APP]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - BUSCA NUVEM UNIFICADA TV]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - CACHE SPORTS HOME TV]`
@@ -147,6 +149,7 @@ Gerado em: 2026-12-04 21:32:52
 - `lib/services/supabase_service.dart` -> `[BLINDADO - FALLBACK COMPLETO 341K]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - FILTRO GENERO E TV NUVEM]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - FONTES CURINGA COMPLETO]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - FONTES GLOBAIS E LISTAS ISOLADAS]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - FONTES TV INDICE EQ]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - GARANTE CANAIS TV VIEW]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - HUB ESPN NUVEM MAT]`
@@ -169,6 +172,7 @@ Gerado em: 2026-12-04 21:32:52
 - `lib/services/supabase_service.dart` -> `[BLINDADO - TV AO VIVO COMPLETO]`
 - `lib/services/tv_connect_service.dart` -> `[BLINDADO - BACKOFF PROGRESSIVO CONNECT]`
 - `lib/services/tv_connect_service.dart` -> `[BLINDADO - CINEMAX CONNECT SERVICO]`
+- `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - ACESSO USUARIO 12H TOTAL E LISTAS ISOLADAS]`
 - `lib/widgets/cinema_widgets.dart` -> `[BLINDADO - CACHE IMAGEM LEVE TV]`
 - `lib/widgets/cinema_widgets.dart` -> `[BLINDADO - FILA CAPAS TMDB SEM DESISTIR]`
 - `lib/widgets/cinema_widgets.dart` -> `[BLINDADO - FOCUS BOX LEVE TV]`
@@ -193,6 +197,7 @@ Gerado em: 2026-12-04 21:32:52
 
 ## Ultimos 12 Commits
 ```
+e7810a6 fix(banner): exibir apenas lancamentos recentes 2025/2026 no banner rotativo TV e Celular
 abb7f6a fix(cast): encerrar player local antes de iniciar transmissao DLNA
 4a5474e fix(cast): Bloco 41.2 - DLNA LG webOS com IP LAN para Torrent, MIME .ts e ponte HTTP local
 cccf732 feat(cast): Bloco 41 - transmissao direta DLNA para Smart TVs na rede sem app
@@ -204,6 +209,5 @@ d1c774c sec(ota): Bloco 37 - integridade SHA-256, validacao de tamanho, timeout 
 e23f568 fix(connect): remover referencia indefinida no backoff progressivo do Bloco 35
 11cac80 fix(tv): mover declaracao _tvUltimoScrollFocoMs para depois dos imports
 eaf2aeb perf(ram): Bloco 36 - auto-descarte libmpv da Max ocioso e limpeza preview player
-9df9791 perf(app): Bloco 35 - cache anonKey, compute isolate, throttle D-pad e backoff Connect
 ```
 

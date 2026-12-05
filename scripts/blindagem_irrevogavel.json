@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-05T00:32:51Z",
+  "atualizado_em": "2026-12-05T03:14:57Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -11,6 +11,10 @@
     {
       "arquivo": "lib/main.dart",
       "padrao": "[BLINDADO - BANNER MOBILE SO LANCAMENTOS RECENTES]"
+    },
+    {
+      "arquivo": "lib/main.dart",
+      "padrao": "[BLINDADO - BOTAO ACESSO MOBILE]"
     },
     {
       "arquivo": "lib/main.dart",
@@ -242,6 +246,10 @@
     },
     {
       "arquivo": "lib/screens/tv_home_screen.dart",
+      "padrao": "[BLINDADO - BOTAO ACESSO TV]"
+    },
+    {
+      "arquivo": "lib/screens/tv_home_screen.dart",
       "padrao": "[BLINDADO - BOTAO ATUALIZAR APP]"
     },
     {
@@ -438,6 +446,10 @@
     },
     {
       "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - FONTES GLOBAIS E LISTAS ISOLADAS]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
       "padrao": "[BLINDADO - FONTES TV INDICE EQ]"
     },
     {
@@ -525,6 +537,10 @@
       "padrao": "[BLINDADO - CINEMAX CONNECT SERVICO]"
     },
     {
+      "arquivo": "lib/services/usuario_acesso_service.dart",
+      "padrao": "[BLINDADO - ACESSO USUARIO 12H TOTAL E LISTAS ISOLADAS]"
+    },
+    {
       "arquivo": "lib/widgets/cinema_widgets.dart",
       "padrao": "[BLINDADO - CACHE IMAGEM LEVE TV]"
     },
@@ -603,5 +619,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "7f0a8e369a7466fac4f9f11b9529e375dd97a9af2ed90bcd2fdec584d0ed8f2e"
+  "assinatura_hmac": "bd0d8d17582fcc919153ebbfa5c6c3fdc788f675998816b500d6ca8769fd278f"
 }

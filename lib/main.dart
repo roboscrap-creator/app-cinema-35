@@ -15,6 +15,7 @@ import 'screens/tv_aux_screens.dart';
 import 'screens/detalhe_obra_screen.dart';
 import 'screens/player_screen.dart';
 import 'services/app_updater_service.dart';
+import 'services/usuario_acesso_service.dart';
 import 'services/max_assistant_service.dart';
 import 'services/max_memory_service.dart';
 import 'services/live_sports_service.dart';
@@ -94,6 +95,7 @@ class _CinemaBootstrapScreenState extends State<CinemaBootstrapScreen> {
   @override
   void initState() {
     super.initState();
+    UsuarioAcessoService.inicializarEmSegundoPlano();
     _inicializar();
   }
 
@@ -430,6 +432,8 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
             icon: const Icon(Icons.search),
             onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TvBuscaScreen(catalogo: widget.catalogo, onAbrirObra: widget.onAbrirObra))),
           ),
+          // [BLINDADO - BOTAO ACESSO MOBILE]
+          IconButton(visualDensity: VisualDensity.compact, tooltip: 'Codigo de Acesso', icon: const Icon(Icons.vpn_key_rounded, color: Color(0xFFF5B82E)), onPressed: () => UsuarioAcessoService.abrirModalAcesso(context)),
           // [BLINDADO - BOTAO ATUALIZAR APP] Botao manual de atualizacao OTA no Modo Celular.
           IconButton(
             visualDensity: VisualDensity.compact,

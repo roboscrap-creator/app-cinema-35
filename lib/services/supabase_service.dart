@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/midia_model.dart';
+import 'usuario_acesso_service.dart';
 
 class SupabaseService {
   static const String baseUrl = 'https://kuziampmbltqdqkqyrlb.supabase.co';
@@ -1502,7 +1503,8 @@ class SupabaseService {
       final id = (row["id"] ?? "").toString();
       if (id.isNotEmpty && !seenIds.add(id)) continue;
       final url = (row["url_stream"] ?? "").toString().trim();
-      if (url.isEmpty) continue;
+      // [BLINDADO - FONTES GLOBAIS E LISTAS ISOLADAS] Banco central entrega apenas VPS/CDN/Torrent; listas vem do usuario.
+      if (url.isEmpty || !UsuarioAcessoService.ehFonteGlobal(url)) continue;
 
       final rowTitle = (row["titulo"] ?? "").toString();
       int? temp = row["temporada"] is num
@@ -1532,6 +1534,10 @@ class SupabaseService {
       fontes.add(FonteMidia.fromJson(normalizado));
     }
 
+    final seenUrls = fontes.map((f) => f.urlStream).toSet();
+    for (final fu in UsuarioAcessoService.buscarFontesNaListaDoUsuario(obra)) {
+      if (seenUrls.add(fu.urlStream)) fontes.add(fu);
+    }
     fontes.sort((a, b) {
       final ta = a.temporada ?? 1;
       final tb = b.temporada ?? 1;

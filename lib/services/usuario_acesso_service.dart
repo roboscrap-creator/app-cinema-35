@@ -134,6 +134,28 @@ class UsuarioAcessoService {
     ));
     return 1;
   }
+  // [BLINDADO - BUSCA CANAL SPORTS NA LISTA USUARIO]
+  static ObraAgrupada? buscarCanalEsportivoNaLista(String emissora) {
+    if (!acessoValido || _indiceListas.isEmpty) return null;
+    final tokens = emissora.toLowerCase().split(RegExp(r'[/,|+]+')).map((e) => e.trim()).where((e) => e.length >= 2).toList();
+    if (tokens.isEmpty) return null;
+    for (final tok in tokens) {
+      final kTok = tok.replaceAll(RegExp(r'[^a-z0-9]'), '');
+      for (final e in _indiceListas.entries) {
+        if (e.key.contains(kTok) && e.value.isNotEmpty) {
+          final f = e.value.first;
+          return ObraAgrupada(
+            chaveGrupo: 'usr_tv_${e.key}', titulo: f.titulo, tituloOriginal: f.titulo,
+            categoria: 'TV Ao Vivo', genero: 'Esportes', sinopse: 'Canal ao vivo (${f.tipoAudio})',
+            capaUrl: '', bannerUrl: '', ano: '2026', notaImdb: 0,
+            fontes: e.value, totalFontes: e.value.length, isSerieFlag: false,
+          );
+        }
+      }
+    }
+    return null;
+  }
+
   static List<FonteMidia> buscarFontesNaListaDoUsuario(ObraAgrupada obra) {
     if (!acessoValido || _indiceListas.isEmpty) return const [];
     if (expiraEm != null && expiraEm!.isBefore(DateTime.now().toUtc())) {

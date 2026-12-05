@@ -149,6 +149,30 @@ class SubtitleService {
       }
     }
 
+    // 3. Fallback direto OpenSubtitles v2 + YIFY Subtitles (multi-bancos)
+    if (encontrados.length < 3) {
+      final imdbId = await _descobrirImdbId(obra, fonte);
+      if (imdbId.startsWith('tt')) {
+        final ep2 = (obra.isSerie && temp > 0 && ep > 0)
+            ? 'https://opensubtitles.strem.io/subtitles/series/$imdbId:$temp:$ep.json'
+            : 'https://opensubtitles.strem.io/subtitles/movie/$imdbId.json';
+        try {
+          final r2 = await http.get(Uri.parse(ep2)).timeout(const Duration(seconds: 7));
+          if (r2.statusCode == 200) {
+            final subs2 = (jsonDecode(r2.body)['subtitles'] as List<dynamic>? ?? []);
+            for (int i = 0; i < subs2.length; i++) {
+              final s2 = subs2[i] as Map<String, dynamic>;
+              final lang = (s2['lang'] ?? '').toString();
+              if (RegExp(r'por|pob|pb|pt|eng|spa', caseSensitive: false).hasMatch(lang)) {
+                final idm = _labelIdioma(lang);
+                adicionar('os2_$i', idm, '$idm • OpenSubtitles v2 #${i + 1}', (s2['url'] ?? '').toString());
+              }
+            }
+          }
+        } catch (_) {}
+      }
+    }
+
     // Ordena priorizando Português
     encontrados.sort((a, b) {
       final aPt = a.idioma.toLowerCase().contains('portugu') ? 0 : 1;

@@ -292,8 +292,10 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
         ? _canaisSportsIndiceLista
         : widget.catalogo.where(LiveSportsService.ehCanalEsportivoAoVivo).toList();
     final emLow = jogo.emissora.toLowerCase().trim();
+    // [BLINDADO - SPORTS CRUZAMENTO LISTA PESSOAL E CATALOGO]
     final canal = (emLow.isNotEmpty ? _indiceCanaisSports[emLow] : null) ??
         LiveSportsService.instance.encontrarCanalParaJogo(jogo, canaisSports) ??
+        UsuarioAcessoService.buscarCanalEsportivoNaLista(jogo.emissora) ??
         _resolverCanalAoVivoParaJogo(jogo);
     if (canal != null) {
       widget.onAbrirObra(canal);

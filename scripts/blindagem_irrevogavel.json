@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-05T03:41:19Z",
+  "atualizado_em": "2026-12-05T04:24:38Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -54,6 +54,10 @@
     },
     {
       "arquivo": "lib/models/midia_model.dart",
+      "padrao": "[BLINDADO - ANO REAL COPYWITH]"
+    },
+    {
+      "arquivo": "lib/models/midia_model.dart",
       "padrao": "[BLINDADO - COPYWITH CAPA BANNER]"
     },
     {
@@ -63,6 +67,10 @@
     {
       "arquivo": "lib/models/midia_model.dart",
       "padrao": "[BLINDADO - REGEXP ESTATICO CPU]"
+    },
+    {
+      "arquivo": "lib/models/midia_model.dart",
+      "padrao": "[BLINDADO - SEM ANO 2026 FALSO SEM IMDB]"
     },
     {
       "arquivo": "lib/screens/detalhe_obra_screen.dart",
@@ -130,7 +138,15 @@
     },
     {
       "arquivo": "lib/screens/player_screen.dart",
+      "padrao": "[BLINDADO - PAUSE AUTO OCULTA 3S]"
+    },
+    {
+      "arquivo": "lib/screens/player_screen.dart",
       "padrao": "[BLINDADO - PLAYER HARDWARE TURBO TV]"
+    },
+    {
+      "arquivo": "lib/screens/player_screen.dart",
+      "padrao": "[BLINDADO - PREVIEW CENAS REAIS NO SCRUB]"
     },
     {
       "arquivo": "lib/screens/player_screen.dart",
@@ -154,6 +170,10 @@
     },
     {
       "arquivo": "lib/screens/player_screen.dart",
+      "padrao": "[BLINDADO - RETOMADA EXATA POSICAO SALVA]"
+    },
+    {
+      "arquivo": "lib/screens/player_screen.dart",
       "padrao": "[BLINDADO - SEEK DEBOUNCE 320MS]"
     },
     {
@@ -171,6 +191,10 @@
     {
       "arquivo": "lib/screens/player_screen.dart",
       "padrao": "[BLINDADO - TIMEOUT FALLBACK RELAY TV]"
+    },
+    {
+      "arquivo": "lib/screens/player_screen.dart",
+      "padrao": "[BLINDADO - VOLTAR 1X FECHA CONTROLES 2X SAI PLAYER]"
     },
     {
       "arquivo": "lib/screens/player_screen.dart",
@@ -295,6 +319,10 @@
     {
       "arquivo": "lib/screens/tv_home_screen.dart",
       "padrao": "[BLINDADO - SEM FOCO DUPLO BANNER]"
+    },
+    {
+      "arquivo": "lib/screens/tv_home_screen.dart",
+      "padrao": "[BLINDADO - SPORTS CRUZAMENTO LISTA PESSOAL E CATALOGO]"
     },
     {
       "arquivo": "lib/screens/tv_home_screen.dart",
@@ -541,6 +569,10 @@
       "padrao": "[BLINDADO - ACESSO USUARIO 12H TOTAL E LISTAS ISOLADAS]"
     },
     {
+      "arquivo": "lib/services/usuario_acesso_service.dart",
+      "padrao": "[BLINDADO - BUSCA CANAL SPORTS NA LISTA USUARIO]"
+    },
+    {
       "arquivo": "lib/widgets/cinema_widgets.dart",
       "padrao": "[BLINDADO - CACHE IMAGEM LEVE TV]"
     },
@@ -619,5 +651,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "82132209ca7c52844ee6931f001320eda6f4e14c9d8db5414e577c22ebc084c8"
+  "assinatura_hmac": "54d46d92b55cc90c8adbfa390906aa4736c4624af5609a38970a67be8655f604"
 }

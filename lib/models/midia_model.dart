@@ -205,6 +205,7 @@ class ObraAgrupada {
   }
 
   // [BLINDADO - COPYWITH CAPA BANNER] Permite atualizar capaUrl e bannerUrl vindos do TMDB/Render.
+  // [BLINDADO - ANO REAL COPYWITH]
   ObraAgrupada copyWith({
     String? tituloOriginal,
     String? pais,
@@ -227,7 +228,7 @@ class ObraAgrupada {
       sinopse: (sinopse != null && sinopse.isNotEmpty) ? sinopse : this.sinopse,
       capaUrl: (capaUrl != null && capaUrl.isNotEmpty) ? capaUrl : this.capaUrl,
       bannerUrl: (bannerUrl != null && bannerUrl.isNotEmpty) ? bannerUrl : this.bannerUrl,
-      ano: ano,
+      ano: (ano != null && ano.isNotEmpty) ? ano : this.ano,
       pais: (pais != null && pais.isNotEmpty) ? pais : this.pais,
       diretor: (diretor != null && diretor.isNotEmpty) ? diretor : this.diretor,
       elenco: (elenco != null && elenco.isNotEmpty) ? elenco : this.elenco,
@@ -261,7 +262,9 @@ class ObraAgrupada {
     final nota =
         double.tryParse((map['nota_imdb'] ?? map['nota'] ?? '0').toString()) ??
             0.0;
-    final ano = (map['ano'] ?? '').toString();
+    var ano = (map['ano'] ?? '').toString();
+    // [BLINDADO - SEM ANO 2026 FALSO SEM IMDB]
+    if (tmdb == null && ano == '2026') ano = '';
     final sinopse = (map['sinopse'] ?? '').toString();
     final imdb = (map['imdb_id'] ?? map['imdbId'] ?? '').toString();
     final tmdb =

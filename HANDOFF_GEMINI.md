@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-05 00:41:19
+Gerado em: 2026-12-05 01:24:38
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -51,9 +51,11 @@ Gerado em: 2026-12-05 00:41:19
 - `lib/main.dart` -> `[BLINDADO - PARIDADE CATALOGO NUVEM MOBILE]`
 - `lib/main.dart` -> `[BLINDADO - RANKING VITRINE MOBILE]`
 - `lib/main.dart` -> `[BLINDADO - UNIFICACAO E LEVEZA CELULAR]`
+- `lib/models/midia_model.dart` -> `[BLINDADO - ANO REAL COPYWITH]`
 - `lib/models/midia_model.dart` -> `[BLINDADO - COPYWITH CAPA BANNER]`
 - `lib/models/midia_model.dart` -> `[BLINDADO - DISPONIVEL TV E VIEW]`
 - `lib/models/midia_model.dart` -> `[BLINDADO - REGEXP ESTATICO CPU]`
+- `lib/models/midia_model.dart` -> `[BLINDADO - SEM ANO 2026 FALSO SEM IMDB]`
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - BOTAO ENVIAR PARA TV]`
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - CACHE RELACIONADOS DETALHE]`
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - DETALHES EM PARALELO]`
@@ -70,17 +72,21 @@ Gerado em: 2026-12-05 00:41:19
 - `lib/screens/player_screen.dart` -> `[BLINDADO - FALLBACK DIRETO SEM RELAY]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - FLAG FALLBACK RELAY]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - GUARDA ERRO PLAYER]`
+- `lib/screens/player_screen.dart` -> `[BLINDADO - PAUSE AUTO OCULTA 3S]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - PLAYER HARDWARE TURBO TV]`
+- `lib/screens/player_screen.dart` -> `[BLINDADO - PREVIEW CENAS REAIS NO SCRUB]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - PREVIEW SCRUB SOB DEMANDA]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - RELAY COM FALLBACK]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - RELAY HTTPS OVH]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - RELAY TV AO VIVO]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - RESET FALLBACK RELAY]`
+- `lib/screens/player_screen.dart` -> `[BLINDADO - RETOMADA EXATA POSICAO SALVA]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - SEEK DEBOUNCE 320MS]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - SEM CHAVE TMDB LITERAL]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - SEM SEGREDO HARDCODED RELAY]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - STOP LOCAL ANTES DO DLNA]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - TIMEOUT FALLBACK RELAY TV]`
+- `lib/screens/player_screen.dart` -> `[BLINDADO - VOLTAR 1X FECHA CONTROLES 2X SAI PLAYER]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - ZAPPING E MINI GUIA PLAYER]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - BUSCA DEBOUNCE TOKEN]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - CACHE NORMALIZACAO GENEROS]`
@@ -112,6 +118,7 @@ Gerado em: 2026-12-05 00:41:19
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - POPULA CACHE SPORTS]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - SEM CRASH FONTES VAZIAS]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - SEM FOCO DUPLO BANNER]`
+- `lib/screens/tv_home_screen.dart` -> `[BLINDADO - SPORTS CRUZAMENTO LISTA PESSOAL E CATALOGO]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - THROTTLE SCROLL FOCO TV]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - TV FOCUS CARD LEVE]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - USA CACHE SPORTS]`
@@ -173,6 +180,7 @@ Gerado em: 2026-12-05 00:41:19
 - `lib/services/tv_connect_service.dart` -> `[BLINDADO - BACKOFF PROGRESSIVO CONNECT]`
 - `lib/services/tv_connect_service.dart` -> `[BLINDADO - CINEMAX CONNECT SERVICO]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - ACESSO USUARIO 12H TOTAL E LISTAS ISOLADAS]`
+- `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - BUSCA CANAL SPORTS NA LISTA USUARIO]`
 - `lib/widgets/cinema_widgets.dart` -> `[BLINDADO - CACHE IMAGEM LEVE TV]`
 - `lib/widgets/cinema_widgets.dart` -> `[BLINDADO - FILA CAPAS TMDB SEM DESISTIR]`
 - `lib/widgets/cinema_widgets.dart` -> `[BLINDADO - FOCUS BOX LEVE TV]`
@@ -197,6 +205,7 @@ Gerado em: 2026-12-05 00:41:19
 
 ## Ultimos 12 Commits
 ```
+b6ebc97 fix(bloco42.2): validar campo ok e tipo_liberacao do RPC validar_acesso_usuario
 6c275f4 feat(bloco42.2): acesso 12h/total e listas pessoais isoladas por usuario
 e7810a6 fix(banner): exibir apenas lancamentos recentes 2025/2026 no banner rotativo TV e Celular
 abb7f6a fix(cast): encerrar player local antes de iniciar transmissao DLNA
@@ -208,6 +217,5 @@ ce13d46 feat(plataformas): Bloco 40 - catalogo oficial TMDB BR na nuvem com lanc
 e672561 sec(app): Bloco 38 - remover default RELAY_KEY, pareamento RPC TTL e busca na view materializada
 d1c774c sec(ota): Bloco 37 - integridade SHA-256, validacao de tamanho, timeout 30s e throttle UI
 e23f568 fix(connect): remover referencia indefinida no backoff progressivo do Bloco 35
-11cac80 fix(tv): mover declaracao _tvUltimoScrollFocoMs para depois dos imports
 ```
 

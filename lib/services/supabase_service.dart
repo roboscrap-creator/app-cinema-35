@@ -1584,6 +1584,7 @@ class SupabaseService {
         elenco: c['elenco'],
         sinopse: c['sinopse'],
         notaImdb: c['nota'],
+        ano: (c['ano'] ?? '').toString(),
         // [BLINDADO - CACHE TMDB COM CAPA] Preserva capa e banner recuperados na 2a abertura.
         capaUrl: (c['capaUrl'] ?? '').toString().isNotEmpty ? c['capaUrl'].toString() : null,
         bannerUrl: (c['bannerUrl'] ?? '').toString().isNotEmpty ? c['bannerUrl'].toString() : null,
@@ -1618,6 +1619,8 @@ class SupabaseService {
             await http.get(detUri).timeout(const Duration(seconds: 7));
         if (dResp.statusCode == 200) {
           final data = jsonDecode(utf8.decode(dResp.bodyBytes));
+          final dtLanc = (data['release_date'] ?? data['first_air_date'] ?? '').toString();
+          final anoTmdb = dtLanc.length >= 4 ? dtLanc.substring(0, 4) : '';
           final orig =
               (data['original_title'] ?? data['original_name'] ?? '').toString();
           final countries = (data['production_countries'] as List?) ?? [];

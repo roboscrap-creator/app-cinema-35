@@ -217,7 +217,8 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
         return;
       }
       if (!_isCanalTv && !_retomadaAplicada && d.inSeconds > 20) {
-        int alvoSeg = widget.posicaoInicialSegundos;
+        // [BLINDADO - RETOMADA EXATA POSICAO SALVA]
+        int alvoSeg = widget.posicaoInicialSegundos > 5 ? widget.posicaoInicialSegundos : _alvoRetomadaPendenteSeg;
         if (alvoSeg <= 5 && widget.progressoInicial > 0.015 && widget.progressoInicial < 0.96) {
           alvoSeg = (d.inSeconds * widget.progressoInicial).round();
         }
@@ -310,6 +311,10 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       }
     }));
 
+    SharedPreferences.getInstance().then((sp) {
+      final seg = sp.getInt('prog_seg_${widget.obra.chaveGrupo}_${_fonteAtual.id}') ?? sp.getInt('prog_seg_${widget.obra.chaveGrupo}') ?? 0;
+      if (seg > 5) _alvoRetomadaPendenteSeg = seg;
+    });
     _iniciarFonte(_fonteAtual);
     _reiniciarTimerControles();
     _saveProgressTimer = Timer.periodic(const Duration(seconds: 12), (_) => _salvarProgressoAtual());
@@ -628,6 +633,11 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   Future<void> _salvarProgressoAtual() async {
     if (_isCanalTv || _duracao.inSeconds <= 10 || _posicao.inSeconds < 5) return;
     final pct = _posicao.inSeconds / _duracao.inSeconds;
+    try {
+      final sp = await SharedPreferences.getInstance();
+      await sp.setInt('prog_seg_${widget.obra.chaveGrupo}', _posicao.inSeconds);
+      await sp.setInt('prog_seg_${widget.obra.chaveGrupo}_${_fonteAtual.id}', _posicao.inSeconds);
+    } catch (_) {}
     await SupabaseService.salvarProgressoAssistido(
       chaveGrupo: widget.obra.chaveGrupo,
       progresso: pct,
@@ -646,10 +656,31 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       _posicaoPreview = alvo;
     });
     _scrubHideTimer = Timer(const Duration(milliseconds: 2200), () {
-      if (mounted) setState(() => _arrastandoBarra = false);
+      if (mounted) { setState(() => _arrastandoBarra = false); _descartarPreviewPlayer(); }
     });
-    // Evita segundo Player nativo no scrub para economizar RAM em TV Box
-    return;
+    // [BLINDADO - PREVIEW CENAS REAIS NO SCRUB]
+    if (urlStreamAtual.isEmpty || _isCanalTv) return;
+    final agora = DateTime.now();
+    if (agora.difference(_ultimoSeekPreview).inMilliseconds < 140) return;
+    _ultimoSeekPreview = agora;
+    Future(() async {
+      try {
+        if (_previewPlayer == null || _previewUrlAberta != urlStreamAtual) {
+          _descartarPreviewPlayer();
+          final pp = Player(configuration: const PlayerConfiguration(vo: 'gpu'));
+          final vc = VideoController(pp);
+          await pp.setVolume(0);
+          await pp.open(Media(urlStreamAtual), play: false);
+          if (!mounted || !_arrastandoBarra) { try { pp.dispose(); } catch (_) {} return; }
+          _previewPlayer = pp;
+          _previewVideoCtrl = vc;
+          _previewUrlAberta = urlStreamAtual;
+          _previewPronto = true;
+          if (mounted) setState(() {});
+        }
+        await _previewPlayer?.seek(alvo);
+      } catch (_) {}
+    });
   }
 
   void _mostrarControlesEFocarPlay() {
@@ -673,8 +704,10 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     if (!_controlesVisiveis) {
       setState(() => _controlesVisiveis = true);
     }
-    _hideTimer = Timer(const Duration(seconds: 6), () {
-      if (mounted && _tocando && !_modalAberto) {
+    // [BLINDADO - PAUSE AUTO OCULTA 3S] Pausa oculta HUD apos 3s deixando frame limpo.
+    final segs = _tocando ? 5 : 3;
+    _hideTimer = Timer(Duration(seconds: segs), () {
+      if (mounted && !_modalAberto && !_arrastandoBarra) {
         setState(() => _controlesVisiveis = false);
         _fnRoot.requestFocus();
       }
@@ -1720,7 +1753,21 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   Widget build(BuildContext context) {
     final prox = _proximoEpisodio;
 
-    return Scaffold(
+    // [BLINDADO - VOLTAR 1X FECHA CONTROLES 2X SAI PLAYER]
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        if (_controlesVisiveis || _arrastandoBarra) {
+          setState(() { _controlesVisiveis = false; _arrastandoBarra = false; });
+          _descartarPreviewPlayer();
+          _fnRoot.requestFocus();
+          return;
+        }
+        await _salvarProgressoAtual();
+        if (mounted) Navigator.of(context).pop();
+      },
+      child: Scaffold(
       backgroundColor: Colors.black,
       body: Focus(
         focusNode: _fnRoot,
@@ -2351,6 +2398,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-05T17:33:56Z",
+  "atualizado_em": "2026-12-05T18:23:42Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -267,6 +267,10 @@
     {
       "arquivo": "lib/screens/tv_aux_screens.dart",
       "padrao": "[BLINDADO - KEEP ALIVE SCROLL TV]"
+    },
+    {
+      "arquivo": "lib/screens/tv_aux_screens.dart",
+      "padrao": "[BLINDADO - NUNCA TRAVA FIM NUVEM POR DEDUP]"
     },
     {
       "arquivo": "lib/screens/tv_aux_screens.dart",
@@ -610,6 +614,10 @@
     },
     {
       "arquivo": "lib/services/usuario_acesso_service.dart",
+      "padrao": "[BLINDADO - MATCH CANAIS CURTOS TV M3U]"
+    },
+    {
+      "arquivo": "lib/services/usuario_acesso_service.dart",
       "padrao": "[BLINDADO - NORMALIZACAO CANAIS E ESPORTES M3U]"
     },
     {
@@ -695,5 +703,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "e2a49a2e5f6aeae39dc2da304de439746fed49c6876a2c8edc8f384da5f98d80"
+  "assinatura_hmac": "ae5b70c66b00a12631cbe65ddf27f4a15752e999a081d54574448681ed851d80"
 }

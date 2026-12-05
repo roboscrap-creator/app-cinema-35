@@ -91,7 +91,8 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
         final vistos = _nuvemItens.map((e) => '${e.tmdbId}_${e.titulo}').toSet();
         for (final it in novos) { if (vistos.add('${it.tmdbId}_${it.titulo}')) _nuvemItens.add(it); }
         while (_nuvemItens.length > 180) { _nuvemItens.removeRange(0, 60); _janelaOffset += 60; }
-        if (novos.length < 60) _fimNuvem = true;
+        // [BLINDADO - NUNCA TRAVA FIM NUVEM POR DEDUP]
+        if (novos.isEmpty) _fimNuvem = true;
       }
       if (tot > 0) _nuvemTotal = tot;
       _carregandoNuvem = false;
@@ -146,7 +147,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
     if (_usaPaginacaoNuvem) {
       Future.microtask(() => _carregarMaisNuvem(reset: true));
     }
-    _ramLoopTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+    _ramLoopTimer = Timer.periodic(const Duration(seconds: 5), (_) {
       PaintingBinding.instance.imageCache.clearLiveImages();
       if (PaintingBinding.instance.imageCache.currentSize > 30) PaintingBinding.instance.imageCache.clear();
     });

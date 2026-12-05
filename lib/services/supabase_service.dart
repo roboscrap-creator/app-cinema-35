@@ -1547,6 +1547,7 @@ class SupabaseService {
     for (final f in obra.fontes) {
       if ((f.id.startsWith('u_') || obra.chaveGrupo.startsWith('usr_tv_')) && seenUrls.add(f.urlStream)) fontes.add(f);
     }
+    await UsuarioAcessoService.aguardarSeCarregando();
     for (final fu in UsuarioAcessoService.buscarFontesNaListaDoUsuario(obra)) {
       if (seenUrls.add(fu.urlStream)) fontes.add(fu);
     }

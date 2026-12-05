@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-05 14:33:57
+Gerado em: 2026-12-05 15:23:42
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -105,6 +105,7 @@ Gerado em: 2026-12-05 14:33:57
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - GENEROS ISOLADOS POR ABA]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - JANELA DESLIZANTE NUVEM E LIMPEZA RAM 15S]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - KEEP ALIVE SCROLL TV]`
+- `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - NUNCA TRAVA FIM NUVEM POR DEDUP]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - REGRAS UNIFICADAS TV CELULAR]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - SCROLL INFINITO NUVEM TVFILTRO]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - SCROLL SEM DISPARO INFINITO]`
@@ -190,6 +191,7 @@ Gerado em: 2026-12-05 14:33:57
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - ACESSO PERSISTENTE 1 DISPOSITIVO POR CODIGO]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - ACESSO USUARIO 12H TOTAL E LISTAS ISOLADAS]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - BUSCA CANAL SPORTS NA LISTA USUARIO]`
+- `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - MATCH CANAIS CURTOS TV M3U]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - NORMALIZACAO CANAIS E ESPORTES M3U]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - PARSE M3U ISOLATE ZERO ANR]`
 - `lib/widgets/cinema_widgets.dart` -> `[BLINDADO - CACHE IMAGEM LEVE TV]`
@@ -216,6 +218,7 @@ Gerado em: 2026-12-05 14:33:57
 
 ## Ultimos 12 Commits
 ```
+1e13feb fix(bloco44): janela deslizante 180 + limpeza RAM 15s + ano real view + Sports completo
 9382635 fix(bloco43.5): normalizar prefixos de canais ao vivo e preservar fontes M3U no player
 faa9c4b fix(bloco43.4): aba Sports conectada a lista pessoal M3U
 4cfdff4 fix(bloco43.3): parse M3U em isolate zero-ANR + login persistente 1 aparelho por codigo
@@ -227,6 +230,5 @@ b6ebc97 fix(bloco42.2): validar campo ok e tipo_liberacao do RPC validar_acesso_
 e7810a6 fix(banner): exibir apenas lancamentos recentes 2025/2026 no banner rotativo TV e Celular
 abb7f6a fix(cast): encerrar player local antes de iniciar transmissao DLNA
 4a5474e fix(cast): Bloco 41.2 - DLNA LG webOS com IP LAN para Torrent, MIME .ts e ponte HTTP local
-cccf732 feat(cast): Bloco 41 - transmissao direta DLNA para Smart TVs na rede sem app
 ```
 

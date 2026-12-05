@@ -60,6 +60,8 @@ class UsuarioAcessoService {
   static List<Map<String, dynamic>> listasDoUsuario = [];
   static final Map<String, List<FonteMidia>> _indiceListas = {};
   static bool _inicializado = false;
+  static Future<void>? _carregandoFuture;
+  static Future<void> aguardarSeCarregando() async { try { await _carregandoFuture?.timeout(const Duration(seconds: 8)); } catch (_) {} }
 
   static Future<String> _obterDeviceId() async {
     final prefs = await SharedPreferences.getInstance();
@@ -147,7 +149,7 @@ class UsuarioAcessoService {
       listasDoUsuario = rawListas is List ? rawListas.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList() : [];
       (await SharedPreferences.getInstance()).setString(_prefCodigo, cod);
       statusMensagem = '$nomeUsuario ($tipoAcesso) • Carregando lista...';
-      _baixarEIndexarListasAtivas();
+      _carregandoFuture = _baixarEIndexarListasAtivas();
       return true;
     } catch (_) { statusMensagem = 'Falha de conexao ao validar'; return false; }
   }
@@ -214,7 +216,8 @@ class UsuarioAcessoService {
     }
     addAll(_indiceListas[kOrig]);
     if (kBase != kOrig) addAll(_indiceListas[kBase]);
-    if (out.isEmpty && kBase.length >= 4) {
+    // [BLINDADO - MATCH CANAIS CURTOS TV M3U]
+    if (out.isEmpty && (obra.isTvAoVivo ? kBase.length >= 2 : kBase.length >= 4)) {
       for (final e in _indiceListas.entries) {
         if (e.key.contains(kBase) || kBase.contains(e.key)) {
           addAll(e.value);

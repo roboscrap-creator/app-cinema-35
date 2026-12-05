@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-05 08:39:17
+Gerado em: 2026-12-05 10:32:42
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -181,8 +181,10 @@ Gerado em: 2026-12-05 08:39:17
 - `lib/services/supabase_service.dart` -> `[BLINDADO - TV AO VIVO COMPLETO]`
 - `lib/services/tv_connect_service.dart` -> `[BLINDADO - BACKOFF PROGRESSIVO CONNECT]`
 - `lib/services/tv_connect_service.dart` -> `[BLINDADO - CINEMAX CONNECT SERVICO]`
+- `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - ACESSO PERSISTENTE 1 DISPOSITIVO POR CODIGO]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - ACESSO USUARIO 12H TOTAL E LISTAS ISOLADAS]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - BUSCA CANAL SPORTS NA LISTA USUARIO]`
+- `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - PARSE M3U ISOLATE ZERO ANR]`
 - `lib/widgets/cinema_widgets.dart` -> `[BLINDADO - CACHE IMAGEM LEVE TV]`
 - `lib/widgets/cinema_widgets.dart` -> `[BLINDADO - FILA CAPAS TMDB SEM DESISTIR]`
 - `lib/widgets/cinema_widgets.dart` -> `[BLINDADO - FOCUS BOX LEVE TV]`
@@ -207,6 +209,7 @@ Gerado em: 2026-12-05 08:39:17
 
 ## Ultimos 12 Commits
 ```
+37b4120 fix(bloco43.2): tendencias TMDB no topo de Filmes/Series e extracao real de ano
 1927063 fix(build): corrigir ordem tmdb, copyWith ano e import SharedPreferences
 222ebdb fix(bloco43): sports lista pessoal, ano real IMDb, legendas e player blindado
 b6ebc97 fix(bloco42.2): validar campo ok e tipo_liberacao do RPC validar_acesso_usuario
@@ -218,6 +221,5 @@ cccf732 feat(cast): Bloco 41 - transmissao direta DLNA para Smart TVs na rede se
 c0c5ec7 fix(espn): carregar hub ESPN direto da catalogo_agrupado_mat
 ce13d46 feat(plataformas): Bloco 40 - catalogo oficial TMDB BR na nuvem com lancamentos no topo
 00ca630 fix(filtros): Bloco 39 - chips recarregam nuvem, generos por aba e categorias completas de TV/Sports
-e672561 sec(app): Bloco 38 - remover default RELAY_KEY, pareamento RPC TTL e busca na view materializada
 ```
 

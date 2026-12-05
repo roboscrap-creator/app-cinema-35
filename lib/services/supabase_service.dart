@@ -1536,8 +1536,18 @@ class SupabaseService {
     }
 
     final seenUrls = fontes.map((f) => f.urlStream).toSet();
+    // [BLINDADO - PRESERVA FONTES PESSOAIS CANAIS AO VIVO]
+    for (final f in obra.fontes) {
+      if ((f.id.startsWith('u_') || obra.chaveGrupo.startsWith('usr_tv_')) && seenUrls.add(f.urlStream)) fontes.add(f);
+    }
     for (final fu in UsuarioAcessoService.buscarFontesNaListaDoUsuario(obra)) {
       if (seenUrls.add(fu.urlStream)) fontes.add(fu);
+    }
+    if (fontes.isEmpty && obra.isTvAoVivo) {
+      final fb = UsuarioAcessoService.buscarCanalEsportivoNaLista(obra.titulo.replaceAll(RegExp(r'^.*?\|\s*'), ''));
+      if (fb != null) {
+        for (final f in fb.fontes) { if (seenUrls.add(f.urlStream)) fontes.add(f); }
+      }
     }
     fontes.sort((a, b) {
       final ta = a.temporada ?? 1;

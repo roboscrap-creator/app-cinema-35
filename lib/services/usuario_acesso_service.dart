@@ -79,10 +79,8 @@ class UsuarioAcessoService {
         u.contains('vps-e2db130e.vps.ovh.ca') || u.contains('51.161.161.190') || u.contains('gcorecdn.com');
   }
 
-  static String _normKey(String s) => SupabaseService.normalizarTexto(s)
-      .replaceAll(RegExp(r'^\[.*?\]\s*|^\(.*?\)\s*'), '')
-      .replaceAll(RegExp(r'\b(19|20)\d{2}\b'), '')
-      .replaceAll(RegExp(r'[^a-z0-9]'), '');
+  // [BLINDADO - NORMALIZACAO CANAIS E ESPORTES M3U]
+  static String _normKey(String s) => SupabaseService.normalizarTexto(s).replaceAll(RegExp(r'^\[.*?\]\s*|^\(.*?\)\s*|^.*?\|\s*'), '').replaceAll(RegExp(r'\b(19|20)\d{2}\b|\b(fhd|uhd|4k|hd|sd|h265|hevc)\b', caseSensitive: false), '').replaceAll(RegExp(r'[^a-z0-9]'), '');
 
   static String _limparTituloBase(String s) => s.replaceAll(RegExp(
     r'[\|\-\[\(]?\s*((S|T)\s*\d{1,2}\s*[\|\-:\.\s]*E(P)?\s*\d{1,3}|TEMPORADA\s*\d{1,2}|EP(IS[OÓ]DIO)?\s*\d{1,3}).*$',

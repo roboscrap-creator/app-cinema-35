@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-05 11:28:06
+Gerado em: 2026-12-05 13:26:06
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -167,6 +167,7 @@ Gerado em: 2026-12-05 11:28:06
 - `lib/services/supabase_service.dart` -> `[BLINDADO - PAREAMENTO 6 DIGITOS TV CELULAR]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - PAREAMENTO RPC TTL USO UNICO]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - PLATAFORMAS OFICIAIS]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - PRESERVA FONTES PESSOAIS CANAIS AO VIVO]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - RANKING SEMANA MES ANO IMDB]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - REGEXP ESTATICO CPU]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - REGRAS UNIFICADAS TV CELULAR]`
@@ -185,6 +186,7 @@ Gerado em: 2026-12-05 11:28:06
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - ACESSO PERSISTENTE 1 DISPOSITIVO POR CODIGO]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - ACESSO USUARIO 12H TOTAL E LISTAS ISOLADAS]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - BUSCA CANAL SPORTS NA LISTA USUARIO]`
+- `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - NORMALIZACAO CANAIS E ESPORTES M3U]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - PARSE M3U ISOLATE ZERO ANR]`
 - `lib/widgets/cinema_widgets.dart` -> `[BLINDADO - CACHE IMAGEM LEVE TV]`
 - `lib/widgets/cinema_widgets.dart` -> `[BLINDADO - FILA CAPAS TMDB SEM DESISTIR]`
@@ -210,6 +212,7 @@ Gerado em: 2026-12-05 11:28:06
 
 ## Ultimos 12 Commits
 ```
+faa9c4b fix(bloco43.4): aba Sports conectada a lista pessoal M3U
 4cfdff4 fix(bloco43.3): parse M3U em isolate zero-ANR + login persistente 1 aparelho por codigo
 37b4120 fix(bloco43.2): tendencias TMDB no topo de Filmes/Series e extracao real de ano
 1927063 fix(build): corrigir ordem tmdb, copyWith ano e import SharedPreferences
@@ -221,6 +224,5 @@ abb7f6a fix(cast): encerrar player local antes de iniciar transmissao DLNA
 4a5474e fix(cast): Bloco 41.2 - DLNA LG webOS com IP LAN para Torrent, MIME .ts e ponte HTTP local
 cccf732 feat(cast): Bloco 41 - transmissao direta DLNA para Smart TVs na rede sem app
 c0c5ec7 fix(espn): carregar hub ESPN direto da catalogo_agrupado_mat
-ce13d46 feat(plataformas): Bloco 40 - catalogo oficial TMDB BR na nuvem com lancamentos no topo
 ```
 

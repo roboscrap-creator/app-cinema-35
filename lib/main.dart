@@ -411,7 +411,10 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
     // [BLINDADO - RANKING VITRINE MOBILE] Banner rotativo e Top 10 seguem ranking oficial (Semana -> Mes -> Ano -> IMDb).
     final vitrineOrdenada = List<ObraAgrupada>.from(listaVitrine)
       ..sort(SupabaseService.compararRelevanciaCatalogo);
-    final destaques = vitrineOrdenada.take(6).toList();
+    // [BLINDADO - BANNER MOBILE SO LANCAMENTOS RECENTES] Paridade TV/Celular: banner rotativo prioriza apenas lancamentos 2025/2026.
+    final anoMinMb = DateTime.now().year - 1;
+    final destaquesRecentes = vitrineOrdenada.where((o) => o.anoInt >= anoMinMb).toList();
+    final destaques = (destaquesRecentes.length >= 3 ? destaquesRecentes : vitrineOrdenada).take(6).toList();
     final continuar = widget.catalogo.where((o) => _progressoMap.containsKey(o.chaveGrupo)).toList();
     final top10 = vitrineOrdenada;
 

@@ -1,12 +1,16 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-04T15:55:54Z",
+  "atualizado_em": "2026-12-05T00:32:51Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
       "arquivo": ".github/workflows/build_apk.yml",
       "padrao": "[BLINDADO - OTA SHA256 VERSION JSON]"
+    },
+    {
+      "arquivo": "lib/main.dart",
+      "padrao": "[BLINDADO - BANNER MOBILE SO LANCAMENTOS RECENTES]"
     },
     {
       "arquivo": "lib/main.dart",
@@ -231,6 +235,10 @@
     {
       "arquivo": "lib/screens/tv_aux_screens.dart",
       "padrao": "[BLINDADO - SCROLL SEM DISPARO INFINITO]"
+    },
+    {
+      "arquivo": "lib/screens/tv_home_screen.dart",
+      "padrao": "[BLINDADO - BANNER TV SO LANCAMENTOS RECENTES]"
     },
     {
       "arquivo": "lib/screens/tv_home_screen.dart",
@@ -595,5 +603,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "0e845a52c5a3193cdef89d41b33b214f204cba190ac3e6cf6fe6ec3e0cea615e"
+  "assinatura_hmac": "7f0a8e369a7466fac4f9f11b9529e375dd97a9af2ed90bcd2fdec584d0ed8f2e"
 }

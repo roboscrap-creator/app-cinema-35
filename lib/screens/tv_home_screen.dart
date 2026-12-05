@@ -166,6 +166,14 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
       return temImagem && !ehDocSemNota && !SupabaseService.ehEventoEsportivo(o) && t.contains('filme') && !t.contains('tv') && !o.isSerie;
     }).toList();
 
+    // [BLINDADO - BANNER TV SO LANCAMENTOS RECENTES] Filtra filmes antigos (ex: 2023) fora do banner rotativo quando houver lancamentos 2025/2026.
+    final anoMinBanner = DateTime.now().year - 1;
+    final recentes = candidatos.where((o) => o.anoInt >= anoMinBanner).toList();
+    if (recentes.length >= 4) {
+      candidatos
+        ..clear()
+        ..addAll(recentes);
+    }
     candidatos.sort(SupabaseService.compararRelevanciaCatalogo);
 
     final unicos = <ObraAgrupada>[];

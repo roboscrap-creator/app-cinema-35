@@ -104,6 +104,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   int _introInicio = 5;
   int _introFim = 0;
   final Set<String> _fontesTentadas = {};
+  bool _tentouSemTs = false;
   String? _osdTexto;
   IconData? _osdIcone;
   Timer? _osdTimer;
@@ -289,6 +290,14 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
         return;
       }
 
+      // [BLINDADO - FALLBACK PLAY SEM SUFIXO TS] Se /play/.../ts der 404/erro, tenta sem /ts (302 -> stream ao vivo).
+      if (!_tentouSemTs && _urlFinalAberta.toLowerCase().contains('/play/') && _urlFinalAberta.toLowerCase().endsWith('/ts')) {
+        _tentouSemTs = true;
+        final urlSemTs = _urlFinalAberta.substring(0, _urlFinalAberta.length - 3);
+        if (mounted) setState(() { _carregandoStream = true; _statusCarregamento = 'Ajustando rota do canal ao vivo...'; });
+        if (ger == _geracaoPlayback) await _abrirMidia(urlSemTs, geracao: ger);
+        return;
+      }
       // [BLINDADO - FALLBACK DIRETO SEM RELAY] Se VPS Relay falhar no canal TV, tenta stream direto antes de desistir.
       if (_isCanalTv && !_tentouDiretoSemRelay && _urlFinalAberta.isNotEmpty) {
         _tentouDiretoSemRelay = true;
@@ -471,7 +480,8 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     _retryAutoCount = 0;
     _tratandoErroPlayer = false;
     _forcandoP2pNaSessao = false;
-    _tentouDiretoSemRelay = false; // [BLINDADO - RESET FALLBACK RELAY]
+    _tentouDiretoSemRelay = false;
+    _tentouSemTs = false; // [BLINDADO - RESET FALLBACK RELAY]
     _viaAtual = '';
     _segundosTravado = 0;
     try { await _player.stop(); } catch (_) {}

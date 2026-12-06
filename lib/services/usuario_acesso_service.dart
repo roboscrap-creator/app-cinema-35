@@ -55,6 +55,7 @@ class UsuarioAcessoService {
     try {
       final prefs = await SharedPreferences.getInstance();
       final salvo = (prefs.getString(_prefCodigo) ?? '').trim();
+      http.get(Uri.parse('$_beUrl/')).timeout(const Duration(seconds: 35)).catchError((_) => http.Response('', 500));
       if (salvo.isNotEmpty) { codigoAtual = salvo; await validarECarregar(salvo); }
     } catch (_) {}
   }
@@ -85,7 +86,7 @@ class UsuarioAcessoService {
       final dev = await _obterDeviceId();
       final res = await http.post(Uri.parse('${SupabaseService.baseUrl}/rest/v1/rpc/validar_acesso_usuario'),
         headers: {'apikey': key, 'Authorization': 'Bearer $key', 'Content-Type': 'application/json'},
-        body: jsonEncode({'p_codigo': cod, 'p_device_id': dev})).timeout(const Duration(seconds: 12));
+        body: jsonEncode({'p_codigo': cod, 'p_device_id': dev})).timeout(const Duration(seconds: 22));
       if (res.statusCode != 200) { statusMensagem = 'Erro ao validar codigo (${res.statusCode})'; return false; }
       final data = jsonDecode(utf8.decode(res.bodyBytes));
       if (data is! Map || data['ok'] != true) {
@@ -107,12 +108,13 @@ class UsuarioAcessoService {
     } catch (_) { statusMensagem = 'Falha de rede ao validar acesso'; return false; }
   }
 
+  // [BLINDADO - SYNC NUVEM RESILIENTE COLD START]
   static Future<void> _sincronizarNuvem(String cod) async {
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < 12; i++) {
       try {
         final r = await http.post(Uri.parse('$_beUrl/acesso/sincronizar'),
           headers: {'Content-Type': 'application/json'},
-          body: jsonEncode({'codigo': cod})).timeout(const Duration(seconds: 12));
+          body: jsonEncode({'codigo': cod})).timeout(Duration(seconds: i == 0 ? 35 : 15));
         if (r.statusCode == 200) {
           final j = jsonDecode(utf8.decode(r.bodyBytes));
           final tot = int.tryParse('${j['total'] ?? 0}') ?? 0;

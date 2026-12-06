@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-06T18:17:17Z",
+  "atualizado_em": "2026-12-06T18:57:47Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -653,6 +653,10 @@
       "padrao": "[BLINDADO - REGRA MESTRA 1: APP SOMENTE ESPELHO DA NUVEM]"
     },
     {
+      "arquivo": "lib/services/usuario_acesso_service.dart",
+      "padrao": "[BLINDADO - SYNC NUVEM RESILIENTE COLD START]"
+    },
+    {
       "arquivo": "lib/widgets/cinema_widgets.dart",
       "padrao": "[BLINDADO - CACHE IMAGEM LEVE TV]"
     },
@@ -731,5 +735,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "a192bf114e411cc3be0eb2110e7a4c3c0a9df57549506ccd6f2e66cb242b6dc2"
+  "assinatura_hmac": "c7c28dc4411ba3998b4e00bb5afb811a59f2f1e785f550952b5ab312bc0a6091"
 }

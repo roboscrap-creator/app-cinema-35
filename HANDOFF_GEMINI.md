@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-06 15:17:17
+Gerado em: 2026-12-06 15:57:47
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -207,6 +207,7 @@ Gerado em: 2026-12-06 15:17:17
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - PARSE M3U ISOLATE ZERO ANR]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - PLATAFORMA ESPN NUVEM PESSOAL]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - REGRA MESTRA 1: APP SOMENTE ESPELHO DA NUVEM]`
+- `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - SYNC NUVEM RESILIENTE COLD START]`
 - `lib/widgets/cinema_widgets.dart` -> `[BLINDADO - CACHE IMAGEM LEVE TV]`
 - `lib/widgets/cinema_widgets.dart` -> `[BLINDADO - FILA CAPAS TMDB SEM DESISTIR]`
 - `lib/widgets/cinema_widgets.dart` -> `[BLINDADO - FOCUS BOX LEVE TV]`
@@ -231,6 +232,8 @@ Gerado em: 2026-12-06 15:17:17
 
 ## Ultimos 12 Commits
 ```
+008ef6b fix: corrige regex LEANBACK_LAUNCHER no build_apk.yml para aparecer na Android TV
+3f4bd75 fix: adiciona urlStreamBackup obrigatorio em FonteMidia
 2cc343d fix: aba ESPN e jogos por times
 7ec7be9 fix: fallback automatico sem /ts em rotas /play/ ao vivo
 ef0a268 fix: abrir /play/ e /ts direto com User-Agent VLC sem relay VPS
@@ -241,7 +244,5 @@ d1f6319 fix: cache 220 capas (64MB), fallback rapido TMDB e player ao vivo .ts
 bce3acb feat(bloco45.4): consulta M3U direto no SQLite do Render (zero Disk IO Supabase)
 372b6c1 fix(bloco45.3): player direto sem relay para lista pessoal + rw_timeout 15s em /ts
 06d3ad6 feat(bloco45.2): selo verde Ativada na barra TV/Celular + polling nuvem
-dff3a61 fix(bloco45.1): parametros FonteMidia com urlStreamBackup e headers VLC
-9ae9cca feat(bloco45): app 100% espelho da nuvem + cache LRU nativo 25MB sem travar
 ```
 

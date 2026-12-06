@@ -288,7 +288,10 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
     return null;
   }
 
-  void _abrirCanalEsportivoParaJogo(JogoAoVivoInfo jogo) {
+  Future<void> _abrirCanalEsportivoParaJogo(JogoAoVivoInfo jogo) async {
+    final cj = await UsuarioAcessoService.buscarJogoPorTimesNaLista(jogo.timeCasa, jogo.timeFora);
+    if (!mounted) return;
+    if (cj != null) { widget.onAbrirObra(cj); return; }
     final canaisSports = _canaisSportsIndiceLista.isNotEmpty
         ? _canaisSportsIndiceLista
         : widget.catalogo.where(LiveSportsService.ehCanalEsportivoAoVivo).toList();

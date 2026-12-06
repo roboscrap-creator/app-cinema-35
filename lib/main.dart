@@ -723,7 +723,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
   }
 
   void _abrirPlataformaMobile(String nome, {bool aoVivo = false}) {
-    if (!aoVivo) {
+    if (true) {
       Navigator.push(
         context,
         MaterialPageRoute(
@@ -782,9 +782,11 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
     return _canaisSportsMobileCache;
   }
 
-  void _abrirJogoMobile(dynamic jogo) {
+  Future<void> _abrirJogoMobile(dynamic jogo) async {
     final canaisSports = _getCanaisSportsMobile();
-    final canal = LiveSportsService.instance.encontrarCanalParaJogo(jogo, canaisSports) ?? UsuarioAcessoService.buscarCanalEsportivoNaLista(jogo.emissora);
+    final cj = await UsuarioAcessoService.buscarJogoPorTimesNaLista('${jogo.timeCasa}', '${jogo.timeFora}');
+    if (!mounted) return;
+    final canal = cj ?? LiveSportsService.instance.encontrarCanalParaJogo(jogo, canaisSports) ?? UsuarioAcessoService.buscarCanalEsportivoNaLista(jogo.emissora);
     if (canal != null) {
       widget.onAbrirObra(canal);
     } else {

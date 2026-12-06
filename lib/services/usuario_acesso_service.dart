@@ -165,9 +165,53 @@ class UsuarioAcessoService {
   }
 
   // [BLINDADO - BUSCA CANAL SPORTS NA LISTA USUARIO]
+  // [BLINDADO - JOGO PELO NOME TIMES PRIMEIRO]
+  static Future<ObraAgrupada?> buscarJogoPorTimesNaLista(String c, String f) async {
+    if (!acessoValido || codigoAtual.isEmpty) return null;
+    final t1 = _normKey(c), t2 = _normKey(f);
+    for (final q in [t1, t2]) {
+      if (q.length < 4) continue;
+      try {
+        final r = await http.post(Uri.parse('$_beUrl/acesso/buscar'), headers: {'Content-Type': 'application/json'}, body: jsonEncode({'codigo': codigoAtual, 'titulo_norm': q, 'is_tv': true})).timeout(const Duration(seconds: 5));
+        if (r.statusCode == 200) {
+          final ls = jsonDecode(utf8.decode(r.bodyBytes));
+          if (ls is List) {
+            final m = ls.firstWhere((e) => e is Map && _normKey('${e['titulo'] ?? ''}').contains(t1) && _normKey('${e['titulo'] ?? ''}').contains(t2), orElse: () => null);
+            if (m is Map && '${m['url_stream'] ?? ''}'.trim().isNotEmpty) {
+              final tit = '${m['titulo'] ?? '$c x $f'}';
+              return ObraAgrupada(chaveGrupo: 'usr_tv_${t1}_$t2', titulo: tit, tituloOriginal: tit, categoria: 'TV Ao Vivo', genero: 'Esportes', sinopse: '$c x $f ao vivo.', capaUrl: '${m['logo'] ?? ''}', bannerUrl: '', ano: '2026', notaImdb: 0, fontes: [FonteMidia(id: 'usr_0', titulo: tit, categoria: 'TV Ao Vivo', urlStream: '${m['url_stream']}'.trim(), formato: 'ts', resolucao: 'HD', tipoAudio: 'Dublado', idiomasAudio: const ['PT'], headers: const {'User-Agent': 'VLC/3.0.18 LibVLC/3.0.18'})]);
+            }
+          }
+        }
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  // [BLINDADO - PLATAFORMA ESPN NUVEM PESSOAL]
+  static Future<List<ObraAgrupada>> buscarCanaisNuvemPorTermos(List<String> ts) async {
+    if (!acessoValido || codigoAtual.isEmpty) return const [];
+    final out = <ObraAgrupada>[]; final v = <String>{};
+    for (final tr in ts) {
+      final q = _normKey(tr); if (q.length < 3) continue;
+      try {
+        final r = await http.post(Uri.parse('$_beUrl/acesso/buscar'), headers: {'Content-Type': 'application/json'}, body: jsonEncode({'codigo': codigoAtual, 'titulo_norm': q, 'is_tv': true})).timeout(const Duration(seconds: 8));
+        if (r.statusCode != 200) continue;
+        for (final m in (jsonDecode(utf8.decode(r.bodyBytes)) as List? ?? [])) {
+          if (m is! Map) continue;
+          final u = '${m['url_stream'] ?? ''}'.trim(), t = '${m['titulo'] ?? ''}'.trim(), lg = '${m['logo'] ?? ''}'.trim();
+          if (u.isEmpty || t.isEmpty || !v.add(t.toLowerCase())) continue;
+          out.add(ObraAgrupada(chaveGrupo: 'usr_tv_${_normKey(t)}', titulo: t, tituloOriginal: t, categoria: 'TV Ao Vivo', genero: 'Esportes', sinopse: 'Canal ao vivo.', capaUrl: lg, bannerUrl: lg, ano: '2026', notaImdb: 0, fontes: [FonteMidia(id: 'usr_${out.length}', titulo: t, categoria: 'TV Ao Vivo', urlStream: u, formato: 'ts', resolucao: 'HD', tipoAudio: 'Dublado', idiomasAudio: const ['PT'], headers: const {'User-Agent': 'VLC/3.0.18 LibVLC/3.0.18'})]));
+        }
+      } catch (_) {}
+    }
+    return out;
+  }
+
   static ObraAgrupada? buscarCanalEsportivoNaLista(String emissora) {
     if (!acessoValido || codigoAtual.isEmpty) return null;
-    final tokens = emissora.toLowerCase().split(RegExp(r'[/,|+]+')).map((e) => e.trim()).where((e) => e.length >= 2).toList();
+    final lp = emissora.replaceAll(RegExp(r'\(epg[^)]*\)|\(a confirmar\)', caseSensitive: false), '').trim();
+    final tokens = lp.toLowerCase().split(RegExp(r'[/,|+]+')).map((e) => e.trim()).where((e) => e.length >= 2).toList();
     if (tokens.isEmpty) return null;
     final tN = SupabaseService.normalizarTexto(tokens.first).replaceAll(RegExp(r'[^a-z0-9]'), '');
     final alvo = tN.contains('disney') ? 'ESPN' : (tN.contains('youtube') ? 'CazeTV' : (tN == 'max' ? 'TNT' : tokens.first));

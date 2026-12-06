@@ -1022,6 +1022,7 @@ class SupabaseService {
 
     // [BLINDADO - HUB ESPN NUVEM MAT] Carrega todos os canais e programas ESPN direto da catalogo_agrupado_mat.
     final fonteBusca = <ObraAgrupada>[...catalogoCompleto];
+    if (chave.contains("espn")||chave.contains("premiere")||chave.contains("sportv")) { fonteBusca.addAll(await UsuarioAcessoService.buscarCanaisNuvemPorTermos(chave.contains("espn")?["espn"]:["premiere","sportv"])); }
     if (chave.contains("espn")) {
       try {
         final key = await getAnonKey();
@@ -1073,10 +1074,11 @@ class SupabaseService {
     }
 
     for (final o in fonteBusca) {
-      if (o.isTvAoVivo && chave != "espn") continue;
-      if (ehEventoEsportivo(o) && chave != "espn") continue;
+      final ehCE = chave=="espn"||chave.contains("premiere")||chave.contains("sportv");
+      if (o.isTvAoVivo && !ehCE) continue;
+      if (ehEventoEsportivo(o) && !ehCE) continue;
 
-      bool pertence = chave.contains("espn") && normalizarTexto("${o.titulo} ${o.genero} ${o.categoria}").contains("espn");
+      bool pertence = (chave.contains("espn")&&normalizarTexto("${o.titulo} ${o.genero} ${o.categoria}").contains("espn"))||((chave.contains("premiere")||chave.contains("sportv"))&&(normalizarTexto(o.titulo).contains("premiere")||normalizarTexto(o.titulo).contains("sportv")));
       if (o.tmdbId != null && o.tmdbId! > 0 && idsPlat.contains(o.tmdbId)) {
         pertence = true;
       } else {

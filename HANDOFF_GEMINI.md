@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-06 12:43:26
+Gerado em: 2026-12-06 14:57:27
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -201,9 +201,11 @@ Gerado em: 2026-12-06 12:43:26
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - ACESSO USUARIO 12H TOTAL E LISTAS ISOLADAS]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - BUSCA CANAL SPORTS NA LISTA USUARIO]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - BUSCA NUVEM SEM CACHE VAZIO]`
+- `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - JOGO PELO NOME TIMES PRIMEIRO]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - MATCH CANAIS CURTOS TV M3U]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - NORMALIZACAO CANAIS E ESPORTES M3U]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - PARSE M3U ISOLATE ZERO ANR]`
+- `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - PLATAFORMA ESPN NUVEM PESSOAL]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - REGRA MESTRA 1: APP SOMENTE ESPELHO DA NUVEM]`
 - `lib/widgets/cinema_widgets.dart` -> `[BLINDADO - CACHE IMAGEM LEVE TV]`
 - `lib/widgets/cinema_widgets.dart` -> `[BLINDADO - FILA CAPAS TMDB SEM DESISTIR]`
@@ -229,6 +231,7 @@ Gerado em: 2026-12-06 12:43:26
 
 ## Ultimos 12 Commits
 ```
+7ec7be9 fix: fallback automatico sem /ts em rotas /play/ ao vivo
 ef0a268 fix: abrir /play/ e /ts direto com User-Agent VLC sem relay VPS
 4fefd59 fix: blindagem busca nuvem sem cache vazio
 8037abe fix: pausa 250ms socket IPTV, ano real TMDB e selagem blindagem
@@ -240,6 +243,5 @@ bce3acb feat(bloco45.4): consulta M3U direto no SQLite do Render (zero Disk IO S
 dff3a61 fix(bloco45.1): parametros FonteMidia com urlStreamBackup e headers VLC
 9ae9cca feat(bloco45): app 100% espelho da nuvem + cache LRU nativo 25MB sem travar
 51c941e fix(bloco44.4): orientacao horizontal no Modo TV + barra TV original com Acesso e Modo Celular
-495e256 fix(bloco44.3): barra TV scroll, RAM 15s suave, M3U User-Agent+parser+CazeTV, jogos ao vivo e offset infinito
 ```
 

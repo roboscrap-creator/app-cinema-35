@@ -30,8 +30,8 @@ class CinemaOrientation {
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   // [BLINDADO - GUARDA ERROS GLOBAL MAIN] Captura erros nao tratados e configura imageCache uma unica vez no boot.
-  PaintingBinding.instance.imageCache.maximumSize = 60;
-  PaintingBinding.instance.imageCache.maximumSizeBytes = 25 * 1024 * 1024; // [BLINDADO - LIMPEZA RAM CACHE 15S] LRU nativo 25MB sem timer
+  PaintingBinding.instance.imageCache.maximumSize = 220;
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 64 * 1024 * 1024; // [BLINDADO - LIMPEZA RAM CACHE 15S] LRU nativo 25MB sem timer
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
   };

@@ -161,7 +161,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       np.setProperty('framedrop', 'vo');
       np.setProperty('video-sync', 'audio');
       np.setProperty('demuxer-lavf-o', 'reconnect=1,reconnect_streamed=1,reconnect_delay_max=3,rw_timeout=15000000');
-      if (!ehAoVivoInit) np.setProperty('force-seekable', 'yes');
+      if (!ehAoVivoInit) if (!_isCanalTv) np.setProperty('force-seekable', 'yes');
       np.setProperty('network-timeout', '25');
       np.setProperty('cache', 'yes');
       np.setProperty('cache-secs', ehAoVivoInit ? '4' : '12');

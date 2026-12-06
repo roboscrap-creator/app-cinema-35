@@ -577,7 +577,7 @@ class _CinemaPosterImageState extends State<CinemaPosterImage> {
     if ((_urlTmdbRecuperada ?? '').isNotEmpty) return false;
     final cLow = widget.obra.capaUrl.trim().toLowerCase();
     final bLow = widget.obra.bannerUrl.trim().toLowerCase();
-    final temCapa = cLow.startsWith('http') && !cLow.contains('onixtv.top') && !(cLow.startsWith('http://') && cLow.contains('/images/')) && !_capaFalhou;
+    final temCapa = cLow.contains('tmdb.org') && !_capaFalhou;
     final temBanner = bLow.startsWith('http') && !bLow.contains('onixtv.top') && !_bannerFalhou;
     return !temCapa && !temBanner;
   }
@@ -588,8 +588,8 @@ class _CinemaPosterImageState extends State<CinemaPosterImage> {
     final key = widget.obra.chaveGrupo;
     if (key.isEmpty || _tmdbPosterCache.containsKey(key) || _tmdbEmAndamento.contains(key)) return;
     int espera = 0;
-    while (_tmdbEmAndamento.length >= 4 && espera < 20) {
-      await Future.delayed(const Duration(milliseconds: 250));
+    while (_tmdbEmAndamento.length >= 8 && espera < 20) {
+      await Future.delayed(const Duration(milliseconds: 150));
       if (!mounted) return;
       if (_tmdbPosterCache.containsKey(key)) {
         final cached = _tmdbPosterCache[key] ?? '';
@@ -622,13 +622,14 @@ class _CinemaPosterImageState extends State<CinemaPosterImage> {
     // [BLINDADO - IGNORA CAPA HOST MORTO] Pula hosts mortos (ex: onixtv.top) direto para banner TMDB ou busca TMDB.
     final capaRaw = widget.obra.capaUrl.trim();
     final capaLow = capaRaw.toLowerCase();
-    final capaMorta = capaLow.contains('onixtv.top') || (capaLow.startsWith('http://') && capaLow.contains('/images/')) || !capaLow.startsWith('http');
+    final capaMorta = capaLow.contains('onixtv.top') || !capaLow.startsWith('http');
     final capa = capaMorta ? '' : capaRaw;
     final bannerRaw = widget.obra.bannerUrl.trim();
     final bannerLow = bannerRaw.toLowerCase();
     final banner = (bannerLow.contains('onixtv.top') || !bannerLow.startsWith('http')) ? '' : bannerRaw;
     final tmdb = (_urlTmdbRecuperada ?? '').trim();
 
+    if (tmdb.isNotEmpty) { return CachedNetworkImage(imageUrl: tmdb, fit: BoxFit.cover, httpHeaders: const {'User-Agent': 'Mozilla/5.0'}, memCacheWidth: widget.memCacheWidth ?? 240, maxWidthDiskCache: 320, fadeInDuration: Duration.zero, errorWidget: (_, __, ___) => _placeholder()); }
     if (capa.isNotEmpty && !_capaFalhou) {
       return CachedNetworkImage(
         imageUrl: capa,

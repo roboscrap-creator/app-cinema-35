@@ -137,10 +137,9 @@ class UsuarioAcessoService {
     final cKey = '${obra.isTvAoVivo ? "tv" : "v"}_$kBase';
     if (_cache.containsKey(cKey)) return _cache[cKey]!;
     try {
-      final key = await SupabaseService.getAnonKey();
-      final r = await http.post(Uri.parse('${SupabaseService.baseUrl}/rest/v1/rpc/buscar_fontes_usuario'),
-        headers: {'apikey': key, 'Authorization': 'Bearer $key', 'Content-Type': 'application/json'},
-        body: jsonEncode({'p_codigo': codigoAtual, 'p_titulo_norm': kBase, 'p_is_tv': obra.isTvAoVivo})).timeout(const Duration(seconds: 8));
+      final r = await http.post(Uri.parse('$_beUrl/acesso/buscar'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'codigo': codigoAtual, 'titulo_norm': kBase, 'is_tv': obra.isTvAoVivo})).timeout(const Duration(seconds: 8));
       if (r.statusCode != 200) return const [];
       final list = jsonDecode(utf8.decode(r.bodyBytes));
       if (list is! List) return const [];

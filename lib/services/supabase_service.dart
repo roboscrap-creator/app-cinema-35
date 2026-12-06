@@ -1684,6 +1684,7 @@ class SupabaseService {
             'sinopse': sinopseTmdb,
             'capaUrl': capaTmdb,
             'bannerUrl': bannerTmdb,
+            'ano': anoTmdb,
             'nota': double.parse(vote.toStringAsFixed(1)),
           };
           if (_cacheCreditosTmdb.length > 80) {
@@ -1698,6 +1699,7 @@ class SupabaseService {
             sinopse: sinopseTmdb,
             capaUrl: capaTmdb,
             bannerUrl: bannerTmdb,
+            ano: anoTmdb,
             notaImdb: info['nota'] as double,
           );
         }

@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-05 23:56:57
+Gerado em: 2026-12-06 00:38:24
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -226,6 +226,8 @@ Gerado em: 2026-12-05 23:56:57
 
 ## Ultimos 12 Commits
 ```
+10bcf92 blindado: aba Sports exclusiva TV Ao Vivo e Jogos do Dia via nuvem
+d1f6319 fix: cache 220 capas (64MB), fallback rapido TMDB e player ao vivo .ts
 bce3acb feat(bloco45.4): consulta M3U direto no SQLite do Render (zero Disk IO Supabase)
 372b6c1 fix(bloco45.3): player direto sem relay para lista pessoal + rw_timeout 15s em /ts
 06d3ad6 feat(bloco45.2): selo verde Ativada na barra TV/Celular + polling nuvem
@@ -236,7 +238,5 @@ dff3a61 fix(bloco45.1): parametros FonteMidia com urlStreamBackup e headers VLC
 6b3c2f0 fix(bloco44.2): scroll total sem trava + limpeza RAM 5s + canais curtos TV M3U
 1e13feb fix(bloco44): janela deslizante 180 + limpeza RAM 15s + ano real view + Sports completo
 9382635 fix(bloco43.5): normalizar prefixos de canais ao vivo e preservar fontes M3U no player
-faa9c4b fix(bloco43.4): aba Sports conectada a lista pessoal M3U
-4cfdff4 fix(bloco43.3): parse M3U em isolate zero-ANR + login persistente 1 aparelho por codigo
 ```
 

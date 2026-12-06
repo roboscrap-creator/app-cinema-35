@@ -475,6 +475,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     _viaAtual = '';
     _segundosTravado = 0;
     try { await _player.stop(); } catch (_) {}
+    await Future.delayed(const Duration(milliseconds: 250));
     if (!mounted || ger != _geracaoPlayback) return;
     setState(() {
       _fonteAtual = fonte;

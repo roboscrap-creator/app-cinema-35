@@ -114,7 +114,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   bool get _isCanalTv {
     final c = widget.obra.categoria.toLowerCase();
     final u = _fonteAtual.urlStream.toLowerCase();
-    return c.contains('tv') || c.contains('canal') || c.contains('live') || c.contains('esporte') || c.contains('sport') || u.contains('/live/') || u.endsWith('.ts');
+    return c.contains('tv') || c.contains('canal') || c.contains('live') || c.contains('esporte') || c.contains('sport') || u.contains('/live/') || u.endsWith('.ts') || u.endsWith('/ts') || u.contains('/play/');
   }
 
   DateTime _ultSeek = DateTime.fromMillisecondsSinceEpoch(0);
@@ -596,7 +596,8 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       final headers = Map<String, String>.from(_fonteAtual.headers);
       if (!headers.containsKey('User-Agent') && !urlFinal.startsWith('http://127.0.0.1')) {
         final lowU = urlFinal.toLowerCase();
-        headers['User-Agent'] = (lowU.contains('.ts') || lowU.contains('.m3u8') || lowU.contains('/live/') || lowU.contains('/movie/') || lowU.contains('/series/')) ? 'VLC/3.0.18 LibVLC/3.0.18' : 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36';
+        // [BLINDADO - IPTV TS DIRETO VLC UA]
+        headers['User-Agent'] = (lowU.contains('.ts') || lowU.endsWith('/ts') || lowU.contains('/play/') || lowU.contains('.m3u8') || lowU.contains('/live/') || lowU.contains('/movie/') || lowU.contains('/series/')) ? 'VLC/3.0.18 LibVLC/3.0.18' : 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36';
         headers.putIfAbsent('Accept', () => '*/*');
       }
       if (!mounted || ger != _geracaoPlayback) return;
@@ -604,7 +605,9 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       // [BLINDADO - RELAY TV AO VIVO] Passa forcarAoVivo para canais de TV tambem usarem VPS Relay em .m3u8.
       // [BLINDADO - RELAY COM FALLBACK] Usa VPS Relay primeiro e abre direto se _tentouDiretoSemRelay for true.
       final ehListaUsr = _fonteAtual.id.startsWith('usr_');
-      final urlTocar = (_tentouDiretoSemRelay || ehListaUsr) ? urlFinal : _converterParaRelay(urlFinal, forcarAoVivo: _isCanalTv);
+      final lowR = urlFinal.toLowerCase();
+      final ehIptvExt = ehListaUsr || lowR.contains('/play/') || lowR.endsWith('/ts') || lowR.endsWith('.ts') || lowR.contains('/live/');
+      final urlTocar = (_tentouDiretoSemRelay || ehIptvExt) ? urlFinal : _converterParaRelay(urlFinal, forcarAoVivo: _isCanalTv);
       _relayTimeoutTimer?.cancel();
       if (_isCanalTv && !_tentouDiretoSemRelay && urlTocar != urlFinal) {
         _relayTimeoutTimer = Timer(const Duration(seconds: 7), () async {

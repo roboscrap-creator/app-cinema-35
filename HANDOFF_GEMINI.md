@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-06 01:26:36
+Gerado em: 2026-12-06 11:18:35
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -81,6 +81,7 @@ Gerado em: 2026-12-06 01:26:36
 - `lib/screens/player_screen.dart` -> `[BLINDADO - FALLBACK DIRETO SEM RELAY]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - FLAG FALLBACK RELAY]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - GUARDA ERRO PLAYER]`
+- `lib/screens/player_screen.dart` -> `[BLINDADO - IPTV TS DIRETO VLC UA]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - PAUSE AUTO OCULTA 3S]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - PLAYER HARDWARE TURBO TV]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - PREVIEW CENAS REAIS NO SCRUB]`
@@ -227,6 +228,7 @@ Gerado em: 2026-12-06 01:26:36
 
 ## Ultimos 12 Commits
 ```
+4fefd59 fix: blindagem busca nuvem sem cache vazio
 8037abe fix: pausa 250ms socket IPTV, ano real TMDB e selagem blindagem
 10bcf92 blindado: aba Sports exclusiva TV Ao Vivo e Jogos do Dia via nuvem
 d1f6319 fix: cache 220 capas (64MB), fallback rapido TMDB e player ao vivo .ts
@@ -238,6 +240,5 @@ dff3a61 fix(bloco45.1): parametros FonteMidia com urlStreamBackup e headers VLC
 51c941e fix(bloco44.4): orientacao horizontal no Modo TV + barra TV original com Acesso e Modo Celular
 495e256 fix(bloco44.3): barra TV scroll, RAM 15s suave, M3U User-Agent+parser+CazeTV, jogos ao vivo e offset infinito
 6b3c2f0 fix(bloco44.2): scroll total sem trava + limpeza RAM 5s + canais curtos TV M3U
-1e13feb fix(bloco44): janela deslizante 180 + limpeza RAM 15s + ano real view + Sports completo
 ```
 

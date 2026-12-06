@@ -462,12 +462,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
       return listaPlat;
     }
     if (widget.tituloPagina.toLowerCase().contains('sport')) {
-      final eventosEsporte = widget.catalogoCompleto.where(SupabaseService.ehEventoEsportivo).toList();
-      final canaisAoVivo = widget.catalogoCompleto.where(LiveSportsService.ehCanalEsportivoAoVivo).toList();
-      final docsEsporte = widget.catalogoCompleto.where((o) =>
-          !LiveSportsService.ehCanalEsportivoAoVivo(o) &&
-          '${o.titulo} ${o.genero}'.toLowerCase().contains('sport')).toList();
-      return [...canaisAoVivo, ...eventosEsporte, ...docsEsporte];
+      return widget.catalogoCompleto.where((o) => o.isTvAoVivo && LiveSportsService.ehCanalEsportivoAoVivo(o)).toList();
     }
 
     var lista = widget.catalogoCompleto.where((o) {
@@ -736,7 +731,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
                 // [BLINDADO - ABA SPORTS CRUZAMENTO LISTA PESSOAL]
                 final canalM3u = UsuarioAcessoService.buscarCanalEsportivoNaLista(jogo.emissora);
                 final canalCat = LiveSportsService.instance.encontrarCanalParaJogo(jogo, canaisSports);
-                final canal = (canalM3u != null && canalM3u.fontes.isNotEmpty) ? canalM3u : canalCat;
+                final canal = (canalCat != null && canalCat.fontes.isNotEmpty) ? canalCat : (canalM3u ?? canalCat);
                 final nomeCanal = canal?.titulo ?? (jogo.emissora.isNotEmpty ? jogo.emissora : 'Canal Sports');
                 return InkWell(
                   onTap: () {

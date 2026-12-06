@@ -1142,7 +1142,7 @@ class SupabaseService {
       } else if (a.contains('kid') || a.contains('infantil')) {
         filtros.add('or=(categoria.ilike.*kid*,categoria.ilike.*infantil*,genero.ilike.*anima*,genero.ilike.*fam*)');
       } else if (a.contains('sport')) {
-        filtros.add('or=(categoria.ilike.*sport*,categoria.ilike.*esporte*,titulo.ilike.*espn*,titulo.ilike.*sportv*,titulo.ilike.*premiere*,titulo.ilike.*caze*,titulo.ilike.*combate*)');
+        filtros.add('categoria=ilike.*tv*'); filtros.add('is_serie=eq.false'); filtros.add('or=(genero.ilike.*esport*,genero.ilike.*sport*,titulo.ilike.*espn*,titulo.ilike.*sportv*,titulo.ilike.*premiere*,titulo.ilike.*combate*,titulo.ilike.*caze tv*,titulo.ilike.*cazetv*,titulo.ilike.*cazé*,titulo.ilike.*band*sport*)');
       } else if (a == 'tv' || a.contains('tv ao vivo')) {
         filtros.add('categoria=ilike.*tv*');
       }
@@ -1179,9 +1179,9 @@ class SupabaseService {
           } else if (gNorm.contains('espn')) {
             filtros.add('titulo=ilike.*espn*');
           } else if (gNorm.contains('combate')) {
-            filtros.add('or=(titulo.ilike.*combate*,titulo.ilike.*ufc*)');
+            filtros.add('titulo=ilike.*combate*');
           } else if (gNorm.contains('caze')) {
-            filtros.add('titulo=ilike.*caze*');
+            filtros.add('or=(titulo.ilike.*caze tv*,titulo.ilike.*cazetv*,titulo.ilike.*cazé*)');
           } else {
             filtros.add('or=(titulo.ilike.*band*sport*,titulo.ilike.*fox*sport*,titulo.ilike.*dazn*,titulo.ilike.*nba*,titulo.ilike.*tnt*sport*,titulo.ilike.*nosso*futebol*)');
           }

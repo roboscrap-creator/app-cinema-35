@@ -231,6 +231,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
 
   List<ObraAgrupada> _obterCanaisPorTermos(List<String> termos) {
     return widget.catalogo.where((o) {
+      if (!o.isTvAoVivo) return false;
       final tudo = '${o.titulo} ${o.genero} ${o.tipo}'.toLowerCase();
       return termos.any((t) => tudo.contains(t.toLowerCase()));
     }).toList();
@@ -294,7 +295,8 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
     final emLow = jogo.emissora.toLowerCase().trim();
     // [BLINDADO - SPORTS CRUZAMENTO LISTA PESSOAL E CATALOGO]
     final canalM3u = UsuarioAcessoService.buscarCanalEsportivoNaLista(jogo.emissora);
-    final canal = (canalM3u != null && canalM3u.fontes.isNotEmpty) ? canalM3u : ((emLow.isNotEmpty ? _indiceCanaisSports[emLow] : null) ?? LiveSportsService.instance.encontrarCanalParaJogo(jogo, canaisSports));
+    final canalCat = (emLow.isNotEmpty ? _indiceCanaisSports[emLow] : null) ?? LiveSportsService.instance.encontrarCanalParaJogo(jogo, canaisSports);
+    final canal = (canalCat != null && canalCat.fontes.isNotEmpty) ? canalCat : (canalM3u ?? canalCat);
     if (canal != null) {
       widget.onAbrirObra(canal);
       return;

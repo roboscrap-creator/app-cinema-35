@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-06 00:38:24
+Gerado em: 2026-12-06 01:26:36
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -198,6 +198,7 @@ Gerado em: 2026-12-06 00:38:24
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - ACESSO PERSISTENTE 1 DISPOSITIVO POR CODIGO]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - ACESSO USUARIO 12H TOTAL E LISTAS ISOLADAS]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - BUSCA CANAL SPORTS NA LISTA USUARIO]`
+- `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - BUSCA NUVEM SEM CACHE VAZIO]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - MATCH CANAIS CURTOS TV M3U]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - NORMALIZACAO CANAIS E ESPORTES M3U]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - PARSE M3U ISOLATE ZERO ANR]`
@@ -226,6 +227,7 @@ Gerado em: 2026-12-06 00:38:24
 
 ## Ultimos 12 Commits
 ```
+8037abe fix: pausa 250ms socket IPTV, ano real TMDB e selagem blindagem
 10bcf92 blindado: aba Sports exclusiva TV Ao Vivo e Jogos do Dia via nuvem
 d1f6319 fix: cache 220 capas (64MB), fallback rapido TMDB e player ao vivo .ts
 bce3acb feat(bloco45.4): consulta M3U direto no SQLite do Render (zero Disk IO Supabase)
@@ -237,6 +239,5 @@ dff3a61 fix(bloco45.1): parametros FonteMidia com urlStreamBackup e headers VLC
 495e256 fix(bloco44.3): barra TV scroll, RAM 15s suave, M3U User-Agent+parser+CazeTV, jogos ao vivo e offset infinito
 6b3c2f0 fix(bloco44.2): scroll total sem trava + limpeza RAM 5s + canais curtos TV M3U
 1e13feb fix(bloco44): janela deslizante 180 + limpeza RAM 15s + ano real view + Sports completo
-9382635 fix(bloco43.5): normalizar prefixos de canais ao vivo e preservar fontes M3U no player
 ```
 

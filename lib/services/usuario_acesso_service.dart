@@ -155,8 +155,11 @@ class UsuarioAcessoService {
           urlStream: u, urlStreamBackup: '', formato: u.contains('.m3u8') ? 'm3u8' : (u.contains('.mp4') ? 'mp4' : 'ts'),
           resolucao: 'HD', tipoAudio: 'Dublado', idiomasAudio: const ['PT'], headers: const {'User-Agent': 'VLC/3.0.18 LibVLC/3.0.18'}));
       }
-      if (_cache.length >= 40) _cache.remove(_cache.keys.first);
-      _cache[cKey] = out;
+      // [BLINDADO - BUSCA NUVEM SEM CACHE VAZIO] Nunca grava lista vazia no cache de memoria.
+      if (out.isNotEmpty) {
+        if (_cache.length >= 40) _cache.remove(_cache.keys.first);
+        _cache[cKey] = out;
+      }
       return out;
     } catch (_) { return const []; }
   }

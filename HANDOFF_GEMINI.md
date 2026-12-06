@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-06 14:57:27
+Gerado em: 2026-12-06 15:17:17
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -231,6 +231,7 @@ Gerado em: 2026-12-06 14:57:27
 
 ## Ultimos 12 Commits
 ```
+2cc343d fix: aba ESPN e jogos por times
 7ec7be9 fix: fallback automatico sem /ts em rotas /play/ ao vivo
 ef0a268 fix: abrir /play/ e /ts direto com User-Agent VLC sem relay VPS
 4fefd59 fix: blindagem busca nuvem sem cache vazio
@@ -242,6 +243,5 @@ bce3acb feat(bloco45.4): consulta M3U direto no SQLite do Render (zero Disk IO S
 06d3ad6 feat(bloco45.2): selo verde Ativada na barra TV/Celular + polling nuvem
 dff3a61 fix(bloco45.1): parametros FonteMidia com urlStreamBackup e headers VLC
 9ae9cca feat(bloco45): app 100% espelho da nuvem + cache LRU nativo 25MB sem travar
-51c941e fix(bloco44.4): orientacao horizontal no Modo TV + barra TV original com Acesso e Modo Celular
 ```
 

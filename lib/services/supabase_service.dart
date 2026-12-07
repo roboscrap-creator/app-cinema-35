@@ -7,7 +7,7 @@ import '../models/midia_model.dart';
 import 'usuario_acesso_service.dart';
 
 class SupabaseService {
-  static const String baseUrl = 'https://kuziampmbltqdqkqyrlb.supabase.co';
+  static const String baseUrl = 'https://kuziampmbltqdqkyrlb.supabase.co';
   static const String defaultAnonKey =
       'sb_publishable_ts3-fnYSelSkjp6GIY8jVw_-ZZTkD_5';
   static const String tmdbApiKey =

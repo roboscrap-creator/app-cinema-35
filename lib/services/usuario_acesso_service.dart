@@ -116,7 +116,24 @@ class UsuarioAcessoService {
       statusMensagem = '$nomeUsuario ($tipoAcesso) • Sincronizando nuvem...';
       _syncFuture = _sincronizarNuvem(cod);
       return true;
-    } catch (_) { statusMensagem = 'Falha de rede ao validar acesso'; return false; }
+    } catch (e) {
+      try {
+        final dev2 = await _obterDeviceId();
+        final r2 = await http.post(Uri.parse('$_beUrl/acesso/validar'), headers: {'Content-Type': 'application/json'}, body: jsonEncode({'codigo': cod, 'device_id': dev2})).timeout(const Duration(seconds: 25));
+        if (r2.statusCode == 200) {
+          final d2 = jsonDecode(utf8.decode(r2.bodyBytes));
+          if (d2 is Map && d2['ok'] == true) {
+            codigoAtual = cod; nomeUsuario = (d2['nome'] ?? cod).toString(); tipoAcesso = (d2['tipo_liberacao'] ?? 'total').toString();
+            expiraEm = DateTime.tryParse((d2['expira_em'] ?? '').toString()); acessoValido = true; _cache.clear();
+            final rl = d2['listas']; listasDoUsuario = rl is List ? rl.map((x) => Map<String, dynamic>.from(x as Map)).toList() : [];
+            final prefs = await SharedPreferences.getInstance(); await prefs.setString(_prefCodigo, cod);
+            statusMensagem = '$nomeUsuario ($tipoAcesso) • Sincronizando nuvem...'; _syncFuture = _sincronizarNuvem(cod); return true;
+          }
+        }
+      } catch (_) {}
+      statusMensagem = 'Erro: ${e.toString().split('\n').first}';
+      return false;
+    }
   }
 
   // [BLINDADO - SYNC NUVEM RESILIENTE COLD START]
@@ -258,7 +275,7 @@ class UsuarioAcessoService {
         if (acessoValido) TextButton(onPressed: busy ? null : () async { setSt(() => busy = true); await sair(); if (ctx.mounted) Navigator.pop(ctx); }, child: const Text('Sair', style: TextStyle(color: Colors.redAccent))),
         TextButton(onPressed: busy ? null : () => Navigator.pop(ctx), child: const Text('Fechar', style: TextStyle(color: Colors.white60))),
         ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFE50914)),
-          onPressed: busy ? null : () async { setSt(() => busy = true); final ok = await validarECarregar(ctrl.text); setSt(() => busy = false); if (ok && ctx.mounted) Navigator.pop(ctx); },
+          onPressed: busy ? null : () async { setSt(() { busy = true; statusMensagem = 'Validando acesso...'; }); final ok = await validarECarregar(ctrl.text); if (ctx.mounted) setSt(() => busy = false); if (ok && ctx.mounted) Navigator.pop(ctx); },
           child: busy ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Text('Ativar')),
       ],
     )));

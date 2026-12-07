@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-06 15:57:47
+Gerado em: 2026-12-07 15:30:35
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -74,6 +74,7 @@ Gerado em: 2026-12-06 15:57:47
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - REPRODUZIR TV SEMPRE]`
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - RETORNO LEVE PLAYER]`
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - VERIFICA LINKS REAIS ANTES DE EM BREVE]`
+- `lib/screens/player_screen.dart` -> `[BLINDADO - AVISO EXPIRACAO PLAYER]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - BOTAO TRANSMITIR DLNA PLAYER]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - CONVERTER RELAY V2]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - DISPOSE SCRUB TIMER]`
@@ -162,6 +163,7 @@ Gerado em: 2026-12-06 15:57:47
 - `lib/services/supabase_service.dart` -> `[BLINDADO - BUSCA NA VIEW MATERIALIZADA]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CACHE MEMORIA ANON KEY]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CACHE TMDB COM CAPA]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - CACHE TMDB VAZIA SEM REDE]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CACHE VITRINE COM TV E SPORTS]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CANAIS TV ZAPPING]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CAPA LEVE TV W342]`
@@ -199,6 +201,7 @@ Gerado em: 2026-12-06 15:57:47
 - `lib/services/tv_connect_service.dart` -> `[BLINDADO - CINEMAX CONNECT SERVICO]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - ACESSO PERSISTENTE 1 DISPOSITIVO POR CODIGO]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - ACESSO USUARIO 12H TOTAL E LISTAS ISOLADAS]`
+- `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - AVISO EXPIRACAO PLAYER]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - BUSCA CANAL SPORTS NA LISTA USUARIO]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - BUSCA NUVEM SEM CACHE VAZIO]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - JOGO PELO NOME TIMES PRIMEIRO]`
@@ -206,6 +209,7 @@ Gerado em: 2026-12-06 15:57:47
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - NORMALIZACAO CANAIS E ESPORTES M3U]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - PARSE M3U ISOLATE ZERO ANR]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - PLATAFORMA ESPN NUVEM PESSOAL]`
+- `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - REGEXP ESTATICO USUARIO]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - REGRA MESTRA 1: APP SOMENTE ESPELHO DA NUVEM]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - SYNC NUVEM RESILIENTE COLD START]`
 - `lib/widgets/cinema_widgets.dart` -> `[BLINDADO - CACHE IMAGEM LEVE TV]`
@@ -232,17 +236,17 @@ Gerado em: 2026-12-06 15:57:47
 
 ## Ultimos 12 Commits
 ```
+3ebb1e0 Corrige host do Supabase na validacao de acesso
+4797476 chore(logs): registrar falhas de acesso no AppLogger
+2ef9757 fix(catalogo): remover aspa duplicada no fim da linha 1276
+7928c06 fix(catalogo): aspa na linha do _contarCacheTmdb
+88f9297 perf(catalogo): evita baixar 2500 linhas de tmdb_cache vazia
+dc45ad7 perf(acesso): regex estatica em _normKey e _limparTituloBase
+0831d7f perf(acesso): sync nuvem de 12 para 3 tentativas com backoff 8/16/24s
+c1f9073 feat(acesso): aviso de expiracao no player com botao Ativar
+388e71a docs(banco): RLS Forma 2 aplicada - 3 tabelas fechadas
+f141c82 perf: acorda Render na abertura e aguenta cold start na sincronizacao
 008ef6b fix: corrige regex LEANBACK_LAUNCHER no build_apk.yml para aparecer na Android TV
 3f4bd75 fix: adiciona urlStreamBackup obrigatorio em FonteMidia
-2cc343d fix: aba ESPN e jogos por times
-7ec7be9 fix: fallback automatico sem /ts em rotas /play/ ao vivo
-ef0a268 fix: abrir /play/ e /ts direto com User-Agent VLC sem relay VPS
-4fefd59 fix: blindagem busca nuvem sem cache vazio
-8037abe fix: pausa 250ms socket IPTV, ano real TMDB e selagem blindagem
-10bcf92 blindado: aba Sports exclusiva TV Ao Vivo e Jogos do Dia via nuvem
-d1f6319 fix: cache 220 capas (64MB), fallback rapido TMDB e player ao vivo .ts
-bce3acb feat(bloco45.4): consulta M3U direto no SQLite do Render (zero Disk IO Supabase)
-372b6c1 fix(bloco45.3): player direto sem relay para lista pessoal + rw_timeout 15s em /ts
-06d3ad6 feat(bloco45.2): selo verde Ativada na barra TV/Celular + polling nuvem
 ```
 

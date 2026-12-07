@@ -46,10 +46,14 @@ class UsuarioAcessoService {
         u.contains('vps-e2db130e.vps.ovh.ca') || u.contains('51.161.161.190') || u.contains('gcorecdn.com');
   }
 
+  // [BLINDADO - REGEXP ESTATICO USUARIO] Compila uma vez por classe, nao a cada titulo.
+  static final RegExp _rxPrefixoSufixo = RegExp(r'^\[.*?\]\s*|^\(.*?\)\s*|^.*?\|\s*');
+  static final RegExp _rxQualidade = RegExp(r'(19|20)\d{2}|(fhd|uhd|4k|hd|sd|h265|hevc)', caseSensitive: false);
+  static final RegExp _rxNaoAlfaNum = RegExp(r'[^a-z0-9]');
+  static final RegExp _rxEpisodio = RegExp(r'[\|\-\[\(]?\s*((S|T)\s*\d{1,2}\s*[\|\-:\.\s]*E(P)?\s*\d{1,3}|TEMPORADA\s*\d{1,2}|EP(IS[OÓ]DIO)?\s*\d{1,3}).*$', caseSensitive: false);
   // [BLINDADO - NORMALIZACAO CANAIS E ESPORTES M3U]
-  static String _normKey(String s) => SupabaseService.normalizarTexto(s).replaceAll(RegExp(r'^\[.*?\]\s*|^\(.*?\)\s*|^.*?\|\s*'), '').replaceAll(RegExp(r'\b(19|20)\d{2}\b|\b(fhd|uhd|4k|hd|sd|h265|hevc)\b', caseSensitive: false), '').replaceAll(RegExp(r'[^a-z0-9]'), '');
-
-  static String _limparTituloBase(String s) => s.replaceAll(RegExp(r'[\|\-\[\(]?\s*((S|T)\s*\d{1,2}\s*[\|\-:\.\s]*E(P)?\s*\d{1,3}|TEMPORADA\s*\d{1,2}|EP(IS[OÓ]DIO)?\s*\d{1,3}).*$', caseSensitive: false), '').trim();
+  static String _normKey(String s) => SupabaseService.normalizarTexto(s).replaceAll(_rxPrefixoSufixo, '').replaceAll(_rxQualidade, '').replaceAll(_rxNaoAlfaNum, '');
+  static String _limparTituloBase(String s) => s.replaceAll(_rxEpisodio, '').trim();
 
   static Future<void> inicializarEmSegundoPlano() async {
     if (_inicializado) return;

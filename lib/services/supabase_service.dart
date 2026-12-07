@@ -7,7 +7,7 @@ import '../models/midia_model.dart';
 import 'usuario_acesso_service.dart';
 
 class SupabaseService {
-  static const String baseUrl = 'https://kuziampmbltqdqkyrlb.supabase.co';
+  static const String baseUrl = 'https://kuziampmbltqdqkqyrlb.supabase.co';
   static const String defaultAnonKey =
       'sb_publishable_ts3-fnYSelSkjp6GIY8jVw_-ZZTkD_5';
   static const String tmdbApiKey =
@@ -164,7 +164,7 @@ class SupabaseService {
     try {
       final perfil = await _perfilAtualChave();
       final key = await getAnonKey();
-      final uri = Uri.parse('$baseUrl/rest/v1/tmdb_cache?select=tmdb_id&limit=1');
+      final uri = Uri.parse('$baseUrl/rest/v1/user_progresso?perfil=eq.${Uri.encodeComponent(perfil)}&select=chave_grupo,progresso,etiqueta,posicao_seg,duracao_seg,fonte_id');
       final resp = await http.get(
         uri,
         headers: {'apikey': key, 'Authorization': 'Bearer $key'},

@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-07 17:40:55
+Gerado em: 2026-12-07 20:35:58
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -237,6 +237,8 @@ Gerado em: 2026-12-07 17:40:55
 
 ## Ultimos 12 Commits
 ```
+fa403a6 chore: dispara nova compilacao OTA
+16e0dca fix: remove Prefer count=exact que causava HTTP 500 e restaura rolamento infinito
 9cf4c31 fix: feedback visual, erro detalhado e fallback Render no login
 3ebb1e0 Corrige host do Supabase na validacao de acesso
 4797476 chore(logs): registrar falhas de acesso no AppLogger
@@ -247,7 +249,5 @@ dc45ad7 perf(acesso): regex estatica em _normKey e _limparTituloBase
 0831d7f perf(acesso): sync nuvem de 12 para 3 tentativas com backoff 8/16/24s
 c1f9073 feat(acesso): aviso de expiracao no player com botao Ativar
 388e71a docs(banco): RLS Forma 2 aplicada - 3 tabelas fechadas
-f141c82 perf: acorda Render na abertura e aguenta cold start na sincronizacao
-008ef6b fix: corrige regex LEANBACK_LAUNCHER no build_apk.yml para aparecer na Android TV
 ```
 

@@ -466,6 +466,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
     }
 
     var lista = widget.catalogoCompleto.where((o) {
+      if (_isAbaTv) return o.isTvAoVivo;
       if (widget.isKids) {
         final g = o.genero.toLowerCase();
         final t = o.tipo.toLowerCase();

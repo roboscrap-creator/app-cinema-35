@@ -113,10 +113,12 @@ class UsuarioAcessoService {
   // [BLINDADO - SYNC NUVEM RESILIENTE COLD START]
   static Future<void> _sincronizarNuvem(String cod) async {
     for (int i = 0; i < 12; i++) {
+      final int _limiteSync = 3;
+      if (i >= _limiteSync) return;
       try {
         final r = await http.post(Uri.parse('$_beUrl/acesso/sincronizar'),
           headers: {'Content-Type': 'application/json'},
-          body: jsonEncode({'codigo': cod})).timeout(Duration(seconds: i == 0 ? 35 : 15));
+          body: jsonEncode({'codigo': cod})).timeout(Duration(seconds: i == 0 ? 25 : 10));
         if (r.statusCode == 200) {
           final j = jsonDecode(utf8.decode(r.bodyBytes));
           final tot = int.tryParse('${j['total'] ?? 0}') ?? 0;
@@ -126,7 +128,7 @@ class UsuarioAcessoService {
           if (tot > 0 || !idx) return;
         }
       } catch (_) {}
-      await Future.delayed(const Duration(seconds: 6));
+      await Future.delayed(Duration(seconds: 8 * (i + 1)));
     }
   }
 

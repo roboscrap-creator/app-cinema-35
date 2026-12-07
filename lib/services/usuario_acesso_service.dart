@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/midia_model.dart';
 import 'supabase_service.dart';
+import 'app_logger.dart';
 
 // [BLINDADO - PARSE M3U ISOLATE ZERO ANR]
 // [BLINDADO - ACESSO USUARIO 12H TOTAL E LISTAS ISOLADAS]
@@ -63,7 +64,9 @@ class UsuarioAcessoService {
       final salvo = (prefs.getString(_prefCodigo) ?? '').trim();
       http.get(Uri.parse('$_beUrl/')).timeout(const Duration(seconds: 35)).catchError((_) => http.Response('', 500));
       if (salvo.isNotEmpty) { codigoAtual = salvo; await validarECarregar(salvo); }
-    } catch (_) {}
+    } catch (e) {
+      AppLogger.erro('AcessoService.sair', e);
+    }
   }
 
   static Future<void> sair() async {
@@ -81,7 +84,9 @@ class UsuarioAcessoService {
           headers: {'apikey': key, 'Authorization': 'Bearer $key', 'Content-Type': 'application/json'},
           body: jsonEncode({'p_codigo': cod, 'p_device_id': dev})).timeout(const Duration(seconds: 6));
       }
-    } catch (_) {}
+    } catch (e) {
+      AppLogger.erro('AcessoService.persistir', e);
+    }
   }
 
   static Future<bool> validarECarregar(String codigo) async {
@@ -131,7 +136,9 @@ class UsuarioAcessoService {
           statusMensagem = tot > 0 ? '$nomeUsuario ($tipoAcesso) • Nuvem ($tot links)' : (idx ? '$nomeUsuario ($tipoAcesso) • Indexando nuvem...' : 'Lista vazia ou offline');
           if (tot > 0 || !idx) return;
         }
-      } catch (_) {}
+      } catch (e) {
+        AppLogger.erro('AcessoService.expirar', e);
+      }
       await Future.delayed(Duration(seconds: 8 * (i + 1)));
     }
   }
@@ -196,7 +203,9 @@ class UsuarioAcessoService {
             }
           }
         }
-      } catch (_) {}
+      } catch (e) {
+        AppLogger.erro('AcessoService.fontes', e);
+      }
     }
     return null;
   }
@@ -216,7 +225,9 @@ class UsuarioAcessoService {
           if (u.isEmpty || t.isEmpty || !v.add(t.toLowerCase())) continue;
           out.add(ObraAgrupada(chaveGrupo: 'usr_tv_${_normKey(t)}', titulo: t, tituloOriginal: t, categoria: 'TV Ao Vivo', genero: 'Esportes', sinopse: 'Canal ao vivo.', capaUrl: lg, bannerUrl: lg, ano: '2026', notaImdb: 0, fontes: [FonteMidia(id: 'usr_${out.length}', titulo: t, categoria: 'TV Ao Vivo', urlStream: u, urlStreamBackup: '', formato: 'ts', resolucao: 'HD', tipoAudio: 'Dublado', idiomasAudio: const ['PT'], headers: const {'User-Agent': 'VLC/3.0.18 LibVLC/3.0.18'})]));
         }
-      } catch (_) {}
+      } catch (e) {
+        AppLogger.erro('AcessoService.canais', e);
+      }
     }
     return out;
   }

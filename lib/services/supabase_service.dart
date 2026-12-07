@@ -1204,12 +1204,12 @@ class SupabaseService {
       );
       final resp = await http.get(
         uri,
+        // [BLINDADO - NUVEM SEM COUNT EXACT 500] Nunca usa Prefer: count=exact que causa HTTP 500/57014 na catalogo_agrupado_mat.
         headers: {
           'apikey': key,
           'Authorization': 'Bearer $key',
-          'Prefer': 'count=exact',
         },
-      ).timeout(const Duration(seconds: 8));
+      ).timeout(const Duration(seconds: 15));
 
       if (resp.statusCode == 200 || resp.statusCode == 206) {
         int total = 0;
@@ -1261,9 +1261,11 @@ class SupabaseService {
                 : normalizarTexto(escolhido.titulo);
             if (k.isNotEmpty && vistos.add(k)) unificado.add(escolhido);
           }
-          return {'itens': unificado, 'total': total > unificado.length ? total : unificado.length};
+          final totEst = total > unificado.length ? total : (lista.length >= limit ? offset + limit + 60 : offset + unificado.length);
+          return {'itens': unificado, 'total': totEst};
         }
-        return {'itens': lista, 'total': total > lista.length ? total : lista.length};
+        final totEst2 = total > lista.length ? total : (lista.length >= limit ? offset + limit + 60 : offset + lista.length);
+        return {'itens': lista, 'total': totEst2};
       }
     } catch (_) {}
     return {'itens': <ObraAgrupada>[], 'total': 0};

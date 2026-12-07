@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-07 15:30:35
+Gerado em: 2026-12-07 17:40:55
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -179,6 +179,7 @@ Gerado em: 2026-12-07 15:30:35
 - `lib/services/supabase_service.dart` -> `[BLINDADO - GARANTE CANAIS TV VIEW]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - HUB ESPN NUVEM MAT]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - LANCAMENTOS PLATAFORMA NO TOPO]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - NUVEM SEM COUNT EXACT 500]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - PAGINACAO INFINITA NUVEM MAT]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - PAREAMENTO 6 DIGITOS TV CELULAR]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - PAREAMENTO RPC TTL USO UNICO]`
@@ -236,6 +237,7 @@ Gerado em: 2026-12-07 15:30:35
 
 ## Ultimos 12 Commits
 ```
+9cf4c31 fix: feedback visual, erro detalhado e fallback Render no login
 3ebb1e0 Corrige host do Supabase na validacao de acesso
 4797476 chore(logs): registrar falhas de acesso no AppLogger
 2ef9757 fix(catalogo): remover aspa duplicada no fim da linha 1276
@@ -247,6 +249,5 @@ c1f9073 feat(acesso): aviso de expiracao no player com botao Ativar
 388e71a docs(banco): RLS Forma 2 aplicada - 3 tabelas fechadas
 f141c82 perf: acorda Render na abertura e aguenta cold start na sincronizacao
 008ef6b fix: corrige regex LEANBACK_LAUNCHER no build_apk.yml para aparecer na Android TV
-3f4bd75 fix: adiciona urlStreamBackup obrigatorio em FonteMidia
 ```
 

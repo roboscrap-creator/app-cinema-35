@@ -20,6 +20,8 @@ class UsuarioAcessoService {
   static DateTime? expiraEm;
   static bool acessoValido = false;
   static final ValueNotifier<bool> statusNotifier = ValueNotifier<bool>(false);
+  // [BLINDADO - AVISO EXPIRACAO PLAYER]
+  static final ValueNotifier<String> motivoNotifier = ValueNotifier<String>('');
   static String statusMensagem = 'Sem codigo ativo (somente fontes globais)';
   static List<Map<String, dynamic>> listasDoUsuario = [];
   static final Map<String, List<FonteMidia>> _cache = {};
@@ -132,7 +134,10 @@ class UsuarioAcessoService {
   static Future<List<FonteMidia>> buscarFontesNaListaDoUsuario(ObraAgrupada obra) async {
     if (!acessoValido || codigoAtual.isEmpty) return const [];
     if (expiraEm != null && DateTime.now().isAfter(expiraEm!)) {
-      acessoValido = false; statusNotifier.value = false; _cache.clear(); statusMensagem = 'Acesso 12h expirado'; return const [];
+      acessoValido = false; statusNotifier.value = false; _cache.clear();
+      statusMensagem = 'Acesso 12h expirado';
+      motivoNotifier.value = 'Seu acesso expirou. Digite o codigo novamente para continuar assistindo.';
+      return const [];
     }
     final kBase = _normKey(_limparTituloBase(obra.titulo));
     if (kBase.length < (obra.isTvAoVivo ? 2 : 3)) return const [];

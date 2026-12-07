@@ -14,6 +14,7 @@ import '../models/midia_model.dart';
 import '../services/supabase_service.dart';
 import '../services/torrserver_service.dart';
 import '../services/cdn_stream_service.dart';
+import '../services/usuario_acesso_service.dart';
 import '../services/subtitle_service.dart';
 import '../services/catalog_audit_service.dart';
 
@@ -56,6 +57,28 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   final ValueNotifier<Duration> _posNotifier = ValueNotifier(Duration.zero);
   final ValueNotifier<Duration> _durNotifier = ValueNotifier(Duration.zero);
   final List<StreamSubscription> _subs = [];
+  // [BLINDADO - AVISO EXPIRACAO PLAYER]
+  bool _avisoAcessoMostrado = false;
+  void _aoMudarAcesso() {
+    if (!mounted || _avisoAcessoMostrado) return;
+    final motivo = UsuarioAcessoService.motivoNotifier.value;
+    if (!UsuarioAcessoService.acessoValido && motivo.isNotEmpty) {
+      _avisoAcessoMostrado = true;
+      _mostrarOsd(Icons.lock_clock, 'Acesso expirado');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(motivo),
+          backgroundColor: const Color(0xFFE50914),
+          duration: const Duration(seconds: 6),
+          action: SnackBarAction(
+            label: 'Ativar',
+            textColor: const Color(0xFFF5B82E),
+            onPressed: () => UsuarioAcessoService.abrirModalAcesso(context),
+          ),
+        ),
+      );
+    }
+  }
   bool _tocando = true;
 
   bool _legendaAtiva = true;
@@ -140,6 +163,8 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   @override
   void initState() {
     super.initState();
+    // [BLINDADO - AVISO EXPIRACAO PLAYER]
+    UsuarioAcessoService.motivoNotifier.addListener(_aoMudarAcesso);
     CinemaOrientation.emPlayer = true;
     _fonteAtual = widget.fonteInicial;
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
@@ -774,6 +799,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     _seekDebounceTimer?.cancel();
     _relayTimeoutTimer?.cancel();
     _autoPlayTimer?.cancel();
+    UsuarioAcessoService.motivoNotifier.removeListener(_aoMudarAcesso);
     _saveProgressTimer?.cancel();
     for (final sub in _subs) { sub.cancel(); }
     _posNotifier.dispose();

@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-06T18:57:47Z",
+  "atualizado_em": "2026-12-07T01:01:51Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -119,6 +119,10 @@
     {
       "arquivo": "lib/screens/detalhe_obra_screen.dart",
       "padrao": "[BLINDADO - VERIFICA LINKS REAIS ANTES DE EM BREVE]"
+    },
+    {
+      "arquivo": "lib/screens/player_screen.dart",
+      "padrao": "[BLINDADO - AVISO EXPIRACAO PLAYER]"
     },
     {
       "arquivo": "lib/screens/player_screen.dart",
@@ -622,6 +626,10 @@
     },
     {
       "arquivo": "lib/services/usuario_acesso_service.dart",
+      "padrao": "[BLINDADO - AVISO EXPIRACAO PLAYER]"
+    },
+    {
+      "arquivo": "lib/services/usuario_acesso_service.dart",
       "padrao": "[BLINDADO - BUSCA CANAL SPORTS NA LISTA USUARIO]"
     },
     {
@@ -735,5 +743,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "c7c28dc4411ba3998b4e00bb5afb811a59f2f1e785f550952b5ab312bc0a6091"
+  "assinatura_hmac": "60e44649c11a8ec2b03228712e1b7aaaac2a1ec15b470c25820b1cd2fc855469"
 }

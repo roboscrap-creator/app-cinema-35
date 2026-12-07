@@ -1271,6 +1271,21 @@ class SupabaseService {
     return {'itens': <ObraAgrupada>[], 'total': 0};
   }
 
+  // [BLINDADO - CACHE TMDB VAZIA SEM REDE] Consulta 1 linha para saber se ha cache a aplicar.
+  static Future<int> _contarCacheTmdb() async {
+    try {
+      final key = await getAnonKey();
+      final uri = Uri.parse(''$baseUrl/rest/v1/tmdb_cache?select=tmdb_id&limit=1'');
+      final res = await http.get(uri, headers: {'apikey': key, 'Authorization': 'Bearer ' + key}).timeout(const Duration(seconds: 4));
+      if (res.statusCode != 200) return 1;
+      final row = jsonDecode(utf8.decode(res.bodyBytes));
+      if (row is List && row.isEmpty) return 0;
+      return 1;
+    } catch (_) {
+      return 1;
+    }
+  }
+
   static Future<void> _enriquecerNotasEmSegundoPlano(List<ObraAgrupada> obras) async {
     final semNota = obras.where((o) => o.notaImdb <= 0.0 && !o.isTvAoVivo).toList();
     if (semNota.isEmpty) return;
@@ -1289,7 +1304,10 @@ class SupabaseService {
     } catch (_) {}
 
     try {
-      final key = await getAnonKey();
+          // [BLINDADO - CACHE TMDB VAZIA SEM REDE] Sem linhas na cache, nao ha o que enriquecer.
+    final totalCache = await _contarCacheTmdb();
+    if (totalCache == 0) return;
+final key = await getAnonKey();
       final uri = Uri.parse(
         '$baseUrl/rest/v1/tmdb_cache?select=tmdb_id,titulo,nota_imdb,vote_average&limit=2500',
       );

@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-07T01:53:07Z",
+  "atualizado_em": "2026-12-07T02:29:07Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -478,6 +478,10 @@
     },
     {
       "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - CACHE TMDB VAZIA SEM REDE]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
       "padrao": "[BLINDADO - CACHE VITRINE COM TV E SPORTS]"
     },
     {
@@ -723,6 +727,10 @@
     {
       "arquivo": "lib/widgets/perfis_usuario_screen.dart",
       "padrao": "[BLINDADO - PAREAMENTO 6 DIGITOS TV CELULAR]"
+    },
+    {
+      "arquivo": "patch_cache.py",
+      "padrao": "[BLINDADO - CACHE TMDB VAZIA SEM REDE]"
     }
   ],
   "proibidos": [
@@ -747,5 +755,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "897793cec67d2b754087d744afa8a837cd5c09a8608951903663a935e5a13a25"
+  "assinatura_hmac": "36233db5645ae46ec5c0dc3aa456e224765100a7fd2aa5b6c8c5f29eb51c72a6"
 }

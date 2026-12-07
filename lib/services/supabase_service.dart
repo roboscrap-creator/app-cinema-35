@@ -164,9 +164,7 @@ class SupabaseService {
     try {
       final perfil = await _perfilAtualChave();
       final key = await getAnonKey();
-      final uri = Uri.parse(
-        '$baseUrl/rest/v1/user_progresso?perfil=eq.${Uri.encodeComponent(perfil)}&select=chave_grupo,progresso,etiqueta,posicao_seg,duracao_seg,fonte_id',
-      );
+      final uri = Uri.parse('$baseUrl/rest/v1/tmdb_cache?select=tmdb_id&limit=1');
       final resp = await http.get(
         uri,
         headers: {'apikey': key, 'Authorization': 'Bearer $key'},
@@ -1275,7 +1273,7 @@ class SupabaseService {
   static Future<int> _contarCacheTmdb() async {
     try {
       final key = await getAnonKey();
-      final uri = Uri.parse(''$baseUrl/rest/v1/tmdb_cache?select=tmdb_id&limit=1'');
+      final uri = Uri.parse('$baseUrl/rest/v1/tmdb_cache?select=tmdb_id&limit=1'');
       final res = await http.get(uri, headers: {'apikey': key, 'Authorization': 'Bearer ' + key}).timeout(const Duration(seconds: 4));
       if (res.statusCode != 200) return 1;
       final row = jsonDecode(utf8.decode(res.bodyBytes));

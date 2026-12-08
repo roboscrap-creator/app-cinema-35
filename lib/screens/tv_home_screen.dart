@@ -606,7 +606,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
                         fit: StackFit.expand,
                         children: [
                           if (imgUrl.isNotEmpty)
-                            CachedNetworkImage(imageUrl: imgUrl, fit: temBannerHorizontal ? BoxFit.cover : BoxFit.contain, alignment: const Alignment(0.0, -0.2), memCacheWidth: 720, fadeInDuration: Duration.zero), // [BLINDADO - MEMCACHE LEVE BANNER]
+                            CachedNetworkImage(imageUrl: imgUrl, fit: temBannerHorizontal ? BoxFit.cover : BoxFit.contain, alignment: const Alignment(0.0, -0.2), memCacheWidth: 720, placeholder:(_,__)=>ColoredBox(color:const Color(0xFF141821)),fadeInDuration: Duration.zero,errorWidget:(_,__,___)=>ColoredBox(color:const Color(0xFF141821))), // [BLINDADO - MEMCACHE LEVE BANNER]
                           Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Color(0xFF111621), Colors.transparent], stops: [0.0, 0.22]))),
                         ],
                       ),

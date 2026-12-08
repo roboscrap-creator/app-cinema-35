@@ -613,9 +613,7 @@ class _CinemaPosterImageState extends State<CinemaPosterImage> {
     }
   }
 
-  Widget _placeholder() => Center(
-        child: Icon(Icons.movie_outlined, color: Colors.white30, size: widget.iconSize),
-      );
+  Widget _placeholder()=>Container(color:const Color(0xFF141821),alignment:Alignment.center,padding:const EdgeInsets.all(6),child:widget.obra.isTvAoVivo?Text(widget.obra.titulo,maxLines:2,textAlign:TextAlign.center,style:const TextStyle(color:Colors.white60,fontSize:11)):Icon(Icons.movie_outlined,color:Colors.white24,size:widget.iconSize));
 
   @override
   Widget build(BuildContext context) {
@@ -629,7 +627,7 @@ class _CinemaPosterImageState extends State<CinemaPosterImage> {
     final banner = (bannerLow.contains('onixtv.top') || !bannerLow.startsWith('http')) ? '' : bannerRaw;
     final tmdb = (_urlTmdbRecuperada ?? '').trim();
 
-    if (tmdb.isNotEmpty) { return CachedNetworkImage(imageUrl: tmdb, fit: BoxFit.cover, httpHeaders: const {'User-Agent': 'Mozilla/5.0'}, memCacheWidth: widget.memCacheWidth ?? 240, maxWidthDiskCache: 320, fadeInDuration: Duration.zero, errorWidget: (_, __, ___) => _placeholder()); }
+    if (tmdb.isNotEmpty) { return CachedNetworkImage(imageUrl: tmdb, fit: BoxFit.cover, httpHeaders: const {'User-Agent': 'Mozilla/5.0'}, memCacheWidth: widget.memCacheWidth ?? 240, maxWidthDiskCache: 320, fadeInDuration: Duration.zero, placeholder:(_,__)=>_placeholder(), errorWidget: (_, __, ___) => _placeholder()); }
     if (capa.isNotEmpty && !_capaFalhou) {
       return CachedNetworkImage(
         imageUrl: capa,
@@ -637,7 +635,7 @@ class _CinemaPosterImageState extends State<CinemaPosterImage> {
         httpHeaders: const {'User-Agent': 'Mozilla/5.0'},
         memCacheWidth: widget.memCacheWidth ?? 240,
         maxWidthDiskCache: 320,
-        fadeInDuration: Duration.zero,
+        fadeInDuration: Duration.zero, placeholder:(_,__)=>_placeholder(),
         errorWidget: (_, __, ___) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (!mounted || _capaFalhou) return;
@@ -656,7 +654,7 @@ class _CinemaPosterImageState extends State<CinemaPosterImage> {
         httpHeaders: const {'User-Agent': 'Mozilla/5.0'},
         memCacheWidth: widget.memCacheWidth ?? 240,
         maxWidthDiskCache: 320,
-        fadeInDuration: Duration.zero,
+        fadeInDuration: Duration.zero, placeholder:(_,__)=>_placeholder(),
         errorWidget: (_, __, ___) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (!mounted || _bannerFalhou) return;
@@ -675,7 +673,7 @@ class _CinemaPosterImageState extends State<CinemaPosterImage> {
         httpHeaders: const {'User-Agent': 'Mozilla/5.0'},
         memCacheWidth: widget.memCacheWidth ?? 240,
         maxWidthDiskCache: 320,
-        fadeInDuration: Duration.zero,
+        fadeInDuration: Duration.zero, placeholder:(_,__)=>_placeholder(),
         errorWidget: (_, __, ___) => _placeholder(),
       );
     }

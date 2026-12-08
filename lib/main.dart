@@ -30,8 +30,8 @@ class CinemaOrientation {
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   // [BLINDADO - GUARDA ERROS GLOBAL MAIN] Captura erros nao tratados e configura imageCache uma unica vez no boot.
-  PaintingBinding.instance.imageCache.maximumSize = 220;
-  PaintingBinding.instance.imageCache.maximumSizeBytes = 64 * 1024 * 1024; // [BLINDADO - LIMPEZA RAM CACHE 15S] LRU nativo 25MB sem timer
+  PaintingBinding.instance.imageCache.maximumSize = 250;
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 48 * 1024 * 1024; // [BLINDADO - LIMPEZA RAM CACHE 15S] LRU nativo 25MB sem timer
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
   };
@@ -529,7 +529,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                                 fit: StackFit.expand,
                                 children: [
                                   if (img.isNotEmpty)
-                                    CachedNetworkImage(imageUrl: img, fit: BoxFit.cover, memCacheWidth: 540, fadeInDuration: Duration.zero)
+                                    CachedNetworkImage(imageUrl: img, fit: BoxFit.cover, memCacheWidth: 540, placeholder:(_,__)=>ColoredBox(color:const Color(0xFF141821)),fadeInDuration: Duration.zero,errorWidget:(_,__,___)=>ColoredBox(color:const Color(0xFF141821)))
                                   else
                                     Container(color: const Color(0xFF161B26)),
                                   Container(
@@ -952,7 +952,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                       leading: ClipRRect(
                         borderRadius: BorderRadius.circular(8),
                         child: canal.capaUrl.isNotEmpty
-                            ? CachedNetworkImage(imageUrl: canal.capaUrl, width: 48, height: 48, memCacheWidth: 120, fadeInDuration: Duration.zero, fit: BoxFit.cover, errorWidget: (_, __, ___) => const Icon(Icons.live_tv, color: Color(0xFFF5B82E)))
+                            ? CachedNetworkImage(imageUrl: canal.capaUrl, width: 48, height: 48, memCacheWidth: 120, placeholder:(_,__)=>ColoredBox(color:const Color(0xFF141821)),fadeInDuration: Duration.zero, fit: BoxFit.cover, errorWidget: (_, __, ___) => const Icon(Icons.live_tv, color: Color(0xFFF5B82E)))
                             : const Icon(Icons.live_tv, color: Color(0xFFF5B82E), size: 32),
                       ),
                       title: Text(canal.titulo, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),

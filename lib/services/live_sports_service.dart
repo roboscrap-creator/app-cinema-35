@@ -343,12 +343,17 @@ class LiveSportsService {
       if (jogo.canalExato.trim().isNotEmpty) jogo.canalExato.trim(),
       ...jogo.emissora.split(RegExp(r'[/,|+]+')).map((e) => e.trim()).where((e) => e.length >= 2),
     ];
+    String _limp(String v) => _norm(v).replaceAll(RegExp(r'^.*?\|'), '').replaceAll(RegExp(r'(fhd|uhd|hd|sd|4k|h265|hevc)'), '').replaceAll(RegExp(r'[^a-z0-9]'), '');
     for (final alvo in candidatos) {
-      final ex = _norm(alvo).replaceAll(RegExp(r'[^a-z0-9]'), '');
+      final ex = _limp(alvo);
       if (ex.length < 2) continue;
+      for (final c in canaisSports) { if (_limp(c.titulo) == ex) return c; }
       for (final c in canaisSports) {
-        final t = _norm(c.titulo).replaceAll(RegExp(r'^.*?\||[^a-z0-9]'), '');
-        if (t == ex || t.contains(ex) || ex.contains(t)) return c;
+        final t = _limp(c.titulo);
+        if (t.startsWith(ex)) {
+          final r = t.substring(ex.length);
+          if (r.isEmpty || !RegExp(r'^\d').hasMatch(r)) return c;
+        }
       }
     }
     return null;

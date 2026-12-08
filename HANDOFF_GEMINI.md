@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-07 22:33:46
+Gerado em: 2026-12-08 16:50:27
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -237,6 +237,7 @@ Gerado em: 2026-12-07 22:33:46
 
 ## Ultimos 12 Commits
 ```
+7c74712 fix(sports): remove declaracao duplicada de _limp
 016f3b3 fix(sports): match exato de canal sem trocar ESPN/Premiere
 a7e8f18 fix(sports): match exato de canal sem trocar ESPN/Premiere
 dcd4e12 perf: cache 250
@@ -248,6 +249,5 @@ fa403a6 chore: dispara nova compilacao OTA
 4797476 chore(logs): registrar falhas de acesso no AppLogger
 2ef9757 fix(catalogo): remover aspa duplicada no fim da linha 1276
 7928c06 fix(catalogo): aspa na linha do _contarCacheTmdb
-88f9297 perf(catalogo): evita baixar 2500 linhas de tmdb_cache vazia
 ```
 

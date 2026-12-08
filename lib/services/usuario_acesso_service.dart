@@ -95,9 +95,9 @@ class UsuarioAcessoService {
     try {
       final key = await SupabaseService.getAnonKey();
       final dev = await _obterDeviceId();
-      final res = await http.post(Uri.parse('${SupabaseService.baseUrl}/rest/v1/rpc/validar_acesso_usuario'),
-        headers: {'apikey': key, 'Authorization': 'Bearer $key', 'Content-Type': 'application/json'},
-        body: jsonEncode({'p_codigo': cod, 'p_device_id': dev})).timeout(const Duration(seconds: 22));
+      final res = await http.post(Uri.parse('$_beUrl/acesso/validar'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'codigo': cod, 'device_id': dev})).timeout(const Duration(seconds: 25));
       if (res.statusCode != 200) { statusMensagem = 'Erro ao validar codigo (${res.statusCode})'; return false; }
       final data = jsonDecode(utf8.decode(res.bodyBytes));
       if (data is! Map || data['ok'] != true) {
@@ -119,7 +119,8 @@ class UsuarioAcessoService {
     } catch (e) {
       try {
         final dev2 = await _obterDeviceId();
-        final r2 = await http.post(Uri.parse('$_beUrl/acesso/validar'), headers: {'Content-Type': 'application/json'}, body: jsonEncode({'codigo': cod, 'device_id': dev2})).timeout(const Duration(seconds: 25));
+        final k2 = await SupabaseService.getAnonKey();
+        final r2 = await http.post(Uri.parse('${SupabaseService.baseUrl}/rest/v1/rpc/validar_acesso_usuario'), headers: {'apikey': k2, 'Authorization': 'Bearer $k2', 'Content-Type': 'application/json'}, body: jsonEncode({'p_codigo': cod, 'p_device_id': dev2})).timeout(const Duration(seconds: 8));
         if (r2.statusCode == 200) {
           final d2 = jsonDecode(utf8.decode(r2.bodyBytes));
           if (d2 is Map && d2['ok'] == true) {

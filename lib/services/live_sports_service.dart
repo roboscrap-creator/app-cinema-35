@@ -344,6 +344,7 @@ class LiveSportsService {
       ...jogo.emissora.split(RegExp(r'[/,|+]+')).map((e) => e.trim()).where((e) => e.length >= 2),
     ];
     String _limp(String v) => _norm(v).replaceAll(RegExp(r'^.*?\|'), '').replaceAll(RegExp(r'(fhd|uhd|hd|sd|4k|h265|hevc)'), '').replaceAll(RegExp(r'[^a-z0-9]'), '');
+    String _limp(String v) => _norm(v).replaceAll(RegExp(r'^.*?\|'), '').replaceAll(RegExp(r'\b(fhd|uhd|hd|sd|4k|h265|hevc)\b'), '').replaceAll(RegExp(r'[^a-z0-9]'), '');
     for (final alvo in candidatos) {
       final ex = _limp(alvo);
       if (ex.length < 2) continue;

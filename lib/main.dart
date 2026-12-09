@@ -175,6 +175,7 @@ class _CinemaBootstrapScreenState extends State<CinemaBootstrapScreen> {
     final listaAtual = _catalogoFiltradoPerfil;
     final usarTv = _modoTvForcado ?? (MediaQuery.of(context).size.shortestSide >= 650);
 
+    if (acao.tipo == 'abrir_tabelas') { LiveSportsService.abrirModalTabelas(context); return; }
     if (acao.tipo == 'ir_inicio') { _irAba(0, 'Início'); return; }
     if (acao.tipo == 'ir_filmes') { _irAba(1, 'Filmes'); return; }
     if (acao.tipo == 'ir_series') { _irAba(2, 'Séries'); return; }

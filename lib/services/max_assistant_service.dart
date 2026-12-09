@@ -13,6 +13,7 @@ import 'live_sports_service.dart';
 import 'max_memory_service.dart';
 import 'pedidos_scrape_service.dart';
 import 'supabase_service.dart';
+import 'usuario_acesso_service.dart';
 
 class MaxAcaoComando {
   final String tipo;
@@ -126,15 +127,7 @@ class MaxAssistantService extends ChangeNotifier {
     if (catalogo.isNotEmpty) _catalogoMemoria = List<ObraAgrupada>.from(catalogo);
   }
 
-  String _norm(String t) {
-    var r = t.toLowerCase().trim();
-    const ac = "áàâãäéèêëíìîïóòôõöúùûüçñ";
-    const sa = "aaaaaeeeeiiiiooooouuuucn";
-    for (int i = 0; i < ac.length; i++) {
-      r = r.replaceAll(ac[i], sa[i]);
-    }
-    return r.replaceAll(RegExp(r"[^a-z0-9\s]"), " ").replaceAll(RegExp(r"\s+"), " ").trim();
-  }
+  String _norm(String t) => SupabaseService.normalizarTexto(t);
 
   String _limparPrefixoMax(String q) {
     return q.replaceFirst(RegExp(r'^(?:ei\s+|oi\s+|ola\s+)?max\s+'), '').trim();
@@ -151,7 +144,15 @@ class MaxAssistantService extends ChangeNotifier {
         .replaceAll('setima', '7')
         .replaceAll('oitava', '8')
         .replaceAll('nona', '9')
-        .replaceAll('decima', '10');
+        .replaceAll('decima', '10').replaceAll('primeiro', '1').replaceAll('segundo', '2')
+        .replaceAll('terceiro', '3').replaceAll('quarto', '4').replaceAll('quinto', '5')
+        .replaceAll('sexto', '6').replaceAll('setimo', '7').replaceAll('oitavo', '8')
+        .replaceAll('nono', '9').replaceAll('decimo', '10')
+        .replaceAll(RegExp(r'\bum\b'), '1').replaceAll(RegExp(r'\bdois\b'), '2')
+        .replaceAll(RegExp(r'\btres\b'), '3').replaceAll(RegExp(r'\bquatro\b'), '4')
+        .replaceAll(RegExp(r'\bcinco\b'), '5').replaceAll(RegExp(r'\bseis\b'), '6')
+        .replaceAll(RegExp(r'\bsete\b'), '7').replaceAll(RegExp(r'\boito\b'), '8')
+        .replaceAll(RegExp(r'\bnove\b'), '9').replaceAll(RegExp(r'\bdez\b'), '10');
 
     final r1 = RegExp(r'(?:temporada|temp|t)\s*(\d{1,2})\s*(?:episodio|capitulo|ep|e)\s*(\d{1,3})');
     final r2 = RegExp(r'(?:episodio|capitulo|ep)\s*(\d{1,3})\s*(?:da\s+|de\s+)?(\d{1,2})\s*(?:temporada|temp)');
@@ -202,6 +203,14 @@ class MaxAssistantService extends ChangeNotifier {
       final nt = _norm(o.titulo);
       if (nt.length < 2) continue;
       if (nt.contains(q) || (q.length >= 4 && nt.length >= 4 && q.contains(nt))) return o;
+    }
+    if (priorizarCanal) {
+      final cm = UsuarioAcessoService.buscarCanalEsportivoNaLista(termoFinal);
+      if (cm != null) return cm;
+      try {
+        final cn = await UsuarioAcessoService.buscarCanaisNuvemPorTermos([termoFinal]);
+        if (cn.isNotEmpty) return cn.first;
+      } catch (_) {}
     }
     try {
       final res = await SupabaseService.buscarComElencoEDiretores(termoFinal, const []);
@@ -476,7 +485,7 @@ class MaxAssistantService extends ChangeNotifier {
     }
 
     if (_obraEmVisualizacao != null &&
-        RegExp(r'^(?:da\s+play|play|rod[ae]|inici[ae]|reproduz[ae]?|assistir|coloc[ae]\s+pra\s+rodar|toca\s+esse)').hasMatch(q)) {
+        RegExp(r'^(?:da\s+play|play|rod[ae]|inici[ae]|reproduz[ae]?|assistir|coloc[ae]\s+pra\s+rodar|toca\s+esse)\s*$').hasMatch(q)) {
       return MaxAcaoComando(
         tipo: 'reproduzir_atual',
         falaResposta: '${_obraEmVisualizacao!.titulo} aberto.',
@@ -605,6 +614,10 @@ class MaxAssistantService extends ChangeNotifier {
       if (q.contains('busca') || q.contains('procurar')) return const MaxAcaoComando(tipo: 'abrir_busca', falaResposta: 'Busca aberta.');
     }
 
+    if (q.contains('tabela') || q.contains('classificacao')) {
+      return const MaxAcaoComando(tipo: 'abrir_tabelas', falaResposta: 'Tabelas de futebol abertas.');
+    }
+
     if (q.contains('jogo') || q.contains('partida')) {
       final jogos = await LiveSportsService.instance.buscarJogosPrincipais();
       for (final j in jogos) {
@@ -612,7 +625,7 @@ class MaxAssistantService extends ChangeNotifier {
         final fora = _norm(j.timeFora);
         if ((casa.length >= 4 && q.contains(casa)) || (fora.length >= 4 && q.contains(fora))) {
           final canaisSports = _catalogoMemoria.where(LiveSportsService.ehCanalEsportivoAoVivo).toList();
-          final canal = LiveSportsService.instance.encontrarCanalParaJogo(j, canaisSports);
+          final canal = await UsuarioAcessoService.buscarJogoPorTimesNaLista(j.timeCasa, j.timeFora) ?? LiveSportsService.instance.encontrarCanalParaJogo(j, canaisSports) ?? UsuarioAcessoService.buscarCanalEsportivoNaLista(j.emissora);
           if (canal != null) {
             return MaxAcaoComando(tipo: 'abrir_titulo', titulo: canal.titulo, autoPlay: true, falaResposta: '${j.tituloPartida} aberto em ${canal.titulo}.');
           }

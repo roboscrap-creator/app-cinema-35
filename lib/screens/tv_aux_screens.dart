@@ -712,14 +712,12 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.sports_soccer, color: Color(0xFFE50914), size: 18),
-              SizedBox(width: 8),
-              Text(
-                'Jogos & Esportes do Dia (Clique para Assistir Ao Vivo)',
-                style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
-              ),
+              const Icon(Icons.sports_soccer, color: Color(0xFFE50914), size: 18),
+              const SizedBox(width: 8),
+              const Expanded(child: Text('Jogos & Esportes do Dia (Clique para Assistir Ao Vivo)', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold))),
+              OutlinedButton.icon(onPressed: () => LiveSportsService.abrirModalTabelas(context), icon: const Icon(Icons.leaderboard_rounded, size: 16, color: Color(0xFFF5B82E)), label: const Text('Tabelas', style: TextStyle(color: Color(0xFFF5B82E), fontSize: 12, fontWeight: FontWeight.bold)), style: OutlinedButton.styleFrom(side: const BorderSide(color: Color(0xFFF5B82E)))),
             ],
           ),
           const SizedBox(height: 8),

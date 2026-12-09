@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../models/midia_model.dart' show ObraAgrupada;
 
@@ -357,6 +358,83 @@ class LiveSportsService {
       }
     }
     return null;
+  }
+
+  static final Map<String, List<Map<String, dynamic>>> _tabCache = {};
+  static const List<List<String>> ligasTabela = [
+    ['bra.1', 'Brasileirão'], ['conmebol.libertadores', 'Libertadores'], ['uefa.champions', 'Champions'],
+    ['eng.1', 'Premier League'], ['esp.1', 'La Liga'], ['ita.1', 'Serie A'], ['ger.1', 'Bundesliga'], ['fra.1', 'Ligue 1'],
+  ];
+
+  Future<List<Map<String, dynamic>>> buscarTabelaLiga(String slug) async {
+    if (_tabCache.containsKey(slug) && _tabCache[slug]!.isNotEmpty) return _tabCache[slug]!;
+    try {
+      final r = await http.get(Uri.parse('https://roboscrap-backend-l9t8.onrender.com/sports/tabelas?liga=$slug')).timeout(const Duration(seconds: 10));
+      if (r.statusCode == 200) {
+        final j = jsonDecode(utf8.decode(r.bodyBytes));
+        final l = (j['linhas'] is List ? j['linhas'] : const []).cast<Map<String, dynamic>>();
+        if (l.isNotEmpty) { _tabCache[slug] = l; return l; }
+      }
+    } catch (_) {}
+    return const [];
+  }
+
+  static void abrirModalTabelas(BuildContext context) {
+    String sel = 'bra.1';
+    showDialog(context: context, builder: (ctx) => StatefulBuilder(builder: (ctx, setSt) => Dialog(
+      backgroundColor: const Color(0xFF0E131D),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: Colors.white12)),
+      child: SizedBox(width: 680, height: 520, child: Padding(padding: const EdgeInsets.all(14), child: Column(children: [
+        Row(children: [
+          const Icon(Icons.leaderboard_rounded, color: Color(0xFFF5B82E), size: 20),
+          const SizedBox(width: 8),
+          const Expanded(child: Text('Tabelas de Futebol', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold))),
+          IconButton(onPressed: () => Navigator.pop(ctx), icon: const Icon(Icons.close, color: Colors.white70)),
+        ]),
+        SizedBox(height: 36, child: ListView.separated(scrollDirection: Axis.horizontal, itemCount: ligasTabela.length, separatorBuilder: (_, __) => const SizedBox(width: 8), itemBuilder: (_, i) {
+          final lg = ligasTabela[i]; final on = lg[0] == sel;
+          return ChoiceChip(label: Text(lg[1], style: TextStyle(color: on ? Colors.black : Colors.white70, fontSize: 12, fontWeight: FontWeight.bold)), selected: on, selectedColor: const Color(0xFFF5B82E), backgroundColor: const Color(0xFF1A2232), onSelected: (_) => setSt(() => sel = lg[0]));
+        })),
+        const SizedBox(height: 10),
+        Expanded(child: FutureBuilder<List<Map<String, dynamic>>>(
+          future: instance.buscarTabelaLiga(sel),
+          builder: (_, snap) {
+            if (snap.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: Color(0xFFF5B82E)));
+            final rows = snap.data ?? const [];
+            if (rows.isEmpty) return const Center(child: Text('Tabela indisponível no momento.', style: TextStyle(color: Colors.white54)));
+            return ListView.separated(
+              itemCount: rows.length + 1,
+              separatorBuilder: (_, __) => const Divider(color: Colors.white10, height: 1),
+              itemBuilder: (_, idx) {
+                if (idx == 0) return const Padding(padding: EdgeInsets.symmetric(vertical: 6, horizontal: 6), child: Row(children: [
+                  SizedBox(width: 26, child: Text('#', style: TextStyle(color: Colors.white54, fontSize: 11, fontWeight: FontWeight.bold))),
+                  Expanded(child: Text('Time', style: TextStyle(color: Colors.white54, fontSize: 11, fontWeight: FontWeight.bold))),
+                  SizedBox(width: 30, child: Text('P', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFFF5B82E), fontSize: 11, fontWeight: FontWeight.bold))),
+                  SizedBox(width: 26, child: Text('J', textAlign: TextAlign.center, style: TextStyle(color: Colors.white54, fontSize: 11))),
+                  SizedBox(width: 26, child: Text('V', textAlign: TextAlign.center, style: TextStyle(color: Colors.white54, fontSize: 11))),
+                  SizedBox(width: 26, child: Text('E', textAlign: TextAlign.center, style: TextStyle(color: Colors.white54, fontSize: 11))),
+                  SizedBox(width: 26, child: Text('D', textAlign: TextAlign.center, style: TextStyle(color: Colors.white54, fontSize: 11))),
+                  SizedBox(width: 32, child: Text('SG', textAlign: TextAlign.center, style: TextStyle(color: Colors.white54, fontSize: 11))),
+                ]));
+                final r = rows[idx - 1]; final pos = r['pos'] ?? idx;
+                return Padding(padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 6), child: Row(children: [
+                  SizedBox(width: 26, child: Text('$pos', style: TextStyle(color: pos <= 4 ? Colors.greenAccent : (sel == 'bra.1' && pos >= 17 ? Colors.redAccent : Colors.white70), fontSize: 12, fontWeight: FontWeight.bold))),
+                  if ((r['escudo'] ?? '').toString().isNotEmpty) Padding(padding: const EdgeInsets.only(right: 6), child: Image.network('${r['escudo']}', width: 18, height: 18, errorBuilder: (_, __, ___) => const SizedBox(width: 18))),
+                  Expanded(child: Text('${r['time'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12.5))),
+                  SizedBox(width: 30, child: Text('${r['pts'] ?? 0}', textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFF5B82E), fontSize: 12.5, fontWeight: FontWeight.bold))),
+                  SizedBox(width: 26, child: Text('${r['j'] ?? 0}', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 12))),
+                  SizedBox(width: 26, child: Text('${r['v'] ?? 0}', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 12))),
+                  SizedBox(width: 26, child: Text('${r['e'] ?? 0}', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 12))),
+                  SizedBox(width: 26, child: Text('${r['d'] ?? 0}', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 12))),
+                  SizedBox(width: 32, child: Text('${r['sg'] ?? 0}', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 12))),
+                ]));
+              },
+            );
+          },
+        ))
+      ]))),
+    )));
   }
 
   String nomeCanalExibicao(JogoAoVivoInfo jogo, List<ObraAgrupada> canaisSports) {

@@ -882,7 +882,8 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Jogos de Hoje', style: TextStyle(color: Colors.white, fontSize: 16.5, fontWeight: FontWeight.w800)),
+              const Expanded(child: Text('Jogos de Hoje', style: TextStyle(color: Colors.white, fontSize: 16.5, fontWeight: FontWeight.w800))),
+              TextButton.icon(onPressed: () => LiveSportsService.abrirModalTabelas(context), icon: const Icon(Icons.leaderboard_rounded, size: 15, color: Color(0xFFF5B82E)), label: const Text('Tabelas', style: TextStyle(color: Color(0xFFF5B82E), fontSize: 12, fontWeight: FontWeight.bold))),
               TextButton(
                 onPressed: () => setState(() => _navIndex = 2),
                 child: const Text('Ver todos', style: TextStyle(color: Color(0xFFF5B82E), fontSize: 12)),

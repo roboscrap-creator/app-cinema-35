@@ -614,6 +614,18 @@ class MaxAssistantService extends ChangeNotifier {
       if (q.contains('busca') || q.contains('procurar')) return const MaxAcaoComando(tipo: 'abrir_busca', falaResposta: 'Busca aberta.');
     }
 
+    final mApelido = RegExp(r'^quando\s+eu\s+(?:falar|disser)\s+(.+?)\s+(?:e|eh|significa|abre)\s+(.+)$').firstMatch(q);
+    if (mApelido != null) {
+      final falado = (mApelido.group(1) ?? '').trim();
+      final alvoTxt = (mApelido.group(2) ?? '').trim();
+      if (falado.length >= 2 && alvoTxt.length >= 2) {
+        final achada = await _buscarObraNoCatalogoNuvem(alvoTxt);
+        final titFinal = achada?.titulo ?? alvoTxt;
+        await MaxMemoryService.instance.registrarApelidoVoz(falado, titFinal);
+        return MaxAcaoComando(tipo: 'conversa', falaResposta: 'Combinado. Quando você falar $falado, eu abro $titFinal.');
+      }
+    }
+
     if (q.contains('tabela') || q.contains('classificacao')) {
       return const MaxAcaoComando(tipo: 'abrir_tabelas', falaResposta: 'Tabelas de futebol abertas.');
     }
@@ -722,7 +734,22 @@ class MaxAssistantService extends ChangeNotifier {
         return;
       }
 
-      final amostraEnxuta = _catalogoMemoria.take(30).map((o) => {'titulo': o.titulo, 'categoria': o.categoria, if (o.tmdbId != null) 'tmdb_id': o.tmdbId}).toList();
+      const stops = {'tem','algum','alguma','filme','filmes','serie','series','para','com','sobre','qual','quais','quero','pode','onde','passa','esta','esse','essa','isso','max','voce','uma','uns'};
+      final pvs = _norm(textoLimpo).split(' ').where((w) => w.length >= 3 && !stops.contains(w)).toList();
+      final rel = <ObraAgrupada>[];
+      if (pvs.isNotEmpty) {
+        for (final o in _catalogoMemoria) {
+          final txt = _norm('${o.titulo} ${o.genero} ${o.elenco} ${o.diretor} ${o.ano}');
+          if (pvs.any((w) => txt.contains(w))) rel.add(o);
+          if (rel.length >= 20) break;
+        }
+        if (rel.length < 5) {
+          try { rel.addAll((await SupabaseService.buscarComElencoEDiretores(pvs.take(3).join(' '), const [])).take(10)); } catch (_) {}
+          try { rel.addAll((await UsuarioAcessoService.buscarCanaisNuvemPorTermos(pvs.take(3).toList())).take(8)); } catch (_) {}
+        }
+      }
+      final baseAm = (rel.isNotEmpty ? rel : _catalogoMemoria.take(15)).take(20);
+      final amostraEnxuta = baseAm.map((o) => {'titulo': o.titulo, 'categoria': o.categoria, if (o.genero.isNotEmpty) 'genero': o.genero, if (o.tmdbId != null) 'tmdb_id': o.tmdbId}).toList();
       final anonKey = await SupabaseService.getAnonKey();
       final resp = await http.post(
         Uri.parse(_brainUrl),
@@ -737,6 +764,7 @@ class MaxAssistantService extends ChangeNotifier {
           'historico': _historicoDialogo,
           'tela_atual': _telaAtual,
           'aba_atual': _abaAtual,
+          'mapa_app': 'Abas: Início, Filmes, Séries, Animes, Kids, TV, Sports, Tabelas, Favoritos, Pedidos. Streamings: Netflix, Prime Video, HBO Max, Disney+, Telecine.',
           'contexto_memoria': MaxMemoryService.instance.montarResumoContextoIA(),
           'catalogo_disponivel': amostraEnxuta,
           if (_obraEmVisualizacao != null)

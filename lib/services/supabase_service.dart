@@ -779,6 +779,37 @@ class SupabaseService {
     return [];
   }
 
+  static const String vpsDbUrl = 'https://vps-e2db130e.vps.ovh.ca/vps-db';
+  static ObraAgrupada _obraFromVpsRow(Map<String, dynamic> r) {
+    final m = Map<String, dynamic>.from(r);
+    final cat = (m['categoria'] ?? '').toString().toLowerCase();
+    final sn = (m['serie_nome'] ?? '').toString().trim();
+    final isS = m['is_serie'] == true || cat.contains('sér') || cat.contains('ser') || cat.contains('anime') || (sn.isNotEmpty && !cat.contains('filme') && !cat.contains('tv'));
+    m['is_serie'] = isS;
+    if (isS && sn.isNotEmpty) m['titulo'] = sn;
+    m['total_fontes'] = m['total_fontes'] ?? m['qtd_eps'] ?? 1;
+    return _obraFromViewRow(m);
+  }
+  static Future<List<ObraAgrupada>> _buscarVpsAgrupado({String q = '', String aba = '', String genero = '', int limit = 60}) async {
+    try {
+      final qp = <String, String>{'limit': '$limit'};
+      if (q.trim().isNotEmpty) qp['q'] = q.trim();
+      final a = aba.toLowerCase().trim();
+      if (a.contains('filme')) qp['categoria'] = 'Filme';
+      else if (a.contains('série') || a.contains('serie')) qp['categoria'] = 'Série';
+      else if (a.contains('anime')) qp['categoria'] = 'Anime';
+      else if (a.contains('kid') || a.contains('infantil')) qp['categoria'] = 'Infantil,Kids';
+      else if (a == 'tv' || a.contains('tv ao vivo') || a.contains('sport')) qp['categoria'] = 'TV ao Vivo,Esportes,TV';
+      final g = genero.trim();
+      if (g.isNotEmpty && g != 'Todos' && g != 'Filmes' && g != 'Séries') qp['genero'] = g;
+      final r = await http.get(Uri.parse('$vpsDbUrl/catalogo_agrupado').replace(queryParameters: qp)).timeout(const Duration(seconds: 6));
+      if (r.statusCode == 200) {
+        final d = jsonDecode(utf8.decode(r.bodyBytes));
+        if (d is List) return d.whereType<Map>().map((e) => _obraFromVpsRow(Map<String, dynamic>.from(e))).where((o) => !ehConteudoAdulto(o.titulo, o.genero, o.categoria)).toList();
+      }
+    } catch (_) {}
+    return [];
+  }
   static ObraAgrupada _obraFromViewRow(Map<String, dynamic> r) {
     final tagsRaw = r['tags'];
     final tagsList = tagsRaw is List
@@ -1199,6 +1230,7 @@ class SupabaseService {
       }
 
       final qStr = filtros.isNotEmpty ? '&${filtros.join('&')}' : '';
+      final vpsFut = offset == 0 ? _buscarVpsAgrupado(aba: aba, genero: g, limit: limit) : Future.value(<ObraAgrupada>[]);
       final uri = Uri.parse(
         '$baseUrl/rest/v1/catalogo_agrupado_mat?select=*$qStr&order=$orderParam&limit=$limit&offset=$offset',
       );
@@ -1227,6 +1259,14 @@ class SupabaseService {
                 lista.add(o);
               }
             }
+          }
+        }
+        if (offset == 0) {
+          final vpsItens = await vpsFut;
+          if (vpsItens.isNotEmpty) {
+            final vistos = lista.map((x) => normalizarTexto(x.titulo)).toSet();
+            final novos = vpsItens.where((v) => vistos.add(normalizarTexto(v.titulo))).toList();
+            if (novos.isNotEmpty) lista.insertAll(0, novos);
           }
         }
         // Na pagina 0 de Filmes/Series em lancamentos, garante Tendencias TMDB no topo
@@ -1492,8 +1532,17 @@ final key = await getAnonKey();
       } catch (_) {}
     }
 
+    Future<void> fetchVps(String q) async {
+      try {
+        final r = await http.get(Uri.parse("$vpsDbUrl/episodios?$q")).timeout(const Duration(seconds: 6));
+        if (r.statusCode == 200) {
+          final d = jsonDecode(utf8.decode(r.bodyBytes));
+          if (d is List) for (final x in d) { if (x is Map) rawRows.add(Map<String, dynamic>.from(x)); }
+        }
+      } catch (_) {}
+    }
     if (obra.tmdbId != null && obra.tmdbId! > 0) {
-      await fetchQuery("select=*&tmdb_id=eq.${obra.tmdbId}");
+      await Future.wait([fetchQuery("select=*&tmdb_id=eq.${obra.tmdbId}"), fetchVps("tmdb_id=${obra.tmdbId}")]);
     }
     // [BLINDADO - FONTES CURINGA COMPLETO] Busca canais e obras mesmo com prefixos/simbolos M3U.
     // [BLINDADO - FONTES TV INDICE EQ] Busca exata (eq) com indice B-tree antes de ilike para evitar timeout 57014 em canais TV.
@@ -1511,6 +1560,8 @@ final key = await getAnonKey();
         await Future.wait([
           fetchQuery("select=*&serie_nome=eq.$encExact"),
           fetchQuery("select=*&titulo=ilike.$encPrefix"),
+          fetchVps("serie_nome=$encExact"),
+          fetchVps("titulo=$encExact"),
         ]);
       }
     }
@@ -1532,7 +1583,7 @@ final key = await getAnonKey();
       if (id.isNotEmpty && !seenIds.add(id)) continue;
       final url = (row["url_stream"] ?? "").toString().trim();
       // [BLINDADO - FONTES GLOBAIS E LISTAS ISOLADAS] Banco central entrega apenas VPS/CDN/Torrent; listas vem do usuario.
-      if (url.isEmpty || !UsuarioAcessoService.ehFonteGlobal(url)) continue;
+      if (url.isEmpty || (!id.startsWith("vps_") && !UsuarioAcessoService.ehFonteGlobal(url))) continue;
 
       final rowTitle = (row["titulo"] ?? "").toString();
       int? temp = row["temporada"] is num
@@ -1740,10 +1791,12 @@ final key = await getAnonKey();
       final uri = Uri.parse(
           // [BLINDADO - BUSCA NA VIEW MATERIALIZADA] Evita sobrecarga de CPU/Disk IO no Supabase.
           '$baseUrl/rest/v1/catalogo_agrupado_mat?select=*&or=(titulo.ilike.*$enc*,genero.ilike.*$enc*)&limit=80');
-      final resp = await http.get(uri, headers: {
-        'apikey': key,
-        'Authorization': 'Bearer $key',
-      }).timeout(const Duration(seconds: 6));
+      final resps = await Future.wait([
+        http.get(uri, headers: {'apikey': key, 'Authorization': 'Bearer $key'}).timeout(const Duration(seconds: 6)),
+        _buscarVpsAgrupado(q: query.trim(), limit: 40),
+      ]);
+      final resp = resps[0] as http.Response;
+      for (final vo in (resps[1] as List<ObraAgrupada>)) { resultados[vo.chaveGrupo] = vo; }
       if (resp.statusCode == 200) {
         for (final r
             in (jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>)) {

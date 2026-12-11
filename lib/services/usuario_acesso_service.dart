@@ -329,7 +329,7 @@ class UsuarioAcessoService {
             bannerUrl: lg,
             ano: '2026',
             notaImdb: 0,
-            isSerie: temEp,
+            isSerieFlag: temEp,
             fontes: entry.value,
           ));
         }

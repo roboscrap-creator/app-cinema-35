@@ -133,6 +133,142 @@ class MaxAssistantService extends ChangeNotifier {
     return q.replaceFirst(RegExp(r'^(?:ei\s+|oi\s+|ola\s+)?max\s+'), '').trim();
   }
 
+  // [BLINDADO - SINONIMOS CANAIS E BUSCA VPS FTS5] Mapa de sinonimos de emissoras/canais e busca FTS5 na VPS.
+  static const Map<String, String> _sinonimosCanais = {
+    'rede globo': 'globo',
+    'tv globo': 'globo',
+    'emissora globo': 'globo',
+    'televisao globo': 'globo',
+    'canal globo': 'globo',
+    'globoplay': 'globo',
+    'globo sp': 'globo',
+    'globo rj': 'globo',
+    'globo mg': 'globo',
+    'rede record': 'record',
+    'tv record': 'record',
+    'emissora record': 'record',
+    'televisao record': 'record',
+    'canal record': 'record',
+    'record tv': 'record',
+    'recordtv': 'record',
+    'rede sbt': 'sbt',
+    'tv sbt': 'sbt',
+    'emissora sbt': 'sbt',
+    'televisao sbt': 'sbt',
+    'canal sbt': 'sbt',
+    'sistema brasileiro de televisao': 'sbt',
+    'rede band': 'band',
+    'tv band': 'band',
+    'emissora band': 'band',
+    'televisao band': 'band',
+    'canal band': 'band',
+    'bandeirantes': 'band',
+    'tv bandeirantes': 'band',
+    'rede bandeirantes': 'band',
+    'rede tv': 'redetv',
+    'canal redetv': 'redetv',
+    'emissora redetv': 'redetv',
+    'tv cultura': 'cultura',
+    'rede cultura': 'cultura',
+    'emissora cultura': 'cultura',
+    'canal cultura': 'cultura',
+    'caze tv': 'caze',
+    'cazetv': 'caze',
+    'canal caze': 'caze',
+    'tv caze': 'caze',
+    'sport tv': 'sportv',
+    'spor tv': 'sportv',
+    'canal sportv': 'sportv',
+    'tv sportv': 'sportv',
+    'canal espn': 'espn',
+    'tv espn': 'espn',
+    'espn brasil': 'espn',
+    'tnt sports': 'tnt',
+    'tnt esporte': 'tnt',
+    'tnt esportes': 'tnt',
+    'canal tnt': 'tnt',
+    'hbo max': 'hbo',
+    'hbomax': 'hbo',
+    'hbo sports': 'hbo',
+    'max sports': 'hbo',
+    'canal premiere': 'premiere',
+    'premiere fc': 'premiere',
+    'premiere clube': 'premiere',
+    'canal combate': 'combate',
+    'ufc combate': 'combate',
+    'canal telecine': 'telecine',
+    'rede telecine': 'telecine',
+    'globo news': 'globonews',
+    'canal globonews': 'globonews',
+    'cnn brasil': 'cnn',
+    'canal cnn': 'cnn',
+    'tv cnn': 'cnn',
+    'tv jovem pan': 'jovem pan',
+    'jovem pan news': 'jovem pan',
+  };
+
+  static const Set<String> _canaisPreservados = {
+    'tv brasil',
+    'canal brasil',
+    'canal off',
+    'rede brasil',
+    'record news',
+  };
+
+  String _limparSinonimosCanal(String termoBruto) {
+    var t = _norm(termoBruto)
+        .replaceAll(RegExp(r'\b(ao\s+vivo|hd|fhd|uhd|sd|4k)\b'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    if (_canaisPreservados.contains(t)) return t;
+    if (_sinonimosCanais.containsKey(t)) return _sinonimosCanais[t]!;
+    for (final entry in _sinonimosCanais.entries) {
+      if (t == entry.key || t.endsWith(' ${entry.key}') || t.startsWith('${entry.key} ')) {
+        return entry.value;
+      }
+    }
+    final limpo = t
+        .replaceAll(RegExp(r'^(?:o|a|os|as|no|na|nos|nas)\s+'), '')
+        .replaceAll(RegExp(r'^(?:canal|emissora|televisao|rede|tv)\s+(?:da\s+|do\s+|de\s+)?'), '')
+        .replaceAll(RegExp(r'\s+(?:canal|emissora|televisao)$'), '')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    if (limpo.length >= 2) {
+      return _sinonimosCanais[limpo] ?? limpo;
+    }
+    return t;
+  }
+
+  List<String> _expandirSinonimosBusca(String termoBruto) {
+    final canon = _limparSinonimosCanal(termoBruto);
+    final orig = _norm(termoBruto);
+    final out = <String>[];
+    void addTerm(String s) {
+      final v = s.trim();
+      if (v.length >= 2 && !out.contains(v)) out.add(v);
+    }
+    addTerm(canon);
+    if (canon == 'record') addTerm('recordtv');
+    if (canon == 'redetv') addTerm('rede tv');
+    if (canon == 'caze') addTerm('cazetv');
+    if (canon == 'globonews') addTerm('globo news');
+    addTerm(orig);
+    return out;
+  }
+
+  bool _ehAliasCanalOuTv(String q) {
+    final n = _norm(q);
+    if (_sinonimosCanais.containsKey(n) || _canaisPreservados.contains(n)) return true;
+    final canon = _limparSinonimosCanal(n);
+    const canaisBase = {
+      'globo', 'record', 'recordtv', 'sbt', 'band', 'redetv', 'cultura',
+      'espn', 'sportv', 'premiere', 'combate', 'caze', 'tnt', 'hbo',
+      'telecine', 'globonews', 'cnn', 'jovem pan',
+    };
+    if (canaisBase.contains(canon)) return true;
+    return RegExp(r'^(?:canal|tv|rede|emissora|televisao)\s+').hasMatch(n) && canon.length >= 3;
+  }
+
   Map<String, dynamic>? _extrairSerieTempEp(String q) {
     var s = q
         .replaceAll('primeira', '1')
@@ -188,39 +324,74 @@ class MaxAssistantService extends ChangeNotifier {
 
   Future<ObraAgrupada?> _buscarObraNoCatalogoNuvem(String termoBruto, {bool priorizarCanal = false}) async {
     final apelido = MaxMemoryService.instance.buscarApelidoVoz(termoBruto);
-    final termoFinal = (apelido != null && apelido.isNotEmpty) ? apelido : termoBruto;
-    final q = _norm(termoFinal);
-    if (q.length < 2) return null;
+    final termoBase = (apelido != null && apelido.isNotEmpty) ? apelido : termoBruto;
+    final candidatos = _expandirSinonimosBusca(termoBase);
+    if (candidatos.isEmpty) return null;
+    final termoCanonico = candidatos.first;
+
     final lista = priorizarCanal
         ? [..._catalogoMemoria.where((o) => o.isTvAoVivo), ..._catalogoMemoria.where((o) => !o.isTvAoVivo)]
         : _catalogoMemoria;
 
-    for (final o in lista) {
-      final nt = _norm(o.titulo);
-      if (nt.isNotEmpty && nt == q) return o;
+    for (final cand in candidatos) {
+      for (final o in lista) {
+        final nt = _norm(o.titulo);
+        if (nt.isNotEmpty && nt == cand) return o;
+      }
     }
-    for (final o in lista) {
-      final nt = _norm(o.titulo);
-      if (nt.length < 2) continue;
-      if (nt.contains(q) || (q.length >= 4 && nt.length >= 4 && q.contains(nt))) return o;
+    for (final cand in candidatos) {
+      for (final o in lista) {
+        final nt = _norm(o.titulo);
+        if (nt.length < 2) continue;
+        if (nt.contains(cand) || (cand.length >= 4 && nt.length >= 4 && cand.contains(nt))) return o;
+      }
     }
+
+    try {
+      var vpsRes = await SupabaseService.buscarRapidoVps(
+        termoCanonico,
+        aba: priorizarCanal ? 'tv' : '',
+        limit: 20,
+      );
+      if (vpsRes.isEmpty && priorizarCanal) {
+        vpsRes = await SupabaseService.buscarRapidoVps(termoCanonico, limit: 20);
+      }
+      if (vpsRes.isNotEmpty) {
+        if (priorizarCanal) {
+          for (final o in vpsRes) {
+            if (o.isTvAoVivo && _norm(o.titulo).contains(termoCanonico)) return o;
+          }
+          for (final o in vpsRes) {
+            if (o.isTvAoVivo) return o;
+          }
+        }
+        for (final o in vpsRes) {
+          if (_norm(o.titulo) == termoCanonico) return o;
+        }
+        return vpsRes.first;
+      }
+    } catch (_) {}
+
     if (priorizarCanal) {
-      final cm = UsuarioAcessoService.buscarCanalEsportivoNaLista(termoFinal);
-      if (cm != null) return cm;
       try {
-        final cn = await UsuarioAcessoService.buscarCanaisNuvemPorTermos([termoFinal]);
+        final cn = await UsuarioAcessoService.buscarCanaisNuvemPorTermos(candidatos);
         if (cn.isNotEmpty) return cn.first;
       } catch (_) {}
     }
+
     try {
-      final res = await SupabaseService.buscarComElencoEDiretores(termoFinal, const []);
+      final res = await SupabaseService.buscarComElencoEDiretores(termoCanonico, const []);
       for (final o in res) {
         if (_norm(o.titulo).length >= 2) return o;
       }
     } catch (_) {}
+
+    if (priorizarCanal) {
+      final cm = UsuarioAcessoService.buscarCanalEsportivoNaLista(termoCanonico);
+      if (cm != null) return cm;
+    }
     return null;
   }
-
   void _aoTerminarFala() {
     _falando = false;
     notifyListeners();
@@ -654,14 +825,17 @@ class MaxAssistantService extends ChangeNotifier {
     }
 
     final mAbrir = RegExp(
-      r'^(?:por\s+favor\s+)?(abr[ae]|coloc[ae]|poe|ponha|bot[ae]|toc[ae]|rod[ae]|inici[ae]|reproduz[ae]?|assistir|ver|quero\s+ver|quero\s+assistir)\s+(?:no\s+|na\s+|o\s+|a\s+|os\s+|as\s+)?(?:canal\s+(?:da\s+|do\s+)?|filme\s+|serie\s+|anime\s+|desenho\s+)?(.+)$',
+      r'^(?:por\s+favor\s+)?(abr[ae]|coloc[ae]|poe|ponha|bot[ae]|toc[ae]|rod[ae]|inici[ae]|reproduz[ae]?|assistir|ver|quero\s+ver|quero\s+assistir)\s+(?:no\s+|na\s+|o\s+|a\s+|os\s+|as\s+)?(?:(?:canal|tv|rede|emissora|televisao)\s+(?:da\s+|do\s+|de\s+)?|filme\s+|serie\s+|anime\s+|desenho\s+)?(.+)$',
     ).firstMatch(q);
     if (mAbrir != null) {
       final verbo = mAbrir.group(1) ?? '';
-      final termo = (mAbrir.group(2) ?? '').trim();
-      final querPlay = RegExp(r'^(rod|toc|reproduz|coloc|poe|ponha|bot|inici)').hasMatch(verbo) || q.contains('canal ') || q.contains('espn') || q.contains('globo') || q.contains('sbt') || q.contains('record') || q.contains('band') || q.contains('sportv') || q.contains('premiere');
+      final termoBruto = (mAbrir.group(2) ?? '').trim();
+      final termo = _limparSinonimosCanal(termoBruto);
+      final querPlay = RegExp(r'^(rod|toc|reproduz|coloc|poe|ponha|bot|inici)').hasMatch(verbo) ||
+          _ehAliasCanalOuTv(termoBruto) ||
+          _ehAliasCanalOuTv(q);
       if (termo.length >= 2) {
-        final achada = await _buscarObraNoCatalogoNuvem(termo, priorizarCanal: querPlay);
+        final achada = await _buscarObraNoCatalogoNuvem(termoBruto, priorizarCanal: querPlay);
         if (achada != null) {
           MaxMemoryService.instance.registrarVisualizacao(
             titulo: achada.titulo,
@@ -676,6 +850,19 @@ class MaxAssistantService extends ChangeNotifier {
             autoPlay: querPlay || achada.isTvAoVivo,
           );
         }
+      }
+    }
+
+    if (_ehAliasCanalOuTv(q)) {
+      final achada = await _buscarObraNoCatalogoNuvem(q, priorizarCanal: true);
+      if (achada != null) {
+        return MaxAcaoComando(
+          tipo: 'abrir_titulo',
+          falaResposta: 'Canal ${achada.titulo} aberto.',
+          titulo: achada.titulo,
+          tipoObra: achada.categoria,
+          autoPlay: true,
+        );
       }
     }
     return null;
@@ -744,7 +931,10 @@ class MaxAssistantService extends ChangeNotifier {
           if (rel.length >= 20) break;
         }
         if (rel.length < 5) {
-          try { rel.addAll((await SupabaseService.buscarComElencoEDiretores(pvs.take(3).join(' '), const [])).take(10)); } catch (_) {}
+          try { rel.addAll((await SupabaseService.buscarRapidoVps(pvs.take(3).join(' '), limit: 15)).take(12)); } catch (_) {}
+          if (rel.length < 5) {
+            try { rel.addAll((await SupabaseService.buscarComElencoEDiretores(pvs.take(3).join(' '), const [])).take(10)); } catch (_) {}
+          }
           try { rel.addAll((await UsuarioAcessoService.buscarCanaisNuvemPorTermos(pvs.take(3).toList())).take(8)); } catch (_) {}
         }
       }

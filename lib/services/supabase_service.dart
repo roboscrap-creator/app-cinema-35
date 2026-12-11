@@ -858,6 +858,9 @@ class SupabaseService {
     m['total_fontes'] = m['total_fontes'] ?? m['qtd_eps'] ?? 1;
     return _obraFromViewRow(m);
   }
+  // [BLINDADO - BUSCA RAPIDA VPS FTS5] Exposicao publica da busca FTS5 na VPS para a Max e busca rapida.
+  static Future<List<ObraAgrupada>> buscarRapidoVps(String q, {String aba = '', int limit = 25}) =>
+      _buscarVpsAgrupado(q: q, aba: aba, limit: limit);
   static Future<List<ObraAgrupada>> _buscarVpsAgrupado({String q = '', String aba = '', String genero = '', int limit = 60}) async {
     try {
       final qp = <String, String>{'limit': '$limit'};

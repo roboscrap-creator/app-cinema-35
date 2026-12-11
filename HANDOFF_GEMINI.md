@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-11 14:32:20
+Gerado em: 2026-12-11 16:42:05
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -158,6 +158,7 @@ Gerado em: 2026-12-11 14:32:20
 - `lib/services/max_assistant_service.dart` -> `[BLINDADO - MAX COMANDOS V4]`
 - `lib/services/max_assistant_service.dart` -> `[BLINDADO - MAX FALA SEM CORTE PLAYER UNICO]`
 - `lib/services/max_assistant_service.dart` -> `[BLINDADO - SEM LOOP MICROFONE TV]`
+- `lib/services/max_assistant_service.dart` -> `[BLINDADO - SINONIMOS CANAIS E BUSCA VPS FTS5]`
 - `lib/services/max_assistant_service.dart` -> `[BLINDADO - VOZ NATIVA ANDROID TV]`
 - `lib/services/max_memory_service.dart` -> `[BLINDADO - IA MAX V3.5]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - AGRUPAMENTO EM COMPUTE ISOLATE]`
@@ -166,6 +167,7 @@ Gerado em: 2026-12-11 14:32:20
 - `lib/services/supabase_service.dart` -> `[BLINDADO - BOOT RAPIDO SEM VIEW 57014]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - BUSCA FONTES REAIS IGNORA EM BREVE]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - BUSCA NA VIEW MATERIALIZADA]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - BUSCA RAPIDA VPS FTS5]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CACHE MEMORIA ANON KEY]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CACHE TMDB COM CAPA]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CACHE TMDB VAZIA SEM REDE]`
@@ -246,6 +248,7 @@ Gerado em: 2026-12-11 14:32:20
 
 ## Ultimos 12 Commits
 ```
+a0a7568 Salva progresso no botao voltar do topo e adiciona fallback local 10s
 5c218b5 Sessao sempre ativa, corrige botao ESPN e adiciona HBO/Max e TNT Sports
 15415b7 Congela gravacoes no Supabase mantendo apenas leitura
 ebfd2b0 Integra VPS FTS5, health check de canais, relay de resgate e cache TMDB/VTT
@@ -257,6 +260,5 @@ fb15178 Melhora preview scrub, retorno para temporadas, dialogo continuar/inicio
 1d65c28 Max com busca inteligente de contexto, mapa_app e ensino de apelidos por voz
 4c53f64 Max conectada a lista pessoal, tabelas e correcoes de voz
 4946a07 Adiciona modal de Tabelas de Futebol na TV e Celular
-8dd5d12 fix(login): Render primeiro e fallback Supabase 8s
 ```
 

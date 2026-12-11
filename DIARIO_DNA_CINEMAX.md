@@ -77,3 +77,4 @@
 - **[2026-12-11 12:05] Supabase Somente Leitura:** Cortadas gravacoes de visualizacao, progresso e favoritos no Supabase para aliviar CPU e conexoes
 - **[2026-12-11 13:57] Sessao Sempre Ativa, ESPN Home e HBO/TNT Sports:** Mantem sessao sempre ativa com reconexao/reindexacao automatica ate Desconectar, corrige botao ESPN na Home e adiciona HBO/Max e TNT Sports na aba Sports
 - **[2026-12-11 14:32] Fix Retomada Botao Voltar e Fallback:** Botao voltar do topo do player passa a salvar progresso via _sairDoPlayer, grava mesmo sem duracao total e detalha le fallback local a partir de 10s
+- **[2026-12-11 16:42] Max Sinonimos e Busca VPS FTS5:** Ensina sinonimos de emissoras/canais para a Max, adiciona abertura direta sem verbo e prioriza busca FTS5 na VPS

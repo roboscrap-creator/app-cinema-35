@@ -53,7 +53,7 @@ class UsuarioAcessoService {
 
   // [BLINDADO - REGEXP ESTATICO USUARIO] Compila uma vez por classe, nao a cada titulo.
   static final RegExp _rxPrefixoSufixo = RegExp(r'^\[.*?\]\s*|^\(.*?\)\s*|^.*?\|\s*');
-  static final RegExp _rxQualidade = RegExp(r'(19|20)\d{2}|(fhd|uhd|4k|hd|sd|h265|hevc)', caseSensitive: false);
+  static final RegExp _rxQualidade = RegExp(r'\b(19|20)\d{2}\b|\b(fhd|uhd|4k|hd|sd|h265|hevc|dublado|legendado)\b', caseSensitive: false);
   static final RegExp _rxNaoAlfaNum = RegExp(r'[^a-z0-9]');
   static final RegExp _rxEpisodio = RegExp(r'[\|\-\[\(]?\s*((S|T)\s*\d{1,2}\s*[\|\-:\.\s]*E(P)?\s*\d{1,3}|TEMPORADA\s*\d{1,2}|EP(IS[OÓ]DIO)?\s*\d{1,3}).*$', caseSensitive: false);
   // [BLINDADO - NORMALIZACAO CANAIS E ESPORTES M3U]
@@ -198,53 +198,145 @@ class UsuarioAcessoService {
     }
   }
 
+  // [BLINDADO - BUSCA MULTI VARIACOES M3U] Gera variacoes (titulo, original, sem siglas, antes de ':') para nunca ocultar filmes/series da lista.
+  static List<String> _candidatosTituloUsuario(ObraAgrupada obra) {
+    final out = <String>[];
+    final minLen = obra.isTvAoVivo ? 2 : 3;
+    void addRaw(String raw) {
+      final base = _limparTituloBase(raw);
+      final k = _normKey(base);
+      if (k.length >= minLen && !out.contains(k)) out.add(k);
+    }
+    addRaw(obra.titulo);
+    if (obra.tituloOriginal.trim().isNotEmpty) addRaw(obra.tituloOriginal);
+    for (final raw in [obra.titulo, obra.tituloOriginal]) {
+      final t = raw.trim();
+      if (t.isEmpty) continue;
+      if (t.contains(':')) addRaw(t.split(':').first);
+      if (t.contains(' - ')) addRaw(t.split(' - ').first);
+      final semSigla = SupabaseService.normalizarTexto(t)
+          .replaceFirst(RegExp(r'^(?:[a-z]\.?\s+){1,3}'), '')
+          .replaceFirst(RegExp(r'^(?:the|a|o|os|as|um|uma)\s+'), '')
+          .trim();
+      if (semSigla.length >= 4) addRaw(semSigla);
+    }
+    return out.take(5).toList();
+  }
+
+  static List<FonteMidia> _parseFontesUsuarioJson(dynamic list, String tituloPadrao) {
+    if (list is! List) return const [];
+    final out = <FonteMidia>[];
+    for (final m in list) {
+      if (m is! Map) continue;
+      final u = (m['url_stream'] ?? '').toString().trim();
+      if (u.isEmpty) continue;
+      final tit = (m['titulo'] ?? tituloPadrao).toString();
+      out.add(FonteMidia(
+        id: 'usr_${out.length}',
+        titulo: tit,
+        categoria: (m['categoria'] ?? '').toString(),
+        temporada: m['temporada'] is int ? m['temporada'] as int : int.tryParse('${m['temporada'] ?? ""}'),
+        episodio: m['episodio'] is int ? m['episodio'] as int : int.tryParse('${m['episodio'] ?? ""}'),
+        urlStream: u,
+        urlStreamBackup: '',
+        formato: u.contains('.m3u8') ? 'm3u8' : (u.contains('.mp4') ? 'mp4' : 'ts'),
+        resolucao: 'HD',
+        tipoAudio: 'Dublado',
+        idiomasAudio: const ['PT'],
+        headers: const {'User-Agent': 'VLC/3.0.18 LibVLC/3.0.18'},
+      ));
+    }
+    return out;
+  }
+
   // [BLINDADO - MATCH CANAIS CURTOS TV M3U]
   static Future<List<FonteMidia>> buscarFontesNaListaDoUsuario(ObraAgrupada obra) async {
     if (!acessoValido || codigoAtual.isEmpty) return const [];
     if (expiraEm != null && DateTime.now().isAfter(expiraEm!)) {
-      if (manterAtivo && codigoAtual.isNotEmpty) {
-        await validarECarregar(codigoAtual);
-      } else {
-        acessoValido = false; statusNotifier.value = false; _cache.clear();
-        statusMensagem = 'Acesso 12h expirado';
-        motivoNotifier.value = 'Seu acesso expirou. Digite o codigo novamente para continuar assistindo.';
-        return const [];
-      }
+      acessoValido = false; statusNotifier.value = false; _cache.clear();
+      statusMensagem = 'Acesso 12h expirado';
+      motivoNotifier.value = 'Seu acesso expirou. Digite o codigo novamente para continuar assistindo.';
+      return const [];
     }
-    final kBase = _normKey(_limparTituloBase(obra.titulo));
-    if (kBase.length < (obra.isTvAoVivo ? 2 : 3)) return const [];
-    final cKey = '${obra.isTvAoVivo ? "tv" : "v"}_$kBase';
+    final cands = _candidatosTituloUsuario(obra);
+    if (cands.isEmpty) return const [];
+    final cKey = '${obra.isTvAoVivo ? "tv" : "v"}_${cands.first}';
     if (_cache.containsKey(cKey)) return _cache[cKey]!;
     try {
-      final r = await http.post(Uri.parse('$_beUrl/acesso/buscar'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'codigo': codigoAtual, 'titulo_norm': kBase, 'is_tv': obra.isTvAoVivo})).timeout(const Duration(seconds: 8));
-      if (r.statusCode != 200) return const [];
-      final list = jsonDecode(utf8.decode(r.bodyBytes));
-      if (list is! List) return const [];
-      final out = <FonteMidia>[];
-      for (final m in list) {
-        if (m is! Map) continue;
-        final u = (m['url_stream'] ?? '').toString().trim();
-        if (u.isEmpty) continue;
-        final tit = (m['titulo'] ?? obra.titulo).toString();
-        out.add(FonteMidia(id: 'usr_${out.length}', titulo: tit, categoria: (m['categoria'] ?? '').toString(),
-          temporada: m['temporada'] is int ? m['temporada'] as int : int.tryParse('${m['temporada'] ?? ""}'),
-          episodio: m['episodio'] is int ? m['episodio'] as int : int.tryParse('${m['episodio'] ?? ""}'),
-          urlStream: u, urlStreamBackup: '', formato: u.contains('.m3u8') ? 'm3u8' : (u.contains('.mp4') ? 'mp4' : 'ts'),
-          resolucao: 'HD', tipoAudio: 'Dublado', idiomasAudio: const ['PT'], headers: const {'User-Agent': 'VLC/3.0.18 LibVLC/3.0.18'}));
+      for (final cand in cands) {
+        final r = await http.post(
+          Uri.parse('$_beUrl/acesso/buscar'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({'codigo': codigoAtual, 'titulo_norm': cand, 'is_tv': obra.isTvAoVivo}),
+        ).timeout(const Duration(seconds: 8));
+        if (r.statusCode != 200) continue;
+        final out = _parseFontesUsuarioJson(jsonDecode(utf8.decode(r.bodyBytes)), obra.titulo);
+        // [BLINDADO - BUSCA NUVEM SEM CACHE VAZIO] Nunca grava lista vazia no cache de memoria.
+        if (out.isNotEmpty) {
+          if (_cache.length >= 40) _cache.remove(_cache.keys.first);
+          _cache[cKey] = out;
+          return out;
+        }
       }
-      // [BLINDADO - BUSCA NUVEM SEM CACHE VAZIO] Nunca grava lista vazia no cache de memoria.
-      if (out.isNotEmpty) {
-        if (_cache.length >= 40) _cache.remove(_cache.keys.first);
-        _cache[cKey] = out;
-      } else if (manterAtivo && codigoAtual.isNotEmpty) {
-        _syncFuture ??= _sincronizarNuvem(codigoAtual).whenComplete(() => _syncFuture = null);
-      }
-      return out;
+      return const [];
     } catch (_) { return const []; }
   }
 
+  static Future<List<ObraAgrupada>> buscarObrasNuvemUsuario(String query) async {
+    if (!acessoValido || codigoAtual.isEmpty) return const [];
+    final q = _normKey(_limparTituloBase(query));
+    if (q.length < 3) return const [];
+    final out = <ObraAgrupada>[];
+    final vistos = <String>{};
+    for (final isTv in [false, true]) {
+      try {
+        final r = await http.post(
+          Uri.parse('$_beUrl/acesso/buscar'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({'codigo': codigoAtual, 'titulo_norm': q, 'is_tv': isTv}),
+        ).timeout(const Duration(seconds: 6));
+        if (r.statusCode != 200) continue;
+        final list = jsonDecode(utf8.decode(r.bodyBytes));
+        if (list is! List) continue;
+        final grupos = <String, List<FonteMidia>>{};
+        final meta = <String, Map>{};
+        for (final m in list) {
+          if (m is! Map) continue;
+          final u = '${m['url_stream'] ?? ''}'.trim();
+          final titRaw = '${m['titulo'] ?? ''}'.trim();
+          if (u.isEmpty || titRaw.isEmpty) continue;
+          final titBase = _limparTituloBase(titRaw);
+          final gk = '${isTv ? 'tv' : 'vod'}_${_normKey(titBase)}';
+          grupos.putIfAbsent(gk, () => []);
+          meta[gk] ??= m;
+          grupos[gk]!.addAll(_parseFontesUsuarioJson([m], titBase));
+        }
+        for (final entry in grupos.entries) {
+          if (!vistos.add(entry.key) || entry.value.isEmpty) continue;
+          final m = meta[entry.key]!;
+          final titBase = _limparTituloBase('${m['titulo'] ?? ''}');
+          final lg = '${m['logo'] ?? ''}'.trim();
+          final temEp = entry.value.any((f) => f.temporada != null || f.episodio != null);
+          final cat = isTv ? 'TV Ao Vivo' : (temEp ? 'Série' : 'Filme');
+          out.add(ObraAgrupada(
+            chaveGrupo: 'usr_${entry.key}',
+            titulo: titBase.isNotEmpty ? titBase : '${m['titulo'] ?? ''}',
+            tituloOriginal: titBase,
+            categoria: cat,
+            genero: isTv ? 'TV' : 'Catálogo Pessoal',
+            sinopse: '',
+            capaUrl: lg,
+            bannerUrl: lg,
+            ano: '2026',
+            notaImdb: 0,
+            isSerie: temEp,
+            fontes: entry.value,
+          ));
+        }
+      } catch (_) {}
+    }
+    return out;
+  }
   // [BLINDADO - BUSCA CANAL SPORTS NA LISTA USUARIO]
   // [BLINDADO - JOGO PELO NOME TIMES PRIMEIRO]
   static Future<ObraAgrupada?> buscarJogoPorTimesNaLista(String c, String f) async {

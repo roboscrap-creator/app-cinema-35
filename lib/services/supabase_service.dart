@@ -1667,6 +1667,11 @@ final key = await getAnonKey();
       final encVps = Uri.encodeComponent(titVps.isNotEmpty ? titVps : tituloLimpo);
       await Future.wait([fetchVps("serie_nome=$encVps"), fetchVps("titulo=$encVps")]);
     }
+    // [BLINDADO - BUSCA ORIGINAL VPS E LISTA M3U] Tenta tituloOriginal na VPS se titulo principal nao trouxe fontes.
+    if (!temLinkReal() && obra.tituloOriginal.trim().isNotEmpty && obra.tituloOriginal.trim().toLowerCase() != obra.titulo.trim().toLowerCase()) {
+      final encOrigVps = Uri.encodeComponent(obra.tituloOriginal.trim());
+      await Future.wait([fetchVps("serie_nome=$encOrigVps"), fetchVps("titulo=$encOrigVps")]);
+    }
 
 
     final seenIds = <String>{};
@@ -1730,6 +1735,14 @@ final key = await getAnonKey();
         for (final f in fb.fontes) { if (seenUrls.add(f.urlStream)) fontes.add(f); }
       }
     }
+    // [BLINDADO - PRIORIDADE M3U/TS SOBRE MAGNET] Prioriza links M3U/.ts da lista antes de magnet/torrent.
+    int prioFonte(FonteMidia f) {
+      final u = f.urlStream.trim().toLowerCase();
+      final ehMag = u.startsWith('magnet:') || u.contains('.torrent') || u.contains('torrserver');
+      if (!ehMag && (f.id.startsWith('usr_') || f.id.startsWith('u_'))) return 0;
+      if (!ehMag) return 1;
+      return 2;
+    }
     fontes.sort((a, b) {
       final ta = a.temporada ?? 1;
       final tb = b.temporada ?? 1;
@@ -1737,6 +1750,8 @@ final key = await getAnonKey();
       final ea = a.episodio ?? 0;
       final eb = b.episodio ?? 0;
       if (ea != eb) return ea.compareTo(eb);
+      final pa = prioFonte(a).compareTo(prioFonte(b));
+      if (pa != 0) return pa;
       return a.titulo.compareTo(b.titulo);
     });
     return fontes;
@@ -1897,7 +1912,9 @@ final key = await getAnonKey();
       final resps = await Future.wait([
         http.get(uri, headers: {'apikey': key, 'Authorization': 'Bearer $key'}).timeout(const Duration(seconds: 6)),
         _buscarVpsAgrupado(q: query.trim(), limit: 40),
+        UsuarioAcessoService.buscarObrasNuvemUsuario(query.trim()),
       ]);
+      for (final uo in (resps[2] as List<ObraAgrupada>)) { resultados[uo.chaveGrupo] = uo; }
       final resp = resps[0] as http.Response;
       for (final vo in (resps[1] as List<ObraAgrupada>)) { resultados[vo.chaveGrupo] = vo; }
       if (resp.statusCode == 200) {

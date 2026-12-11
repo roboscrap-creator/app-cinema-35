@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-11 20:05:51
+Gerado em: 2026-12-11 20:24:15
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -73,6 +73,7 @@ Gerado em: 2026-12-11 20:05:51
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - GUARD VOLTAR PLAYER]`
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - INIT CACHE RELACIONADOS]`
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - METODO RELACIONADOS CACHE]`
+- `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - PLAYER PRIORIZA M3U/TS SOBRE MAGNET]`
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - REPRODUZIR TV SEMPRE]`
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - RETORNO LEVE PLAYER]`
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - VERIFICA LINKS REAIS ANTES DE EM BREVE]`
@@ -169,6 +170,7 @@ Gerado em: 2026-12-11 20:05:51
 - `lib/services/supabase_service.dart` -> `[BLINDADO - BOOT RAPIDO SEM VIEW 57014]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - BUSCA FONTES REAIS IGNORA EM BREVE]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - BUSCA NA VIEW MATERIALIZADA]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - BUSCA ORIGINAL VPS E LISTA M3U]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - BUSCA RAPIDA VPS FTS5]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CACHE MEMORIA ANON KEY]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CACHE TMDB COM CAPA]`
@@ -196,6 +198,7 @@ Gerado em: 2026-12-11 20:05:51
 - `lib/services/supabase_service.dart` -> `[BLINDADO - PAREAMENTO RPC TTL USO UNICO]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - PLATAFORMAS OFICIAIS]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - PRESERVA FONTES PESSOAIS CANAIS AO VIVO]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - PRIORIDADE M3U/TS SOBRE MAGNET]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - RANKING SEMANA MES ANO IMDB]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - REGEXP ESTATICO CPU]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - REGRAS UNIFICADAS TV CELULAR]`
@@ -216,6 +219,7 @@ Gerado em: 2026-12-11 20:05:51
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - ACESSO USUARIO 12H TOTAL E LISTAS ISOLADAS]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - AVISO EXPIRACAO PLAYER]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - BUSCA CANAL SPORTS NA LISTA USUARIO]`
+- `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - BUSCA MULTI VARIACOES M3U]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - BUSCA NUVEM SEM CACHE VAZIO]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - JOGO PELO NOME TIMES PRIMEIRO]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - MATCH CANAIS CURTOS TV M3U]`
@@ -250,6 +254,7 @@ Gerado em: 2026-12-11 20:05:51
 
 ## Ultimos 12 Commits
 ```
+59d56f1 Sports: trava os 3 jogos principais do dia e remove encerrados
 301ce8f Build: nova versao para atualizacao dos aplicativos
 7453424 Max: endpoint /max_brain na VPS com fallback Supabase
 bbb5d7d Max: endpoint /max_brain na VPS com fallback Supabase
@@ -261,6 +266,5 @@ ebfd2b0 Integra VPS FTS5, health check de canais, relay de resgate e cache TMDB/
 fb15178 Melhora preview scrub, retorno para temporadas, dialogo continuar/inicio e favoritos
 5931ad8 Garante busca de episodios na VPS mesmo quando ha magnet no Supabase
 7a79179 Blinda catalogo duplo VPS, esportes reais e hub ESPN
-8cbbd72 Filtra esportes reais e integra ESPN, HBO Sports e TNT Sports da VPS
 ```
 

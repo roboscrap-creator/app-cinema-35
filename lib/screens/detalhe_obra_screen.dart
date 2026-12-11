@@ -135,6 +135,21 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
     }
     if (candidatas.isEmpty) candidatas = _obraAtual.fontes;
 
+    // [BLINDADO - PLAYER PRIORIZA M3U/TS SOBRE MAGNET] So usa magnet/torrent se nao existir M3U/.ts/HTTP na lista.
+    bool ehMagnet(FonteMidia f) {
+      final u = f.urlStream.trim().toLowerCase();
+      return u.startsWith('magnet:') || u.contains('.torrent') || u.contains('torrserver');
+    }
+    final naoMagnet = candidatas.where((f) => !ehMagnet(f)).toList();
+    if (naoMagnet.isNotEmpty) {
+      naoMagnet.sort((a, b) {
+        final ua = (a.id.startsWith('usr_') || a.id.startsWith('u_')) ? 0 : 1;
+        final ub = (b.id.startsWith('usr_') || b.id.startsWith('u_')) ? 0 : 1;
+        return ua.compareTo(ub);
+      });
+      candidatas = naoMagnet;
+    }
+
     final matchExato = candidatas.where((f) =>
         (_audioSelecionado.isEmpty || f.tipoAudio.toLowerCase().contains(_audioSelecionado.toLowerCase())) &&
         (_resolucaoSelecionada.isEmpty || f.resolucao.toLowerCase().contains(_resolucaoSelecionada.toLowerCase())));

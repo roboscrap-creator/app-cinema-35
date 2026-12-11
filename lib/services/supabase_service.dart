@@ -143,6 +143,7 @@ class SupabaseService {
       doPerfil[chaveGrupo] = {'progresso': pct, 'etiqueta': etiquetaEp ?? '', 'posicao_seg': posicaoSegundos ?? 0, 'duracao_seg': duracaoSegundos ?? 0, 'fonte_id': fonteId ?? ''};
       tudo[perfil] = doPerfil;
       await prefs.setString('cinemax_prog_local_v1', jsonEncode(tudo));
+      return; // [BLINDADO - SUPABASE SOMENTE LEITURA]
       final key = await getAnonKey();
       await http.post(
         Uri.parse('$baseUrl/rest/v1/user_progresso'),
@@ -306,6 +307,7 @@ class SupabaseService {
     } catch (_) {}
     try {
       final perfil = await _perfilAtualChave();
+      return adicionado; // [BLINDADO - SUPABASE SOMENTE LEITURA]
       final key = await getAnonKey();
       if (adicionado) {
         await http.post(
@@ -1719,6 +1721,7 @@ final key = await getAnonKey();
     return fontes;
   }
   static Future<void> registrarVisualizacao(String id) async {
+    return; // [BLINDADO - SUPABASE SOMENTE LEITURA]
     try {
       final key = await getAnonKey();
       await http.post(

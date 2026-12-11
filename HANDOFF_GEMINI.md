@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-11 10:51:24
+Gerado em: 2026-12-11 12:05:39
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -193,6 +193,7 @@ Gerado em: 2026-12-11 10:51:24
 - `lib/services/supabase_service.dart` -> `[BLINDADO - REGEXP ESTATICO CPU]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - REGRAS UNIFICADAS TV CELULAR]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - SEM ORDER BY PESADO NA VIEW]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - SUPABASE SOMENTE LEITURA]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - TENDENCIA PRESERVA LINKS REAIS]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - TENDENCIAS HOJE E SEMANA NO TOPO]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - TENDENCIAS SEMPRE GARANTIDAS NA NUVEM]`
@@ -241,6 +242,7 @@ Gerado em: 2026-12-11 10:51:24
 
 ## Ultimos 12 Commits
 ```
+ebfd2b0 Integra VPS FTS5, health check de canais, relay de resgate e cache TMDB/VTT
 fb15178 Melhora preview scrub, retorno para temporadas, dialogo continuar/inicio e favoritos
 5931ad8 Garante busca de episodios na VPS mesmo quando ha magnet no Supabase
 7a79179 Blinda catalogo duplo VPS, esportes reais e hub ESPN
@@ -252,6 +254,5 @@ fb15178 Melhora preview scrub, retorno para temporadas, dialogo continuar/inicio
 8dd5d12 fix(login): Render primeiro e fallback Supabase 8s
 7c74712 fix(sports): remove declaracao duplicada de _limp
 016f3b3 fix(sports): match exato de canal sem trocar ESPN/Premiere
-a7e8f18 fix(sports): match exato de canal sem trocar ESPN/Premiere
 ```
 

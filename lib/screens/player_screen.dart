@@ -702,8 +702,9 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   }
 
   Future<void> _salvarProgressoAtual() async {
-    if (_isCanalTv || _duracao.inSeconds <= 10 || _posicao.inSeconds < 5) return;
-    final pct = _posicao.inSeconds / _duracao.inSeconds;
+    if (_isCanalTv || _posicao.inSeconds < 5) return;
+    final durEf = _duracao.inSeconds > _posicao.inSeconds ? _duracao.inSeconds : (_posicao.inSeconds + 60);
+    final pct = _posicao.inSeconds / durEf;
     try {
       final sp = await SharedPreferences.getInstance();
       await sp.setInt('prog_seg_${widget.obra.chaveGrupo}', _posicao.inSeconds);
@@ -714,7 +715,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       progresso: pct,
       etiquetaEp: _fonteAtual.etiquetaEpisodio,
       posicaoSegundos: _posicao.inSeconds,
-      duracaoSegundos: _duracao.inSeconds,
+      duracaoSegundos: durEf,
       fonteId: _fonteAtual.id,
     );
   }
@@ -2089,7 +2090,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                             CinemaFocusBox(
                               focusNode: _fnVoltar,
                               borderRadius: 24,
-                              onTap: () => Navigator.pop(context),
+                              onTap: _sairDoPlayer, // [BLINDADO - VOLTAR TOPO SALVA PROGRESSO]
                               child: const Padding(
                                 padding: EdgeInsets.all(8),
                                 child: Icon(Icons.arrow_back, color: Colors.white, size: 26),

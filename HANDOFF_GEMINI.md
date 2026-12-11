@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-11 13:57:57
+Gerado em: 2026-12-11 14:32:20
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -69,6 +69,7 @@ Gerado em: 2026-12-11 13:57:57
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - CACHE RELACIONADOS DETALHE]`
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - DETALHES EM PARALELO]`
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - EPISODIOS DEDUPLICADOS PLAYER]`
+- `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - FALLBACK PROG LOCAL DETALHE]`
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - GUARD VOLTAR PLAYER]`
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - INIT CACHE RELACIONADOS]`
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - METODO RELACIONADOS CACHE]`
@@ -101,6 +102,7 @@ Gerado em: 2026-12-11 13:57:57
 - `lib/screens/player_screen.dart` -> `[BLINDADO - STOP LOCAL ANTES DO DLNA]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - TIMEOUT FALLBACK RELAY TV]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - VOLTAR 1X FECHA CONTROLES 2X SAI PLAYER]`
+- `lib/screens/player_screen.dart` -> `[BLINDADO - VOLTAR TOPO SALVA PROGRESSO]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - ZAPPING E MINI GUIA PLAYER]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - ABA SPORTS CRUZAMENTO LISTA PESSOAL]`
 - `lib/screens/tv_aux_screens.dart` -> `[BLINDADO - BUSCA DEBOUNCE TOKEN]`
@@ -244,6 +246,7 @@ Gerado em: 2026-12-11 13:57:57
 
 ## Ultimos 12 Commits
 ```
+5c218b5 Sessao sempre ativa, corrige botao ESPN e adiciona HBO/Max e TNT Sports
 15415b7 Congela gravacoes no Supabase mantendo apenas leitura
 ebfd2b0 Integra VPS FTS5, health check de canais, relay de resgate e cache TMDB/VTT
 fb15178 Melhora preview scrub, retorno para temporadas, dialogo continuar/inicio e favoritos
@@ -255,6 +258,5 @@ fb15178 Melhora preview scrub, retorno para temporadas, dialogo continuar/inicio
 4c53f64 Max conectada a lista pessoal, tabelas e correcoes de voz
 4946a07 Adiciona modal de Tabelas de Futebol na TV e Celular
 8dd5d12 fix(login): Render primeiro e fallback Supabase 8s
-7c74712 fix(sports): remove declaracao duplicada de _limp
 ```
 

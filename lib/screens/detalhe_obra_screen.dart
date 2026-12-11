@@ -1,5 +1,6 @@
 import '../services/tv_connect_service.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../models/midia_model.dart';
 import '../services/supabase_service.dart';
@@ -188,7 +189,14 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
         (_etiquetaSalva.isNotEmpty && alvo.etiquetaEpisodio == _etiquetaSalva);
     double progAbrir = mesmoEpSalvo ? _progressoSalvo : 0.0;
     int posAbrir = mesmoEpSalvo ? _posicaoSalvaSegundos : 0;
-    if (posAbrir >= 15 && progAbrir < 0.95 && !_obraAtual.isTvAoVivo) {
+    if (posAbrir < 10 && !_obraAtual.isTvAoVivo) { // [BLINDADO - FALLBACK PROG LOCAL DETALHE]
+      try {
+        final sp = await SharedPreferences.getInstance();
+        final pLoc = sp.getInt('prog_seg_${_obraAtual.chaveGrupo}_${alvo.id}') ?? sp.getInt('prog_seg_${_obraAtual.chaveGrupo}') ?? 0;
+        if (pLoc > posAbrir) { posAbrir = pLoc; if (progAbrir <= 0.0) progAbrir = 0.1; }
+      } catch (_) {}
+    }
+    if (posAbrir >= 10 && progAbrir < 0.95 && !_obraAtual.isTvAoVivo) {
       final mm = (posAbrir ~/ 60).toString().padLeft(2,'0'), ss = (posAbrir % 60).toString().padLeft(2,'0');
       final esc = await showDialog<bool>(context: context, builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF141923),

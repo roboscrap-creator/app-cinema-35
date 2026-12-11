@@ -1618,7 +1618,7 @@ final key = await getAnonKey();
 
     Future<void> fetchQuery(String query) async {
       try {
-        final uri = Uri.parse("$baseUrl/rest/v1/catalogo_midia?$query&limit=500");
+        final uri = Uri.parse("$baseUrl/rest/v1/catalogo_midia?$query&limit=1000");
         final resp = await http.get(uri, headers: headers).timeout(const Duration(seconds: 10));
         if (resp.statusCode == 200 || resp.statusCode == 206) {
           final decoded = jsonDecode(utf8.decode(resp.bodyBytes));
@@ -1723,7 +1723,7 @@ final key = await getAnonKey();
     final seenUrls = fontes.map((f) => f.urlStream).toSet();
     // [BLINDADO - PRESERVA FONTES PESSOAIS CANAIS AO VIVO]
     for (final f in obra.fontes) {
-      if ((f.id.startsWith('u_') || obra.chaveGrupo.startsWith('usr_tv_')) && seenUrls.add(f.urlStream)) fontes.add(f);
+      if ((f.id.startsWith('u_') || f.id.startsWith('usr_') || obra.chaveGrupo.startsWith('usr_tv_')) && seenUrls.add(f.urlStream)) fontes.add(f);
     }
     await UsuarioAcessoService.aguardarSeCarregando();
     for (final fu in await UsuarioAcessoService.buscarFontesNaListaDoUsuario(obra)) {
@@ -1976,7 +1976,21 @@ final key = await getAnonKey();
       } catch (_) {}
     }
 
-    return resultados.values.toList();
+    // [BLINDADO - CAPA BUSCA AUTOMATICA] Preenche capa TMDB quando resultado de busca vier sem poster.
+    final listaFinal = resultados.values.toList();
+    final semCapa = <int>[];
+    for (int i = 0; i < listaFinal.length && semCapa.length < 6; i++) {
+      if (!listaFinal[i].isTvAoVivo && listaFinal[i].capaUrl.trim().isEmpty) semCapa.add(i);
+    }
+    if (semCapa.isNotEmpty) {
+      try {
+        final enr = await Future.wait(semCapa.map((i) => enriquecerComTmdb(listaFinal[i])));
+        for (int j = 0; j < semCapa.length; j++) {
+          listaFinal[semCapa[j]] = enr[j];
+        }
+      } catch (_) {}
+    }
+    return listaFinal;
   }
 
   static Future<List<ObraAgrupada>> carregarTop100Ranking({

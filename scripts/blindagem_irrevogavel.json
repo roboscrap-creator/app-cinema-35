@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-11T23:43:04Z",
+  "atualizado_em": "2026-12-11T23:59:29Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -538,6 +538,10 @@
     },
     {
       "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - CAPA BUSCA AUTOMATICA]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
       "padrao": "[BLINDADO - CAPA LEVE TV W342]"
     },
     {
@@ -827,5 +831,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "30d29201eb82d68bfef23ba1987cad1a04c7304767f13ac9b22512475e75c78b"
+  "assinatura_hmac": "13516240ac8d56bef68a4660905cdbab93b2699b4690a9974e2469b7abefd8da"
 }

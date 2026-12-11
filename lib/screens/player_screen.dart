@@ -108,12 +108,15 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   bool _arrastandoBarra = false;
   Duration _posicaoPreview = Duration.zero;
   Timer? _scrubHideTimer;
+  Timer? _previewSeekTimer;
+  bool _saindoPlayer = false;
   Player? _previewPlayer;
   VideoController? _previewVideoCtrl;
   String _previewUrlAberta = '';
   bool _previewPronto = false;
   // [BLINDADO - PREVIEW SCRUB SOB DEMANDA] Garante descarte imediato do decoder de preview fora do arrasto.
   void _descartarPreviewPlayer() {
+    _previewSeekTimer?.cancel();
     try { _previewPlayer?.dispose(); } catch (_) {}
     _previewPlayer = null;
     _previewVideoCtrl = null;
@@ -701,27 +704,33 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     });
     // [BLINDADO - PREVIEW CENAS REAIS NO SCRUB]
     if (urlStreamAtual.isEmpty || _isCanalTv || _fonteAtual.id.startsWith('usr_')) return;
-    final agora = DateTime.now();
-    if (agora.difference(_ultimoSeekPreview).inMilliseconds < 140) return;
-    _ultimoSeekPreview = agora;
-    Future(() async {
+    _previewSeekTimer?.cancel();
+    _previewSeekTimer = Timer(const Duration(milliseconds: 110), () async {
+      if (!mounted || !_arrastandoBarra) return;
       try {
         if (_previewPlayer == null || _previewUrlAberta != urlStreamAtual) {
           _descartarPreviewPlayer();
           final pp = Player(configuration: const PlayerConfiguration(vo: 'gpu'));
+          final np = pp.platform as dynamic;
+          try { await np.setProperty('hwdec', 'no'); await np.setProperty('vd-lavc-skiploopfilter', 'all'); await np.setProperty('vf', 'scale=320:-2'); await np.setProperty('cache', 'no'); } catch (_) {}
           final vc = VideoController(pp);
           await pp.setVolume(0);
           await pp.open(Media(urlStreamAtual), play: false);
           if (!mounted || !_arrastandoBarra) { try { pp.dispose(); } catch (_) {} return; }
-          _previewPlayer = pp;
-          _previewVideoCtrl = vc;
-          _previewUrlAberta = urlStreamAtual;
-          _previewPronto = true;
+          _previewPlayer = pp; _previewVideoCtrl = vc; _previewUrlAberta = urlStreamAtual; _previewPronto = true;
           if (mounted) setState(() {});
         }
-        await _previewPlayer?.seek(alvo);
+        await _previewPlayer?.seek(_posicaoPreview);
       } catch (_) {}
     });
+  }
+
+  Future<void> _sairDoPlayer() async {
+    if (_saindoPlayer) return;
+    _saindoPlayer = true;
+    _descartarPreviewPlayer();
+    await _salvarProgressoAtual();
+    if (mounted) Navigator.of(context).pop(true);
   }
 
   void _mostrarControlesEFocarPlay() {
@@ -1060,7 +1069,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
         _fnRoot.requestFocus();
         return KeyEventResult.handled;
       }
-      Navigator.pop(context);
+      _sairDoPlayer();
       return KeyEventResult.handled;
     }
 
@@ -1101,7 +1110,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
 
     if (_fnVoltar.hasFocus) {
       if (k == LogicalKeyboardKey.arrowDown) { _fnPlayPause.requestFocus(); return KeyEventResult.handled; }
-      if (_isConfirmKey(k)) { Navigator.pop(context); return KeyEventResult.handled; }
+      if (_isConfirmKey(k)) { _sairDoPlayer(); return KeyEventResult.handled; }
       return KeyEventResult.handled;
     }
 
@@ -1771,7 +1780,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
         : (_duracao > Duration.zero && alvo > _duracao ? _duracao : alvo);
     // [BLINDADO - SEEK DEBOUNCE 320MS] Acumula teclas repetidas antes de disparar seek no mpv.
     _seekDebounceTimer?.cancel();
-    _seekDebounceTimer = Timer(const Duration(milliseconds: 320), () {
+    _seekDebounceTimer = Timer(const Duration(milliseconds: 180), () {
       if (mounted) _player.seek(clamped);
     });
     _atualizarScrubPreview(clamped, _urlFinalAberta);
@@ -1806,8 +1815,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
           _fnRoot.requestFocus();
           return;
         }
-        await _salvarProgressoAtual();
-        if (mounted) Navigator.of(context).pop();
+        await _sairDoPlayer();
       },
       child: Scaffold(
       backgroundColor: Colors.black,

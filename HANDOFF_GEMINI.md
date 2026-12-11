@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-08 16:50:27
+Gerado em: 2026-12-11 09:29:21
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -69,6 +69,7 @@ Gerado em: 2026-12-08 16:50:27
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - CACHE RELACIONADOS DETALHE]`
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - DETALHES EM PARALELO]`
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - EPISODIOS DEDUPLICADOS PLAYER]`
+- `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - GUARD VOLTAR PLAYER]`
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - INIT CACHE RELACIONADOS]`
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - METODO RELACIONADOS CACHE]`
 - `lib/screens/detalhe_obra_screen.dart` -> `[BLINDADO - REPRODUZIR TV SEMPRE]`
@@ -167,10 +168,12 @@ Gerado em: 2026-12-08 16:50:27
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CACHE VITRINE COM TV E SPORTS]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CANAIS TV ZAPPING]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CAPA LEVE TV W342]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - CATALOGO DUPLO SUPABASE VPS]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CATALOGO PLATAFORMAS TMDB BR NUVEM]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CHAVE GRUPO UNICA SEM COLISAO]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - CLASSIFICACAO ESPELHO]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - ESPELHO LEVE 3000]`
+- `lib/services/supabase_service.dart` -> `[BLINDADO - ESPORTES SEM FILMES E HUB ESPN VPS]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - FALLBACK COMPLETO 341K]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - FILTRO GENERO E TV NUVEM]`
 - `lib/services/supabase_service.dart` -> `[BLINDADO - FONTES CURINGA COMPLETO]`
@@ -237,17 +240,17 @@ Gerado em: 2026-12-08 16:50:27
 
 ## Ultimos 12 Commits
 ```
+5931ad8 Garante busca de episodios na VPS mesmo quando ha magnet no Supabase
+7a79179 Blinda catalogo duplo VPS, esportes reais e hub ESPN
+8cbbd72 Filtra esportes reais e integra ESPN, HBO Sports e TNT Sports da VPS
+7c6f7bc Integra VPS no catalogo, busca e fontes mantendo Supabase
+1d65c28 Max com busca inteligente de contexto, mapa_app e ensino de apelidos por voz
+4c53f64 Max conectada a lista pessoal, tabelas e correcoes de voz
+4946a07 Adiciona modal de Tabelas de Futebol na TV e Celular
+8dd5d12 fix(login): Render primeiro e fallback Supabase 8s
 7c74712 fix(sports): remove declaracao duplicada de _limp
 016f3b3 fix(sports): match exato de canal sem trocar ESPN/Premiere
 a7e8f18 fix(sports): match exato de canal sem trocar ESPN/Premiere
 dcd4e12 perf: cache 250
-1cfefb8 fix: corrige URL Supabase, progresso e filtro TV
-fa403a6 chore: dispara nova compilacao OTA
-16e0dca fix: remove Prefer count=exact que causava HTTP 500 e restaura rolamento infinito
-9cf4c31 fix: feedback visual, erro detalhado e fallback Render no login
-3ebb1e0 Corrige host do Supabase na validacao de acesso
-4797476 chore(logs): registrar falhas de acesso no AppLogger
-2ef9757 fix(catalogo): remover aspa duplicada no fim da linha 1276
-7928c06 fix(catalogo): aspa na linha do _contarCacheTmdb
 ```
 

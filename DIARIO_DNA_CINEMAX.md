@@ -72,3 +72,4 @@
 - Toda lista pessoal deve ser indexada no servidor (Render + Supabase) e consultada item a item sob demanda.
 - PROIBIDO Timer.periodic limpando imageCache (usar apenas teto LRU nativo 25MB).
 - Toda IA que ler este projeto DEVE alertar o usuario imediatamente se houver violacao.
+- **[2026-12-11 09:29] Player Preview, Voltar, Retomada e Favoritos:** Preview scrub 110ms sem cache pesado, saida unica salvando progresso, dialogo Continuar/Inicio com PopScope e favoritos persistidos localmente

@@ -26,6 +26,7 @@ class DetalheObraScreen extends StatefulWidget {
 class _DetalheObraScreenState extends State<DetalheObraScreen> {
   late ObraAgrupada _obraAtual;
   bool _favorito = false;
+  DateTime? _bloqueioVoltarAte; // [BLINDADO - GUARD VOLTAR PLAYER]
   double _progressoSalvo = 0.0;
   int _posicaoSalvaSegundos = 0;
   String _fonteSalvaId = '';
@@ -110,7 +111,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
   }
 
   Future<void> _alternarFavorito() async {
-    final novo = await SupabaseService.alternarFavorito(_obraAtual.chaveGrupo);
+    final novo = await SupabaseService.alternarFavorito(_obraAtual.chaveGrupo, obra: _obraAtual);
     if (mounted) {
       setState(() => _favorito = novo);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -185,6 +186,22 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
         fonteEspecifica == null ||
         alvo.id == _fonteSalvaId ||
         (_etiquetaSalva.isNotEmpty && alvo.etiquetaEpisodio == _etiquetaSalva);
+    double progAbrir = mesmoEpSalvo ? _progressoSalvo : 0.0;
+    int posAbrir = mesmoEpSalvo ? _posicaoSalvaSegundos : 0;
+    if (posAbrir >= 15 && progAbrir < 0.95 && !_obraAtual.isTvAoVivo) {
+      final mm = (posAbrir ~/ 60).toString().padLeft(2,'0'), ss = (posAbrir % 60).toString().padLeft(2,'0');
+      final esc = await showDialog<bool>(context: context, builder: (c) => AlertDialog(
+        backgroundColor: const Color(0xFF141923),
+        title: const Text('Continuar assistindo?', style: TextStyle(color: Colors.white)),
+        content: Text('Você parou em $mm:$ss.', style: const TextStyle(color: Colors.white70)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Começar do início', style: TextStyle(color: Colors.white70))),
+          ElevatedButton(autofocus: true, style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFF5B82E), foregroundColor: Colors.black), onPressed: () => Navigator.pop(c, true), child: Text('Continuar de $mm:$ss')),
+        ],
+      ));
+      if (esc == null || !mounted) return;
+      if (!esc) { progAbrir = 0.0; posAbrir = 0; }
+    }
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -192,11 +209,11 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
           obra: _obraAtual,
           fonteInicial: alvo!,
           listaEpisodios: eps,
-          progressoInicial: mesmoEpSalvo ? _progressoSalvo : 0.0,
-          posicaoInicialSegundos: mesmoEpSalvo ? _posicaoSalvaSegundos : 0,
+          progressoInicial: progAbrir,
+          posicaoInicialSegundos: posAbrir,
         ),
       ),
-    ).then((_) => _atualizarApenasProgressoEFavorito()); // [BLINDADO - RETORNO LEVE PLAYER]
+    ).then((_) { _bloqueioVoltarAte = DateTime.now().add(const Duration(milliseconds: 550)); _atualizarApenasProgressoEFavorito(); }); // [BLINDADO - RETORNO LEVE PLAYER]
   }
 
   // [BLINDADO - METODO RELACIONADOS CACHE] Calcula relacionados 1 vez e atualiza so progresso/favorito ao voltar do player.
@@ -247,7 +264,14 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
     }
     final listaEps = epsUnicos.values.toList();
 
-    return Scaffold(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (_bloqueioVoltarAte != null && DateTime.now().isBefore(_bloqueioVoltarAte!)) return;
+        Navigator.of(context).pop();
+      },
+      child: Scaffold(
       backgroundColor: const Color(0xFF0A0C10),
       body: Stack(
         fit: StackFit.expand,
@@ -409,6 +433,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
           ),
         ],
       ),
+    ),
     );
   }
 

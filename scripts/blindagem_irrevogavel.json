@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-08T19:50:27Z",
+  "atualizado_em": "2026-12-11T12:29:21Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -99,6 +99,10 @@
     {
       "arquivo": "lib/screens/detalhe_obra_screen.dart",
       "padrao": "[BLINDADO - EPISODIOS DEDUPLICADOS PLAYER]"
+    },
+    {
+      "arquivo": "lib/screens/detalhe_obra_screen.dart",
+      "padrao": "[BLINDADO - GUARD VOLTAR PLAYER]"
     },
     {
       "arquivo": "lib/screens/detalhe_obra_screen.dart",
@@ -494,6 +498,10 @@
     },
     {
       "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - CATALOGO DUPLO SUPABASE VPS]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
       "padrao": "[BLINDADO - CATALOGO PLATAFORMAS TMDB BR NUVEM]"
     },
     {
@@ -507,6 +515,10 @@
     {
       "arquivo": "lib/services/supabase_service.dart",
       "padrao": "[BLINDADO - ESPELHO LEVE 3000]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - ESPORTES SEM FILMES E HUB ESPN VPS]"
     },
     {
       "arquivo": "lib/services/supabase_service.dart",
@@ -755,5 +767,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "4945788a299acc942d5877e798d93a6e638dd494292fce23d7baa81b708464a5"
+  "assinatura_hmac": "4c48ddb7021fe97b48e513d4aead0463572dc093d25884bd1d088a87dd2247ab"
 }

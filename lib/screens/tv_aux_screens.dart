@@ -1043,11 +1043,19 @@ class TvHistoricoFavoritosScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<Set<String>>(
-      future: SupabaseService.carregarFavoritos(),
+    return FutureBuilder<List<dynamic>>(
+      future: Future.wait([SupabaseService.carregarFavoritos(), SupabaseService.carregarObrasFavoritasLocais()]),
       builder: (context, snap) {
-        final favs = snap.data ?? <String>{};
-        final lista = catalogoCompleto.where((o) => favs.contains(o.chaveGrupo) || favs.contains(o.titulo)).toList();
+        final favs = (snap.data != null ? snap.data![0] as Set<String> : <String>{});
+        final locais = (snap.data != null ? snap.data![1] as List<ObraAgrupada> : <ObraAgrupada>[]);
+        final vistos = <String>{};
+        final lista = <ObraAgrupada>[];
+        for (final o in catalogoCompleto) {
+          if ((favs.contains(o.chaveGrupo) || favs.contains(o.titulo)) && vistos.add(o.chaveGrupo)) lista.add(o);
+        }
+        for (final o in locais) {
+          if ((favs.isEmpty || favs.contains(o.chaveGrupo) || favs.contains(o.titulo)) && vistos.add(o.chaveGrupo)) lista.add(o);
+        }
         return TvFiltroScreen(
           tituloPagina: 'Favoritos',
           catalogoCompleto: lista,

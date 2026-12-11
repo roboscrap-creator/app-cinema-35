@@ -136,6 +136,13 @@ class SupabaseService {
     final pct = progresso.clamp(0.01, 0.99);
     try {
       final perfil = await _perfilAtualChave();
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString('cinemax_prog_local_v1');
+      final Map<String, dynamic> tudo = raw != null && raw.isNotEmpty ? Map<String, dynamic>.from(jsonDecode(raw)) : {};
+      final Map<String, dynamic> doPerfil = tudo[perfil] is Map ? Map<String, dynamic>.from(tudo[perfil]) : {};
+      doPerfil[chaveGrupo] = {'progresso': pct, 'etiqueta': etiquetaEp ?? '', 'posicao_seg': posicaoSegundos ?? 0, 'duracao_seg': duracaoSegundos ?? 0, 'fonte_id': fonteId ?? ''};
+      tudo[perfil] = doPerfil;
+      await prefs.setString('cinemax_prog_local_v1', jsonEncode(tudo));
       final key = await getAnonKey();
       await http.post(
         Uri.parse('$baseUrl/rest/v1/user_progresso'),
@@ -161,6 +168,17 @@ class SupabaseService {
 
   static Future<Map<String, Map<String, dynamic>>> carregarProgressoAssistido() async {
     final Map<String, Map<String, dynamic>> out = {};
+    try {
+      final perfil = await _perfilAtualChave();
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString('cinemax_prog_local_v1');
+      if (raw != null && raw.isNotEmpty) {
+        final tudo = jsonDecode(raw);
+        if (tudo is Map && tudo[perfil] is Map) {
+          (tudo[perfil] as Map).forEach((k, v) { if (v is Map) out[k.toString()] = Map<String, dynamic>.from(v); });
+        }
+      }
+    } catch (_) {}
     try {
       final perfil = await _perfilAtualChave();
       final key = await getAnonKey();
@@ -217,6 +235,15 @@ class SupabaseService {
     final set = <String>{};
     try {
       final perfil = await _perfilAtualChave();
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString('cinemax_fav_keys_v1');
+      if (raw != null && raw.isNotEmpty) {
+        final tudo = jsonDecode(raw);
+        if (tudo is Map && tudo[perfil] is List) { for (final x in (tudo[perfil] as List)) { set.add(x.toString()); } }
+      }
+    } catch (_) {}
+    try {
+      final perfil = await _perfilAtualChave();
       final key = await getAnonKey();
       final uri = Uri.parse(
         '$baseUrl/rest/v1/user_favoritos?perfil=eq.${Uri.encodeComponent(perfil)}&select=chave_grupo',
@@ -236,9 +263,47 @@ class SupabaseService {
     return set;
   }
 
-  static Future<bool> alternarFavorito(String chaveGrupo) async {
+  static Future<List<ObraAgrupada>> carregarObrasFavoritasLocais() async {
+    final out = <ObraAgrupada>[];
+    try {
+      final perfil = await _perfilAtualChave();
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString('cinemax_fav_obras_v1');
+      if (raw != null && raw.isNotEmpty) {
+        final tudo = jsonDecode(raw);
+        if (tudo is Map && tudo[perfil] is Map) {
+          (tudo[perfil] as Map).forEach((_, v) {
+            if (v is Map) {
+              out.add(ObraAgrupada(chaveGrupo: (v['c']??'').toString(), tmdbId: (v['t'] as num?)?.toInt(), titulo: (v['n']??'').toString(), categoria: (v['k']??'Filme').toString(), genero: (v['g']??'').toString(), sinopse: (v['s']??'').toString(), capaUrl: (v['p']??'').toString(), bannerUrl: (v['b']??'').toString(), ano: (v['a']??'').toString(), notaImdb: (v['i'] as num?)?.toDouble()??0.0, isSerieFlag: v['sr']==true, totalFontes: (v['f'] as num?)?.toInt()??1));
+            }
+          });
+        }
+      }
+    } catch (_) {}
+    return out;
+  }
+
+  static Future<bool> alternarFavorito(String chaveGrupo, {ObraAgrupada? obra}) async {
     final atuais = await carregarFavoritos();
     final adicionado = !atuais.contains(chaveGrupo);
+    try {
+      final perfil = await _perfilAtualChave();
+      final prefs = await SharedPreferences.getInstance();
+      final nk = Set<String>.from(atuais);
+      if (adicionado) { nk.add(chaveGrupo); } else { nk.remove(chaveGrupo); }
+      final rk = prefs.getString('cinemax_fav_keys_v1');
+      final Map<String, dynamic> tk = rk != null && rk.isNotEmpty ? Map<String, dynamic>.from(jsonDecode(rk)) : {};
+      tk[perfil] = nk.toList();
+      await prefs.setString('cinemax_fav_keys_v1', jsonEncode(tk));
+      final ro = prefs.getString('cinemax_fav_obras_v1');
+      final Map<String, dynamic> to = ro != null && ro.isNotEmpty ? Map<String, dynamic>.from(jsonDecode(ro)) : {};
+      final Map<String, dynamic> po = to[perfil] is Map ? Map<String, dynamic>.from(to[perfil]) : {};
+      if (adicionado && obra != null) {
+        po[chaveGrupo] = {'c': obra.chaveGrupo, 't': obra.tmdbId, 'n': obra.titulo, 'k': obra.categoria, 'g': obra.genero, 's': obra.sinopse, 'p': obra.capaUrl, 'b': obra.bannerUrl, 'a': obra.ano, 'i': obra.notaImdb, 'sr': obra.isSerie, 'f': obra.totalFontes > 0 ? obra.totalFontes : obra.fontes.length};
+      } else if (!adicionado) { po.remove(chaveGrupo); }
+      to[perfil] = po;
+      await prefs.setString('cinemax_fav_obras_v1', jsonEncode(to));
+    } catch (_) {}
     try {
       final perfil = await _perfilAtualChave();
       final key = await getAnonKey();

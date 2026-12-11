@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-11 17:04:29
+Gerado em: 2026-12-11 17:36:53
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -249,6 +249,7 @@ Gerado em: 2026-12-11 17:04:29
 
 ## Ultimos 12 Commits
 ```
+bbb5d7d Max: endpoint /max_brain na VPS com fallback Supabase
 c3ed3d6 Max: sinonimos de canais, abertura direta e busca VPS FTS5
 a0a7568 Salva progresso no botao voltar do topo e adiciona fallback local 10s
 5c218b5 Sessao sempre ativa, corrige botao ESPN e adiciona HBO/Max e TNT Sports
@@ -260,6 +261,5 @@ fb15178 Melhora preview scrub, retorno para temporadas, dialogo continuar/inicio
 8cbbd72 Filtra esportes reais e integra ESPN, HBO Sports e TNT Sports da VPS
 7c6f7bc Integra VPS no catalogo, busca e fontes mantendo Supabase
 1d65c28 Max com busca inteligente de contexto, mapa_app e ensino de apelidos por voz
-4c53f64 Max conectada a lista pessoal, tabelas e correcoes de voz
 ```
 

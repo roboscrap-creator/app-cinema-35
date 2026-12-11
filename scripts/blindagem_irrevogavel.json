@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-11T19:42:05Z",
+  "atualizado_em": "2026-12-11T20:04:28Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -454,6 +454,10 @@
     },
     {
       "arquivo": "lib/services/max_assistant_service.dart",
+      "padrao": "[BLINDADO - MAX_BRAIN VPS PRIMEIRO]"
+    },
+    {
+      "arquivo": "lib/services/max_assistant_service.dart",
       "padrao": "[BLINDADO - SEM LOOP MICROFONE TV]"
     },
     {
@@ -799,5 +803,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "cd03e412eae6ef6be4792be64df5b49f1497dd58a1e8a14b66af3ddf32006b5c"
+  "assinatura_hmac": "263c19d91efcc314bae2359aa92186ae0c5d1dbf5df3fcd21c384bda7120d170"
 }

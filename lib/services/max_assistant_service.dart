@@ -63,6 +63,8 @@ class MaxAssistantService extends ChangeNotifier {
   static final MaxAssistantService instance = MaxAssistantService._();
   MaxAssistantService._();
 
+  // [BLINDADO - MAX_BRAIN VPS PRIMEIRO] Consulta /max_brain na VPS antes da Edge Function do Supabase.
+  static const String _vpsBrainUrl = '${SupabaseService.vpsDbUrl}/max_brain';
   static const String _brainUrl = '${SupabaseService.baseUrl}/functions/v1/max-brain';
   static const MethodChannel _vozNativaChannel = MethodChannel('com.chiavegatti.cinema/torrserver'); // [BLINDADO - VOZ NATIVA ANDROID TV]
   final SpeechToText _stt = SpeechToText();
@@ -940,11 +942,7 @@ class MaxAssistantService extends ChangeNotifier {
       }
       final baseAm = (rel.isNotEmpty ? rel : _catalogoMemoria.take(15)).take(20);
       final amostraEnxuta = baseAm.map((o) => {'titulo': o.titulo, 'categoria': o.categoria, if (o.genero.isNotEmpty) 'genero': o.genero, if (o.tmdbId != null) 'tmdb_id': o.tmdbId}).toList();
-      final anonKey = await SupabaseService.getAnonKey();
-      final resp = await http.post(
-        Uri.parse(_brainUrl),
-        headers: {'Authorization': 'Bearer $anonKey', 'apikey': anonKey, 'Content-Type': 'application/json'},
-        body: jsonEncode({
+      final payloadJson = jsonEncode({
           'mensagem': textoLimpo,
           'perfil': MaxMemoryService.instance.nomeAtual,
           'kids': MaxMemoryService.instance.modoKidsAtivo,
@@ -969,8 +967,27 @@ class MaxAssistantService extends ChangeNotifier {
               'elenco': _obraEmVisualizacao!.elenco,
               if (_obraEmVisualizacao!.tmdbId != null) 'tmdb_id': _obraEmVisualizacao!.tmdbId,
             },
-        }),
-      ).timeout(const Duration(seconds: 15));
+      });
+      http.Response? resp;
+      try {
+        final vpsResp = await http.post(
+          Uri.parse(_vpsBrainUrl),
+          headers: {'Content-Type': 'application/json'},
+          body: payloadJson,
+        ).timeout(const Duration(seconds: 6));
+        if (vpsResp.statusCode == 200) {
+          resp = vpsResp;
+        }
+      } catch (_) {}
+
+      if (resp == null) {
+        final anonKey = await SupabaseService.getAnonKey();
+        resp = await http.post(
+          Uri.parse(_brainUrl),
+          headers: {'Authorization': 'Bearer $anonKey', 'apikey': anonKey, 'Content-Type': 'application/json'},
+          body: payloadJson,
+        ).timeout(const Duration(seconds: 15));
+      }
 
       if (resp.statusCode == 200) {
         final data = jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;

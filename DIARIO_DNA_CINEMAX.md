@@ -78,3 +78,4 @@
 - **[2026-12-11 13:57] Sessao Sempre Ativa, ESPN Home e HBO/TNT Sports:** Mantem sessao sempre ativa com reconexao/reindexacao automatica ate Desconectar, corrige botao ESPN na Home e adiciona HBO/Max e TNT Sports na aba Sports
 - **[2026-12-11 14:32] Fix Retomada Botao Voltar e Fallback:** Botao voltar do topo do player passa a salvar progresso via _sairDoPlayer, grava mesmo sem duracao total e detalha le fallback local a partir de 10s
 - **[2026-12-11 16:42] Max Sinonimos e Busca VPS FTS5:** Ensina sinonimos de emissoras/canais para a Max, adiciona abertura direta sem verbo e prioriza busca FTS5 na VPS
+- **[2026-12-11 17:04] Max Brain na VPS:** Adiciona endpoint /max_brain com FTS5 e sinonimos na VPS e configura o app para consultar a VPS antes do Supabase

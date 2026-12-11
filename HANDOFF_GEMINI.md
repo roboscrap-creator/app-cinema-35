@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-11 09:29:21
+Gerado em: 2026-12-11 10:51:24
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -92,6 +92,7 @@ Gerado em: 2026-12-11 09:29:21
 - `lib/screens/player_screen.dart` -> `[BLINDADO - RELAY COM FALLBACK]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - RELAY HTTPS OVH]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - RELAY TV AO VIVO]`
+- `lib/screens/player_screen.dart` -> `[BLINDADO - RELAY VPS CONTINGENCIA]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - RESET FALLBACK RELAY]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - RETOMADA EXATA POSICAO SALVA]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - SEEK DEBOUNCE 320MS]`
@@ -240,6 +241,7 @@ Gerado em: 2026-12-11 09:29:21
 
 ## Ultimos 12 Commits
 ```
+fb15178 Melhora preview scrub, retorno para temporadas, dialogo continuar/inicio e favoritos
 5931ad8 Garante busca de episodios na VPS mesmo quando ha magnet no Supabase
 7a79179 Blinda catalogo duplo VPS, esportes reais e hub ESPN
 8cbbd72 Filtra esportes reais e integra ESPN, HBO Sports e TNT Sports da VPS
@@ -251,6 +253,5 @@ Gerado em: 2026-12-11 09:29:21
 7c74712 fix(sports): remove declaracao duplicada de _limp
 016f3b3 fix(sports): match exato de canal sem trocar ESPN/Premiere
 a7e8f18 fix(sports): match exato de canal sem trocar ESPN/Premiere
-dcd4e12 perf: cache 250
 ```
 

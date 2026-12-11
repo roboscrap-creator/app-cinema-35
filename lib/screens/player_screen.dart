@@ -131,6 +131,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   int _introFim = 0;
   final Set<String> _fontesTentadas = {};
   bool _tentouSemTs = false;
+  bool _tentouRelayVpsContingencia = false; // [BLINDADO - RELAY VPS CONTINGENCIA]
   String? _osdTexto;
   IconData? _osdIcone;
   Timer? _osdTimer;
@@ -510,6 +511,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     _forcandoP2pNaSessao = false;
     _tentouDiretoSemRelay = false;
     _tentouSemTs = false; // [BLINDADO - RESET FALLBACK RELAY]
+    _tentouRelayVpsContingencia = false;
     _viaAtual = '';
     _segundosTravado = 0;
     try { await _player.stop(); } catch (_) {}
@@ -544,11 +546,36 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       await _abrirMidia(_fonteAtual.urlStreamBackup, geracao: ger);
       return true;
     }
-    final alternativas = widget.obra.fontes.where((f) {
+    if (_isCanalTv && !_tentouRelayVpsContingencia && _urlFinalAberta.startsWith('http') && !_urlFinalAberta.contains('vps-e2db130e.vps.ovh.ca/vps-db/relay_tv')) {
+      _tentouRelayVpsContingencia = true;
+      if (mounted) setState(() { _carregandoStream = true; _erroPlayer = null; _statusCarregamento = 'Resgatando canal via VPS...'; });
+      await _abrirMidia('https://vps-e2db130e.vps.ovh.ca/vps-db/relay_tv?url=${Uri.encodeComponent(_urlFinalAberta)}', geracao: ger);
+      return true;
+    }
+    var alternativas = widget.obra.fontes.where((f) {
       if (_fontesTentadas.contains(f.id)) return false;
       if (_fonteAtual.episodio != null) return f.temporada == _fonteAtual.temporada && f.episodio == _fonteAtual.episodio;
       return true;
     }).toList();
+    if (_isCanalTv && alternativas.length > 1) {
+      try {
+        final rOrd = await http.post(
+          Uri.parse('https://vps-e2db130e.vps.ovh.ca/vps-db/ordenar_fontes'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({'urls': alternativas.take(12).map((f) => f.urlStream).toList()}),
+        ).timeout(const Duration(milliseconds: 2200));
+        if (rOrd.statusCode == 200) {
+          final dec = jsonDecode(rOrd.body);
+          final res = (dec is Map ? dec['resultados'] : null) as List? ?? [];
+          final rank = <String, int>{};
+          for (var i = 0; i < res.length; i++) {
+            final u = (res[i] is Map ? res[i]['url'] : '').toString();
+            if (u.isNotEmpty) rank[u] = i;
+          }
+          alternativas.sort((x, y) => (rank[x.urlStream] ?? 999).compareTo(rank[y.urlStream] ?? 999));
+        }
+      } catch (_) {}
+    }
     if (alternativas.isNotEmpty) {
       await _iniciarFonte(alternativas.first, limparHistoricoTentativas: false);
       return true;

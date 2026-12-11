@@ -36,7 +36,7 @@ class SubtitleService {
       try {
         final mediaType = obra.isSerie ? 'tv' : 'movie';
         final r = await http.get(
-          Uri.parse('${CdnStreamService.backendBaseUrl}/tmdb/details/$mediaType/${obra.tmdbId}'),
+          Uri.parse('${SupabaseService.vpsDbUrl}/tmdb/details/$mediaType/${obra.tmdbId}'),
           headers: CdnStreamService.authHeaders(),
         ).timeout(const Duration(seconds: 6));
         if (r.statusCode == 200) {
@@ -184,7 +184,7 @@ class SubtitleService {
   }
 
   static String montarUrlProxyVtt(String rawUrl) {
-    if (rawUrl.contains('/legendas/baixar')) return rawUrl;
-    return '${CdnStreamService.backendBaseUrl}/legendas/baixar?url=${Uri.encodeComponent(rawUrl)}';
+    if (rawUrl.contains('/vtt_proxy') || rawUrl.contains('/legendas/baixar')) return rawUrl;
+    return '${SupabaseService.vpsDbUrl}/vtt_proxy?url=${Uri.encodeComponent(rawUrl)}';
   }
 }

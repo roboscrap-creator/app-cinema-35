@@ -343,7 +343,7 @@ class SupabaseService {
     if (_trendingCarregado) return;
     try {
       final resp = await http
-          .get(Uri.parse('https://roboscrap-backend-l9t8.onrender.com/tmdb/trending'))
+          .get(Uri.parse('https://vps-e2db130e.vps.ovh.ca/vps-db/tmdb/trending'))
           .timeout(const Duration(seconds: 4));
       if (resp.statusCode == 200) {
         final data = jsonDecode(utf8.decode(resp.bodyBytes));
@@ -1021,7 +1021,7 @@ class SupabaseService {
     if (!_cachePlataformaIds.containsKey(chave)) {
       try {
         final uri = Uri.parse(
-          "https://roboscrap-backend-l9t8.onrender.com/tmdb/provider-ids?plataforma=${Uri.encodeQueryComponent(chave)}",
+          "https://vps-e2db130e.vps.ovh.ca/vps-db/tmdb/provider-ids?plataforma=${Uri.encodeQueryComponent(chave)}",
         );
         final resp = await http.get(uri).timeout(const Duration(seconds: 20));
         if (resp.statusCode == 200) {
@@ -1047,7 +1047,7 @@ class SupabaseService {
       try {
         final slugPlat = chave.replaceAll(RegExp(r'[^a-z0-9+]'), '');
         final rBe = await http.get(
-          Uri.parse('https://roboscrap-backend-l9t8.onrender.com/tmdb/plataforma/$slugPlat'),
+          Uri.parse('https://vps-e2db130e.vps.ovh.ca/vps-db/tmdb/plataforma/$slugPlat'),
         ).timeout(const Duration(seconds: 10));
         if (rBe.statusCode == 200) {
           final dec = jsonDecode(utf8.decode(rBe.bodyBytes));
@@ -1783,7 +1783,7 @@ final key = await getAnonKey();
       if (idTmdb != null) {
         final detUri = tmdbApiKey.isNotEmpty
             ? Uri.parse('https://api.themoviedb.org/3/$tipo/$idTmdb?api_key=$tmdbApiKey&language=pt-BR&append_to_response=credits')
-            : Uri.parse('https://roboscrap-backend-l9t8.onrender.com/tmdb/details/$tipo/$idTmdb');
+            : Uri.parse('https://vps-e2db130e.vps.ovh.ca/vps-db/tmdb/details/$tipo/$idTmdb');
         final dResp =
             await http.get(detUri).timeout(const Duration(seconds: 7));
         if (dResp.statusCode == 200) {

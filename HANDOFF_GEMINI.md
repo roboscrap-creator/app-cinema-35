@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-11 17:36:53
+Gerado em: 2026-12-11 20:05:51
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -151,6 +151,7 @@ Gerado em: 2026-12-11 17:36:53
 - `lib/services/dlna_cast_service.dart` -> `[BLINDADO - DLNA CAST UNIVERSAL REDE LOCAL]`
 - `lib/services/dlna_cast_service.dart` -> `[BLINDADO - DLNA LG WEBOS TORRENT E TS]`
 - `lib/services/live_sports_service.dart` -> `[BLINDADO - JOGO SO COM CANAL EPG CONFIRMADO]`
+- `lib/services/live_sports_service.dart` -> `[BLINDADO - JOGOS DO DIA FIXOS E SEM EXPIRADOS]`
 - `lib/services/live_sports_service.dart` -> `[BLINDADO - MATCH CANAL SPORTS EXATO E EMISSORA]`
 - `lib/services/max_assistant_service.dart` -> `[BLINDADO - AUTO DESCARTE PLAYER MAX OCIOSO]`
 - `lib/services/max_assistant_service.dart` -> `[BLINDADO - CAPTACAO RAPIDA 1.4S]`
@@ -249,6 +250,8 @@ Gerado em: 2026-12-11 17:36:53
 
 ## Ultimos 12 Commits
 ```
+301ce8f Build: nova versao para atualizacao dos aplicativos
+7453424 Max: endpoint /max_brain na VPS com fallback Supabase
 bbb5d7d Max: endpoint /max_brain na VPS com fallback Supabase
 c3ed3d6 Max: sinonimos de canais, abertura direta e busca VPS FTS5
 a0a7568 Salva progresso no botao voltar do topo e adiciona fallback local 10s
@@ -259,7 +262,5 @@ fb15178 Melhora preview scrub, retorno para temporadas, dialogo continuar/inicio
 5931ad8 Garante busca de episodios na VPS mesmo quando ha magnet no Supabase
 7a79179 Blinda catalogo duplo VPS, esportes reais e hub ESPN
 8cbbd72 Filtra esportes reais e integra ESPN, HBO Sports e TNT Sports da VPS
-7c6f7bc Integra VPS no catalogo, busca e fontes mantendo Supabase
-1d65c28 Max com busca inteligente de contexto, mapa_app e ensino de apelidos por voz
 ```
 

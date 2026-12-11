@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-11T22:32:22Z",
+  "atualizado_em": "2026-12-11T23:05:51Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -430,6 +430,10 @@
     },
     {
       "arquivo": "lib/services/live_sports_service.dart",
+      "padrao": "[BLINDADO - JOGOS DO DIA FIXOS E SEM EXPIRADOS]"
+    },
+    {
+      "arquivo": "lib/services/live_sports_service.dart",
       "padrao": "[BLINDADO - MATCH CANAL SPORTS EXATO E EMISSORA]"
     },
     {
@@ -803,5 +807,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "54a902c6aecd335c0421a124be6abe9322fa4a4a84f25a3e47d46b2b7c8b5794"
+  "assinatura_hmac": "57d84abe05130f9f59f90736530922826d3c91de4e41edefdd0e03843bb9ab82"
 }

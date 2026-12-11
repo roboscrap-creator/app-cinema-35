@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/midia_model.dart' show ObraAgrupada;
 
 class JogoAoVivoInfo {
@@ -132,6 +133,97 @@ class LiveSportsService {
   List<JogoAoVivoInfo> _cache = [];
   DateTime? _ultimoFetch;
 
+  // [BLINDADO - JOGOS DO DIA FIXOS E SEM EXPIRADOS] Filtra jogos encerrados/passados e trava os 3 principais ate acabarem.
+  static const String _prefJogosFixosKey = 'jogos_fixos_home_v1';
+
+  bool _jogoExpirado(bool aoVivo, bool encerrado, DateTime? dt, DateTime agora) {
+    if (encerrado) return true;
+    if (aoVivo) return false;
+    if (dt == null) return false;
+    final hoje0 = DateTime(agora.year, agora.month, agora.day);
+    final dt0 = DateTime(dt.year, dt.month, dt.day);
+    if (dt0.isBefore(hoje0)) return true;
+    if (agora.difference(dt).inMinutes > 135) return true;
+    return false;
+  }
+
+  void _ordenarJogosDeterministico(List<JogoAoVivoInfo> lista, DateTime agora) {
+    final hoje0 = DateTime(agora.year, agora.month, agora.day);
+    int tier(JogoAoVivoInfo j) {
+      if (j.aoVivo) return 0;
+      if (j.dataHora == null) return 1;
+      final d0 = DateTime(j.dataHora!.year, j.dataHora!.month, j.dataHora!.day);
+      final diff = d0.difference(hoje0).inDays;
+      if (diff <= 0) return 0;
+      if (diff == 1) return 1;
+      return 2;
+    }
+    lista.sort((a, b) {
+      final ta = tier(a).compareTo(tier(b));
+      if (ta != 0) return ta;
+      if (a.aoVivo != b.aoVivo) return a.aoVivo ? -1 : 1;
+      final p = b.prioridade.compareTo(a.prioridade);
+      if (p != 0) return p;
+      if (a.dataHora != null && b.dataHora != null) {
+        final cdt = a.dataHora!.compareTo(b.dataHora!);
+        if (cdt != 0) return cdt;
+      }
+      return a.id.compareTo(b.id);
+    });
+  }
+
+  Future<List<JogoAoVivoInfo>> _aplicarTrava3JogosFixos(List<JogoAoVivoInfo> ativos, DateTime agora) async {
+    if (ativos.isEmpty) return ativos;
+    _ordenarJogosDeterministico(ativos, agora);
+    final hojeKey = '${agora.year}-${agora.month.toString().padLeft(2, '0')}-${agora.day.toString().padLeft(2, '0')}';
+    List<String> idsFixos = [];
+    SharedPreferences? prefs;
+    try {
+      prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_prefJogosFixosKey);
+      if (raw != null && raw.isNotEmpty) {
+        final dec = jsonDecode(raw);
+        if (dec is Map && dec['data'] == hojeKey && dec['ids'] is List) {
+          idsFixos = (dec['ids'] as List).map((e) => e.toString()).where((e) => e.isNotEmpty).toList();
+        }
+      }
+    } catch (_) {}
+
+    final porId = <String, JogoAoVivoInfo>{for (final j in ativos) j.id: j};
+    final fixos = <JogoAoVivoInfo>[];
+    final usados = <String>{};
+
+    for (final id in idsFixos) {
+      final j = porId[id];
+      if (j != null && usados.add(j.id)) {
+        fixos.add(j);
+      }
+      if (fixos.length >= 3) break;
+    }
+
+    for (final j in ativos) {
+      if (fixos.length >= 3) break;
+      if (usados.add(j.id)) {
+        fixos.add(j);
+      }
+    }
+
+    if (prefs != null) {
+      try {
+        await prefs.setString(
+          _prefJogosFixosKey,
+          jsonEncode({'data': hojeKey, 'ids': fixos.map((e) => e.id).toList()}),
+        );
+      } catch (_) {}
+    }
+
+    final out = <JogoAoVivoInfo>[...fixos];
+    for (final j in ativos) {
+      if (!usados.contains(j.id)) out.add(j);
+    }
+    return out;
+  }
+
   String _fmtDataEspn(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}${d.month.toString().padLeft(2, '0')}${d.day.toString().padLeft(2, '0')}';
 
@@ -156,7 +248,10 @@ class LiveSportsService {
         for (final j in listaCloud) {
           if (j is! Map) continue;
           final aoVivo = j['aoVivo'] == true;
+          final stRaw = '${j['statusTexto'] ?? j['status'] ?? ''}'.toLowerCase();
+          final encerrado = j['encerrado'] == true || stRaw.contains('encerr') || stRaw == 'post' || stRaw == 'ft';
           final dt = DateTime.tryParse((j['date'] ?? '').toString())?.toLocal();
+          if (_jogoExpirado(aoVivo, encerrado, dt, agora)) continue;
           String stTxt = (j['campeonato'] ?? '').toString();
           if (aoVivo) {
             final ck = (j['clock'] ?? '').toString();
@@ -185,7 +280,7 @@ class LiveSportsService {
           ));
         }
         if (parsed.isNotEmpty) {
-          _cache = parsed;
+          _cache = await _aplicarTrava3JogosFixos(parsed, agora);
           _ultimoFetch = DateTime.now();
           return _cache;
         }
@@ -252,7 +347,7 @@ class LiveSportsService {
           final dateRaw = (ev['date'] ?? '').toString();
           final dt = DateTime.tryParse(dateRaw)?.toLocal();
 
-          if (encerrado && dt != null && agora.difference(dt).inHours > 3) {
+          if (_jogoExpirado(aoVivo, encerrado, dt, agora)) {
             continue;
           }
 
@@ -316,7 +411,7 @@ class LiveSportsService {
     });
 
     if (encontrados.isNotEmpty) {
-      _cache = encontrados.take(24).toList();
+      _cache = await _aplicarTrava3JogosFixos(encontrados.take(24).toList(), agora);
       _ultimoFetch = DateTime.now();
     }
     _ultimoFetch = DateTime.now();

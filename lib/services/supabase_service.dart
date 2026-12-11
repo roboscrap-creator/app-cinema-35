@@ -779,6 +779,7 @@ class SupabaseService {
     return [];
   }
 
+  // [BLINDADO - CATALOGO DUPLO SUPABASE VPS] Mantem Supabase congelado e le novos itens/fontes da VPS em paralelo.
   static const String vpsDbUrl = 'https://vps-e2db130e.vps.ovh.ca/vps-db';
   static ObraAgrupada _obraFromVpsRow(Map<String, dynamic> r) {
     final m = Map<String, dynamic>.from(r);
@@ -1261,6 +1262,7 @@ class SupabaseService {
             if (e is Map) {
               final o = _obraFromViewRow(Map<String, dynamic>.from(e));
               if (!ehConteudoAdulto(o.titulo, o.genero, o.categoria)) {
+                // [BLINDADO - ESPORTES SEM FILMES E HUB ESPN VPS] Filtra esportes reais e integra ESPN/HBO Sports/TNT Sports da VPS.
                 if (a.contains('sport')) {
                   final sg = normalizarTexto('${o.titulo} ${o.genero} ${o.categoria}');
                   if (!RegExp(r'esport|sport|espn|premiere|combate|caze|dazn|nba|nfl|ufc|futebol').hasMatch(sg)) continue;

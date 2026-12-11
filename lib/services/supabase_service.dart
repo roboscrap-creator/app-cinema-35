@@ -1571,10 +1571,13 @@ final key = await getAnonKey();
         await Future.wait([
           fetchQuery("select=*&serie_nome=eq.$encExact"),
           fetchQuery("select=*&titulo=ilike.$encPrefix"),
-          fetchVps("serie_nome=$encExact"),
-          fetchVps("titulo=$encExact"),
         ]);
       }
+    }
+    if (tituloLimpo.isNotEmpty && !rawRows.any((r) => (r["id"] ?? "").toString().startsWith("vps_"))) {
+      final titVps = tituloLimpo.replaceAll(RegExp(r'\s*\(\d{4}\)$'), '').trim();
+      final encVps = Uri.encodeComponent(titVps.isNotEmpty ? titVps : tituloLimpo);
+      await Future.wait([fetchVps("serie_nome=$encVps"), fetchVps("titulo=$encVps")]);
     }
 
 

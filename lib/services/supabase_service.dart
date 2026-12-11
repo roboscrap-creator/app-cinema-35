@@ -801,7 +801,12 @@ class SupabaseService {
       else if (a.contains('kid') || a.contains('infantil')) qp['categoria'] = 'Infantil,Kids';
       else if (a == 'tv' || a.contains('tv ao vivo') || a.contains('sport')) qp['categoria'] = 'TV ao Vivo,Esportes,TV';
       final g = genero.trim();
-      if (g.isNotEmpty && g != 'Todos' && g != 'Filmes' && g != 'Séries') qp['genero'] = g;
+      if (a.contains('sport') && g.isNotEmpty && g != 'Todos') {
+        final gn = normalizarTexto(g);
+        if (gn.contains('espn') || gn.contains('premiere') || gn.contains('sportv') || gn.contains('combate')) qp['q'] = g;
+        else if (gn.contains('caze')) qp['q'] = 'caze';
+        else qp['genero'] = 'Esportes';
+      } else if (g.isNotEmpty && g != 'Todos' && g != 'Filmes' && g != 'Séries') qp['genero'] = g;
       final r = await http.get(Uri.parse('$vpsDbUrl/catalogo_agrupado').replace(queryParameters: qp)).timeout(const Duration(seconds: 6));
       if (r.statusCode == 200) {
         final d = jsonDecode(utf8.decode(r.bodyBytes));
@@ -1051,7 +1056,7 @@ class SupabaseService {
 
     // [BLINDADO - HUB ESPN NUVEM MAT] Carrega todos os canais e programas ESPN direto da catalogo_agrupado_mat.
     final fonteBusca = <ObraAgrupada>[...catalogoCompleto];
-    if (chave.contains("espn")||chave.contains("premiere")||chave.contains("sportv")) { fonteBusca.addAll(await UsuarioAcessoService.buscarCanaisNuvemPorTermos(chave.contains("espn")?["espn"]:["premiere","sportv"])); }
+    if (chave.contains("espn")||chave.contains("premiere")||chave.contains("sportv")) { final tm=chave.contains("espn")?"espn":(chave.contains("premiere")?"premiere":"sportv"); fonteBusca.addAll(await UsuarioAcessoService.buscarCanaisNuvemPorTermos(chave.contains("espn")?["espn"]:["premiere","sportv"])); fonteBusca.addAll(await _buscarVpsAgrupado(q: tm, limit: 80)); }
     if (chave.contains("espn")) {
       try {
         final key = await getAnonKey();
@@ -1214,7 +1219,7 @@ class SupabaseService {
           } else if (gNorm.contains('caze')) {
             filtros.add('or=(titulo.ilike.*caze tv*,titulo.ilike.*cazetv*,titulo.ilike.*cazé*)');
           } else {
-            filtros.add('or=(titulo.ilike.*band*sport*,titulo.ilike.*fox*sport*,titulo.ilike.*dazn*,titulo.ilike.*nba*,titulo.ilike.*tnt*sport*,titulo.ilike.*nosso*futebol*)');
+            filtros.add('or=(titulo.ilike.*band*sport*,titulo.ilike.*fox*sport*,titulo.ilike.*dazn*,titulo.ilike.*nba*,titulo.ilike.*tnt*sport*,titulo.ilike.*hbo*sport*,titulo.ilike.*ufc*,titulo.ilike.*sport*,titulo.ilike.*nosso*futebol*)');
           }
         } else {
           filtros.add('genero=ilike.*${Uri.encodeQueryComponent(g)}*');
@@ -1256,6 +1261,10 @@ class SupabaseService {
             if (e is Map) {
               final o = _obraFromViewRow(Map<String, dynamic>.from(e));
               if (!ehConteudoAdulto(o.titulo, o.genero, o.categoria)) {
+                if (a.contains('sport')) {
+                  final sg = normalizarTexto('${o.titulo} ${o.genero} ${o.categoria}');
+                  if (!RegExp(r'esport|sport|espn|premiere|combate|caze|dazn|nba|nfl|ufc|futebol').hasMatch(sg)) continue;
+                }
                 lista.add(o);
               }
             }

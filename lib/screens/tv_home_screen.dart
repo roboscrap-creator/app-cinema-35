@@ -348,9 +348,10 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
 
   void _abrirPlataforma(String nomePlataforma, {bool isCanalAoVivo = false}) {
     if (isCanalAoVivo) {
+      // [BLINDADO - PLATAFORMA ESPN NUVEM] Passa filtroPlataforma para buscar ESPN/Premiere/SporTV tambem da nuvem, VPS e lista M3U.
       final termos = nomePlataforma.toLowerCase().contains('espn') ? ['espn'] : ['premiere', 'sportv'];
       final canais = _obterCanaisPorTermos(termos);
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => TvFiltroScreen(tituloPagina: nomePlataforma, catalogoCompleto: canais, onAbrirObra: widget.onAbrirObra, onNavegarAba: _navegarParaAba, onAlternarModoMobile: widget.onAlternarModoMobile)));
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => TvFiltroScreen(tituloPagina: nomePlataforma, catalogoCompleto: [...canais, ...widget.catalogo], filtroPlataforma: nomePlataforma, onAbrirObra: widget.onAbrirObra, onNavegarAba: _navegarParaAba, onAlternarModoMobile: widget.onAlternarModoMobile)));
       return;
     }
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => TvFiltroScreen(tituloPagina: nomePlataforma, catalogoCompleto: widget.catalogo, filtroPlataforma: nomePlataforma, onAbrirObra: widget.onAbrirObra, onNavegarAba: _navegarParaAba, onAlternarModoMobile: widget.onAlternarModoMobile)));

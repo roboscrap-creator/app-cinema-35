@@ -358,6 +358,8 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
           'ESPN',
           'Combate',
           'CazéTV',
+          'HBO / Max',
+          'TNT Sports',
           'Outros Esportes',
         ];
       }

@@ -75,3 +75,4 @@
 - **[2026-12-11 09:29] Player Preview, Voltar, Retomada e Favoritos:** Preview scrub 110ms sem cache pesado, saida unica salvando progresso, dialogo Continuar/Inicio com PopScope e favoritos persistidos localmente
 - **[2026-12-11 10:51] VPS FTS5, Health Check TV, Relay Contingencia e Cache TMDB/VTT:** VPS atualizada com FTS5, monitor de saude dos canais, /ordenar_fontes, /relay_tv de resgate, cache TMDB e proxy VTT
 - **[2026-12-11 12:05] Supabase Somente Leitura:** Cortadas gravacoes de visualizacao, progresso e favoritos no Supabase para aliviar CPU e conexoes
+- **[2026-12-11 13:57] Sessao Sempre Ativa, ESPN Home e HBO/TNT Sports:** Mantem sessao sempre ativa com reconexao/reindexacao automatica ate Desconectar, corrige botao ESPN na Home e adiciona HBO/Max e TNT Sports na aba Sports

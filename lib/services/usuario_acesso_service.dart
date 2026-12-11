@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/material.dart';
@@ -13,6 +14,9 @@ import 'app_logger.dart';
 // [BLINDADO - REGRA MESTRA 1: APP SOMENTE ESPELHO DA NUVEM]
 class UsuarioAcessoService {
   static const String _prefCodigo = 'cinemax_codigo_acesso_v1';
+  static const String _prefManterAtivo = 'cinemax_manter_ativo_v1'; // [BLINDADO - SESSAO SEMPRE ATIVA]
+  static bool manterAtivo = false;
+  static Timer? _keepAliveTimer;
   static const String _prefDevice = 'cinemax_device_id_v1';
   static const String _beUrl = 'https://roboscrap-backend-l9t8.onrender.com';
   static String codigoAtual = '';
@@ -62,20 +66,50 @@ class UsuarioAcessoService {
     try {
       final prefs = await SharedPreferences.getInstance();
       final salvo = (prefs.getString(_prefCodigo) ?? '').trim();
+      manterAtivo = prefs.getBool(_prefManterAtivo) ?? salvo.isNotEmpty;
       http.get(Uri.parse('$_beUrl/')).timeout(const Duration(seconds: 35)).catchError((_) => http.Response('', 500));
-      if (salvo.isNotEmpty) { codigoAtual = salvo; await validarECarregar(salvo); }
+      if (salvo.isNotEmpty && manterAtivo) {
+        codigoAtual = salvo;
+        acessoValido = true;
+        statusNotifier.value = true;
+        statusMensagem = '$salvo • Reconectando automaticamente...';
+        _iniciarKeepAlive();
+        final ok = await validarECarregar(salvo);
+        if (!ok) { _agendarReconexao(); }
+      }
     } catch (e) {
       AppLogger.erro('AcessoService.sair', e);
     }
   }
 
+  static void _iniciarKeepAlive() {
+    _keepAliveTimer?.cancel();
+    _keepAliveTimer = Timer.periodic(const Duration(minutes: 3), (_) async {
+      if (!manterAtivo || codigoAtual.isEmpty) return;
+      final expirou = expiraEm != null && DateTime.now().isAfter(expiraEm!.subtract(const Duration(minutes: 10)));
+      if (!acessoValido || expirou || !statusNotifier.value) {
+        await validarECarregar(codigoAtual);
+      }
+    });
+  }
+
+  static void _agendarReconexao() {
+    Future.delayed(const Duration(seconds: 12), () async {
+      if (manterAtivo && codigoAtual.isNotEmpty) { await validarECarregar(codigoAtual); }
+    });
+  }
+
   static Future<void> sair() async {
     final cod = codigoAtual;
+    manterAtivo = false;
+    _keepAliveTimer?.cancel();
+    _keepAliveTimer = null;
     codigoAtual = ''; nomeUsuario = ''; tipoAcesso = ''; expiraEm = null;
     acessoValido = false; statusNotifier.value = false; listasDoUsuario = []; _cache.clear();
-    statusMensagem = 'Sem codigo ativo (somente fontes globais)';
+    statusMensagem = 'Desconectado (somente fontes globais)';
     try {
       final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_prefManterAtivo, false);
       await prefs.remove(_prefCodigo);
       if (cod.isNotEmpty) {
         final key = await SupabaseService.getAnonKey();
@@ -112,7 +146,10 @@ class UsuarioAcessoService {
       final rawListas = data['listas'];
       listasDoUsuario = rawListas is List ? rawListas.map((e) => Map<String, dynamic>.from(e as Map)).toList() : [];
       final prefs = await SharedPreferences.getInstance();
+      manterAtivo = true;
+      await prefs.setBool(_prefManterAtivo, true);
       await prefs.setString(_prefCodigo, cod);
+      _iniciarKeepAlive();
       statusMensagem = '$nomeUsuario ($tipoAcesso) • Sincronizando nuvem...';
       _syncFuture = _sincronizarNuvem(cod);
       return true;
@@ -127,7 +164,7 @@ class UsuarioAcessoService {
             codigoAtual = cod; nomeUsuario = (d2['nome'] ?? cod).toString(); tipoAcesso = (d2['tipo_liberacao'] ?? 'total').toString();
             expiraEm = DateTime.tryParse((d2['expira_em'] ?? '').toString()); acessoValido = true; _cache.clear();
             final rl = d2['listas']; listasDoUsuario = rl is List ? rl.map((x) => Map<String, dynamic>.from(x as Map)).toList() : [];
-            final prefs = await SharedPreferences.getInstance(); await prefs.setString(_prefCodigo, cod);
+            final prefs = await SharedPreferences.getInstance(); manterAtivo = true; await prefs.setBool(_prefManterAtivo, true); await prefs.setString(_prefCodigo, cod); _iniciarKeepAlive();
             statusMensagem = '$nomeUsuario ($tipoAcesso) • Sincronizando nuvem...'; _syncFuture = _sincronizarNuvem(cod); return true;
           }
         }
@@ -165,10 +202,14 @@ class UsuarioAcessoService {
   static Future<List<FonteMidia>> buscarFontesNaListaDoUsuario(ObraAgrupada obra) async {
     if (!acessoValido || codigoAtual.isEmpty) return const [];
     if (expiraEm != null && DateTime.now().isAfter(expiraEm!)) {
-      acessoValido = false; statusNotifier.value = false; _cache.clear();
-      statusMensagem = 'Acesso 12h expirado';
-      motivoNotifier.value = 'Seu acesso expirou. Digite o codigo novamente para continuar assistindo.';
-      return const [];
+      if (manterAtivo && codigoAtual.isNotEmpty) {
+        await validarECarregar(codigoAtual);
+      } else {
+        acessoValido = false; statusNotifier.value = false; _cache.clear();
+        statusMensagem = 'Acesso 12h expirado';
+        motivoNotifier.value = 'Seu acesso expirou. Digite o codigo novamente para continuar assistindo.';
+        return const [];
+      }
     }
     final kBase = _normKey(_limparTituloBase(obra.titulo));
     if (kBase.length < (obra.isTvAoVivo ? 2 : 3)) return const [];
@@ -197,6 +238,8 @@ class UsuarioAcessoService {
       if (out.isNotEmpty) {
         if (_cache.length >= 40) _cache.remove(_cache.keys.first);
         _cache[cKey] = out;
+      } else if (manterAtivo && codigoAtual.isNotEmpty) {
+        _syncFuture ??= _sincronizarNuvem(codigoAtual).whenComplete(() => _syncFuture = null);
       }
       return out;
     } catch (_) { return const []; }
@@ -273,7 +316,7 @@ class UsuarioAcessoService {
           decoration: const InputDecoration(labelText: 'Codigo de Acesso', labelStyle: TextStyle(color: Colors.white60), enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: Colors.white24)), focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: Color(0xFFE50914))))),
       ]),
       actions: [
-        if (acessoValido) TextButton(onPressed: busy ? null : () async { setSt(() => busy = true); await sair(); if (ctx.mounted) Navigator.pop(ctx); }, child: const Text('Sair', style: TextStyle(color: Colors.redAccent))),
+        if (acessoValido || manterAtivo) TextButton(onPressed: busy ? null : () async { setSt(() => busy = true); await sair(); if (ctx.mounted) Navigator.pop(ctx); }, child: const Text('Desconectar', style: TextStyle(color: Colors.redAccent))),
         TextButton(onPressed: busy ? null : () => Navigator.pop(ctx), child: const Text('Fechar', style: TextStyle(color: Colors.white60))),
         ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFE50914)),
           onPressed: busy ? null : () async { setSt(() { busy = true; statusMensagem = 'Validando acesso...'; }); final ok = await validarECarregar(ctrl.text); if (ctx.mounted) setSt(() => busy = false); if (ok && ctx.mounted) Navigator.pop(ctx); },

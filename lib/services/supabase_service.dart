@@ -873,6 +873,8 @@ class SupabaseService {
         final gn = normalizarTexto(g);
         if (gn.contains('espn') || gn.contains('premiere') || gn.contains('sportv') || gn.contains('combate')) qp['q'] = g;
         else if (gn.contains('caze')) qp['q'] = 'caze';
+        else if (gn.contains('hbo') || gn.contains('max')) qp['q'] = 'max';
+        else if (gn.contains('tnt')) qp['q'] = 'tnt';
         else qp['genero'] = 'Esportes';
       } else if (g.isNotEmpty && g != 'Todos' && g != 'Filmes' && g != 'Séries') qp['genero'] = g;
       final r = await http.get(Uri.parse('$vpsDbUrl/catalogo_agrupado').replace(queryParameters: qp)).timeout(const Duration(seconds: 6));
@@ -1286,6 +1288,10 @@ class SupabaseService {
             filtros.add('titulo=ilike.*combate*');
           } else if (gNorm.contains('caze')) {
             filtros.add('or=(titulo.ilike.*caze tv*,titulo.ilike.*cazetv*,titulo.ilike.*cazé*)');
+          } else if (gNorm.contains('hbo') || gNorm.contains('max')) {
+            filtros.add('or=(titulo.ilike.*hbo*,titulo.ilike.*max*)');
+          } else if (gNorm.contains('tnt')) {
+            filtros.add('titulo=ilike.*tnt*');
           } else {
             filtros.add('or=(titulo.ilike.*band*sport*,titulo.ilike.*fox*sport*,titulo.ilike.*dazn*,titulo.ilike.*nba*,titulo.ilike.*tnt*sport*,titulo.ilike.*hbo*sport*,titulo.ilike.*ufc*,titulo.ilike.*sport*,titulo.ilike.*nosso*futebol*)');
           }
@@ -1332,7 +1338,7 @@ class SupabaseService {
                 // [BLINDADO - ESPORTES SEM FILMES E HUB ESPN VPS] Filtra esportes reais e integra ESPN/HBO Sports/TNT Sports da VPS.
                 if (a.contains('sport')) {
                   final sg = normalizarTexto('${o.titulo} ${o.genero} ${o.categoria}');
-                  if (!RegExp(r'esport|sport|espn|premiere|combate|caze|dazn|nba|nfl|ufc|futebol').hasMatch(sg)) continue;
+                  if (!RegExp(r'esport|sport|espn|premiere|combate|caze|hbo|max|tnt|dazn|nba|nfl|ufc|futebol').hasMatch(sg)) continue;
                 }
                 lista.add(o);
               }
@@ -1345,6 +1351,18 @@ class SupabaseService {
             final vistos = lista.map((x) => normalizarTexto(x.titulo)).toSet();
             final novos = vpsItens.where((v) => vistos.add(normalizarTexto(v.titulo))).toList();
             if (novos.isNotEmpty) lista.insertAll(0, novos);
+          }
+          if (a.contains('sport')) {
+            final gN = normalizarTexto(g);
+            final termosUsr = (gN.contains('hbo') || gN.contains('max')) ? ['hbo', 'max', 'hbomax'] : (gN.contains('tnt') ? ['tnt', 'tnt sports'] : <String>[]);
+            if (termosUsr.isNotEmpty) {
+              final usrItens = await UsuarioAcessoService.buscarCanaisNuvemPorTermos(termosUsr);
+              if (usrItens.isNotEmpty) {
+                final vistos = lista.map((x) => normalizarTexto(x.titulo)).toSet();
+                final novos = usrItens.where((v) => vistos.add(normalizarTexto(v.titulo))).toList();
+                if (novos.isNotEmpty) lista.insertAll(0, novos);
+              }
+            }
           }
         }
         // Na pagina 0 de Filmes/Series em lancamentos, garante Tendencias TMDB no topo

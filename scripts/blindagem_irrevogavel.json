@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-11T15:05:39Z",
+  "atualizado_em": "2026-12-11T16:57:57Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -354,6 +354,10 @@
     },
     {
       "arquivo": "lib/screens/tv_home_screen.dart",
+      "padrao": "[BLINDADO - PLATAFORMA ESPN NUVEM]"
+    },
+    {
+      "arquivo": "lib/screens/tv_home_screen.dart",
       "padrao": "[BLINDADO - POPULA CACHE SPORTS]"
     },
     {
@@ -694,6 +698,10 @@
     },
     {
       "arquivo": "lib/services/usuario_acesso_service.dart",
+      "padrao": "[BLINDADO - SESSAO SEMPRE ATIVA]"
+    },
+    {
+      "arquivo": "lib/services/usuario_acesso_service.dart",
       "padrao": "[BLINDADO - SYNC NUVEM RESILIENTE COLD START]"
     },
     {
@@ -775,5 +783,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "e3de940b3fde760cb6b83c7c6384a8126bca4a47e53f56045dfefba1c853de25"
+  "assinatura_hmac": "e2e98a5ed988d70479cec36f5e20234b702313a2c0b7b95a475d4f9590f38129"
 }

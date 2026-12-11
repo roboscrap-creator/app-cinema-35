@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-11 12:05:39
+Gerado em: 2026-12-11 13:57:57
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -132,6 +132,7 @@ Gerado em: 2026-12-11 12:05:39
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - ESCUTA CINEMAX CONNECT TV]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - MAPA RAPIDO CANAIS SPORTS]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - MEMCACHE LEVE BANNER]`
+- `lib/screens/tv_home_screen.dart` -> `[BLINDADO - PLATAFORMA ESPN NUVEM]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - POPULA CACHE SPORTS]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - SEM CRASH FONTES VAZIAS]`
 - `lib/screens/tv_home_screen.dart` -> `[BLINDADO - SEM FOCO DUPLO BANNER]`
@@ -217,6 +218,7 @@ Gerado em: 2026-12-11 12:05:39
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - PLATAFORMA ESPN NUVEM PESSOAL]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - REGEXP ESTATICO USUARIO]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - REGRA MESTRA 1: APP SOMENTE ESPELHO DA NUVEM]`
+- `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - SESSAO SEMPRE ATIVA]`
 - `lib/services/usuario_acesso_service.dart` -> `[BLINDADO - SYNC NUVEM RESILIENTE COLD START]`
 - `lib/widgets/cinema_widgets.dart` -> `[BLINDADO - CACHE IMAGEM LEVE TV]`
 - `lib/widgets/cinema_widgets.dart` -> `[BLINDADO - FILA CAPAS TMDB SEM DESISTIR]`
@@ -242,6 +244,7 @@ Gerado em: 2026-12-11 12:05:39
 
 ## Ultimos 12 Commits
 ```
+15415b7 Congela gravacoes no Supabase mantendo apenas leitura
 ebfd2b0 Integra VPS FTS5, health check de canais, relay de resgate e cache TMDB/VTT
 fb15178 Melhora preview scrub, retorno para temporadas, dialogo continuar/inicio e favoritos
 5931ad8 Garante busca de episodios na VPS mesmo quando ha magnet no Supabase
@@ -253,6 +256,5 @@ fb15178 Melhora preview scrub, retorno para temporadas, dialogo continuar/inicio
 4946a07 Adiciona modal de Tabelas de Futebol na TV e Celular
 8dd5d12 fix(login): Render primeiro e fallback Supabase 8s
 7c74712 fix(sports): remove declaracao duplicada de _limp
-016f3b3 fix(sports): match exato de canal sem trocar ESPN/Premiere
 ```
 

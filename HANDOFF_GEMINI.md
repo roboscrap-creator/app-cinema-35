@@ -1,5 +1,5 @@
 # PASSAGEM DE BASTAO — app-cinema-35
-Gerado em: 2026-12-11 20:24:15
+Gerado em: 2026-12-11 20:43:04
 
 # MANUAL DE CONTINUIDADE PARA A GEMINI — CineMAX (App Flutter TV + Celular)
 
@@ -89,6 +89,7 @@ Gerado em: 2026-12-11 20:24:15
 - `lib/screens/player_screen.dart` -> `[BLINDADO - IPTV TS DIRETO VLC UA]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - PAUSE AUTO OCULTA 3S]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - PLAYER HARDWARE TURBO TV]`
+- `lib/screens/player_screen.dart` -> `[BLINDADO - PREFERENCIAS LEGENDA E SCRUB RAPIDO]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - PREVIEW CENAS REAIS NO SCRUB]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - PREVIEW SCRUB SOB DEMANDA]`
 - `lib/screens/player_screen.dart` -> `[BLINDADO - RELAY COM FALLBACK]`
@@ -254,6 +255,9 @@ Gerado em: 2026-12-11 20:24:15
 
 ## Ultimos 12 Commits
 ```
+e2b1515 fix: trocar isSerie por isSerieFlag em ObraAgrupada
+4c3b642 Build: adiciona mirror oficial Google Maven Central para evitar erro 429
+cb5dc09 Sports fixos, match M3U completo e prioridade M3U/TS sobre torrent
 59d56f1 Sports: trava os 3 jogos principais do dia e remove encerrados
 301ce8f Build: nova versao para atualizacao dos aplicativos
 7453424 Max: endpoint /max_brain na VPS com fallback Supabase
@@ -263,8 +267,5 @@ a0a7568 Salva progresso no botao voltar do topo e adiciona fallback local 10s
 5c218b5 Sessao sempre ativa, corrige botao ESPN e adiciona HBO/Max e TNT Sports
 15415b7 Congela gravacoes no Supabase mantendo apenas leitura
 ebfd2b0 Integra VPS FTS5, health check de canais, relay de resgate e cache TMDB/VTT
-fb15178 Melhora preview scrub, retorno para temporadas, dialogo continuar/inicio e favoritos
-5931ad8 Garante busca de episodios na VPS mesmo quando ha magnet no Supabase
-7a79179 Blinda catalogo duplo VPS, esportes reais e hub ESPN
 ```
 

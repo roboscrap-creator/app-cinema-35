@@ -82,3 +82,4 @@
 - **[2026-12-11 17:36] Max Brain na VPS:** Adiciona endpoint /max_brain com FTS5 e sinonimos na VPS e configura o app para consultar a VPS antes do Supabase
 - **[2026-12-11 20:05] Jogos do Dia Fixos e Sem Expirados:** Filtra jogos encerrados/expirados (>2h15), corrige datas HOJE/AMANHA e trava os 3 principais jogos do dia fixos ate acabarem
 - **[2026-12-11 20:24] Jogos Fixos, Match M3U e Prioridade M3U/TS:** Trava 3 jogos do dia sem expirados, corrige match multi-variacoes M3U (ex: CB Strike) e prioriza M3U/.ts sobre magnet/torrent
+- **[2026-12-11 20:43] Revisao Player: Legendas Fixas e Scrub Rapido:** Salva preferencias de tamanho/cor/estado da legenda no aparelho, evita salto no slider e ativa hr-seek=no no preview

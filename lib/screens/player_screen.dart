@@ -213,7 +213,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
         _ultimaPosicaoBoa = p;
         _segundosTravado = 0;
       }
-      _posNotifier.value = p;
+      if (!_arrastandoBarra) _posNotifier.value = p;
       final proxEp = _proximoEpisodio;
       if (proxEp != null && _duracao.inSeconds > 90 && _erroPlayer == null) {
         final faltam = _duracao.inSeconds - p.inSeconds;
@@ -350,6 +350,20 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       }
     }));
 
+    // [BLINDADO - PREFERENCIAS LEGENDA E SCRUB RAPIDO] Carrega tamanho, cor e ativacao fixas da legenda.
+    SharedPreferences.getInstance().then((sp) {
+      if (!mounted) return;
+      final tam = sp.getDouble('legenda_tamanho_v1');
+      final cor = sp.getInt('legenda_cor_v1');
+      final atv = sp.getBool('legenda_ativa_v1');
+      if (tam != null || cor != null || atv != null) {
+        setState(() {
+          if (tam != null) _tamanhoLegenda = tam.clamp(18.0, 44.0);
+          if (cor != null) _corLegenda = Color(cor);
+          if (atv != null) _legendaAtiva = atv;
+        });
+      }
+    });
     SharedPreferences.getInstance().then((sp) {
       final seg = sp.getInt('prog_seg_${widget.obra.chaveGrupo}_${_fonteAtual.id}') ?? sp.getInt('prog_seg_${widget.obra.chaveGrupo}') ?? 0;
       if (seg > 5) _alvoRetomadaPendenteSeg = seg;
@@ -733,14 +747,14 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     // [BLINDADO - PREVIEW CENAS REAIS NO SCRUB]
     if (urlStreamAtual.isEmpty || _isCanalTv || _fonteAtual.id.startsWith('usr_')) return;
     _previewSeekTimer?.cancel();
-    _previewSeekTimer = Timer(const Duration(milliseconds: 110), () async {
+    _previewSeekTimer = Timer(const Duration(milliseconds: 160), () async {
       if (!mounted || !_arrastandoBarra) return;
       try {
         if (_previewPlayer == null || _previewUrlAberta != urlStreamAtual) {
           _descartarPreviewPlayer();
           final pp = Player(configuration: const PlayerConfiguration(vo: 'gpu'));
           final np = pp.platform as dynamic;
-          try { await np.setProperty('hwdec', 'no'); await np.setProperty('vd-lavc-skiploopfilter', 'all'); await np.setProperty('vf', 'scale=320:-2'); await np.setProperty('cache', 'no'); } catch (_) {}
+          try { await np.setProperty('hwdec', 'no'); await np.setProperty('vd-lavc-skiploopfilter', 'all'); await np.setProperty('vf', 'scale=320:-2'); await np.setProperty('cache', 'no'); await np.setProperty('hr-seek', 'no'); } catch (_) {}
           final vc = VideoController(pp);
           await pp.setVolume(0);
           await pp.open(Media(urlStreamAtual), play: false);
@@ -751,6 +765,15 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
         await _previewPlayer?.seek(_posicaoPreview);
       } catch (_) {}
     });
+  }
+
+  Future<void> _salvarPreferenciasLegenda() async {
+    try {
+      final sp = await SharedPreferences.getInstance();
+      await sp.setDouble('legenda_tamanho_v1', _tamanhoLegenda);
+      await sp.setInt('legenda_cor_v1', _corLegenda.value);
+      await sp.setBool('legenda_ativa_v1', _legendaAtiva);
+    } catch (_) {}
   }
 
   Future<void> _sairDoPlayer() async {
@@ -1356,6 +1379,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                             onTap: () {
                               final v = !_legendaAtiva;
                               setState(() => _legendaAtiva = v);
+                              _salvarPreferenciasLegenda();
                               setModal(() {});
                               if (!v) _player.setSubtitleTrack(SubtitleTrack.no());
                             },
@@ -1387,6 +1411,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                             borderRadius: 8,
                             onTap: () {
                               setState(() => _tamanhoLegenda = (_tamanhoLegenda - 2).clamp(18, 44));
+                              _salvarPreferenciasLegenda();
                               setModal(() {});
                             },
                             child: Container(
@@ -1407,6 +1432,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                             borderRadius: 8,
                             onTap: () {
                               setState(() => _tamanhoLegenda = (_tamanhoLegenda + 2).clamp(18, 44));
+                              _salvarPreferenciasLegenda();
                               setModal(() {});
                             },
                             child: Container(
@@ -1430,6 +1456,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                 borderRadius: 16,
                                 onTap: () {
                                   setState(() => _corLegenda = par.$1);
+                                  _salvarPreferenciasLegenda();
                                   setModal(() {});
                                 },
                                 child: Container(
@@ -2370,8 +2397,12 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                                 inactiveColor: Colors.white24,
                                                 onChangeEnd: (v) {
                                                   final dAlvo = Duration(milliseconds: v.toInt());
+                                                  _previewSeekTimer?.cancel();
+                                                  _scrubHideTimer?.cancel();
                                                   _player.seek(dAlvo);
-                                                  _atualizarScrubPreview(dAlvo, _urlFinalAberta);
+                                                  _posNotifier.value = dAlvo;
+                                                  if (mounted) setState(() => _arrastandoBarra = false);
+                                                  _descartarPreviewPlayer();
                                                   _reiniciarTimerControles();
                                                 },
                                                 onChanged: (v) {

@@ -18,7 +18,7 @@ class UsuarioAcessoService {
   static bool manterAtivo = false;
   static Timer? _keepAliveTimer;
   static const String _prefDevice = 'cinemax_device_id_v1';
-  static const String _beUrl = 'https://roboscrap-backend-l9t8.onrender.com';
+  static const String _beUrl = 'https://vps-e2db130e.vps.ovh.ca/vps-db';
   static String codigoAtual = '';
   static String nomeUsuario = '';
   static String tipoAcesso = '';

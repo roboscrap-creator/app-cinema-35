@@ -1807,7 +1807,7 @@ final key = await getAnonKey();
       if (idTmdb == null) {
         final searchUri = tmdbApiKey.isNotEmpty
             ? Uri.parse('https://api.themoviedb.org/3/search/$tipo?api_key=$tmdbApiKey&language=pt-BR&query=${Uri.encodeQueryComponent(obra.titulo)}')
-            : Uri.parse('https://roboscrap-backend-l9t8.onrender.com/tmdb/search/$tipo?q=${Uri.encodeQueryComponent(obra.titulo)}');
+            : Uri.parse('https://vps-e2db130e.vps.ovh.ca/vps-db/tmdb/search/$tipo?q=${Uri.encodeQueryComponent(obra.titulo)}');
         final sResp =
             await http.get(searchUri).timeout(const Duration(seconds: 6));
         if (sResp.statusCode == 200) {
@@ -1998,7 +1998,7 @@ final key = await getAnonKey();
     // [BLINDADO - CAPA BUSCA AUTOMATICA] Preenche capa TMDB quando resultado de busca vier sem poster.
     final listaFinal = unicos.values.toList();
     final semCapa = <int>[];
-    for (int i = 0; i < listaFinal.length && semCapa.length < 6; i++) {
+    for (int i = 0; i < listaFinal.length && semCapa.length < 24; i++) {
       if (!listaFinal[i].isTvAoVivo && listaFinal[i].capaUrl.trim().isEmpty) semCapa.add(i);
     }
     if (semCapa.isNotEmpty) {

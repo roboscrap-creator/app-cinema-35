@@ -27,7 +27,7 @@ class UsuarioAcessoService {
     final qs = 'codigo=${Uri.encodeQueryComponent(codigoAtual)}&tipo=$t&offset=$offset&limit=$limit';
     try {
       http.Response r;
-      r = await http.get(Uri.parse('\$_beUrl/acesso/catalogo?\$qs')).timeout(const Duration(seconds: 12));
+      r = await http.get(Uri.parse('$_beUrl/acesso/catalogo?$qs')).timeout(const Duration(seconds: 12));
       if (r.statusCode != 200) return const [];
       final l = jsonDecode(utf8.decode(r.bodyBytes));
       if (l is! List) return const [];
@@ -47,7 +47,7 @@ class UsuarioAcessoService {
   static Future<http.Response> _postVps(String path, Map<String, dynamic> body, {int sec = 15}) async {
     final hdr = {'Content-Type': 'application/json'};
     final payload = jsonEncode(body);
-    return http.post(Uri.parse('\$_beUrl\$path'), headers: hdr, body: payload).timeout(Duration(seconds: sec));
+    return http.post(Uri.parse('$_beUrl$path'), headers: hdr, body: payload).timeout(Duration(seconds: sec));
   }
   static String codigoAtual = '';
   static String nomeUsuario = '';

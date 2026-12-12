@@ -40,7 +40,6 @@ void main() {
     return true;
   };
   MediaKit.ensureInitialized();
-  http.get(Uri.parse('https://roboscrap-backend-l9t8.onrender.com/ping')).catchError((_) => http.Response('', 500));
   runApp(const AppCinema());
 }
 

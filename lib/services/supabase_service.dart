@@ -1143,25 +1143,6 @@ class SupabaseService {
     // [BLINDADO - HUB ESPN NUVEM MAT] Carrega todos os canais e programas ESPN direto da catalogo_agrupado_mat.
     final fonteBusca = <ObraAgrupada>[...catalogoCompleto];
     if (chave.contains("espn")||chave.contains("premiere")||chave.contains("sportv")) { final tm=chave.contains("espn")?"espn":(chave.contains("premiere")?"premiere":"sportv"); fonteBusca.addAll(await UsuarioAcessoService.buscarCanaisNuvemPorTermos(chave.contains("espn")?["espn"]:["premiere","sportv"])); fonteBusca.addAll(await _buscarVpsAgrupado(q: tm, limit: 80)); }
-    if (chave.contains("espn")) {
-      try {
-        final key = await getAnonKey();
-        final rEspn = await http.get(
-          Uri.parse('$baseUrl/rest/v1/catalogo_agrupado_mat?select=*&or=(titulo.ilike.*espn*,genero.ilike.*espn*,categoria.ilike.*espn*)&limit=150'),
-          headers: {'apikey': key, 'Authorization': 'Bearer $key'},
-        ).timeout(const Duration(seconds: 8));
-        if (rEspn.statusCode == 200 || rEspn.statusCode == 206) {
-          final rows = jsonDecode(utf8.decode(rEspn.bodyBytes));
-          if (rows is List) {
-            for (final e in rows) {
-              if (e is Map) {
-                fonteBusca.add(_obraFromViewRow(Map<String, dynamic>.from(e)));
-              }
-            }
-          }
-        }
-      } catch (_) {}
-    }
     if (idsPlat.isNotEmpty && chave != "espn") {
       try {
         final key = await getAnonKey();
@@ -1326,42 +1307,22 @@ class SupabaseService {
       final qStr = filtros.isNotEmpty ? '&${filtros.join('&')}' : '';
       final vpsFut = offset == 0 ? _buscarVpsAgrupado(aba: aba, genero: g, limit: limit) : Future.value(<ObraAgrupada>[]);
       // [BLINDADO - CATALOGO NUVEM COM M3U USUARIO E REPORT VPS]
-      final usrCatFut = (g == 'Todos' && UsuarioAcessoService.acessoValido && UsuarioAcessoService.codigoAtual.isNotEmpty) ? UsuarioAcessoService.carregarCatalogoUsuarioVps(aba, offset: offset, limit: limit) : Future.value(<ObraAgrupada>[]);
+      List<String> tvT(String gn){
+        if(gn.contains('aberto'))return['globo','sbt','record','band','rede tv','cultura'];
+        if(gn.contains('esporte'))return['espn','sportv','premiere','combate','caze','band sports'];
+        if(gn.contains('filme')||gn.contains('serie'))return['hbo','telecine','megapix','tnt','warner','axn','sony','universal','paramount','cinemax','star'];
+        if(gn.contains('noticia'))return['news','cnn','jovem pan','bandnews','record news'];
+        if(gn.contains('infantil'))return['cartoon','disney','nick','gloob','discovery kids','kids'];
+        if(gn.contains('document'))return['discovery','history','nat geo','national','animal planet'];
+        if(gn.contains('variedade'))return['multishow','gnt','viva','tlc','mtv','bis','off'];
+        return[gn.contains('24h')?'24h':g];
+      }
+      final ehTv=a=='tv'||a.contains('tv ao vivo');
+      final uOk=UsuarioAcessoService.acessoValido&&UsuarioAcessoService.codigoAtual.isNotEmpty;
+      final usrCatFut=(uOk&&offset==0)?(g=='Todos'?UsuarioAcessoService.carregarCatalogoUsuarioVps(aba,offset:offset,limit:limit):(ehTv?UsuarioAcessoService.buscarCanaisNuvemPorTermos(tvT(gNorm)):Future.value(<ObraAgrupada>[]))):Future.value(<ObraAgrupada>[]);
       final lista = <ObraAgrupada>[];int total = 0;
-      if ((await vpsFut).isEmpty && (await usrCatFut).isEmpty) {
-        try {
-      final uri = Uri.parse(
-        '$baseUrl/rest/v1/catalogo_agrupado_mat?select=*$qStr&order=$orderParam&limit=$limit&offset=$offset',
-      );
-      final resp = await http.get(
-        uri,
-        // [BLINDADO - NUVEM SEM COUNT EXACT 500] Nunca usa Prefer: count=exact que causa HTTP 500/57014 na catalogo_agrupado_mat.
-        headers: {
-          'apikey': key,
-          'Authorization': 'Bearer $key',
-        },
-      ).timeout(const Duration(seconds: 15));
-
-      if (resp.statusCode == 200 || resp.statusCode == 206) {
-        final cr = resp.headers['content-range'] ?? '';
-        if (cr.contains('/')) total = int.tryParse(cr.split('/').last.trim()) ?? 0;
-        final rows = jsonDecode(utf8.decode(resp.bodyBytes));
-        if (rows is List) {
-          for (final e in rows) {
-            if (e is Map) {
-              final o = _obraFromViewRow(Map<String, dynamic>.from(e));
-              if (!ehConteudoAdulto(o.titulo, o.genero, o.categoria)) {
-                // [BLINDADO - ESPORTES SEM FILMES E HUB ESPN VPS] Filtra esportes reais e integra ESPN/HBO Sports/TNT Sports da VPS.
-                if (a.contains('sport')) {
-                  final sg = normalizarTexto('${o.titulo} ${o.genero} ${o.categoria}');
-                  if (!RegExp(r'esport|sport|espn|premiere|combate|caze|hbo|max|tnt|dazn|nba|nfl|ufc|futebol').hasMatch(sg)) continue;
-                }
-                lista.add(o);
-              }
-            }
-          }
-        }
-      } } catch (_) {} }
+      // [BLINDADO - NUVEM SEM COUNT EXACT 500] [BLINDADO - ESPORTES SEM FILMES E HUB ESPN VPS]
+      final lista = <ObraAgrupada>[];int total = 0;
       if (true) {
         final usrCatItens = await usrCatFut;
         if (usrCatItens.isNotEmpty) {
@@ -1463,8 +1424,6 @@ class SupabaseService {
 
     try {
           // [BLINDADO - CACHE TMDB VAZIA SEM REDE] Sem linhas na cache, nao ha o que enriquecer.
-    final totalCache = await _contarCacheTmdb();
-    if (totalCache == 0) return;
 final key = await getAnonKey();
       final uri = Uri.parse(
         '$vpsDbUrl/notas_tmdb');
@@ -1615,12 +1574,6 @@ final key = await getAnonKey();
   }
 
   static Future<List<FonteMidia>> carregarFontesDaObra(ObraAgrupada obra) async {
-    final key = await getAnonKey();
-    final headers = {
-      "apikey": key,
-      "Authorization": "Bearer $key",
-      "Content-Type": "application/json",
-    };
     final rawRows = <Map<String, dynamic>>[];
     final tituloLimpo = obra.titulo
         .replaceAll(
@@ -1632,21 +1585,6 @@ final key = await getAnonKey();
         )
         .trim();
 
-    Future<void> fetchQuery(String query) async {
-      try {
-        final uri = Uri.parse("$baseUrl/rest/v1/catalogo_midia?$query&limit=1000");
-        final resp = await http.get(uri, headers: headers).timeout(const Duration(seconds: 10));
-        if (resp.statusCode == 200 || resp.statusCode == 206) {
-          final decoded = jsonDecode(utf8.decode(resp.bodyBytes));
-          if (decoded is List) {
-            for (final item in decoded) {
-              if (item is Map) rawRows.add(Map<String, dynamic>.from(item));
-            }
-          }
-        }
-      } catch (_) {}
-    }
-
     Future<void> fetchVps(String q) async {
       try {
         final r = await http.get(Uri.parse("$vpsDbUrl/episodios?$q")).timeout(const Duration(seconds: 6));
@@ -1656,40 +1594,37 @@ final key = await getAnonKey();
         }
       } catch (_) {}
     }
-    if (obra.tmdbId != null && obra.tmdbId! > 0) {
-      await Future.wait([fetchQuery("select=*&tmdb_id=eq.${obra.tmdbId}"), fetchVps("tmdb_id=${obra.tmdbId}")]);
+    // [BLINDADO - FONTES CURINGA COMPLETO]
+    // [BLINDADO - FONTES TV INDICE EQ]
+    // [BLINDADO - BUSCA FONTES REAIS IGNORA EM BREVE]
+    // [BLINDADO - BUSCA ORIGINAL VPS E LISTA M3U]
+    final usrFut=UsuarioAcessoService.aguardarSeCarregando().then((_)=>UsuarioAcessoService.buscarFontesNaListaDoUsuario(obra));
+    final vpsT=<Future<void>>[];
+    if(obra.tmdbId!=null&&obra.tmdbId!>0)vpsT.add(fetchVps("tmdb_id=${obra.tmdbId}"));
+    if(tituloLimpo.isNotEmpty){
+      final tv=tituloLimpo.replaceAll(RegExp(r'\s*\(\d{4}\)$'),'').trim();
+      final ev=Uri.encodeComponent(tv.isNotEmpty?tv:tituloLimpo);
+      vpsT.addAll([fetchVps("serie_nome=$ev"),fetchVps("titulo=$ev")]);
     }
-    // [BLINDADO - FONTES CURINGA COMPLETO] Busca canais e obras mesmo com prefixos/simbolos M3U.
-    // [BLINDADO - FONTES TV INDICE EQ] Busca exata (eq) com indice B-tree antes de ilike para evitar timeout 57014 em canais TV.
-    // [BLINDADO - BUSCA FONTES REAIS IGNORA EM BREVE] Se tmdb_id so trouxe em_breve sem link, busca pelo titulo/prefixo no catalogo todo.
-    bool temLinkReal() => rawRows.any((r) => (r["url_stream"] ?? "").toString().trim().isNotEmpty);
-    if (!temLinkReal() && tituloLimpo.isNotEmpty) {
-      final encExact = Uri.encodeComponent(tituloLimpo);
-      final encOrig = Uri.encodeComponent(obra.titulo.trim());
-      await fetchQuery("select=*&titulo=eq.$encOrig");
-      if (!temLinkReal() && encExact != encOrig) {
-        await fetchQuery("select=*&titulo=eq.$encExact");
+    final rp=await Future.wait([usrFut,Future.wait(vpsT)]);
+    final usrPre=rp[0] as List<FonteMidia>;
+    bool temLinkReal()=>rawRows.any((r)=>(r["url_stream"]??"").toString().trim().isNotEmpty);
+    if(!temLinkReal()&&obra.tituloOriginal.trim().isNotEmpty&&obra.tituloOriginal.trim().toLowerCase()!=obra.titulo.trim().toLowerCase()){
+      final eo=Uri.encodeComponent(obra.tituloOriginal.trim());
+      await Future.wait([fetchVps("serie_nome=$eo"),fetchVps("titulo=$eo")]);
+    }
+    if(usrPre.isEmpty&&!temLinkReal()){
+      if(obra.tmdbId!=null&&obra.tmdbId!>0)await fetchQuery("select=*&tmdb_id=eq.${obra.tmdbId}");
+      if(!temLinkReal()&&tituloLimpo.isNotEmpty){
+        final ex=Uri.encodeComponent(tituloLimpo),eo=Uri.encodeComponent(obra.titulo.trim());
+        await fetchQuery("select=*&titulo=eq.$eo");
+        if(!temLinkReal()&&ex!=eo)await fetchQuery("select=*&titulo=eq.$ex");
+        if(!temLinkReal()){
+          final ep=Uri.encodeComponent("$tituloLimpo*");
+          await Future.wait([fetchQuery("select=*&serie_nome=eq.$ex"),fetchQuery("select=*&titulo=ilike.$ep")]);
+        }
       }
-      if (!temLinkReal()) {
-        final encPrefix = Uri.encodeComponent("$tituloLimpo*");
-        await Future.wait([
-          fetchQuery("select=*&serie_nome=eq.$encExact"),
-          fetchQuery("select=*&titulo=ilike.$encPrefix"),
-        ]);
-      }
     }
-    if (tituloLimpo.isNotEmpty && !rawRows.any((r) => (r["id"] ?? "").toString().startsWith("vps_"))) {
-      final titVps = tituloLimpo.replaceAll(RegExp(r'\s*\(\d{4}\)$'), '').trim();
-      final encVps = Uri.encodeComponent(titVps.isNotEmpty ? titVps : tituloLimpo);
-      await Future.wait([fetchVps("serie_nome=$encVps"), fetchVps("titulo=$encVps")]);
-    }
-    // [BLINDADO - BUSCA ORIGINAL VPS E LISTA M3U] Tenta tituloOriginal na VPS se titulo principal nao trouxe fontes.
-    if (!temLinkReal() && obra.tituloOriginal.trim().isNotEmpty && obra.tituloOriginal.trim().toLowerCase() != obra.titulo.trim().toLowerCase()) {
-      final encOrigVps = Uri.encodeComponent(obra.tituloOriginal.trim());
-      await Future.wait([fetchVps("serie_nome=$encOrigVps"), fetchVps("titulo=$encOrigVps")]);
-    }
-
-
     final seenIds = <String>{};
     final fontes = <FonteMidia>[];
     final rxSe = RegExp(
@@ -1741,8 +1676,7 @@ final key = await getAnonKey();
     for (final f in obra.fontes) {
       if ((f.id.startsWith('u_') || f.id.startsWith('usr_') || obra.chaveGrupo.startsWith('usr_tv_')) && seenUrls.add(f.urlStream)) fontes.add(f);
     }
-    await UsuarioAcessoService.aguardarSeCarregando();
-    for (final fu in await UsuarioAcessoService.buscarFontesNaListaDoUsuario(obra)) {
+    for (final fu in usrPre) {
       if (seenUrls.add(fu.urlStream)) fontes.add(fu);
     }
     if (fontes.isEmpty && obra.isTvAoVivo) {
@@ -1925,24 +1859,10 @@ final key = await getAnonKey();
 
     final Map<String, ObraAgrupada> resultados = {};
     try {
-      final key = await getAnonKey();
-      final enc = Uri.encodeComponent(query.trim());
-      final uri = Uri.parse(
-          // [BLINDADO - BUSCA NA VIEW MATERIALIZADA] Evita sobrecarga de CPU/Disk IO no Supabase.
-          '$baseUrl/rest/v1/catalogo_agrupado_mat?select=*&or=(titulo.ilike.*$enc*,genero.ilike.*$enc*)&limit=80');
+      // [BLINDADO - BUSCA NA VIEW MATERIALIZADA]
       final resps = await Future.wait([_buscarVpsAgrupado(q: query.trim(), limit: 60), UsuarioAcessoService.buscarObrasNuvemUsuario(query.trim())]);
       for (final uo in resps[1]) resultados[uo.chaveGrupo] = uo;
       for (final vo in resps[0]) resultados[vo.chaveGrupo] = vo;
-      final resp = resultados.isEmpty ? await http.get(uri, headers: {'apikey': key, 'Authorization': 'Bearer $key'}).timeout(const Duration(seconds: 6)) : null;
-      if (resp != null && resp.statusCode == 200) {
-        for (final r
-            in (jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>)) {
-          if (r is Map) {
-            final o = _obraFromViewRow(Map<String, dynamic>.from(r));
-            resultados[o.chaveGrupo] = o;
-          }
-        }
-      }
     } catch (_) {}
 
     for (final o in catalogo) {

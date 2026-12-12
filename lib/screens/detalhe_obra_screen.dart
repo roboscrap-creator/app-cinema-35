@@ -40,8 +40,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
   @override
   void initState() {
     super.initState();
-    final _sm=widget.obra.fontes.where((f)=>!_ehMagnet(f)).toList();
-    _obraAtual = _sm.length==widget.obra.fontes.length?widget.obra:widget.obra.copyWith(fontes:_sm);
+    _obraAtual = widget.obra;
     MaxAssistantService.instance.definirObraEmVisualizacao(_obraAtual);
     if (_obraAtual.temporadasDisponiveis.isNotEmpty) {
       _temporadaSelecionada = _obraAtual.temporadasDisponiveis.first;
@@ -54,7 +53,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
     }
     _relacionadosCache = _calcularRelacionados(); // [BLINDADO - INIT CACHE RELACIONADOS]
     _carregarDetalhesExtras();
-    CdnStreamService.preAquecerMagnet(_escolherMelhorFonte()?.urlStream);
+    final _bm=_escolherMelhorFonte();if(_bm!=null&&_ehMagnet(_bm))CdnStreamService.preAquecerMagnet(_bm.urlStream);
   }
 
   @override
@@ -76,7 +75,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
           if (_obraAtual.audiosDisponiveis.isNotEmpty) _audioSelecionado = _obraAtual.audiosDisponiveis.first;
           if (_obraAtual.resolucoesDisponiveis.isNotEmpty) _resolucaoSelecionada = _obraAtual.resolucoesDisponiveis.first;
         });
-        CdnStreamService.preAquecerMagnet(_escolherMelhorFonte()?.urlStream);
+        final _bm=_escolherMelhorFonte();if(_bm!=null&&_ehMagnet(_bm))CdnStreamService.preAquecerMagnet(_bm.urlStream);
       }
     }
     // [BLINDADO - DETALHES EM PARALELO] Busca favoritos e progresso simultaneamente.
@@ -111,7 +110,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
     if (mounted) {
       setState(() => _obraAtual = enriquecido);
       MaxAssistantService.instance.definirObraEmVisualizacao(_obraAtual);
-      CdnStreamService.preAquecerMagnet(_escolherMelhorFonte()?.urlStream);
+      final _bm=_escolherMelhorFonte();if(_bm!=null&&_ehMagnet(_bm))CdnStreamService.preAquecerMagnet(_bm.urlStream);
     }
   }
 

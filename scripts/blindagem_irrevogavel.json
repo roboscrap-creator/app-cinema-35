@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-12T02:34:17Z",
+  "atualizado_em": "2026-12-12T02:41:48Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -115,6 +115,10 @@
     {
       "arquivo": "lib/screens/detalhe_obra_screen.dart",
       "padrao": "[BLINDADO - INIT CACHE RELACIONADOS]"
+    },
+    {
+      "arquivo": "lib/screens/detalhe_obra_screen.dart",
+      "padrao": "[BLINDADO - MAGNET APENAS RESERVA]"
     },
     {
       "arquivo": "lib/screens/detalhe_obra_screen.dart",
@@ -618,6 +622,10 @@
     },
     {
       "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - MAGNET APENAS RESERVA]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
       "padrao": "[BLINDADO - NUVEM SEM COUNT EXACT 500]"
     },
     {
@@ -855,5 +863,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "29c24f94491864558352d28e02f7629e59f648c00cd201ecadd2c7171602ebf4"
+  "assinatura_hmac": "018d73edc5838096cf35c6e1cd4cd717f677d550484deb8a9024d93fea9515f7"
 }

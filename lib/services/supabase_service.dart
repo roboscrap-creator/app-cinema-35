@@ -1743,7 +1743,10 @@ final key = await getAnonKey();
       if (!ehMag) return 1;
       return 2;
     }
+    // [BLINDADO - MAGNET APENAS RESERVA]
     fontes.sort((a, b) {
+      final ma=(a.urlStream.toLowerCase().startsWith('magnet:')||a.urlStream.toLowerCase().endsWith('.torrent'))?1:0, mb=(b.urlStream.toLowerCase().startsWith('magnet:')||b.urlStream.toLowerCase().endsWith('.torrent'))?1:0;
+      if(ma!=mb)return ma.compareTo(mb);
       final ta = a.temporada ?? 1;
       final tb = b.temporada ?? 1;
       if (ta != tb) return ta.compareTo(tb);

@@ -124,6 +124,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
     }
   }
 
+  static bool _ehMagnet(FonteMidia f){final u=f.urlStream.trim().toLowerCase();return u.startsWith('magnet:')||u.endsWith('.torrent');}
   FonteMidia? _escolherMelhorFonte([int? epNumero]) {
     if (_obraAtual.fontes.isEmpty) return null;
     var candidatas = _obraAtual.fontes;
@@ -134,6 +135,9 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
       }
     }
     if (candidatas.isEmpty) candidatas = _obraAtual.fontes;
+    // [BLINDADO - MAGNET APENAS RESERVA]
+    final diretas=candidatas.where((f)=>!_ehMagnet(f)).toList();
+    if(diretas.isNotEmpty)candidatas=diretas;
 
     // [BLINDADO - PLAYER PRIORIZA M3U/TS SOBRE MAGNET] So usa magnet/torrent se nao existir M3U/.ts/HTTP na lista.
     bool ehMagnet(FonteMidia f) {
@@ -191,7 +195,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
     }
     final tempAtiva = alvo.temporada ?? _temporadaSelecionada;
     // [BLINDADO - EPISODIOS DEDUPLICADOS PLAYER] Remove duplicatas por episodio antes de abrir o player.
-    final epsBrutos = _obraAtual.isSerie ? _obraAtual.episodiosDaTemporada(tempAtiva) : <FonteMidia>[];
+    final epsBrutos = (_obraAtual.isSerie ? _obraAtual.episodiosDaTemporada(tempAtiva) : <FonteMidia>[]).toList()..sort((a,b)=>(_ehMagnet(a)?1:0).compareTo(_ehMagnet(b)?1:0));
     final epsVistos = <int>{};
     final eps = <FonteMidia>[];
     for (final ep in epsBrutos) {
@@ -281,7 +285,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
 
     // Agrupa episódios únicos por número de episódio
     final Map<int, FonteMidia> epsUnicos = {};
-    for (final f in epsTemporada) {
+    for (final f in (epsTemporada.toList()..sort((a,b)=>(_ehMagnet(a)?1:0).compareTo(_ehMagnet(b)?1:0)))) {
       final numEp = f.episodio ?? (epsUnicos.length + 1);
       epsUnicos.putIfAbsent(numEp, () => f);
     }

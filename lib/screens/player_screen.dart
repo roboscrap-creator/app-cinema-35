@@ -115,6 +115,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   String _previewUrlAberta = '';
   bool _previewPronto = false;
   bool _previewSeekBusy = false;
+  DateTime _bloqueioSairAte = DateTime.fromMillisecondsSinceEpoch(0);
   Duration? _previewSeekPendente;
   // [BLINDADO - PREVIEW SCRUB SOB DEMANDA] Garante descarte imediato do decoder de preview fora do arrasto.
   void _descartarPreviewPlayer() {
@@ -269,7 +270,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
             setState(() => _mostrarBotaoInicio = true);
             _mostrarOsd(Icons.history, 'Retomado de ${_formatarTempo(alvo)}');
             Future.delayed(const Duration(seconds: 8), () {
-              if (mounted) setState(() => _mostrarBotaoInicio = false);
+              if (mounted) { final tf = _fnAssistirInicio.hasFocus; setState(() => _mostrarBotaoInicio = false); if (tf && _controlesVisiveis) _fnPlayPause.requestFocus(); }
             });
           }
         }
@@ -378,7 +379,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       if (_operacaoWatchdogEmAndamento) return;
       _operacaoWatchdogEmAndamento = true;
       try {
-        if (!mounted || _carregandoStream || _erroPlayer != null || !_tocando) return;
+        if (!mounted || _carregandoStream || _erroPlayer != null || !_tocando || _arrastandoBarra) return;
         if (_player.state.buffering) {
           _segundosTravado += 2;
           if (_segundosTravado >= 12 && _recuperacoesSessao < 2) {
@@ -762,7 +763,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
             _descartarPreviewPlayer();
             final pp = Player(configuration: const PlayerConfiguration(vo: 'gpu'));
             final np = pp.platform as dynamic;
-            try { for (final e in {'hwdec':'auto-safe','hr-seek':'no','vd-lavc-fast':'yes','vd-lavc-skiploopfilter':'all','vf':'scale=320:-2','cache':'yes','demuxer-max-bytes':'4194304'}.entries) { await np.setProperty(e.key, e.value); } } catch (_) {}
+            try { for (final e in {'hwdec':'no','aid':'no','hr-seek':'no','vd-lavc-fast':'yes','vd-lavc-skiploopfilter':'all','vf':'scale=240:-2','cache':'yes','demuxer-max-bytes':'2097152'}.entries) { await np.setProperty(e.key, e.value); } } catch (_) {}
             final vc = VideoController(pp);
             await pp.setVolume(0);
             await pp.open(Media(urlStreamAtual), play: false);
@@ -1125,15 +1126,22 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
 
     if (k == LogicalKeyboardKey.escape || k == LogicalKeyboardKey.goBack) {
       if (_controlesVisiveis && !_carregandoStream && _erroPlayer == null) {
-        setState(() => _controlesVisiveis = false);
+        _bloqueioSairAte = DateTime.now().add(const Duration(milliseconds: 450));
+        setState(() { _controlesVisiveis = false; _arrastandoBarra = false; });
         _fnRoot.requestFocus();
         return KeyEventResult.handled;
       }
+      if (DateTime.now().isBefore(_bloqueioSairAte)) return KeyEventResult.handled;
       _sairDoPlayer();
       return KeyEventResult.handled;
     }
 
-    if (_carregandoStream || _erroPlayer != null) {
+    if (_erroPlayer != null) {
+      if (_isConfirmKey(k)) { _iniciarFonte(_fonteAtual); return KeyEventResult.handled; }
+      return KeyEventResult.ignored;
+    }
+    if (_carregandoStream) {
+      if (_isConfirmKey(k) || k == LogicalKeyboardKey.arrowUp || k == LogicalKeyboardKey.arrowDown) { _mostrarControlesEFocarPlay(); return KeyEventResult.handled; }
       return KeyEventResult.ignored;
     }
 
@@ -1160,7 +1168,8 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
 
     _reiniciarTimerControles();
 
-    if (_fnRoot.hasPrimaryFocus) {
+    final algumFoco = _fnVoltar.hasFocus || _fnRewind.hasFocus || _fnPlayPause.hasFocus || _fnForward.hasFocus || _fnSlider.hasFocus || _fnPularAbertura.hasFocus || _fnAssistirInicio.hasFocus || _botoesRodapeAtivos.any((fn) => fn.hasFocus);
+    if (_fnRoot.hasPrimaryFocus || !algumFoco) {
       _fnPlayPause.requestFocus();
       if (_isConfirmKey(k)) _alternarPlayPause();
       return KeyEventResult.handled;
@@ -1848,6 +1857,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     _posicao = clamped;
     _posNotifier.value = clamped;
     _player.seek(clamped);
+    _segundosTravado = 0;
     _atualizarScrubPreview(clamped, _urlFinalAberta);
     _mostrarOsd(
       segundos < 0 ? Icons.replay_10 : Icons.forward_10,

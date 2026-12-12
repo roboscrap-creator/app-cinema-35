@@ -1327,6 +1327,7 @@ class SupabaseService {
 
       final qStr = filtros.isNotEmpty ? '&${filtros.join('&')}' : '';
       final vpsFut = offset == 0 ? _buscarVpsAgrupado(aba: aba, genero: g, limit: limit) : Future.value(<ObraAgrupada>[]);
+      final usrCatFut = (g == 'Todos' && UsuarioAcessoService.acessoValido && UsuarioAcessoService.codigoAtual.isNotEmpty) ? UsuarioAcessoService.carregarCatalogoUsuarioVps(aba, offset: offset, limit: limit) : Future.value(<ObraAgrupada>[]);
       final uri = Uri.parse(
         '$baseUrl/rest/v1/catalogo_agrupado_mat?select=*$qStr&order=$orderParam&limit=$limit&offset=$offset',
       );
@@ -1361,6 +1362,12 @@ class SupabaseService {
               }
             }
           }
+        }
+        final usrCatItens = await usrCatFut;
+        if (usrCatItens.isNotEmpty) {
+          final vistosU = lista.map((x) => normalizarTexto(x.titulo)).toSet();
+          final novosU = usrCatItens.where((v) => vistosU.add(normalizarTexto(v.titulo))).toList();
+          if (novosU.isNotEmpty) lista.insertAll(0, novosU);
         }
         if (offset == 0) {
           final vpsItens = await vpsFut;
@@ -2143,16 +2150,16 @@ final key = await getAnonKey();
     required String erro,
   }) async {
     try {
-      await http.post(
-        Uri.parse('https://roboscrap-backend-l9t8.onrender.com/catalog/reportar-quebrado'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'fonte_id': fonteId,
-          'url_stream': urlStream,
-          'titulo': titulo,
-          'erro': erro,
-        }),
-      ).timeout(const Duration(seconds: 6));
+      final bodyRep = jsonEncode({'fonte_id': fonteId, 'url_stream': urlStream, 'titulo': titulo, 'erro': erro});
+      final hdrRep = {'Content-Type': 'application/json'};
+      var okVps = false;
+      try {
+        final rv = await http.post(Uri.parse('$vpsDbUrl/catalog/reportar-quebrado'), headers: hdrRep, body: bodyRep).timeout(const Duration(seconds: 6));
+        okVps = rv.statusCode < 500;
+      } catch (_) {}
+      if (!okVps) {
+        await http.post(Uri.parse('https://roboscrap-backend-l9t8.onrender.com/catalog/reportar-quebrado'), headers: hdrRep, body: bodyRep).timeout(const Duration(seconds: 6));
+      }
     } catch (_) {}
   }
 

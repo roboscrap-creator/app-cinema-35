@@ -19,6 +19,40 @@ class UsuarioAcessoService {
   static Timer? _keepAliveTimer;
   static const String _prefDevice = 'cinemax_device_id_v1';
   static const String _beUrl = 'https://vps-e2db130e.vps.ovh.ca/vps-db';
+  static const String _renderUrl = 'https://roboscrap-backend-l9t8.onrender.com';
+  static Future<List<ObraAgrupada>> carregarCatalogoUsuarioVps(String aba, {int offset = 0, int limit = 60}) async {
+    if (!acessoValido || codigoAtual.isEmpty) return const [];
+    final a = aba.toLowerCase();
+    final t = a.contains('tv') || a.contains('sport') ? 'tv' : (a.contains('ser') || a.contains('sér') || a.contains('anime') ? 'series' : 'filmes');
+    final qs = 'codigo=${Uri.encodeQueryComponent(codigoAtual)}&tipo=$t&offset=$offset&limit=$limit';
+    try {
+      http.Response r;
+      try { r = await http.get(Uri.parse('$_beUrl/acesso/catalogo?$qs')).timeout(const Duration(seconds: 10)); if (r.statusCode >= 500) throw Exception(); }
+      catch (_) { r = await http.get(Uri.parse('$_renderUrl/acesso/catalogo?$qs')).timeout(const Duration(seconds: 10)); }
+      if (r.statusCode != 200) return const [];
+      final l = jsonDecode(utf8.decode(r.bodyBytes));
+      if (l is! List) return const [];
+      final out = <ObraAgrupada>[];
+      for (final m in l) {
+        if (m is! Map) continue;
+        final tit = _limparTituloBase('${m['titulo'] ?? ''}').trim(), lg = '${m['logo'] ?? ''}'.trim();
+        final fs = _parseFontesUsuarioJson([m], tit);
+        if (tit.isEmpty || fs.isEmpty) continue;
+        final tv = t == 'tv', ser = t == 'series';
+        out.add(ObraAgrupada(chaveGrupo: 'usr_cat_${t}_${_normKey(tit)}', titulo: tit, tituloOriginal: tit, categoria: tv ? 'TV Ao Vivo' : (ser ? 'Série' : 'Filme'), genero: '${m['categoria'] ?? (tv ? 'TV' : 'Pessoal')}', sinopse: '', capaUrl: lg, bannerUrl: lg, ano: '2026', notaImdb: 0, isSerieFlag: ser, fontes: fs));
+      }
+      return out;
+    } catch (_) { return const []; }
+  }
+  static Future<http.Response> _postVps(String path, Map<String, dynamic> body, {int sec = 15}) async {
+    final hdr = {'Content-Type': 'application/json'};
+    final payload = jsonEncode(body);
+    try {
+      final r = await http.post(Uri.parse('$_beUrl$path'), headers: hdr, body: payload).timeout(Duration(seconds: sec));
+      if (r.statusCode < 500) return r;
+    } catch (_) {}
+    return http.post(Uri.parse('$_renderUrl$path'), headers: hdr, body: payload).timeout(Duration(seconds: sec));
+  }
   static String codigoAtual = '';
   static String nomeUsuario = '';
   static String tipoAcesso = '';
@@ -47,8 +81,7 @@ class UsuarioAcessoService {
   static bool ehFonteGlobal(String url) {
     final u = url.trim().toLowerCase();
     if (u.isEmpty) return false;
-    return u.startsWith('magnet:') || u.contains('.torrent') || u.contains('torrserver') ||
-        u.contains('vps-e2db130e.vps.ovh.ca') || u.contains('51.161.161.190') || u.contains('gcorecdn.com');
+    return u.contains('vps-e2db130e.vps.ovh.ca') || u.contains('51.161.161.190') || u.contains('gcorecdn.com');
   }
 
   // [BLINDADO - REGEXP ESTATICO USUARIO] Compila uma vez por classe, nao a cada titulo.
@@ -129,9 +162,7 @@ class UsuarioAcessoService {
     try {
       final key = await SupabaseService.getAnonKey();
       final dev = await _obterDeviceId();
-      final res = await http.post(Uri.parse('$_beUrl/acesso/validar'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'codigo': cod, 'device_id': dev})).timeout(const Duration(seconds: 25));
+      final res = await _postVps('/acesso/validar', {'codigo': cod, 'device_id': dev}, sec: 20);
       if (res.statusCode != 200) { statusMensagem = 'Erro ao validar codigo (${res.statusCode})'; return false; }
       final data = jsonDecode(utf8.decode(res.bodyBytes));
       if (data is! Map || data['ok'] != true) {
@@ -180,9 +211,7 @@ class UsuarioAcessoService {
       final int _limiteSync = 3;
       if (i >= _limiteSync) return;
       try {
-        final r = await http.post(Uri.parse('$_beUrl/acesso/sincronizar'),
-          headers: {'Content-Type': 'application/json'},
-          body: jsonEncode({'codigo': cod})).timeout(Duration(seconds: i == 0 ? 25 : 10));
+        final r = await _postVps('/acesso/sincronizar', {'codigo': cod}, sec: i == 0 ? 25 : 10);
         if (r.statusCode == 200) {
           final j = jsonDecode(utf8.decode(r.bodyBytes));
           final tot = int.tryParse('${j['total'] ?? 0}') ?? 0;
@@ -264,11 +293,7 @@ class UsuarioAcessoService {
     if (_cache.containsKey(cKey)) return _cache[cKey]!;
     try {
       for (final cand in cands) {
-        final r = await http.post(
-          Uri.parse('$_beUrl/acesso/buscar'),
-          headers: {'Content-Type': 'application/json'},
-          body: jsonEncode({'codigo': codigoAtual, 'titulo_norm': cand, 'is_tv': obra.isTvAoVivo, 'limit': 2000}),
-        ).timeout(const Duration(seconds: 8));
+        final r = await _postVps('/acesso/buscar', {'codigo': codigoAtual, 'titulo_norm': cand, 'is_tv': obra.isTvAoVivo, 'limit': 2000}, sec: 8);
         if (r.statusCode != 200) continue;
         final out = _parseFontesUsuarioJson(jsonDecode(utf8.decode(r.bodyBytes)), obra.titulo);
         // [BLINDADO - BUSCA NUVEM SEM CACHE VAZIO] Nunca grava lista vazia no cache de memoria.
@@ -290,11 +315,7 @@ class UsuarioAcessoService {
     final vistos = <String>{};
     for (final isTv in [false, true]) {
       try {
-        final r = await http.post(
-          Uri.parse('$_beUrl/acesso/buscar'),
-          headers: {'Content-Type': 'application/json'},
-          body: jsonEncode({'codigo': codigoAtual, 'titulo_norm': q, 'is_tv': isTv, 'limit': 400}),
-        ).timeout(const Duration(seconds: 6));
+        final r = await _postVps('/acesso/buscar', {'codigo': codigoAtual, 'titulo_norm': q, 'is_tv': isTv, 'limit': 400}, sec: 6);
         if (r.statusCode != 200) continue;
         final list = jsonDecode(utf8.decode(r.bodyBytes));
         if (list is! List) continue;
@@ -345,7 +366,7 @@ class UsuarioAcessoService {
     for (final q in [t1, t2]) {
       if (q.length < 4) continue;
       try {
-        final r = await http.post(Uri.parse('$_beUrl/acesso/buscar'), headers: {'Content-Type': 'application/json'}, body: jsonEncode({'codigo': codigoAtual, 'titulo_norm': q, 'is_tv': true})).timeout(const Duration(seconds: 5));
+        final r = await _postVps('/acesso/buscar', {'codigo': codigoAtual, 'titulo_norm': q, 'is_tv': true}, sec: 5);
         if (r.statusCode == 200) {
           final ls = jsonDecode(utf8.decode(r.bodyBytes));
           if (ls is List) {
@@ -370,7 +391,7 @@ class UsuarioAcessoService {
     for (final tr in ts) {
       final q = _normKey(tr); if (q.length < 3) continue;
       try {
-        final r = await http.post(Uri.parse('$_beUrl/acesso/buscar'), headers: {'Content-Type': 'application/json'}, body: jsonEncode({'codigo': codigoAtual, 'titulo_norm': q, 'is_tv': true})).timeout(const Duration(seconds: 8));
+        final r = await _postVps('/acesso/buscar', {'codigo': codigoAtual, 'titulo_norm': q, 'is_tv': true}, sec: 8);
         if (r.statusCode != 200) continue;
         for (final m in (jsonDecode(utf8.decode(r.bodyBytes)) as List? ?? [])) {
           if (m is! Map) continue;

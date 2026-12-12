@@ -27,8 +27,7 @@ class UsuarioAcessoService {
     final qs = 'codigo=${Uri.encodeQueryComponent(codigoAtual)}&tipo=$t&offset=$offset&limit=$limit';
     try {
       http.Response r;
-      try { r = await http.get(Uri.parse('$_beUrl/acesso/catalogo?$qs')).timeout(const Duration(seconds: 10)); if (r.statusCode >= 500) throw Exception(); }
-      catch (_) { r = await http.get(Uri.parse('$_renderUrl/acesso/catalogo?$qs')).timeout(const Duration(seconds: 10)); }
+      r = await http.get(Uri.parse('\$_beUrl/acesso/catalogo?\$qs')).timeout(const Duration(seconds: 12));
       if (r.statusCode != 200) return const [];
       final l = jsonDecode(utf8.decode(r.bodyBytes));
       if (l is! List) return const [];
@@ -48,11 +47,7 @@ class UsuarioAcessoService {
   static Future<http.Response> _postVps(String path, Map<String, dynamic> body, {int sec = 15}) async {
     final hdr = {'Content-Type': 'application/json'};
     final payload = jsonEncode(body);
-    try {
-      final r = await http.post(Uri.parse('$_beUrl$path'), headers: hdr, body: payload).timeout(Duration(seconds: sec));
-      if (r.statusCode < 500) return r;
-    } catch (_) {}
-    return http.post(Uri.parse('$_renderUrl$path'), headers: hdr, body: payload).timeout(Duration(seconds: sec));
+    return http.post(Uri.parse('\$_beUrl\$path'), headers: hdr, body: payload).timeout(Duration(seconds: sec));
   }
   static String codigoAtual = '';
   static String nomeUsuario = '';
@@ -147,11 +142,8 @@ class UsuarioAcessoService {
       await prefs.setBool(_prefManterAtivo, false);
       await prefs.remove(_prefCodigo);
       if (cod.isNotEmpty) {
-        final key = await SupabaseService.getAnonKey();
         final dev = await _obterDeviceId();
-        await http.post(Uri.parse('${SupabaseService.baseUrl}/rest/v1/rpc/liberar_dispositivo_usuario'),
-          headers: {'apikey': key, 'Authorization': 'Bearer $key', 'Content-Type': 'application/json'},
-          body: jsonEncode({'p_codigo': cod, 'p_device_id': dev})).timeout(const Duration(seconds: 6));
+        await _postVps('/acesso/liberar', {'codigo': cod, 'device_id': dev}, sec: 8);
       }
     } catch (e) {
       AppLogger.erro('AcessoService.persistir', e);

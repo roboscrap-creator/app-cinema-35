@@ -967,9 +967,8 @@ class SupabaseService {
     if (semNota.isEmpty) return;
     try {
       final uri = Uri.parse(
-        '$baseUrl/rest/v1/tmdb_cache?select=tmdb_id,titulo,nota_imdb,vote_average&limit=3000',
-      );
-      final res = await http.get(uri, headers: {'apikey': defaultAnonKey, 'Authorization': 'Bearer $defaultAnonKey'}).timeout(const Duration(seconds: 6));
+        '$vpsDbUrl/notas_tmdb');
+      final res = await http.get(uri).timeout(const Duration(seconds: 6));
       if (res.statusCode != 200) return;
       final rows = jsonDecode(res.body);
       if (rows is! List) return;
@@ -1171,8 +1170,7 @@ class SupabaseService {
         for (int i = 0; i < idList.length; i += 80) {
           final lote = idList.sublist(i, (i + 80).clamp(0, idList.length)).join(',');
           futsMat.add(http.get(
-            Uri.parse('$baseUrl/rest/v1/catalogo_agrupado_mat?select=*&tmdb_id=in.($lote)&limit=200'),
-            headers: {'apikey': key, 'Authorization': 'Bearer $key'},
+            Uri.parse('$vpsDbUrl/catalogo_agrupado?tmdb_ids=$lote&limit=200'),
           ).timeout(const Duration(seconds: 8)));
         }
         final resMat = await Future.wait(futsMat);
@@ -1182,7 +1180,7 @@ class SupabaseService {
             if (rows is List) {
               for (final e in rows) {
                 if (e is Map) {
-                  final oMat = _obraFromViewRow(Map<String, dynamic>.from(e));
+                  final oMat = _obraFromVpsRow(Map<String, dynamic>.from(e));
                   if (!ehConteudoAdulto(oMat.titulo, oMat.genero, oMat.categoria)) {
                     fonteBusca.add(oMat);
                   }
@@ -1329,6 +1327,9 @@ class SupabaseService {
       final vpsFut = offset == 0 ? _buscarVpsAgrupado(aba: aba, genero: g, limit: limit) : Future.value(<ObraAgrupada>[]);
       // [BLINDADO - CATALOGO NUVEM COM M3U USUARIO E REPORT VPS]
       final usrCatFut = (g == 'Todos' && UsuarioAcessoService.acessoValido && UsuarioAcessoService.codigoAtual.isNotEmpty) ? UsuarioAcessoService.carregarCatalogoUsuarioVps(aba, offset: offset, limit: limit) : Future.value(<ObraAgrupada>[]);
+      final lista = <ObraAgrupada>[];int total = 0;
+      if ((await vpsFut).isEmpty && (await usrCatFut).isEmpty) {
+        try {
       final uri = Uri.parse(
         '$baseUrl/rest/v1/catalogo_agrupado_mat?select=*$qStr&order=$orderParam&limit=$limit&offset=$offset',
       );
@@ -1342,13 +1343,9 @@ class SupabaseService {
       ).timeout(const Duration(seconds: 15));
 
       if (resp.statusCode == 200 || resp.statusCode == 206) {
-        int total = 0;
         final cr = resp.headers['content-range'] ?? '';
-        if (cr.contains('/')) {
-          total = int.tryParse(cr.split('/').last.trim()) ?? 0;
-        }
+        if (cr.contains('/')) total = int.tryParse(cr.split('/').last.trim()) ?? 0;
         final rows = jsonDecode(utf8.decode(resp.bodyBytes));
-        final lista = <ObraAgrupada>[];
         if (rows is List) {
           for (final e in rows) {
             if (e is Map) {
@@ -1364,6 +1361,8 @@ class SupabaseService {
             }
           }
         }
+      } } catch (_) {} }
+      if (true) {
         final usrCatItens = await usrCatFut;
         if (usrCatItens.isNotEmpty) {
           final vistosU = lista.map((x) => normalizarTexto(x.titulo)).toSet();
@@ -1458,9 +1457,7 @@ class SupabaseService {
       final ultimoMs = prefsSync.getInt('cinemax_last_sync_notas_ms') ?? 0;
       if (agoraMs - ultimoMs >= 21600000) {
         await prefsSync.setInt('cinemax_last_sync_notas_ms', agoraMs);
-        http.post(
-          Uri.parse('https://roboscrap-backend-l9t8.onrender.com/catalog/sync-notas?limite=200'),
-        ).catchError((_) => http.Response('', 500));
+        // sync notas via VPS
       }
     } catch (_) {}
 
@@ -1470,11 +1467,8 @@ class SupabaseService {
     if (totalCache == 0) return;
 final key = await getAnonKey();
       final uri = Uri.parse(
-        '$baseUrl/rest/v1/tmdb_cache?select=tmdb_id,titulo,nota_imdb,vote_average&limit=2500',
-      );
-      final res = await http.get(
-        uri,
-        headers: {'apikey': key, 'Authorization': 'Bearer $key'},
+        '$vpsDbUrl/notas_tmdb');
+      final res = await http.get(uri
       ).timeout(const Duration(seconds: 7));
       if (res.statusCode != 200) return;
 
@@ -1936,15 +1930,11 @@ final key = await getAnonKey();
       final uri = Uri.parse(
           // [BLINDADO - BUSCA NA VIEW MATERIALIZADA] Evita sobrecarga de CPU/Disk IO no Supabase.
           '$baseUrl/rest/v1/catalogo_agrupado_mat?select=*&or=(titulo.ilike.*$enc*,genero.ilike.*$enc*)&limit=80');
-      final resps = await Future.wait([
-        http.get(uri, headers: {'apikey': key, 'Authorization': 'Bearer $key'}).timeout(const Duration(seconds: 6)),
-        _buscarVpsAgrupado(q: query.trim(), limit: 40),
-        UsuarioAcessoService.buscarObrasNuvemUsuario(query.trim()),
-      ]);
-      for (final uo in (resps[2] as List<ObraAgrupada>)) { resultados[uo.chaveGrupo] = uo; }
-      final resp = resps[0] as http.Response;
-      for (final vo in (resps[1] as List<ObraAgrupada>)) { resultados[vo.chaveGrupo] = vo; }
-      if (resp.statusCode == 200) {
+      final resps = await Future.wait([_buscarVpsAgrupado(q: query.trim(), limit: 60), UsuarioAcessoService.buscarObrasNuvemUsuario(query.trim())]);
+      for (final uo in resps[1]) resultados[uo.chaveGrupo] = uo;
+      for (final vo in resps[0]) resultados[vo.chaveGrupo] = vo;
+      final resp = resultados.isEmpty ? await http.get(uri, headers: {'apikey': key, 'Authorization': 'Bearer $key'}).timeout(const Duration(seconds: 6)) : null;
+      if (resp != null && resp.statusCode == 200) {
         for (final r
             in (jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>)) {
           if (r is Map) {
@@ -2158,9 +2148,7 @@ final key = await getAnonKey();
         final rv = await http.post(Uri.parse('$vpsDbUrl/catalog/reportar-quebrado'), headers: hdrRep, body: bodyRep).timeout(const Duration(seconds: 6));
         okVps = rv.statusCode < 500;
       } catch (_) {}
-      if (!okVps) {
-        await http.post(Uri.parse('https://roboscrap-backend-l9t8.onrender.com/catalog/reportar-quebrado'), headers: hdrRep, body: bodyRep).timeout(const Duration(seconds: 6));
-      }
+      
     } catch (_) {}
   }
 

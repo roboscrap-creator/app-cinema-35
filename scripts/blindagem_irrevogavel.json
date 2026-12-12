@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-12T01:44:19Z",
+  "atualizado_em": "2026-12-12T01:59:34Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -698,6 +698,10 @@
     },
     {
       "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - TMDB SEARCH PROXY RENDER]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
       "padrao": "[BLINDADO - TV AO VIVO COMPLETO]"
     },
     {
@@ -851,5 +855,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "d29884832fec1673b547a3c87dab0072797d842fa083fd534b92e4e0b4386a0a"
+  "assinatura_hmac": "f165dda946c78b28a395f7d1ff0c0f4e7fb0ff04f46b5aced02a1d1421221c52"
 }

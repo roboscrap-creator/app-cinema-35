@@ -1803,9 +1803,11 @@ final key = await getAnonKey();
       final tipo = obra.isSerie ? 'tv' : 'movie';
       int? idTmdb = obra.tmdbId;
 
-      if (idTmdb == null && tmdbApiKey.isNotEmpty) {
-        final searchUri = Uri.parse(
-            'https://api.themoviedb.org/3/search/$tipo?api_key=$tmdbApiKey&language=pt-BR&query=${Uri.encodeQueryComponent(obra.titulo)}');
+      // [BLINDADO - TMDB SEARCH PROXY RENDER] Busca tmdbId pelo backend Render quando tmdbApiKey nao estiver no APK.
+      if (idTmdb == null) {
+        final searchUri = tmdbApiKey.isNotEmpty
+            ? Uri.parse('https://api.themoviedb.org/3/search/$tipo?api_key=$tmdbApiKey&language=pt-BR&query=${Uri.encodeQueryComponent(obra.titulo)}')
+            : Uri.parse('https://roboscrap-backend-l9t8.onrender.com/tmdb/search/$tipo?q=${Uri.encodeQueryComponent(obra.titulo)}');
         final sResp =
             await http.get(searchUri).timeout(const Duration(seconds: 6));
         if (sResp.statusCode == 200) {

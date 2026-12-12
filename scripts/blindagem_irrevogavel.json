@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-12T12:26:16Z",
+  "atualizado_em": "2026-12-12T13:23:36Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -235,6 +235,10 @@
     {
       "arquivo": "lib/screens/player_screen.dart",
       "padrao": "[BLINDADO - RELAY VPS CONTINGENCIA]"
+    },
+    {
+      "arquivo": "lib/screens/player_screen.dart",
+      "padrao": "[BLINDADO - RESERVA MAGNET QUALIDADE BAIXA OU AUSENTE]"
     },
     {
       "arquivo": "lib/screens/player_screen.dart",
@@ -891,5 +895,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "949f8f5a1b7ac9cf42e3580d8a3af8c9b5f60efa8ae55336ce79c01aa12414e6"
+  "assinatura_hmac": "838a27938d9057840a4e31c591c0a8adb4a9943e92ce18d9b434225e6af299f4"
 }

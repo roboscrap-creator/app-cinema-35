@@ -68,7 +68,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
     // [BLINDADO - BUSCA FONTES USR M3U E FILTRO MAGNET]
     if (_obraAtual.fontes.isEmpty || (_obraAtual.isSerie && _obraAtual.fontes.length <= 1) || !_obraAtual.fontes.any((f)=>f.id.startsWith('usr_') || f.id.startsWith('u_'))) {
       final fontesNuvem = await SupabaseService.carregarFontesDaObra(_obraAtual);
-      final limpas=fontesNuvem.where((f)=>!_ehMagnet(f)).toList();
+      final limpas=fontesNuvem;
       if (mounted && limpas.isNotEmpty) {
         setState(() {
           _obraAtual = _obraAtual.copyWith(fontes: limpas);
@@ -107,7 +107,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
       });
     }
     final enriquecido = await SupabaseService.enriquecerComTmdb(_obraAtual);
-    if (enriquecido.fontes.isEmpty || (enriquecido.isSerie && enriquecido.fontes.length <= 1) || !enriquecido.fontes.any((f)=>f.id.startsWith('usr_') || f.id.startsWith('u_'))) { final f2=(await SupabaseService.carregarFontesDaObra(enriquecido)).where((f)=>!_ehMagnet(f)).toList(); if(f2.isNotEmpty && mounted) { setState(()=>_obraAtual=enriquecido.copyWith(fontes:f2)); MaxAssistantService.instance.definirObraEmVisualizacao(_obraAtual); return; } }
+    if (enriquecido.fontes.isEmpty || (enriquecido.isSerie && enriquecido.fontes.length <= 1) || !enriquecido.fontes.any((f)=>f.id.startsWith('usr_') || f.id.startsWith('u_'))) { final f2=await SupabaseService.carregarFontesDaObra(enriquecido); if(f2.isNotEmpty && mounted) { setState(()=>_obraAtual=enriquecido.copyWith(fontes:f2)); MaxAssistantService.instance.definirObraEmVisualizacao(_obraAtual); return; } }
     if (mounted) {
       setState(() => _obraAtual = enriquecido);
       MaxAssistantService.instance.definirObraEmVisualizacao(_obraAtual);
@@ -173,7 +173,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
   Future<void> _reproduzir([FonteMidia? fonteEspecifica]) async {
     // [BLINDADO - REPRODUZIR TV SEMPRE] Carrega fontes da nuvem mesmo se totalFontes vier zerado em canais TV.
     if (fonteEspecifica == null && (_obraAtual.fontes.isEmpty || (_obraAtual.isSerie && _obraAtual.fontes.length <= 1) || !_obraAtual.fontes.any((f)=>f.id.startsWith('usr_') || f.id.startsWith('u_')))) {
-      final fontesNuvem = (await SupabaseService.carregarFontesDaObra(_obraAtual)).where((f)=>!_ehMagnet(f)).toList();
+      final fontesNuvem = await SupabaseService.carregarFontesDaObra(_obraAtual);
       if (mounted && fontesNuvem.isNotEmpty) {
         setState(() => _obraAtual = _obraAtual.copyWith(fontes: fontesNuvem));
       }

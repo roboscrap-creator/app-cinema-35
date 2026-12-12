@@ -115,6 +115,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   String _previewUrlAberta = '';
   bool _previewPronto = false;
   bool _previewSeekBusy = false;
+  bool _qualidadeVerificada = false;
   // [BLINDADO - ANTI SAIDA ACIDENTAL PLAYER 450MS]
   DateTime _bloqueioSairAte = DateTime.fromMillisecondsSinceEpoch(0);
   Duration? _previewSeekPendente;
@@ -216,6 +217,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       if (p.inSeconds > 2) {
         _ultimaPosicaoBoa = p;
         _segundosTravado = 0;
+    _qualidadeVerificada = false;
       }
       if (!_arrastandoBarra) _posNotifier.value = p;
       final proxEp = _proximoEpisodio;
@@ -381,6 +383,30 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       _operacaoWatchdogEmAndamento = true;
       try {
         if (!mounted || _carregandoStream || _erroPlayer != null || !_tocando || _arrastandoBarra) return;
+        // [BLINDADO - RESERVA MAGNET QUALIDADE BAIXA OU AUSENTE]
+        final uLowQ = _fonteAtual.urlStream.trim().toLowerCase();
+        if (!_isCanalTv && !_qualidadeVerificada && _posicao.inSeconds >= 4 && !uLowQ.startsWith('magnet:') && !uLowQ.contains('.torrent')) {
+          final h = _player.state.height ?? 0;
+          double brKbps = 0;
+          try { final br = await (_player.platform as dynamic).getProperty('video-bitrate'); brKbps = (double.tryParse('$br') ?? 0) / 1000.0; } catch (_) {}
+          if ((h > 0 && h < 720) || (brKbps > 50 && brKbps < 900)) {
+            _qualidadeVerificada = true;
+            final mags = widget.obra.fontes.where((f) {
+              final fu = f.urlStream.trim().toLowerCase();
+              if (!fu.startsWith('magnet:') && !fu.contains('.torrent')) return false;
+              if (widget.obra.isSerie && _fonteAtual.episodio != null) return f.episodio == _fonteAtual.episodio && (f.temporada ?? 1) == (_fonteAtual.temporada ?? 1);
+              return true;
+            }).toList();
+            if (mags.isNotEmpty) {
+              if (_posicao.inSeconds > 2) _ultimaPosicaoBoa = _posicao;
+              _mostrarOsd(Icons.hd, 'Qualidade baixa (${h > 0 ? "${h}p" : "${brKbps.round()}kbps"}), alternando para Torrent HD...');
+              await _iniciarFonte(mags.first, limparHistoricoTentativas: false);
+              return;
+            }
+          } else if (h >= 720) {
+            _qualidadeVerificada = true;
+          }
+        }
         if (_player.state.buffering) {
           _segundosTravado += 2;
           if (_segundosTravado >= 12 && _recuperacoesSessao < 2) {

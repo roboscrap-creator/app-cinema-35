@@ -82,7 +82,8 @@ class UsuarioAcessoService {
   static bool ehFonteGlobal(String url) {
     final u = url.trim().toLowerCase();
     if (u.isEmpty) return false;
-    return u.contains('vps-e2db130e.vps.ovh.ca') || u.contains('51.161.161.190') || u.contains('gcorecdn.com');
+    return u.startsWith('magnet:') || u.contains('.torrent') || u.contains('torrserver') ||
+        u.contains('vps-e2db130e.vps.ovh.ca') || u.contains('51.161.161.190') || u.contains('gcorecdn.com');
   }
 
   // [BLINDADO - REGEXP ESTATICO USUARIO] Compila uma vez por classe, nao a cada titulo.

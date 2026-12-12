@@ -44,6 +44,7 @@ class UsuarioAcessoService {
       return out;
     } catch (_) { return const []; }
   }
+  // [BLINDADO - VPS 100% FALLBACK RENDER E SEM MAGNET]
   static Future<http.Response> _postVps(String path, Map<String, dynamic> body, {int sec = 15}) async {
     final hdr = {'Content-Type': 'application/json'};
     final payload = jsonEncode(body);

@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-12T12:13:36Z",
+  "atualizado_em": "2026-12-12T12:26:16Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -94,6 +94,10 @@
     },
     {
       "arquivo": "lib/screens/detalhe_obra_screen.dart",
+      "padrao": "[BLINDADO - BUSCA FONTES USR M3U E FILTRO MAGNET]"
+    },
+    {
+      "arquivo": "lib/screens/detalhe_obra_screen.dart",
       "padrao": "[BLINDADO - CACHE RELACIONADOS DETALHE]"
     },
     {
@@ -142,11 +146,19 @@
     },
     {
       "arquivo": "lib/screens/player_screen.dart",
+      "padrao": "[BLINDADO - ANTI SAIDA ACIDENTAL PLAYER 450MS]"
+    },
+    {
+      "arquivo": "lib/screens/player_screen.dart",
       "padrao": "[BLINDADO - AVISO EXPIRACAO PLAYER]"
     },
     {
       "arquivo": "lib/screens/player_screen.dart",
       "padrao": "[BLINDADO - BOTAO TRANSMITIR DLNA PLAYER]"
+    },
+    {
+      "arquivo": "lib/screens/player_screen.dart",
+      "padrao": "[BLINDADO - CONTROLE TV AUTO RECUPERACAO FOCO]"
     },
     {
       "arquivo": "lib/screens/player_screen.dart",
@@ -199,6 +211,10 @@
     {
       "arquivo": "lib/screens/player_screen.dart",
       "padrao": "[BLINDADO - PREVIEW CENAS REAIS NO SCRUB]"
+    },
+    {
+      "arquivo": "lib/screens/player_screen.dart",
+      "padrao": "[BLINDADO - PREVIEW LEVE SEM CONFLITO HWDEC]"
     },
     {
       "arquivo": "lib/screens/player_screen.dart",
@@ -566,6 +582,10 @@
     },
     {
       "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - CATALOGO NUVEM COM M3U USUARIO E REPORT VPS]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
       "padrao": "[BLINDADO - CATALOGO PLATAFORMAS TMDB BR NUVEM]"
     },
     {
@@ -785,6 +805,10 @@
       "padrao": "[BLINDADO - SYNC NUVEM RESILIENTE COLD START]"
     },
     {
+      "arquivo": "lib/services/usuario_acesso_service.dart",
+      "padrao": "[BLINDADO - VPS 100% FALLBACK RENDER E SEM MAGNET]"
+    },
+    {
       "arquivo": "lib/widgets/cinema_widgets.dart",
       "padrao": "[BLINDADO - CACHE IMAGEM LEVE TV]"
     },
@@ -867,5 +891,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "1ac2597406b3f03f9b827339473a932d28cbbb61a05fdde92dcdc0f42514fce2"
+  "assinatura_hmac": "949f8f5a1b7ac9cf42e3580d8a3af8c9b5f60efa8ae55336ce79c01aa12414e6"
 }

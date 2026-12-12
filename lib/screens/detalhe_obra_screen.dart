@@ -65,6 +65,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
 
   Future<void> _carregarDetalhesExtras() async {
     // [BLINDADO - VERIFICA LINKS REAIS ANTES DE EM BREVE] Sempre consulta catalogo_midia antes de marcar Em Breve.
+    // [BLINDADO - BUSCA FONTES USR M3U E FILTRO MAGNET]
     if (_obraAtual.fontes.isEmpty || (_obraAtual.isSerie && _obraAtual.fontes.length <= 1) || !_obraAtual.fontes.any((f)=>f.id.startsWith('usr_') || f.id.startsWith('u_'))) {
       final fontesNuvem = await SupabaseService.carregarFontesDaObra(_obraAtual);
       final limpas=fontesNuvem.where((f)=>!_ehMagnet(f)).toList();

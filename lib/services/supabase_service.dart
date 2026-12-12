@@ -1327,6 +1327,7 @@ class SupabaseService {
 
       final qStr = filtros.isNotEmpty ? '&${filtros.join('&')}' : '';
       final vpsFut = offset == 0 ? _buscarVpsAgrupado(aba: aba, genero: g, limit: limit) : Future.value(<ObraAgrupada>[]);
+      // [BLINDADO - CATALOGO NUVEM COM M3U USUARIO E REPORT VPS]
       final usrCatFut = (g == 'Todos' && UsuarioAcessoService.acessoValido && UsuarioAcessoService.codigoAtual.isNotEmpty) ? UsuarioAcessoService.carregarCatalogoUsuarioVps(aba, offset: offset, limit: limit) : Future.value(<ObraAgrupada>[]);
       final uri = Uri.parse(
         '$baseUrl/rest/v1/catalogo_agrupado_mat?select=*$qStr&order=$orderParam&limit=$limit&offset=$offset',

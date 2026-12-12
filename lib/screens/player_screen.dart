@@ -115,6 +115,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   String _previewUrlAberta = '';
   bool _previewPronto = false;
   bool _previewSeekBusy = false;
+  // [BLINDADO - ANTI SAIDA ACIDENTAL PLAYER 450MS]
   DateTime _bloqueioSairAte = DateTime.fromMillisecondsSinceEpoch(0);
   Duration? _previewSeekPendente;
   // [BLINDADO - PREVIEW SCRUB SOB DEMANDA] Garante descarte imediato do decoder de preview fora do arrasto.
@@ -763,6 +764,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
             _descartarPreviewPlayer();
             final pp = Player(configuration: const PlayerConfiguration(vo: 'gpu'));
             final np = pp.platform as dynamic;
+            // [BLINDADO - PREVIEW LEVE SEM CONFLITO HWDEC]
             try { for (final e in {'hwdec':'no','aid':'no','hr-seek':'no','vd-lavc-fast':'yes','vd-lavc-skiploopfilter':'all','vf':'scale=240:-2','cache':'yes','demuxer-max-bytes':'2097152'}.entries) { await np.setProperty(e.key, e.value); } } catch (_) {}
             final vc = VideoController(pp);
             await pp.setVolume(0);
@@ -1168,6 +1170,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
 
     _reiniciarTimerControles();
 
+    // [BLINDADO - CONTROLE TV AUTO RECUPERACAO FOCO]
     final algumFoco = _fnVoltar.hasFocus || _fnRewind.hasFocus || _fnPlayPause.hasFocus || _fnForward.hasFocus || _fnSlider.hasFocus || _fnPularAbertura.hasFocus || _fnAssistirInicio.hasFocus || _botoesRodapeAtivos.any((fn) => fn.hasFocus);
     if (_fnRoot.hasPrimaryFocus || !algumFoco) {
       _fnPlayPause.requestFocus();

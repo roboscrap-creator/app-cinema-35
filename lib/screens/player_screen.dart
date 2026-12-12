@@ -745,7 +745,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       if (mounted) { setState(() => _arrastandoBarra = false); _descartarPreviewPlayer(); }
     });
     // [BLINDADO - PREVIEW CENAS REAIS NO SCRUB]
-    if (urlStreamAtual.isEmpty || _isCanalTv || _fonteAtual.id.startsWith('usr_')) return;
+    if (urlStreamAtual.isEmpty || _isCanalTv) return;
     _previewSeekTimer?.cancel();
     _previewSeekTimer = Timer(const Duration(milliseconds: 160), () async {
       if (!mounted || !_arrastandoBarra) return;
@@ -1173,9 +1173,10 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       return KeyEventResult.handled;
     }
 
+    // [BLINDADO - PLAYER CENTRO PLAY UNICO E SEEK IMEDIATO]
     if (_fnPlayPause.hasFocus) {
-      if (k == LogicalKeyboardKey.arrowLeft) { _fnRewind.requestFocus(); return KeyEventResult.handled; }
-      if (k == LogicalKeyboardKey.arrowRight) { _fnForward.requestFocus(); return KeyEventResult.handled; }
+      if (k == LogicalKeyboardKey.arrowLeft) { _buscarRelativo(isRepeat ? -45 : -20); return KeyEventResult.handled; }
+      if (k == LogicalKeyboardKey.arrowRight) { _buscarRelativo(isRepeat ? 45 : 20); return KeyEventResult.handled; }
       if (k == LogicalKeyboardKey.arrowUp) { _fnVoltar.requestFocus(); return KeyEventResult.handled; }
       if (k == LogicalKeyboardKey.arrowDown) { _fnSlider.requestFocus(); return KeyEventResult.handled; }
       if (_isConfirmKey(k)) { _alternarPlayPause(); return KeyEventResult.handled; }
@@ -1195,7 +1196,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     }
 
     if (_fnPularAbertura.hasFocus) {
-      if (k == LogicalKeyboardKey.arrowLeft) { _fnForward.requestFocus(); return KeyEventResult.handled; }
+      if (k == LogicalKeyboardKey.arrowLeft) { _fnPlayPause.requestFocus(); return KeyEventResult.handled; }
       if (k == LogicalKeyboardKey.arrowUp) { _fnPlayPause.requestFocus(); return KeyEventResult.handled; }
       if (k == LogicalKeyboardKey.arrowDown) { _fnSlider.requestFocus(); return KeyEventResult.handled; }
       if (_isConfirmKey(k)) { _pularAbertura(); return KeyEventResult.handled; }
@@ -1238,7 +1239,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
           final dbl = _ultDir == d && now.difference(_ultSeek).inMilliseconds < 400;
           _ultSeek = now;
           _ultDir = d;
-          _buscarRelativo(dbl ? 30 * d : 15 * d);
+          _buscarRelativo(dbl ? 35 * d : 20 * d);
         }
         return KeyEventResult.handled;
       }
@@ -1833,11 +1834,11 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     final clamped = alvo < Duration.zero
         ? Duration.zero
         : (_duracao > Duration.zero && alvo > _duracao ? _duracao : alvo);
-    // [BLINDADO - SEEK DEBOUNCE 320MS] Acumula teclas repetidas antes de disparar seek no mpv.
+    // [BLINDADO - SEEK DEBOUNCE 320MS]
     _seekDebounceTimer?.cancel();
-    _seekDebounceTimer = Timer(const Duration(milliseconds: 180), () {
-      if (mounted) _player.seek(clamped);
-    });
+    _posicao = clamped;
+    _posNotifier.value = clamped;
+    _player.seek(clamped);
     _atualizarScrubPreview(clamped, _urlFinalAberta);
     _mostrarOsd(
       segundos < 0 ? Icons.replay_10 : Icons.forward_10,
@@ -2179,44 +2180,19 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                         ),
                       ),
                       const Spacer(),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          CinemaFocusBox(
-                            focusNode: _fnRewind,
-                            borderRadius: 30,
-                            scaleOnFocus: 1.12,
-                            onTap: () => _buscarRelativo(-10),
-                            child: const Padding(
-                              padding: EdgeInsets.all(10),
-                              child: Icon(Icons.replay_10, color: Colors.white, size: 38),
-                            ),
+                      Center(
+                        child: CinemaFocusBox(
+                          focusNode: _fnPlayPause,
+                          autofocus: true,
+                          borderRadius: 36,
+                          scaleOnFocus: 1.12,
+                          onTap: _alternarPlayPause,
+                          child: CircleAvatar(
+                            radius: 30,
+                            backgroundColor: const Color(0xFFF5B82E),
+                            child: Icon(_tocando ? Icons.pause : Icons.play_arrow, size: 34, color: Colors.black),
                           ),
-                          const SizedBox(width: 28),
-                          CinemaFocusBox(
-                            focusNode: _fnPlayPause,
-                            autofocus: true,
-                            borderRadius: 36,
-                            scaleOnFocus: 1.12,
-                            onTap: _alternarPlayPause,
-                            child: CircleAvatar(
-                              radius: 30,
-                              backgroundColor: const Color(0xFFF5B82E),
-                              child: Icon(_tocando ? Icons.pause : Icons.play_arrow, size: 34, color: Colors.black),
-                            ),
-                          ),
-                          const SizedBox(width: 28),
-                          CinemaFocusBox(
-                            focusNode: _fnForward,
-                            borderRadius: 30,
-                            scaleOnFocus: 1.12,
-                            onTap: () => _buscarRelativo(10),
-                            child: const Padding(
-                              padding: EdgeInsets.all(10),
-                              child: Icon(Icons.forward_10, color: Colors.white, size: 38),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                       const Spacer(),
                       Padding(
@@ -2224,7 +2200,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            if (!_isCanalTv && (!_tocando || _arrastandoBarra))
+                            if (!_isCanalTv)
                               Padding(
                                 padding: const EdgeInsets.only(bottom: 10),
                                 child: ValueListenableBuilder<Duration>(
@@ -2399,10 +2375,12 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                                   final dAlvo = Duration(milliseconds: v.toInt());
                                                   _previewSeekTimer?.cancel();
                                                   _scrubHideTimer?.cancel();
-                                                  _player.seek(dAlvo);
+                                                  _posicao = dAlvo;
                                                   _posNotifier.value = dAlvo;
-                                                  if (mounted) setState(() => _arrastandoBarra = false);
-                                                  _descartarPreviewPlayer();
+                                                  _player.seek(dAlvo);
+                                                  _scrubHideTimer = Timer(const Duration(milliseconds: 1400), () {
+                                                    if (mounted) { setState(() => _arrastandoBarra = false); _descartarPreviewPlayer(); }
+                                                  });
                                                   _reiniciarTimerControles();
                                                 },
                                                 onChanged: (v) {

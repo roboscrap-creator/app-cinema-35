@@ -897,7 +897,7 @@ class SupabaseService {
       if (prev == null) { m[k] = o; } else {
         final mg = <FonteMidia>[...prev.fontes]; final sn = mg.map((f)=>f.urlStream).toSet();
         for (final f in o.fontes) { if (sn.add(f.urlStream)) mg.add(f); }
-        m[k] = prev.copyWith(capaUrl: prev.capaUrl.isNotEmpty ? prev.capaUrl : o.capaUrl, bannerUrl: prev.bannerUrl.isNotEmpty ? prev.bannerUrl : o.bannerUrl, tmdbId: prev.tmdbId ?? o.tmdbId, sinopse: prev.sinopse.isNotEmpty ? prev.sinopse : o.sinopse, fontes: mg);
+        m[k] = prev.copyWith(capaUrl: prev.capaUrl.isNotEmpty ? prev.capaUrl : o.capaUrl, bannerUrl: prev.bannerUrl.isNotEmpty ? prev.bannerUrl : o.bannerUrl, sinopse: prev.sinopse.isNotEmpty ? prev.sinopse : o.sinopse, fontes: mg);
       }
     }
     return m.values.toList();

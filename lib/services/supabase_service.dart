@@ -1322,7 +1322,6 @@ class SupabaseService {
       final usrCatFut=(uOk&&offset==0)?(g=='Todos'?UsuarioAcessoService.carregarCatalogoUsuarioVps(aba,offset:offset,limit:limit):(ehTv?UsuarioAcessoService.buscarCanaisNuvemPorTermos(tvT(gNorm)):Future.value(<ObraAgrupada>[]))):Future.value(<ObraAgrupada>[]);
       final lista = <ObraAgrupada>[];int total = 0;
       // [BLINDADO - NUVEM SEM COUNT EXACT 500] [BLINDADO - ESPORTES SEM FILMES E HUB ESPN VPS]
-      final lista = <ObraAgrupada>[];int total = 0;
       if (true) {
         final usrCatItens = await usrCatFut;
         if (usrCatItens.isNotEmpty) {
@@ -1612,18 +1611,6 @@ final key = await getAnonKey();
     if(!temLinkReal()&&obra.tituloOriginal.trim().isNotEmpty&&obra.tituloOriginal.trim().toLowerCase()!=obra.titulo.trim().toLowerCase()){
       final eo=Uri.encodeComponent(obra.tituloOriginal.trim());
       await Future.wait([fetchVps("serie_nome=$eo"),fetchVps("titulo=$eo")]);
-    }
-    if(usrPre.isEmpty&&!temLinkReal()){
-      if(obra.tmdbId!=null&&obra.tmdbId!>0)await fetchQuery("select=*&tmdb_id=eq.${obra.tmdbId}");
-      if(!temLinkReal()&&tituloLimpo.isNotEmpty){
-        final ex=Uri.encodeComponent(tituloLimpo),eo=Uri.encodeComponent(obra.titulo.trim());
-        await fetchQuery("select=*&titulo=eq.$eo");
-        if(!temLinkReal()&&ex!=eo)await fetchQuery("select=*&titulo=eq.$ex");
-        if(!temLinkReal()){
-          final ep=Uri.encodeComponent("$tituloLimpo*");
-          await Future.wait([fetchQuery("select=*&serie_nome=eq.$ex"),fetchQuery("select=*&titulo=ilike.$ep")]);
-        }
-      }
     }
     final seenIds = <String>{};
     final fontes = <FonteMidia>[];

@@ -776,6 +776,15 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     });
   }
 
+  Future<void> _salvarPreferenciasLegenda() async {
+    try {
+      final sp = await SharedPreferences.getInstance();
+      await sp.setDouble('legenda_tamanho_v1', _tamanhoLegenda);
+      await sp.setInt('legenda_cor_v1', _corLegenda.value);
+      await sp.setBool('legenda_ativa_v1', _legendaAtiva);
+    } catch (_) {}
+  }
+
   Future<void> _sairDoPlayer() async {
     if (_saindoPlayer) return;
     _saindoPlayer = true;

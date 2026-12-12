@@ -214,7 +214,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
     if (posAbrir < 10 && !_obraAtual.isTvAoVivo) { // [BLINDADO - FALLBACK PROG LOCAL DETALHE]
       try {
         final sp = await SharedPreferences.getInstance();
-        final pLoc = sp.getInt('prog_seg_${_obraAtual.chaveGrupo}_${alvo.id}') ?? sp.getInt('prog_seg_${_obraAtual.chaveGrupo}') ?? 0;
+        final pLoc = (alvo.etiquetaEpisodio.isNotEmpty ? sp.getInt('prog_seg_${_obraAtual.chaveGrupo}_${alvo.etiquetaEpisodio}') : null) ?? sp.getInt('prog_seg_${_obraAtual.chaveGrupo}_${alvo.id}') ?? (_obraAtual.isSerie ? 0 : (sp.getInt('prog_seg_${_obraAtual.chaveGrupo}') ?? 0));
         if (pLoc > posAbrir) { posAbrir = pLoc; if (progAbrir <= 0.0) progAbrir = 0.1; }
       } catch (_) {}
     }

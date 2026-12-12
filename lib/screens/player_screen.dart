@@ -114,6 +114,8 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   VideoController? _previewVideoCtrl;
   String _previewUrlAberta = '';
   bool _previewPronto = false;
+  bool _previewSeekBusy = false;
+  Duration? _previewSeekPendente;
   // [BLINDADO - PREVIEW SCRUB SOB DEMANDA] Garante descarte imediato do decoder de preview fora do arrasto.
   void _descartarPreviewPlayer() {
     _previewSeekTimer?.cancel();
@@ -723,6 +725,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       final sp = await SharedPreferences.getInstance();
       await sp.setInt('prog_seg_${widget.obra.chaveGrupo}', _posicao.inSeconds);
       await sp.setInt('prog_seg_${widget.obra.chaveGrupo}_${_fonteAtual.id}', _posicao.inSeconds);
+      if (_fonteAtual.etiquetaEpisodio.isNotEmpty) await sp.setInt('prog_seg_${widget.obra.chaveGrupo}_${_fonteAtual.etiquetaEpisodio}', _posicao.inSeconds);
     } catch (_) {}
     await SupabaseService.salvarProgressoAssistido(
       chaveGrupo: widget.obra.chaveGrupo,
@@ -741,39 +744,36 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       _arrastandoBarra = true;
       _posicaoPreview = alvo;
     });
-    _scrubHideTimer = Timer(const Duration(milliseconds: 2200), () {
-      if (mounted) { setState(() => _arrastandoBarra = false); _descartarPreviewPlayer(); }
+    _scrubHideTimer = Timer(const Duration(milliseconds: 1800), () {
+      if (mounted) setState(() => _arrastandoBarra = false);
     });
     // [BLINDADO - PREVIEW CENAS REAIS NO SCRUB]
     if (urlStreamAtual.isEmpty || _isCanalTv) return;
+    _previewSeekPendente = alvo;
     _previewSeekTimer?.cancel();
-    _previewSeekTimer = Timer(const Duration(milliseconds: 160), () async {
-      if (!mounted || !_arrastandoBarra) return;
+    _previewSeekTimer = Timer(const Duration(milliseconds: 25), () async {
+      if (!mounted || _previewSeekBusy) return;
+      _previewSeekBusy = true;
       try {
-        if (_previewPlayer == null || _previewUrlAberta != urlStreamAtual) {
-          _descartarPreviewPlayer();
-          final pp = Player(configuration: const PlayerConfiguration(vo: 'gpu'));
-          final np = pp.platform as dynamic;
-          try { await np.setProperty('hwdec', 'no'); await np.setProperty('vd-lavc-skiploopfilter', 'all'); await np.setProperty('vf', 'scale=320:-2'); await np.setProperty('cache', 'no'); await np.setProperty('hr-seek', 'no'); } catch (_) {}
-          final vc = VideoController(pp);
-          await pp.setVolume(0);
-          await pp.open(Media(urlStreamAtual), play: false);
-          if (!mounted || !_arrastandoBarra) { try { pp.dispose(); } catch (_) {} return; }
-          _previewPlayer = pp; _previewVideoCtrl = vc; _previewUrlAberta = urlStreamAtual; _previewPronto = true;
-          if (mounted) setState(() {});
+        while (mounted && _previewSeekPendente != null) {
+          final target = _previewSeekPendente!;
+          _previewSeekPendente = null;
+          if (_previewPlayer == null || _previewUrlAberta != urlStreamAtual) {
+            _descartarPreviewPlayer();
+            final pp = Player(configuration: const PlayerConfiguration(vo: 'gpu'));
+            final np = pp.platform as dynamic;
+            try { for (final e in {'hwdec':'auto-safe','hr-seek':'no','vd-lavc-fast':'yes','vd-lavc-skiploopfilter':'all','vf':'scale=320:-2','cache':'yes','demuxer-max-bytes':'4194304'}.entries) { await np.setProperty(e.key, e.value); } } catch (_) {}
+            final vc = VideoController(pp);
+            await pp.setVolume(0);
+            await pp.open(Media(urlStreamAtual), play: false);
+            if (!mounted) { try { pp.dispose(); } catch (_) {} return; }
+            _previewPlayer = pp; _previewVideoCtrl = vc; _previewUrlAberta = urlStreamAtual;
+          }
+          await _previewPlayer?.seek(target);
+          if (!_previewPronto && mounted) setState(() => _previewPronto = true);
         }
-        await _previewPlayer?.seek(_posicaoPreview);
-      } catch (_) {}
+      } catch (_) {} finally { _previewSeekBusy = false; }
     });
-  }
-
-  Future<void> _salvarPreferenciasLegenda() async {
-    try {
-      final sp = await SharedPreferences.getInstance();
-      await sp.setDouble('legenda_tamanho_v1', _tamanhoLegenda);
-      await sp.setInt('legenda_cor_v1', _corLegenda.value);
-      await sp.setBool('legenda_ativa_v1', _legendaAtiva);
-    } catch (_) {}
   }
 
   Future<void> _sairDoPlayer() async {

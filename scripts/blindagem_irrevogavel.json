@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-11T23:59:29Z",
+  "atualizado_em": "2026-12-12T01:02:53Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -31,6 +31,10 @@
     {
       "arquivo": "lib/main.dart",
       "padrao": "[BLINDADO - LIMPEZA RAM CACHE 15S]"
+    },
+    {
+      "arquivo": "lib/main.dart",
+      "padrao": "[BLINDADO - MAX ABRE OBRA NUVEM DIRETO]"
     },
     {
       "arquivo": "lib/main.dart",
@@ -466,6 +470,10 @@
     },
     {
       "arquivo": "lib/services/max_assistant_service.dart",
+      "padrao": "[BLINDADO - MAX MIC ESTAVEL E ABERTURA DIRETA]"
+    },
+    {
+      "arquivo": "lib/services/max_assistant_service.dart",
       "padrao": "[BLINDADO - MAX_BRAIN VPS PRIMEIRO]"
     },
     {
@@ -798,6 +806,10 @@
     },
     {
       "arquivo": "lib/widgets/max_assistant_overlay.dart",
+      "padrao": "[BLINDADO - MAX CAMPO TEXTO CONTROLE TV]"
+    },
+    {
+      "arquivo": "lib/widgets/max_assistant_overlay.dart",
       "padrao": "[BLINDADO - MAX FALA SEM CORTE PLAYER UNICO]"
     },
     {
@@ -831,5 +843,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "13516240ac8d56bef68a4660905cdbab93b2699b4690a9974e2469b7abefd8da"
+  "assinatura_hmac": "6fb88bcba4f8ff7c10131cd72a0bccd609af77a4175f233c605fe88cc1456538"
 }

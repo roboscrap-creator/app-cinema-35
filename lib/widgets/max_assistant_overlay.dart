@@ -248,12 +248,18 @@ class MaxAssistantModal extends StatefulWidget {
   State<MaxAssistantModal> createState() => _MaxAssistantModalState();
 }
 
+// [BLINDADO - MAX CAMPO TEXTO CONTROLE TV] Foco visivel D-pad e botao enviar compativel com controle TV.
 class _MaxAssistantModalState extends State<MaxAssistantModal> {
   final TextEditingController _textoCtrl = TextEditingController();
+  final FocusNode _textoFocus = FocusNode();
+  bool _textoFocado = false;
 
   @override
   void initState() {
     super.initState();
+    _textoFocus.addListener(() {
+      if (mounted) setState(() => _textoFocado = _textoFocus.hasFocus);
+    });
     MaxAssistantService.instance.onFecharModal = () {
       if (mounted && Navigator.of(context).canPop()) {
         Navigator.of(context).pop();
@@ -272,6 +278,7 @@ class _MaxAssistantModalState extends State<MaxAssistantModal> {
     MaxAssistantService.instance.onFecharModal = null;
     // [BLINDADO - MAX FALA SEM CORTE PLAYER UNICO] Nao corta fala em andamento ao fechar modal.
     MaxAssistantService.instance.pararEscutaSemCortarFala();
+    _textoFocus.dispose();
     _textoCtrl.dispose();
     super.dispose();
   }
@@ -382,35 +389,56 @@ class _MaxAssistantModalState extends State<MaxAssistantModal> {
                   Row(
                     children: [
                       Expanded(
-                        child: TextField(
-                          controller: _textoCtrl,
-                          style: const TextStyle(color: Colors.white, fontSize: 13),
-                          decoration: InputDecoration(
-                            hintText: ehCelular ? 'Ou digite para a Max...' : 'Aperte o botão de voz do controle ou digite...',
-                            hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
-                            isDense: true,
-                            filled: true,
-                            fillColor: const Color(0xFF1A1F2E),
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 140),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF1A1F2E),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: _textoFocado ? const Color(0xFFFFDF73) : Colors.white12,
+                              width: _textoFocado ? 2.2 : 1.0,
+                            ),
                           ),
-                          onSubmitted: (v) {
-                            if (v.trim().isNotEmpty) {
-                              _textoCtrl.clear();
-                              max.processarComando(v.trim());
-                            }
-                          },
+                          child: TextField(
+                            controller: _textoCtrl,
+                            focusNode: _textoFocus,
+                            textInputAction: TextInputAction.send,
+                            style: const TextStyle(color: Colors.white, fontSize: 13),
+                            decoration: InputDecoration(
+                              hintText: ehCelular ? 'Ou digite para a Max...' : 'Selecione aqui para digitar ou usar voz...',
+                              hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
+                              isDense: true,
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                              border: InputBorder.none,
+                            ),
+                            onSubmitted: (v) {
+                              if (v.trim().isNotEmpty) {
+                                _textoCtrl.clear();
+                                max.processarComando(v.trim());
+                              }
+                            },
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      IconButton(
-                        onPressed: () {
+                      const SizedBox(width: 8),
+                      CinemaFocusBox(
+                        borderRadius: 12,
+                        scaleOnFocus: 1.08,
+                        onTap: () {
                           final v = _textoCtrl.text.trim();
                           if (v.isNotEmpty) {
                             _textoCtrl.clear();
                             max.processarComando(v);
                           }
                         },
-                        icon: const Icon(Icons.send_rounded, color: Color(0xFFF5B82E)),
+                        child: Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF5B82E),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Icon(Icons.send_rounded, color: Color(0xFF0B0D12), size: 20),
+                        ),
                       ),
                     ],
                   ),

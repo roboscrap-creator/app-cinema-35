@@ -27,6 +27,7 @@ class MaxAcaoComando {
   final String? audioBase64;
   final bool aguardarConfirmacaoAbrir;
   final bool aguardarConfirmacaoPedido;
+  final ObraAgrupada? obra;
 
   const MaxAcaoComando({
     required this.tipo,
@@ -40,6 +41,7 @@ class MaxAcaoComando {
     this.audioBase64,
     this.aguardarConfirmacaoAbrir = false,
     this.aguardarConfirmacaoPedido = false,
+    this.obra,
   });
 
   factory MaxAcaoComando.fromJson(Map<String, dynamic> json) {
@@ -349,6 +351,26 @@ class MaxAssistantService extends ChangeNotifier {
       }
     }
 
+    // [BLINDADO - MAX MIC ESTAVEL E ABERTURA DIRETA] Prioriza lista M3U pessoal para canais e garante entrega do objeto ObraAgrupada.
+    if (priorizarCanal) {
+      try {
+        final cn = await UsuarioAcessoService.buscarCanaisNuvemPorTermos(candidatos);
+        if (cn.isNotEmpty) {
+          for (final cand in candidatos) {
+            for (final o in cn) {
+              if (_norm(o.titulo) == cand) return o;
+            }
+          }
+          for (final cand in candidatos) {
+            for (final o in cn) {
+              if (_norm(o.titulo).contains(cand)) return o;
+            }
+          }
+          return cn.first;
+        }
+      } catch (_) {}
+    }
+
     try {
       var vpsRes = await SupabaseService.buscarRapidoVps(
         termoCanonico,
@@ -360,6 +382,9 @@ class MaxAssistantService extends ChangeNotifier {
       }
       if (vpsRes.isNotEmpty) {
         if (priorizarCanal) {
+          for (final o in vpsRes) {
+            if (o.isTvAoVivo && _norm(o.titulo) == termoCanonico) return o;
+          }
           for (final o in vpsRes) {
             if (o.isTvAoVivo && _norm(o.titulo).contains(termoCanonico)) return o;
           }
@@ -373,13 +398,6 @@ class MaxAssistantService extends ChangeNotifier {
         return vpsRes.first;
       }
     } catch (_) {}
-
-    if (priorizarCanal) {
-      try {
-        final cn = await UsuarioAcessoService.buscarCanaisNuvemPorTermos(candidatos);
-        if (cn.isNotEmpty) return cn.first;
-      } catch (_) {}
-    }
 
     try {
       final res = await SupabaseService.buscarComElencoEDiretores(termoCanonico, const []);
@@ -614,8 +632,8 @@ class MaxAssistantService extends ChangeNotifier {
         listenMode: ListenMode.confirmation,
         partialResults: true,
         cancelOnError: false,
-        pauseFor: const Duration(milliseconds: 1400),
-        listenFor: const Duration(seconds: 12),
+        pauseFor: const Duration(seconds: 3),
+        listenFor: const Duration(seconds: 25),
         onResult: (res) async {
           final txt = res.recognizedWords.trim();
           if (txt.isNotEmpty) {
@@ -631,7 +649,7 @@ class MaxAssistantService extends ChangeNotifier {
             return;
           }
           if (txt.isNotEmpty && !_comandoDisparadoNaEscuta) {
-            _silencioTimer = Timer(const Duration(milliseconds: 1300), () async {
+            _silencioTimer = Timer(const Duration(milliseconds: 2400), () async {
               if (_comandoDisparadoNaEscuta) return;
               final finalTxt = _textoReconhecido.trim();
               if (finalTxt.isEmpty) return;
@@ -704,6 +722,7 @@ class MaxAssistantService extends ChangeNotifier {
           temporada: temp,
           episodio: ep,
           autoPlay: true,
+          obra: achada,
           falaResposta: '${achada.titulo}, T${temp}E$ep aberto.',
         );
       }
@@ -849,6 +868,7 @@ class MaxAssistantService extends ChangeNotifier {
             falaResposta: label,
             titulo: achada.titulo,
             tipoObra: achada.categoria,
+            obra: achada,
             autoPlay: querPlay || achada.isTvAoVivo,
           );
         }
@@ -863,8 +883,29 @@ class MaxAssistantService extends ChangeNotifier {
           falaResposta: 'Canal ${achada.titulo} aberto.',
           titulo: achada.titulo,
           tipoObra: achada.categoria,
+          obra: achada,
           autoPlay: true,
         );
+      }
+    }
+
+    if (!q.contains('?') &&
+        q.split(' ').length <= 5 &&
+        q.length >= 3 &&
+        !RegExp(r'\b(quais|qual|quem|onde|como|porque|por que|tem|algum|alguma|recomenda|indica|melhor|melhores|ajuda|ola|oi|bom dia|boa tarde|boa noite)\b').hasMatch(q)) {
+      final achada = await _buscarObraNoCatalogoNuvem(q);
+      if (achada != null) {
+        final nt = _norm(achada.titulo);
+        if (nt == q || (q.length >= 4 && (nt.contains(q) || q.contains(nt)))) {
+          return MaxAcaoComando(
+            tipo: 'abrir_titulo',
+            falaResposta: achada.isTvAoVivo ? 'Canal ${achada.titulo} aberto.' : '${achada.titulo} aberto.',
+            titulo: achada.titulo,
+            tipoObra: achada.categoria,
+            obra: achada,
+            autoPlay: achada.isTvAoVivo,
+          );
+        }
       }
     }
     return null;
@@ -996,7 +1037,7 @@ class MaxAssistantService extends ChangeNotifier {
         if ((acao.aguardarConfirmacaoPedido || acao.tipo == 'solicitar_adicao') && (acao.titulo ?? '').isNotEmpty) {
           final achadaNuvem = await _buscarObraNoCatalogoNuvem(acao.titulo!);
           if (achadaNuvem != null) {
-            final acaoCorrigida = MaxAcaoComando(tipo: 'abrir_titulo', falaResposta: '${achadaNuvem.titulo} aberto.', titulo: achadaNuvem.titulo, tipoObra: achadaNuvem.categoria);
+            final acaoCorrigida = MaxAcaoComando(tipo: 'abrir_titulo', falaResposta: '${achadaNuvem.titulo} aberto.', titulo: achadaNuvem.titulo, tipoObra: achadaNuvem.categoria, obra: achadaNuvem);
             _historicoDialogo.add({'role': 'assistant', 'content': acaoCorrigida.falaResposta});
             _dispararAcaoEFecharSePreciso(acaoCorrigida);
             unawaited(falar(acaoCorrigida.falaResposta));

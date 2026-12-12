@@ -170,7 +170,7 @@ class _CinemaBootstrapScreenState extends State<CinemaBootstrapScreen> {
     }
   }
 
-  void _executarAcaoMax(MaxAcaoComando acao) {
+  Future<void> _executarAcaoMax(MaxAcaoComando acao) async {
     if (!mounted) return;
     final listaAtual = _catalogoFiltradoPerfil;
     final usarTv = _modoTvForcado ?? (MediaQuery.of(context).size.shortestSide >= 650);
@@ -210,16 +210,43 @@ class _CinemaBootstrapScreenState extends State<CinemaBootstrapScreen> {
       final atual = MaxAssistantService.instance.obraEmVisualizacao;
       if (atual != null) { _reproduzirObraDireto(atual); return; }
     }
+    // [BLINDADO - MAX ABRE OBRA NUVEM DIRETO] Usa obra resolvida ou busca na nuvem se nao estiver na RAM.
     if (acao.tipo == 'abrir_titulo' && (acao.titulo ?? '').isNotEmpty) {
+      ObraAgrupada? alvo = acao.obra;
       final q = SupabaseService.normalizarTexto(acao.titulo!);
-      final match = listaAtual.where((o) {
-        final t = SupabaseService.normalizarTexto(o.titulo);
-        final orig = SupabaseService.normalizarTexto(o.tituloOriginal);
-        return (t.isNotEmpty && t.contains(q)) || (orig.isNotEmpty && orig.contains(q));
-      }).toList();
-      if (match.isNotEmpty) {
+      if (alvo == null) {
+        final exatos = listaAtual.where((o) {
+          final t = SupabaseService.normalizarTexto(o.titulo);
+          final orig = SupabaseService.normalizarTexto(o.tituloOriginal);
+          return t == q || orig == q;
+        }).toList();
+        final match = exatos.isNotEmpty
+            ? exatos
+            : listaAtual.where((o) {
+                final t = SupabaseService.normalizarTexto(o.titulo);
+                final orig = SupabaseService.normalizarTexto(o.tituloOriginal);
+                return (t.isNotEmpty && t.contains(q)) || (orig.isNotEmpty && orig.contains(q));
+              }).toList();
+        if (match.isNotEmpty) alvo = match.first;
+      }
+      if (alvo == null) {
+        try {
+          final nuvem = await SupabaseService.buscarComElencoEDiretores(acao.titulo!, listaAtual);
+          if (nuvem.isNotEmpty) {
+            alvo = nuvem.firstWhere(
+              (o) => SupabaseService.normalizarTexto(o.titulo) == q,
+              orElse: () => nuvem.first,
+            );
+          } else {
+            final vps = await SupabaseService.buscarRapidoVps(acao.titulo!, limit: 15);
+            if (vps.isNotEmpty) alvo = vps.first;
+          }
+        } catch (_) {}
+      }
+      if (!mounted) return;
+      if (alvo != null) {
         // [BLINDADO - MAX REPASSA EPISODIO]
-        if (acao.autoPlay) { _reproduzirObraDireto(match.first, temporada: acao.temporada, episodio: acao.episodio); } else { _abrirObra(match.first); }
+        if (acao.autoPlay) { _reproduzirObraDireto(alvo, temporada: acao.temporada, episodio: acao.episodio); } else { _abrirObra(alvo); }
         return;
       }
     }

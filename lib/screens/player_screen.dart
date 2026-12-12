@@ -165,6 +165,8 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   final FocusNode _fnEpisodios = FocusNode(debugLabel: 'btn_episodios');
   final FocusNode _fnFontes = FocusNode(debugLabel: 'btn_fontes');
   final FocusNode _fnLegendas = FocusNode(debugLabel: 'btn_legendas');
+  final FocusNode _fnTorrent = FocusNode(debugLabel: 'btn_torrent');
+  FonteMidia? get _fonteTorrentManual { final u=_fonteAtual.urlStream.trim().toLowerCase(); if(u.startsWith('magnet:')||u.contains('.torrent'))return null; for(final f in widget.obra.fontes){ final fu=f.urlStream.trim().toLowerCase(); if(!fu.startsWith('magnet:')&&!fu.contains('.torrent'))continue; if(widget.obra.isSerie&&_fonteAtual.episodio!=null&&(f.episodio!=_fonteAtual.episodio||(f.temporada??1)!=(_fonteAtual.temporada??1)))continue; return f; } return null; }
   final FocusNode _fnPularAbertura = FocusNode(debugLabel: 'btn_pular_abertura');
   final FocusNode _fnAssistirInicio = FocusNode(debugLabel: 'btn_assistir_inicio');
   final FocusNode _fnRetry = FocusNode(debugLabel: 'btn_retry');
@@ -384,29 +386,6 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       try {
         if (!mounted || _carregandoStream || _erroPlayer != null || !_tocando || _arrastandoBarra) return;
         // [BLINDADO - RESERVA MAGNET QUALIDADE BAIXA OU AUSENTE]
-        final uLowQ = _fonteAtual.urlStream.trim().toLowerCase();
-        if (!_isCanalTv && !_qualidadeVerificada && _posicao.inSeconds >= 4 && !uLowQ.startsWith('magnet:') && !uLowQ.contains('.torrent')) {
-          final h = _player.state.height ?? 0;
-          double brKbps = 0;
-          try { final br = await (_player.platform as dynamic).getProperty('video-bitrate'); brKbps = (double.tryParse('$br') ?? 0) / 1000.0; } catch (_) {}
-          if ((h > 0 && h < 720) || (brKbps > 50 && brKbps < 900)) {
-            _qualidadeVerificada = true;
-            final mags = widget.obra.fontes.where((f) {
-              final fu = f.urlStream.trim().toLowerCase();
-              if (!fu.startsWith('magnet:') && !fu.contains('.torrent')) return false;
-              if (widget.obra.isSerie && _fonteAtual.episodio != null) return f.episodio == _fonteAtual.episodio && (f.temporada ?? 1) == (_fonteAtual.temporada ?? 1);
-              return true;
-            }).toList();
-            if (mags.isNotEmpty) {
-              if (_posicao.inSeconds > 2) _ultimaPosicaoBoa = _posicao;
-              _mostrarOsd(Icons.hd, 'Qualidade baixa (${h > 0 ? "${h}p" : "${brKbps.round()}kbps"}), alternando para Torrent HD...');
-              await _iniciarFonte(mags.first, limparHistoricoTentativas: false);
-              return;
-            }
-          } else if (h >= 720) {
-            _qualidadeVerificada = true;
-          }
-        }
         if (_player.state.buffering) {
           _segundosTravado += 2;
           if (_segundosTravado >= 12 && _recuperacoesSessao < 2) {
@@ -905,7 +884,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     for (final fn in [
       _fnRoot, _fnVoltar, _fnRewind, _fnPlayPause, _fnForward,
       _fnSlider, _fnSliderDummy, _fnProxEp, _fnEpisodios,
-      _fnFontes, _fnLegendas, _fnPularAbertura, _fnAssistirInicio, _fnRetry,
+      _fnFontes, _fnLegendas, _fnTorrent, _fnPularAbertura, _fnAssistirInicio, _fnRetry,
     ]) {
       fn.dispose();
     }
@@ -920,6 +899,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
         if (_proximoEpisodio != null) _fnProxEp,
         if (widget.listaEpisodios.isNotEmpty) _fnEpisodios,
         _fnFontes,
+        if (_fonteTorrentManual != null) _fnTorrent,
         _fnLegendas,
       ];
 
@@ -2505,6 +2485,18 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                     ),
                                   ),
                                 ),
+                                if (_fonteTorrentManual != null) ...[
+                                  const SizedBox(width: 10),
+                                  CinemaFocusBox(
+                                    focusNode: _fnTorrent,
+                                    borderRadius: 8,
+                                    onTap: () { final m = _fonteTorrentManual; if (m != null) { if (_posicao.inSeconds > 2) _ultimaPosicaoBoa = _posicao; _mostrarOsd(Icons.downloading, 'Abrindo Torrent...'); _iniciarFonte(m, limparHistoricoTentativas: false); } },
+                                    child: const Padding(
+                                      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                      child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.downloading, color: Color(0xFFF5B82E), size: 19), SizedBox(width: 4), Text('Torrent', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700))]),
+                                    ),
+                                  ),
+                                ],
                                 const SizedBox(width: 10),
                                 CinemaFocusBox(
                                   focusNode: _fnLegendas,

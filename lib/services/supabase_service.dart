@@ -1976,8 +1976,25 @@ final key = await getAnonKey();
       } catch (_) {}
     }
 
+    // [BLINDADO - DEDUP TITULO BUSCA MERGE] Evita card duplicado (ex: usr_vod_castle + tmdb_s_1419) e mescla fontes M3U na obra com capa.
+    final unicos = <String, ObraAgrupada>{};
+    for (final o in resultados.values) {
+      final k = '${normalizarTexto(o.titulo)}_${o.isTvAoVivo ? "tv" : (o.isSerie ? "s" : "m")}';
+      if (!unicos.containsKey(k)) {
+        unicos[k] = o;
+      } else {
+        final ant = unicos[k]!;
+        final antTemMeta = ant.capaUrl.trim().isNotEmpty || (ant.tmdbId ?? 0) > 0;
+        final novoTemMeta = o.capaUrl.trim().isNotEmpty || (o.tmdbId ?? 0) > 0;
+        final base = (!antTemMeta && novoTemMeta) ? o : ant;
+        final extra = identical(base, o) ? ant : o;
+        final seenU = base.fontes.map((f) => f.urlStream).toSet();
+        final mergedFontes = <FonteMidia>[...base.fontes, ...extra.fontes.where((f) => seenU.add(f.urlStream))];
+        unicos[k] = base.copyWith(fontes: mergedFontes);
+      }
+    }
     // [BLINDADO - CAPA BUSCA AUTOMATICA] Preenche capa TMDB quando resultado de busca vier sem poster.
-    final listaFinal = resultados.values.toList();
+    final listaFinal = unicos.values.toList();
     final semCapa = <int>[];
     for (int i = 0; i < listaFinal.length && semCapa.length < 6; i++) {
       if (!listaFinal[i].isTvAoVivo && listaFinal[i].capaUrl.trim().isEmpty) semCapa.add(i);

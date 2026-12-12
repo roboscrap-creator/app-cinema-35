@@ -267,7 +267,7 @@ class UsuarioAcessoService {
         final r = await http.post(
           Uri.parse('$_beUrl/acesso/buscar'),
           headers: {'Content-Type': 'application/json'},
-          body: jsonEncode({'codigo': codigoAtual, 'titulo_norm': cand, 'is_tv': obra.isTvAoVivo}),
+          body: jsonEncode({'codigo': codigoAtual, 'titulo_norm': cand, 'is_tv': obra.isTvAoVivo, 'limit': 2000}),
         ).timeout(const Duration(seconds: 8));
         if (r.statusCode != 200) continue;
         final out = _parseFontesUsuarioJson(jsonDecode(utf8.decode(r.bodyBytes)), obra.titulo);
@@ -293,7 +293,7 @@ class UsuarioAcessoService {
         final r = await http.post(
           Uri.parse('$_beUrl/acesso/buscar'),
           headers: {'Content-Type': 'application/json'},
-          body: jsonEncode({'codigo': codigoAtual, 'titulo_norm': q, 'is_tv': isTv}),
+          body: jsonEncode({'codigo': codigoAtual, 'titulo_norm': q, 'is_tv': isTv, 'limit': 400}),
         ).timeout(const Duration(seconds: 6));
         if (r.statusCode != 200) continue;
         final list = jsonDecode(utf8.decode(r.bodyBytes));

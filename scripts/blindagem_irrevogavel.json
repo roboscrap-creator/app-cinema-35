@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-12T01:19:43Z",
+  "atualizado_em": "2026-12-12T01:39:13Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -574,6 +574,10 @@
     },
     {
       "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - DEDUP TITULO BUSCA MERGE]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
       "padrao": "[BLINDADO - ESPELHO LEVE 3000]"
     },
     {
@@ -847,5 +851,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "29670d8b3ae5dc4052770658b8a92c0412ff355b9a49218dbd4920eaf79da2f0"
+  "assinatura_hmac": "74d37d2128c8e03cdc40d9660d30b45cdd58d25932a1327f0a0215fa8bc6eac4"
 }

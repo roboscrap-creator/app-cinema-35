@@ -40,7 +40,8 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
   @override
   void initState() {
     super.initState();
-    _obraAtual = widget.obra;
+    final _sm=widget.obra.fontes.where((f)=>!_ehMagnet(f)).toList();
+    _obraAtual = _sm.length==widget.obra.fontes.length?widget.obra:widget.obra.copyWith(fontes:_sm);
     MaxAssistantService.instance.definirObraEmVisualizacao(_obraAtual);
     if (_obraAtual.temporadasDisponiveis.isNotEmpty) {
       _temporadaSelecionada = _obraAtual.temporadasDisponiveis.first;
@@ -64,11 +65,12 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
 
   Future<void> _carregarDetalhesExtras() async {
     // [BLINDADO - VERIFICA LINKS REAIS ANTES DE EM BREVE] Sempre consulta catalogo_midia antes de marcar Em Breve.
-    if (_obraAtual.fontes.isEmpty) {
+    if (_obraAtual.fontes.isEmpty || !_obraAtual.fontes.any((f)=>f.id.startsWith('u_'))) {
       final fontesNuvem = await SupabaseService.carregarFontesDaObra(_obraAtual);
-      if (mounted && fontesNuvem.isNotEmpty) {
+      final limpas=fontesNuvem.where((f)=>!_ehMagnet(f)).toList();
+      if (mounted && limpas.isNotEmpty) {
         setState(() {
-          _obraAtual = _obraAtual.copyWith(fontes: fontesNuvem);
+          _obraAtual = _obraAtual.copyWith(fontes: limpas);
           if (_obraAtual.temporadasDisponiveis.isNotEmpty) _temporadaSelecionada = _obraAtual.temporadasDisponiveis.first;
           if (_obraAtual.audiosDisponiveis.isNotEmpty) _audioSelecionado = _obraAtual.audiosDisponiveis.first;
           if (_obraAtual.resolucoesDisponiveis.isNotEmpty) _resolucaoSelecionada = _obraAtual.resolucoesDisponiveis.first;
@@ -104,6 +106,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
       });
     }
     final enriquecido = await SupabaseService.enriquecerComTmdb(_obraAtual);
+    if (enriquecido.fontes.isEmpty || !enriquecido.fontes.any((f)=>f.id.startsWith('u_'))) { final f2=(await SupabaseService.carregarFontesDaObra(enriquecido)).where((f)=>!_ehMagnet(f)).toList(); if(f2.isNotEmpty && mounted) { setState(()=>_obraAtual=enriquecido.copyWith(fontes:f2)); MaxAssistantService.instance.definirObraEmVisualizacao(_obraAtual); return; } }
     if (mounted) {
       setState(() => _obraAtual = enriquecido);
       MaxAssistantService.instance.definirObraEmVisualizacao(_obraAtual);
@@ -168,7 +171,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
 
   Future<void> _reproduzir([FonteMidia? fonteEspecifica]) async {
     // [BLINDADO - REPRODUZIR TV SEMPRE] Carrega fontes da nuvem mesmo se totalFontes vier zerado em canais TV.
-    if (fonteEspecifica == null && _obraAtual.fontes.isEmpty) {
+    if (fonteEspecifica == null && (_obraAtual.fontes.isEmpty || !_obraAtual.fontes.any((f)=>f.id.startsWith('u_')))) {
       final fontesNuvem = await SupabaseService.carregarFontesDaObra(_obraAtual);
       if (mounted && fontesNuvem.isNotEmpty) {
         setState(() => _obraAtual = _obraAtual.copyWith(fontes: fontesNuvem));

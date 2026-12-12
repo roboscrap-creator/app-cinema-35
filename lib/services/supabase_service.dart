@@ -888,6 +888,20 @@ class SupabaseService {
     } catch (_) {}
     return [];
   }
+  // [BLINDADO - DESDUPLICACAO GLOBAL CATALOGO]
+  static List<ObraAgrupada> _dedupObras(List<ObraAgrupada> src) {
+    final m = <String, ObraAgrupada>{};
+    for (final o in src) {
+      final k = '${o.isTvAoVivo ? "tv" : (o.isSerie ? "s" : "m")}_${_normalizarChave(o.titulo)}';
+      final prev = m[k];
+      if (prev == null) { m[k] = o; } else {
+        final mg = <FonteMidia>[...prev.fontes]; final sn = mg.map((f)=>f.urlStream).toSet();
+        for (final f in o.fontes) { if (sn.add(f.urlStream)) mg.add(f); }
+        m[k] = prev.copyWith(capaUrl: prev.capaUrl.isNotEmpty ? prev.capaUrl : o.capaUrl, bannerUrl: prev.bannerUrl.isNotEmpty ? prev.bannerUrl : o.bannerUrl, tmdbId: prev.tmdbId ?? o.tmdbId, sinopse: prev.sinopse.isNotEmpty ? prev.sinopse : o.sinopse, fontes: mg);
+      }
+    }
+    return m.values.toList();
+  }
   static ObraAgrupada _obraFromViewRow(Map<String, dynamic> r) {
     final tagsRaw = r['tags'];
     final tagsList = tagsRaw is List
@@ -1401,10 +1415,10 @@ class SupabaseService {
             if (k.isNotEmpty && vistos.add(k)) unificado.add(escolhido);
           }
           final totEst = total > unificado.length ? total : (lista.length >= limit ? offset + limit + 60 : offset + unificado.length);
-          return {'itens': unificado, 'total': totEst};
+          return {'itens': _dedupObras(unificado), 'total': totEst};
         }
         final totEst2 = total > lista.length ? total : (lista.length >= limit ? offset + limit + 60 : offset + lista.length);
-        return {'itens': lista, 'total': totEst2};
+        return {'itens': _dedupObras(lista), 'total': totEst2};
       }
     } catch (_) {}
     return {'itens': <ObraAgrupada>[], 'total': 0};

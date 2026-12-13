@@ -127,6 +127,16 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
     }
   }
 
+  FonteMidia? get _fonteMagnetDisponivel {
+    final l = _obraAtual.fontes.where((f) => _ehMagnet(f) && f.urlStream.trim().isNotEmpty).toList();
+    if (l.isEmpty) return null;
+    if (_audioSelecionado.isNotEmpty) {
+      final a = l.where((f) => f.audioLabel == _audioSelecionado).toList();
+      if (a.isNotEmpty) return a.first;
+    }
+    return l.first;
+  }
+
   static bool _ehMagnet(FonteMidia f){final u=f.urlStream.trim().toLowerCase();return u.startsWith('magnet:')||u.endsWith('.torrent');}
   FonteMidia? _escolherMelhorFonte([int? epNumero]) {
     if (_obraAtual.fontes.isEmpty) return null;
@@ -590,7 +600,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
           ),
           const SizedBox(height: 16),
         ],
-        Row(
+        Wrap(spacing: 12, runSpacing: 12, crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             CinemaFocusBox(
               autofocus: true,
@@ -613,7 +623,28 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
                 ),
               ),
             ),
-            const SizedBox(width: 14),
+            if (_fonteMagnetDisponivel != null)
+              CinemaFocusBox(
+                borderRadius: 24,
+                scaleOnFocus: 1.06,
+                onTap: () => _reproduzir(_fonteMagnetDisponivel),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(24),
+                    color: Colors.deepPurple.shade700.withOpacity(0.85),
+                    border: Border.all(color: Colors.purpleAccent.withOpacity(0.7)),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.flash_on, color: Colors.white, size: 18),
+                      SizedBox(width: 6),
+                      Text('Torrent', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+                    ],
+                  ),
+                ),
+              ),
             CinemaFocusBox(
               borderRadius: 24,
               scaleOnFocus: 1.06,

@@ -1319,7 +1319,7 @@ class SupabaseService {
       }
       final ehTv=a=='tv'||a.contains('tv ao vivo');
       final uOk=UsuarioAcessoService.acessoValido&&UsuarioAcessoService.codigoAtual.isNotEmpty;
-      final usrCatFut=(uOk&&offset==0)?(g=='Todos'?UsuarioAcessoService.carregarCatalogoUsuarioVps(aba,offset:offset,limit:limit):(ehTv?UsuarioAcessoService.buscarCanaisNuvemPorTermos(tvT(gNorm)):Future.value(<ObraAgrupada>[]))):Future.value(<ObraAgrupada>[]);
+      final usrCatFut=uOk?(g=='Todos'?UsuarioAcessoService.carregarCatalogoUsuarioVps(aba,offset:offset,limit:limit):(ehTv?UsuarioAcessoService.buscarCanaisNuvemPorTermos(tvT(gNorm)):Future.value(<ObraAgrupada>[]))):Future.value(<ObraAgrupada>[]);
       final lista = <ObraAgrupada>[];int total = 0;
       // [BLINDADO - NUVEM SEM COUNT EXACT 500] [BLINDADO - ESPORTES SEM FILMES E HUB ESPN VPS]
       if (true) {

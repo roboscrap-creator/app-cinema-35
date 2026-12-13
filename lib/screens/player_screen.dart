@@ -1295,6 +1295,11 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
           _abrirModalFontes();
         } else if (atual == _fnLegendas) {
           _abrirModalLegendas();
+         else if (atual == _fnTorrent && _fonteTorrentManual != null) {
+          final m = _fonteTorrentManual!;
+          if (_posicao.inSeconds > 2) _ultimaPosicaoBoa = _posicao;
+          _mostrarOsd(Icons.downloading, 'Abrindo Torrent...');
+          _iniciarFonte(m, limparHistoricoTentativas: false);
         }
         return KeyEventResult.handled;
       }

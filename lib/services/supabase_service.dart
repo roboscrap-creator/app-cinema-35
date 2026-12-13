@@ -21,6 +21,8 @@ class SupabaseService {
   // [BLINDADO - CACHE MEMORIA ANON KEY] Evita leituras repetidas do SharedPreferences na mesma sessao.
   static String? _cachedAnonKey;
 
+  static final Map _cachePaginasNuvem = {}; // [BLINDADO - CACHE PAGINA NUVEM RAM 3MIN]
+  static final Map _cachePaginasTs = {};
   static Future<String> getAnonKey() async {
     if (_cachedAnonKey != null && _cachedAnonKey!.isNotEmpty) {
       return _cachedAnonKey!;
@@ -824,7 +826,7 @@ class SupabaseService {
       if (resp.statusCode == 200 || resp.statusCode == 206) {
         return jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>;
       }
-    } catch (_) {}
+    } catch (e) { print('[VPS] _buscarVpsAgrupado erro: $e'); }
     return [];
   }
 
@@ -864,7 +866,7 @@ class SupabaseService {
         else if (gn.contains('tnt')) qp['q'] = 'tnt';
         else qp['genero'] = 'Esportes';
       } else if (g.isNotEmpty && g != 'Todos' && g != 'Filmes' && g != 'Séries') qp['genero'] = g;
-      final r = await http.get(Uri.parse('$vpsDbUrl/catalogo_agrupado').replace(queryParameters: qp)).timeout(const Duration(seconds: 6));
+      final r = await http.get(Uri.parse('$vpsDbUrl/catalogo_agrupado').replace(queryParameters: qp)).timeout(const Duration(seconds: 12));
       if (r.statusCode == 200) {
         final d = jsonDecode(utf8.decode(r.bodyBytes));
         if (d is List) return d.whereType<Map>().map((e) => _obraFromVpsRow(Map<String, dynamic>.from(e))).where((o) => !ehConteudoAdulto(o.titulo, o.genero, o.categoria)).toList();
@@ -1212,6 +1214,23 @@ class SupabaseService {
     int offset = 0,
     int limit = 60,
   }) async {
+    final ck = '${aba.toLowerCase()}|${genero.toLowerCase()}|$ordenacao|$offset|$limit';
+    final hitTs = _cachePaginasTs[ck];
+    if (hitTs != null && DateTime.now().difference(hitTs).inSeconds < 180 && _cachePaginasNuvem.containsKey(ck)) {
+      return Map.from(_cachePaginasNuvem[ck] as Map).cast();
+    }
+    Map _savePag(Map out) {
+      if ((out['itens'] as List).isNotEmpty) {
+        if (_cachePaginasNuvem.length >= 40) {
+          final k0 = _cachePaginasNuvem.keys.first;
+          _cachePaginasNuvem.remove(k0);
+          _cachePaginasTs.remove(k0);
+        }
+        _cachePaginasNuvem[ck] = out;
+        _cachePaginasTs[ck] = DateTime.now();
+      }
+      return out;
+    }
     try {
       final key = await getAnonKey();
       final a = aba.toLowerCase().trim();
@@ -1366,12 +1385,12 @@ class SupabaseService {
             if (k.isNotEmpty && vistos.add(k)) unificado.add(escolhido);
           }
           final totEst = total > unificado.length ? total : (lista.length >= limit ? offset + limit + 60 : offset + unificado.length);
-          return {'itens': _dedupObras(unificado), 'total': totEst};
+          return _savePag({'itens': _dedupObras(unificado), 'total': totEst}).cast();
         }
         final totEst2 = total > lista.length ? total : (lista.length >= limit ? offset + limit + 60 : offset + lista.length);
-        return {'itens': _dedupObras(lista), 'total': totEst2};
+        return _savePag({'itens': _dedupObras(lista), 'total': totEst2}).cast();
       }
-    } catch (_) {}
+    } catch (e) { print('[VPS] carregarPaginaCatalogoNuvem erro: $e'); }
     return {'itens': <ObraAgrupada>[], 'total': 0};
   }
 

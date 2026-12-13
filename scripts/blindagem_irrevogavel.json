@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-13T23:34:01Z",
+  "atualizado_em": "2026-12-13T23:34:47Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -578,6 +578,10 @@
     },
     {
       "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - CACHE PAGINA NUVEM RAM 3MIN]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
       "padrao": "[BLINDADO - CACHE TMDB COM CAPA]"
     },
     {
@@ -923,5 +927,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "b2034eadf14c689107ebbcb768dddf0db247ce5221ac3315d8b7ef596bf4cb94"
+  "assinatura_hmac": "ab2792901c18047a10d25ffdc6bc92568d0ef6a47edb2be038e9a84dffc68458"
 }

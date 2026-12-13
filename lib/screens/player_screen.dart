@@ -488,8 +488,8 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     }
     try {
       final key = await SupabaseService.getAnonKey();
-      final uri = Uri.parse('${SupabaseService.baseUrl}/rest/v1/episodio_intros?chave_ep=eq.${Uri.encodeComponent(chave)}&select=inicio_seg,fim_seg');
-      final r = await http.get(uri, headers: {'apikey': key, 'Authorization': 'Bearer $key'}).timeout(const Duration(seconds: 4));
+      final uri = Uri.parse('${SupabaseService.vpsDbUrl}/kv/episodio_intros?chave_ep=${Uri.encodeComponent(chave)}');
+      final r = await http.get(uri, headers: SupabaseService.vpsHeaders).timeout(const Duration(seconds: 4));
       if (r.statusCode == 200) {
         final rows = jsonDecode(utf8.decode(r.bodyBytes)) as List;
         if (rows.isNotEmpty && rows.first is Map && mounted) {
@@ -510,9 +510,9 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     try {
       final key = await SupabaseService.getAnonKey();
       await http.post(
-        Uri.parse('${SupabaseService.baseUrl}/rest/v1/episodio_intros'),
-        headers: {'apikey': key, 'Authorization': 'Bearer $key', 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates'},
-        body: jsonEncode({'chave_ep': chave, 'tmdb_id': widget.obra.tmdbId, 'temporada': t, 'episodio': e, 'inicio_seg': ini, 'fim_seg': fim, 'origem': origem}),
+        Uri.parse('${SupabaseService.vpsDbUrl}/kv/episodio_intros'),
+        headers: SupabaseService.vpsHeaders,
+        body: jsonEncode({'id': chave, 'chave_ep': chave, 'tmdb_id': widget.obra.tmdbId, 'temporada': t, 'episodio': e, 'inicio_seg': ini, 'fim_seg': fim, 'origem': origem}),
       ).timeout(const Duration(seconds: 4));
     } catch (_) {}
   }

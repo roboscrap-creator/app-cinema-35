@@ -7,9 +7,8 @@ import '../models/midia_model.dart';
 import 'usuario_acesso_service.dart';
 
 class SupabaseService {
-  static const String baseUrl = 'https://kuziampmbltqdqkqyrlb.supabase.co';
-  static const String defaultAnonKey =
-      'sb_publishable_ts3-fnYSelSkjp6GIY8jVw_-ZZTkD_5';
+  static const String baseUrl = 'https://vps-e2db130e.vps.ovh.ca/vps-db';
+  static const String defaultAnonKey = 'cinemax_vps_2026';
   static const String tmdbApiKey =
       String.fromEnvironment('TMDB_API_KEY', defaultValue: '');
 
@@ -56,14 +55,9 @@ class SupabaseService {
       final rng = Random.secure();
       final codigo = (100000 + rng.nextInt(900000)).toString();
       final resp = await http.post(
-        Uri.parse('$baseUrl/rest/v1/contas_pareamento'),
-        headers: {
-          'apikey': key,
-          'Authorization': 'Bearer $key',
-          'Content-Type': 'application/json',
-          'Prefer': 'return=minimal',
-        },
-        body: jsonEncode({'codigo': codigo, 'device_id': devId}),
+        Uri.parse('$vpsDbUrl/kv/contas_pareamento'),
+        headers: vpsHeaders,
+        body: jsonEncode({'id': codigo, 'codigo': codigo, 'device_id': devId, 'usado': false}),
       ).timeout(const Duration(seconds: 8));
       if (resp.statusCode >= 200 && resp.statusCode < 300) return codigo;
     } catch (_) {}
@@ -77,13 +71,9 @@ class SupabaseService {
       final key = await getAnonKey();
       // [BLINDADO - PAREAMENTO RPC TTL USO UNICO] Valida codigo via RPC com expiracao 10 min e uso unico.
       final respRpc = await http.post(
-        Uri.parse('$baseUrl/rest/v1/rpc/consumir_codigo_pareamento'),
-        headers: {
-          'apikey': key,
-          'Authorization': 'Bearer $key',
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode({'p_codigo': codigo}),
+        Uri.parse('$vpsDbUrl/pareamento/consumir'),
+        headers: vpsHeaders,
+        body: jsonEncode({'codigo': codigo}),
       ).timeout(const Duration(seconds: 8));
       if (respRpc.statusCode == 200) {
         final devRpc = (jsonDecode(respRpc.body) ?? '').toString().trim();
@@ -95,11 +85,8 @@ class SupabaseService {
         return false;
       }
       final resp = await http.get(
-        Uri.parse('$baseUrl/rest/v1/contas_pareamento?codigo=eq.$codigo&select=device_id&limit=1'),
-        headers: {
-          'apikey': key,
-          'Authorization': 'Bearer $key',
-        },
+        Uri.parse('$vpsDbUrl/kv/contas_pareamento?codigo=$codigo'),
+        headers: vpsHeaders,
       ).timeout(const Duration(seconds: 8));
       if (resp.statusCode == 200) {
         final list = jsonDecode(utf8.decode(resp.bodyBytes));
@@ -146,7 +133,7 @@ class SupabaseService {
       return; // [BLINDADO - SUPABASE SOMENTE LEITURA]
       final key = await getAnonKey();
       await http.post(
-        Uri.parse('$baseUrl/rest/v1/user_progresso'),
+        Uri.parse('$vpsDbUrl/kv/user_progresso'),
         headers: {
           'apikey': key,
           'Authorization': 'Bearer $key',
@@ -183,10 +170,10 @@ class SupabaseService {
     try {
       final perfil = await _perfilAtualChave();
       final key = await getAnonKey();
-      final uri = Uri.parse('$baseUrl/rest/v1/user_progresso?perfil=eq.${Uri.encodeComponent(perfil)}&select=chave_grupo,progresso,etiqueta,posicao_seg,duracao_seg,fonte_id');
+      final uri = Uri.parse('$vpsDbUrl/kv/user_progresso?perfil=${Uri.encodeComponent(perfil)}');
       final resp = await http.get(
         uri,
-        headers: {'apikey': key, 'Authorization': 'Bearer $key'},
+        headers: vpsHeaders,
       ).timeout(const Duration(seconds: 6));
       if (resp.statusCode == 200) {
         for (final r in (jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>)) {
@@ -213,9 +200,9 @@ class SupabaseService {
       for (final c in chaves) {
         await http.delete(
           Uri.parse(
-            '$baseUrl/rest/v1/user_progresso?perfil=eq.${Uri.encodeComponent(perfil)}&chave_grupo=eq.${Uri.encodeComponent(c)}',
+            '$vpsDbUrl/kv/user_progresso?perfil=${Uri.encodeComponent(perfil)}&chave_grupo=${Uri.encodeComponent(c)}',
           ),
-          headers: {'apikey': key, 'Authorization': 'Bearer $key'},
+          headers: vpsHeaders,
         ).timeout(const Duration(seconds: 4));
       }
     } catch (_) {}
@@ -226,8 +213,8 @@ class SupabaseService {
       final perfil = await _perfilAtualChave();
       final key = await getAnonKey();
       await http.delete(
-        Uri.parse('$baseUrl/rest/v1/user_progresso?perfil=eq.${Uri.encodeComponent(perfil)}'),
-        headers: {'apikey': key, 'Authorization': 'Bearer $key'},
+        Uri.parse('$vpsDbUrl/kv/user_progresso?perfil=${Uri.encodeComponent(perfil)}'),
+        headers: vpsHeaders,
       ).timeout(const Duration(seconds: 5));
     } catch (_) {}
   }
@@ -247,11 +234,11 @@ class SupabaseService {
       final perfil = await _perfilAtualChave();
       final key = await getAnonKey();
       final uri = Uri.parse(
-        '$baseUrl/rest/v1/user_favoritos?perfil=eq.${Uri.encodeComponent(perfil)}&select=chave_grupo',
+        '$vpsDbUrl/kv/user_favoritos?perfil=${Uri.encodeComponent(perfil)}',
       );
       final resp = await http.get(
         uri,
-        headers: {'apikey': key, 'Authorization': 'Bearer $key'},
+        headers: vpsHeaders,
       ).timeout(const Duration(seconds: 6));
       if (resp.statusCode == 200) {
         for (final r in (jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>)) {
@@ -311,7 +298,7 @@ class SupabaseService {
       final key = await getAnonKey();
       if (adicionado) {
         await http.post(
-          Uri.parse('$baseUrl/rest/v1/user_favoritos'),
+          Uri.parse('$vpsDbUrl/kv/user_favoritos'),
           headers: {
             'apikey': key,
             'Authorization': 'Bearer $key',
@@ -834,7 +821,7 @@ class SupabaseService {
       "Content-Type": "application/json",
     };
     final uri = Uri.parse(
-        "$baseUrl/rest/v1/catalogo_midia?select=$cols$filtroQuery&limit=$limite");
+        "$vpsDbUrl/catalogo?limit=$limite");
     try {
       final resp = await http
           .get(uri, headers: headers)
@@ -1395,7 +1382,7 @@ class SupabaseService {
   static Future<int> _contarCacheTmdb() async {
     try {
       final key = await getAnonKey();
-      final uri = Uri.parse('$baseUrl/rest/v1/tmdb_cache?select=tmdb_id&limit=1');
+      final uri = Uri.parse('$vpsDbUrl/health');
       final res = await http.get(uri, headers: {'apikey': key, 'Authorization': 'Bearer ' + key}).timeout(const Duration(seconds: 4));
       if (res.statusCode != 200) return 1;
       final row = jsonDecode(utf8.decode(res.bodyBytes));
@@ -1691,7 +1678,7 @@ final key = await getAnonKey();
     try {
       final key = await getAnonKey();
       await http.post(
-        Uri.parse('$baseUrl/rest/v1/rpc/incrementar_visualizacao'),
+        Uri.parse('$vpsDbUrl/midia/incrementar'),
         headers: {
           'apikey': key,
           'Authorization': 'Bearer $key',

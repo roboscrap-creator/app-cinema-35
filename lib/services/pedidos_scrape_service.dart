@@ -71,8 +71,8 @@ class PedidosScrapeService extends ChangeNotifier {
   Future<void> _sincronizarDaNuvem() async {
     try {
       final key = await SupabaseService.getAnonKey();
-      final uri = Uri.parse('${SupabaseService.baseUrl}/rest/v1/pedidos_catalogo?select=titulo,tipo,solicitado_por,status,criado_em&order=criado_em.desc&limit=50');
-      final resp = await http.get(uri, headers: {'apikey': key, 'Authorization': 'Bearer $key'}).timeout(const Duration(seconds: 6));
+      final uri = Uri.parse('${SupabaseService.vpsDbUrl}/kv/pedidos_catalogo');
+      final resp = await http.get(uri, headers: SupabaseService.vpsHeaders).timeout(const Duration(seconds: 6));
       if (resp.statusCode == 200) {
         final rows = jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>;
         if (rows.isNotEmpty) {
@@ -117,12 +117,8 @@ class PedidosScrapeService extends ChangeNotifier {
     try {
       final key = await SupabaseService.getAnonKey();
       final resp = await http.post(
-        Uri.parse('${SupabaseService.baseUrl}/rest/v1/pedidos_catalogo'),
-        headers: {
-          'apikey': key,
-          'Authorization': 'Bearer $key',
-          'Content-Type': 'application/json',
-        },
+        Uri.parse('${SupabaseService.vpsDbUrl}/kv/pedidos_catalogo'),
+        headers: SupabaseService.vpsHeaders,
         body: jsonEncode({
           'titulo': tituloLimpo,
           'tipo': tipo,

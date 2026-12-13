@@ -244,8 +244,8 @@ class MaxMemoryService {
       final key = await SupabaseService.getAnonKey();
       final full = '${dev}_$chavePerfil';
       await http.delete(
-        Uri.parse('${SupabaseService.baseUrl}/rest/v1/max_perfis_usuario?nome_chave=eq.${Uri.encodeComponent(full)}'),
-        headers: {'apikey': key, 'Authorization': 'Bearer $key'},
+        Uri.parse('${SupabaseService.vpsDbUrl}/kv/max_perfis_usuario?nome_chave=${Uri.encodeComponent(full)}'),
+        headers: SupabaseService.vpsHeaders,
       ).timeout(const Duration(seconds: 5));
     } catch (_) {}
   }
@@ -343,8 +343,8 @@ class MaxMemoryService {
     try {
       final dev = await SupabaseService.getDeviceId();
       final key = await SupabaseService.getAnonKey();
-      final uri = Uri.parse('${SupabaseService.baseUrl}/rest/v1/max_perfis_usuario?nome_chave=like.${Uri.encodeComponent(dev)}_*&select=nome_chave,dados&limit=20');
-      final resp = await http.get(uri, headers: {'apikey': key, 'Authorization': 'Bearer $key'}).timeout(const Duration(seconds: 6));
+      final uri = Uri.parse('${SupabaseService.vpsDbUrl}/kv/max_perfis_usuario');
+      final resp = await http.get(uri, headers: SupabaseService.vpsHeaders).timeout(const Duration(seconds: 6));
       if (resp.statusCode == 200) {
         for (final row in (jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>)) {
           if (row is Map && row['dados'] is Map) {
@@ -362,8 +362,8 @@ class MaxMemoryService {
   Future<void> _sincronizarCerebroGlobalSupabase() async {
     try {
       final key = await SupabaseService.getAnonKey();
-      final uri = Uri.parse('${SupabaseService.baseUrl}/rest/v1/max_cerebro_global?select=tipo,chave,valor&limit=150');
-      final resp = await http.get(uri, headers: {'apikey': key, 'Authorization': 'Bearer $key'}).timeout(const Duration(seconds: 6));
+      final uri = Uri.parse('${SupabaseService.vpsDbUrl}/kv/max_cerebro_global');
+      final resp = await http.get(uri, headers: SupabaseService.vpsHeaders).timeout(const Duration(seconds: 6));
       if (resp.statusCode == 200) {
         for (final row in (jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>)) {
           if (row is Map) {
@@ -382,8 +382,8 @@ class MaxMemoryService {
     try {
       final key = await SupabaseService.getAnonKey();
       await http.post(
-        Uri.parse('${SupabaseService.baseUrl}/rest/v1/max_cerebro_global'),
-        headers: {'apikey': key, 'Authorization': 'Bearer $key', 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates'},
+        Uri.parse('${SupabaseService.vpsDbUrl}/kv/max_cerebro_global'),
+        headers: SupabaseService.vpsHeaders,
         body: jsonEncode({'tipo': tipo, 'chave': chave, 'valor': valor, 'atualizado_em': DateTime.now().toIso8601String()}),
       ).timeout(const Duration(seconds: 5));
     } catch (_) {}
@@ -393,8 +393,8 @@ class MaxMemoryService {
     try {
       final key = await SupabaseService.getAnonKey();
       await http.post(
-        Uri.parse('${SupabaseService.baseUrl}/rest/v1/max_perfis_usuario'),
-        headers: {'apikey': key, 'Authorization': 'Bearer $key', 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates'},
+        Uri.parse('${SupabaseService.vpsDbUrl}/kv/max_perfis_usuario'),
+        headers: SupabaseService.vpsHeaders,
         body: jsonEncode({'nome_chave': '${await SupabaseService.getDeviceId()}_${perfil.nome.toLowerCase()}', 'dados': perfil.toJson(), 'atualizado_em': DateTime.now().toIso8601String()}),
       ).timeout(const Duration(seconds: 5));
     } catch (_) {}

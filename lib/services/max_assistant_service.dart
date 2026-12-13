@@ -67,7 +67,7 @@ class MaxAssistantService extends ChangeNotifier {
 
   // [BLINDADO - MAX_BRAIN VPS PRIMEIRO] Consulta /max_brain na VPS antes da Edge Function do Supabase.
   static const String _vpsBrainUrl = '${SupabaseService.vpsDbUrl}/max_brain';
-  static const String _brainUrl = '${SupabaseService.baseUrl}/functions/v1/max-brain';
+  static const String _brainUrl = '${SupabaseService.vpsDbUrl}/max_brain';
   static const MethodChannel _vozNativaChannel = MethodChannel('com.chiavegatti.cinema/torrserver'); // [BLINDADO - VOZ NATIVA ANDROID TV]
   final SpeechToText _stt = SpeechToText();
   final FlutterTts _tts = FlutterTts();

@@ -287,7 +287,7 @@ class LiveSportsService {
       }
     } catch (_) {}
 
-    _cache = _fallbackEsportes();
+    _cache = _fallbackGradeDoDia(agora);
     _ultimoFetch = DateTime.now();
     return _cache;
   }

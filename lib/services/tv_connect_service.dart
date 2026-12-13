@@ -43,13 +43,8 @@ class TvConnectService {
       final sala = await obterOuGerarCodigoSala();
       final key = await SupabaseService.getAnonKey();
       final r = await http.post(
-        Uri.parse('${SupabaseService.baseUrl}/rest/v1/comandos_tv'),
-        headers: {
-          'apikey': key,
-          'Authorization': 'Bearer $key',
-          'Content-Type': 'application/json',
-          'Prefer': 'return=minimal',
-        },
+        Uri.parse('${SupabaseService.vpsDbUrl}/kv/comandos_tv'),
+        headers: SupabaseService.vpsHeaders,
         body: jsonEncode({
           'sala_codigo': sala,
           'acao': acao,
@@ -79,7 +74,7 @@ class TvConnectService {
         final sala = await obterOuGerarCodigoSala();
         final key = await SupabaseService.getAnonKey();
         final uri = Uri.parse(
-          '${SupabaseService.baseUrl}/rest/v1/comandos_tv?sala_codigo=eq.$sala&executado=eq.false&order=id.desc&limit=1',
+          '${SupabaseService.vpsDbUrl}/kv/comandos_tv?sala_codigo=$sala&executado=false',
         );
         final r = await http.get(uri, headers: {'apikey': key, 'Authorization': 'Bearer $key'}).timeout(const Duration(seconds: 4));
         if (r.statusCode == 200) {
@@ -91,8 +86,8 @@ class TvConnectService {
             final pl = row['payload'] is Map ? Map<String, dynamic>.from(row['payload'] as Map) : <String, dynamic>{};
             if (id != null) {
               await http.patch(
-                Uri.parse('${SupabaseService.baseUrl}/rest/v1/comandos_tv?id=eq.$id'),
-                headers: {'apikey': key, 'Authorization': 'Bearer $key', 'Content-Type': 'application/json'},
+                Uri.parse('${SupabaseService.vpsDbUrl}/kv/comandos_tv?id=$id'),
+                headers: SupabaseService.vpsHeaders,
                 body: jsonEncode({'executado': true}),
               ).timeout(const Duration(seconds: 4));
             }

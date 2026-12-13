@@ -758,7 +758,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     if (urlStreamAtual.isEmpty || _isCanalTv) return;
     _previewSeekPendente = alvo;
     _previewSeekTimer?.cancel();
-    _previewSeekTimer = Timer(const Duration(milliseconds: 25), () async {
+    _previewSeekTimer = Timer(const Duration(milliseconds: 10), () async {
       if (!mounted || _previewSeekBusy) return;
       _previewSeekBusy = true;
       try {

@@ -35,6 +35,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
   int _temporadaSelecionada = 1;
   String _audioSelecionado = '';
   String _resolucaoSelecionada = '';
+  bool? _modoTvForcado;
   List<ObraAgrupada> _relacionadosCache = const []; // [BLINDADO - CACHE RELACIONADOS DETALHE]
 
   @override
@@ -52,6 +53,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
       _resolucaoSelecionada = _obraAtual.resolucoesDisponiveis.first;
     }
     _relacionadosCache = _calcularRelacionados(); // [BLINDADO - INIT CACHE RELACIONADOS]
+    SharedPreferences.getInstance().then((p) { if (mounted) setState(() => _modoTvForcado = p.getBool('modo_tv_forcado')); });
     _carregarDetalhesExtras();
     final _bm=_escolherMelhorFonte();if(_bm!=null&&_ehMagnet(_bm))CdnStreamService.preAquecerMagnet(_bm.urlStream);
   }
@@ -665,7 +667,8 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
                 ),
               ),
             ),
-            // [BLINDADO - BOTAO ENVIAR PARA TV] Envia obra direto para a TV pareada (CineMAX Connect).
+            // [BLINDADO - BOTAO ENVIAR PARA TV] [BLINDADO - OCULTAR CAST NO MODO TV]
+            if (!(_modoTvForcado ?? (MediaQuery.of(context).size.shortestSide >= 650)))
             CinemaFocusBox(
               borderRadius: 24,
               scaleOnFocus: 1.06,

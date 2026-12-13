@@ -40,6 +40,7 @@ class CinemaPlayerScreen extends StatefulWidget {
 
 class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   late final Player _player;
+  bool? _modoTvForcado;
   late final VideoController _videoCtrl;
   late FonteMidia _fonteAtual;
 
@@ -177,6 +178,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     // [BLINDADO - AVISO EXPIRACAO PLAYER]
     UsuarioAcessoService.motivoNotifier.addListener(_aoMudarAcesso);
     CinemaOrientation.emPlayer = true;
+    SharedPreferences.getInstance().then((p) { if (mounted) setState(() => _modoTvForcado = p.getBool('modo_tv_forcado')); });
     _fonteAtual = widget.fonteInicial;
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     SystemChrome.setPreferredOrientations([
@@ -2184,6 +2186,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                             onPressed: _abrirMiniGuiaCanais,
                                           ),
                                         ),
+                                      if (!(_modoTvForcado ?? (MediaQuery.of(context).size.shortestSide >= 650)))
                                       ActionChip(
                                         avatar: const Icon(Icons.cast, size: 15, color: Colors.white),
                                         label: const Text('Transmitir', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11)),

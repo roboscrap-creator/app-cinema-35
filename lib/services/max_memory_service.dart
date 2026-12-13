@@ -341,20 +341,22 @@ class MaxMemoryService {
 
   Future<void> _carregarPerfisDaNuvem() async {
     try {
-      final dev = await SupabaseService.getDeviceId();
-      final key = await SupabaseService.getAnonKey();
+      final dev = (await SupabaseService.getDeviceId()).toLowerCase();
+      _perfis.removeWhere((k, _) => k.startsWith('dev_')); // [BLINDADO - ISOLAMENTO PERFIS POR CONTA DEVICE]
       final uri = Uri.parse('${SupabaseService.vpsDbUrl}/kv/max_perfis_usuario');
       final resp = await http.get(uri, headers: SupabaseService.vpsHeaders).timeout(const Duration(seconds: 6));
       if (resp.statusCode == 200) {
         for (final row in (jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>)) {
           if (row is Map && row['dados'] is Map) {
             final full = (row['nome_chave'] ?? '').toString().toLowerCase();
-            final ch = full.startsWith('${dev}_') ? full.substring(dev.length + 1) : full;
+            if (!full.startsWith('${dev}_')) continue;
+            final ch = full.substring(dev.length + 1);
             if (ch.isNotEmpty) {
               _perfis[ch] = MaxPerfilUsuario.fromJson(Map<String, dynamic>.from(row['dados'] as Map));
             }
           }
         }
+        await _salvar();
       }
     } catch (_) {}
   }

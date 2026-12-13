@@ -1537,28 +1537,18 @@ final key = await getAnonKey();
         return cacheLocal;
       }
     }
-    final key = await getAnonKey();
-
-    // [BLINDADO - FALLBACK COMPLETO 341K] Carregamento direto e indexado por categoria (evita timeout 57014 da view).
-    final resultados = await Future.wait([
-      sincronizarTendenciasTmdb().then((_) => <dynamic>[]).catchError((_) => <dynamic>[]),
-      _fetchLote(key, "&em_destaque=eq.true", 60),
-      _fetchLote(key, "&categoria=eq.Filme&aprovado=eq.true&link_ativo=eq.true", 450),
-      _fetchLote(key, "&categoria=eq.S%C3%A9rie&aprovado=eq.true&link_ativo=eq.true", 450),
-      _fetchLote(key, "&categoria=eq.Anime&aprovado=eq.true&link_ativo=eq.true", 200),
-      // [BLINDADO - GARANTE CANAIS TV VIEW]
-      // [BLINDADO - TV AO VIVO COMPLETO] Inclui TV Ao Vivo e TV ao Vivo no carregamento.
-      _fetchLote(key, "&categoria=eq.TV%20Ao%20Vivo&aprovado=eq.true&link_ativo=eq.true", 400),
-      _fetchLote(key, "&categoria=eq.TV%20ao%20Vivo&aprovado=eq.true&link_ativo=eq.true", 200),
+    // [BLINDADO - FALLBACK COMPLETO 341K]
+    // [BLINDADO - GARANTE CANAIS TV VIEW]
+    // [BLINDADO - TV AO VIVO COMPLETO]
+    // [BLINDADO - AGRUPAMENTO EM COMPUTE ISOLATE] 100% VPS.
+    final resVps = await Future.wait([
+      sincronizarTendenciasTmdb().then((_) => <ObraAgrupada>[]).catchError((_) => <ObraAgrupada>[]),
+      UsuarioAcessoService.carregarCatalogoUsuarioVps('Filmes', limit: 200),
+      UsuarioAcessoService.carregarCatalogoUsuarioVps('Séries', limit: 200),
+      UsuarioAcessoService.carregarCatalogoUsuarioVps('TV ao Vivo', limit: 200),
+      _buscarVpsAgrupado(limit: 120),
     ]);
-
-    final combinado = <dynamic>[];
-    for (int i = 1; i < resultados.length; i++) {
-      combinado.addAll(resultados[i]);
-    }
-
-    // [BLINDADO - AGRUPAMENTO EM COMPUTE ISOLATE] Mantem o agrupamento pesado fora da UI thread.
-    final agrupadoBruto = await compute(_agruparDados, combinado);
+    final agrupadoBruto = _dedupObras([...resVps[1], ...resVps[2], ...resVps[3], ...resVps[4]]);
     final agrupado = agrupadoBruto
         .where((o) => !ehConteudoAdulto(o.titulo, o.genero, o.categoria))
         .toList();

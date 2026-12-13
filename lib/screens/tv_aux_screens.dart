@@ -633,10 +633,12 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
                       slivers: [
                         SliverToBoxAdapter(child: _buildFaixaJogosDoDia(baseTipo)),
                         if (exibidos.isEmpty)
-                          const SliverFillRemaining(
+                          SliverFillRemaining(
                             hasScrollBody: false,
                             child: Center(
-                              child: Text('Nenhum título encontrado neste filtro.', style: TextStyle(color: Colors.white60, fontSize: 16)),
+                              child: _carregandoNuvem
+                                  ? const Column(mainAxisSize: MainAxisSize.min, children: [CircularProgressIndicator(color: Color(0xFFF5B82E)), SizedBox(height: 12), Text('Carregando...', style: TextStyle(color: Colors.white70, fontSize: 15))]) // [BLINDADO - LOADING VISIVEL SUBABAS NUVEM]
+                                  : const Text('Nenhum título encontrado neste filtro.', style: TextStyle(color: Colors.white60, fontSize: 16)),
                             ),
                           )
                         else

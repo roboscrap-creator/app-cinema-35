@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-13T21:10:24Z",
+  "atualizado_em": "2026-12-13T23:34:01Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -351,6 +351,10 @@
     {
       "arquivo": "lib/screens/tv_aux_screens.dart",
       "padrao": "[BLINDADO - KEEP ALIVE SCROLL TV]"
+    },
+    {
+      "arquivo": "lib/screens/tv_aux_screens.dart",
+      "padrao": "[BLINDADO - LOADING VISIVEL SUBABAS NUVEM]"
     },
     {
       "arquivo": "lib/screens/tv_aux_screens.dart",
@@ -919,5 +923,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "0355c0de54e8a34ab71b969b4f53c0617a83ea16df8e0f42b01c9e86a7a63263"
+  "assinatura_hmac": "b2034eadf14c689107ebbcb768dddf0db247ce5221ac3315d8b7ef596bf4cb94"
 }

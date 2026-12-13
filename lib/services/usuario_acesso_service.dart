@@ -19,7 +19,7 @@ class UsuarioAcessoService {
   static Timer? _keepAliveTimer;
   static const String _prefDevice = 'cinemax_device_id_v1';
   static const String _beUrl = 'https://vps-e2db130e.vps.ovh.ca/vps-db';
-  static const String _renderUrl = 'https://roboscrap-backend-l9t8.onrender.com';
+  static const String _renderUrl = 'https://vps-e2db130e.vps.ovh.ca/vps-db';
   static Future<List<ObraAgrupada>> carregarCatalogoUsuarioVps(String aba, {int offset = 0, int limit = 60}) async {
     if (!acessoValido || codigoAtual.isEmpty) return const [];
     final a = aba.toLowerCase();

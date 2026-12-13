@@ -130,17 +130,12 @@ class SupabaseService {
       doPerfil[chaveGrupo] = {'progresso': pct, 'etiqueta': etiquetaEp ?? '', 'posicao_seg': posicaoSegundos ?? 0, 'duracao_seg': duracaoSegundos ?? 0, 'fonte_id': fonteId ?? ''};
       tudo[perfil] = doPerfil;
       await prefs.setString('cinemax_prog_local_v1', jsonEncode(tudo));
-      return; // [BLINDADO - SUPABASE SOMENTE LEITURA]
-      final key = await getAnonKey();
+      // [BLINDADO - SUPABASE SOMENTE LEITURA] (agora sincroniza 100% na VPS)
       await http.post(
         Uri.parse('$vpsDbUrl/kv/user_progresso'),
-        headers: {
-          'apikey': key,
-          'Authorization': 'Bearer $key',
-          'Content-Type': 'application/json',
-          'Prefer': 'resolution=merge-duplicates',
-        },
+        headers: vpsHeaders,
         body: jsonEncode({
+          'id': '${perfil}_$chaveGrupo',
           'perfil': perfil,
           'chave_grupo': chaveGrupo,
           'progresso': pct,

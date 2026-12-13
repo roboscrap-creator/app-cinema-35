@@ -79,7 +79,7 @@ class SupabaseService {
         final devRpc = (jsonDecode(respRpc.body) ?? '').toString().trim();
         if (devRpc.isNotEmpty) {
           final prefs = await SharedPreferences.getInstance();
-          await prefs.setString('cinema_device_id', devRpc);
+          await prefs.setString('cinemax_device_id_v1', devRpc);
           return true;
         }
         return false;

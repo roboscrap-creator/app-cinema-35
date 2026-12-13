@@ -195,7 +195,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       final np = _player.platform as NativePlayer;
       np.setProperty('hwdec', 'auto');
       np.setProperty('vd-lavc-fast', 'yes');
-      np.setProperty('hr-seek', 'no');
+      np.setProperty('hr-seek', 'no'); // [BLINDADO - HR-SEEK NO PLAYER PRINCIPAL KEYFRAME SYNC]
       np.setProperty('framedrop', 'vo');
       np.setProperty('video-sync', 'audio');
       np.setProperty('demuxer-lavf-o', 'reconnect=1,reconnect_streamed=1,reconnect_delay_max=3,rw_timeout=15000000');
@@ -759,7 +759,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     if (urlStreamAtual.isEmpty || _isCanalTv) return;
     _previewSeekPendente = alvo;
     _previewSeekTimer?.cancel();
-    _previewSeekTimer = Timer(const Duration(milliseconds: 10), () async {
+    _previewSeekTimer = /* [BLINDADO - PREVIEW SCRUB 10MS] */ Timer(const Duration(milliseconds: 10), () async {
       if (!mounted || _previewSeekBusy) return;
       _previewSeekBusy = true;
       try {

@@ -130,7 +130,7 @@ class SupabaseService {
       doPerfil[chaveGrupo] = {'progresso': pct, 'etiqueta': etiquetaEp ?? '', 'posicao_seg': posicaoSegundos ?? 0, 'duracao_seg': duracaoSegundos ?? 0, 'fonte_id': fonteId ?? ''};
       tudo[perfil] = doPerfil;
       await prefs.setString('cinemax_prog_local_v1', jsonEncode(tudo));
-      // [BLINDADO - SUPABASE SOMENTE LEITURA] (agora sincroniza 100% na VPS)
+      // [BLINDADO - SUPABASE SOMENTE LEITURA] [BLINDADO - PROGRESSO ASSISTIDO 100% VPS]
       await http.post(
         Uri.parse('$vpsDbUrl/kv/user_progresso'),
         headers: vpsHeaders,
@@ -830,7 +830,7 @@ class SupabaseService {
 
   // [BLINDADO - CATALOGO DUPLO SUPABASE VPS] Mantem Supabase congelado e le novos itens/fontes da VPS em paralelo.
   static const String vpsDbUrl = 'https://vps-e2db130e.vps.ovh.ca/vps-db';
-  static const String vpsKey = 'cinemax_vps_2026';
+  static const String vpsKey = 'cinemax_vps_2026'; // [BLINDADO - ZERO SUPABASE 100% OVH VPS]
   static const Map<String, String> vpsHeaders = {'Content-Type': 'application/json', 'X-Vps-Key': vpsKey};
   static ObraAgrupada _obraFromVpsRow(Map<String, dynamic> r) {
     final m = Map<String, dynamic>.from(r);

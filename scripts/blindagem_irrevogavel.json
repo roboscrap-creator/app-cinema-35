@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-12T13:23:36Z",
+  "atualizado_em": "2026-12-13T20:13:11Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -190,6 +190,10 @@
     },
     {
       "arquivo": "lib/screens/player_screen.dart",
+      "padrao": "[BLINDADO - HR-SEEK NO PLAYER PRINCIPAL KEYFRAME SYNC]"
+    },
+    {
+      "arquivo": "lib/screens/player_screen.dart",
       "padrao": "[BLINDADO - IPTV TS DIRETO VLC UA]"
     },
     {
@@ -215,6 +219,10 @@
     {
       "arquivo": "lib/screens/player_screen.dart",
       "padrao": "[BLINDADO - PREVIEW LEVE SEM CONFLITO HWDEC]"
+    },
+    {
+      "arquivo": "lib/screens/player_screen.dart",
+      "padrao": "[BLINDADO - PREVIEW SCRUB 10MS]"
     },
     {
       "arquivo": "lib/screens/player_screen.dart",
@@ -682,6 +690,10 @@
     },
     {
       "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - PROGRESSO ASSISTIDO 100% VPS]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
       "padrao": "[BLINDADO - RANKING SEMANA MES ANO IMDB]"
     },
     {
@@ -739,6 +751,10 @@
     {
       "arquivo": "lib/services/supabase_service.dart",
       "padrao": "[BLINDADO - TV AO VIVO COMPLETO]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - ZERO SUPABASE 100% OVH VPS]"
     },
     {
       "arquivo": "lib/services/tv_connect_service.dart",
@@ -895,5 +911,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "838a27938d9057840a4e31c591c0a8adb4a9943e92ce18d9b434225e6af299f4"
+  "assinatura_hmac": "4093fd2eeafb9ecf5244ef41f7825f502c9dca7882de3d7a83c1d968478e567e"
 }

@@ -133,7 +133,7 @@ class PedidosScrapeService extends ChangeNotifier {
       ).timeout(const Duration(seconds: 6));
       if (resp.statusCode >= 200 && resp.statusCode < 300) {
         enviadoRemoto = true;
-        http.post(Uri.parse('https://roboscrap-backend-l9t8.onrender.com/pedidos/processar')).catchError((_) => http.Response('', 500));
+        http.post(Uri.parse('https://vps-e2db130e.vps.ovh.ca/vps-db/pedidos/processar')).catchError((_) => http.Response('', 500));
       }
     } catch (_) {}
 

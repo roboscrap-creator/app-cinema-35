@@ -239,7 +239,7 @@ class LiveSportsService {
     final agora = DateTime.now();
     try {
       final rCloud = await http
-          .get(Uri.parse('https://roboscrap-backend-l9t8.onrender.com/sports/jogos-do-dia'))
+          .get(Uri.parse('https://vps-e2db130e.vps.ovh.ca/vps-db/sports/jogos-do-dia'))
           .timeout(const Duration(seconds: 12));
       if (rCloud.statusCode == 200) {
         final dataCloud = jsonDecode(utf8.decode(rCloud.bodyBytes));
@@ -464,7 +464,7 @@ class LiveSportsService {
   Future<List<Map<String, dynamic>>> buscarTabelaLiga(String slug) async {
     if (_tabCache.containsKey(slug) && _tabCache[slug]!.isNotEmpty) return _tabCache[slug]!;
     try {
-      final r = await http.get(Uri.parse('https://roboscrap-backend-l9t8.onrender.com/sports/tabelas?liga=$slug')).timeout(const Duration(seconds: 10));
+      final r = await http.get(Uri.parse('https://vps-e2db130e.vps.ovh.ca/vps-db/sports/tabelas?liga=$slug')).timeout(const Duration(seconds: 10));
       if (r.statusCode == 200) {
         final j = jsonDecode(utf8.decode(r.bodyBytes));
         final l = (j['linhas'] is List ? j['linhas'] : const []).cast<Map<String, dynamic>>();

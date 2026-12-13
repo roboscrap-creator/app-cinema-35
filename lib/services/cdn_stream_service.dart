@@ -27,7 +27,7 @@ class _CacheEntry {
 }
 
 class CdnStreamService {
-  static const String backendBaseUrl = 'https://roboscrap-backend-l9t8.onrender.com';
+  static const String backendBaseUrl = 'https://vps-e2db130e.vps.ovh.ca/vps-db';
   static const String _appSecret = String.fromEnvironment('CINEMAX_APP_SECRET', defaultValue: '');
 
   static Map<String, String> authHeaders({bool json = false}) => {
@@ -36,7 +36,7 @@ class CdnStreamService {
       };
 
   static const String _endpoint =
-      'https://roboscrap-backend-l9t8.onrender.com/stream-torbox';
+      'https://vps-e2db130e.vps.ovh.ca/vps-db/stream-torbox';
   static final Map<String, _CacheEntry> _cache = {};
   static final Map<String, Future<String?>> _emAndamento = {};
 

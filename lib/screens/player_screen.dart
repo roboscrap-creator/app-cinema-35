@@ -195,6 +195,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       final np = _player.platform as NativePlayer;
       np.setProperty('hwdec', 'auto');
       np.setProperty('vd-lavc-fast', 'yes');
+      np.setProperty('hr-seek', 'no');
       np.setProperty('framedrop', 'vo');
       np.setProperty('video-sync', 'audio');
       np.setProperty('demuxer-lavf-o', 'reconnect=1,reconnect_streamed=1,reconnect_delay_max=3,rw_timeout=15000000');

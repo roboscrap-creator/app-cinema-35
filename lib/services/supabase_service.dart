@@ -310,7 +310,7 @@ class SupabaseService {
       } else {
         await http.delete(
           Uri.parse(
-            '$baseUrl/rest/v1/user_favoritos?perfil=eq.${Uri.encodeComponent(perfil)}&chave_grupo=eq.${Uri.encodeComponent(chaveGrupo)}',
+            '$vpsDbUrl/kv/user_favoritos?perfil=${Uri.encodeComponent(perfil)}&chave_grupo=${Uri.encodeComponent(chaveGrupo)}',
           ),
           headers: {'apikey': key, 'Authorization': 'Bearer $key'},
         ).timeout(const Duration(seconds: 5));

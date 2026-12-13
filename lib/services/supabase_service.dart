@@ -835,6 +835,8 @@ class SupabaseService {
 
   // [BLINDADO - CATALOGO DUPLO SUPABASE VPS] Mantem Supabase congelado e le novos itens/fontes da VPS em paralelo.
   static const String vpsDbUrl = 'https://vps-e2db130e.vps.ovh.ca/vps-db';
+  static const String vpsKey = 'cinemax_vps_2026';
+  static const Map<String, String> vpsHeaders = {'Content-Type': 'application/json', 'X-Vps-Key': vpsKey};
   static ObraAgrupada _obraFromVpsRow(Map<String, dynamic> r) {
     final m = Map<String, dynamic>.from(r);
     final cat = (m['categoria'] ?? '').toString().toLowerCase();

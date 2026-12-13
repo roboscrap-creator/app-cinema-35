@@ -131,7 +131,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
     final l = _obraAtual.fontes.where((f) => _ehMagnet(f) && f.urlStream.trim().isNotEmpty).toList();
     if (l.isEmpty) return null;
     if (_audioSelecionado.isNotEmpty) {
-      final a = l.where((f) => f.audioLabel == _audioSelecionado).toList();
+      final a = l.where((f) => (f.tipoAudio == _audioSelecionado || f.idiomasAudio.contains(_audioSelecionado))).toList();
       if (a.isNotEmpty) return a.first;
     }
     return l.first;

@@ -38,7 +38,7 @@ class UsuarioAcessoService {
         final fs = _parseFontesUsuarioJson([m], tit);
         if (tit.isEmpty || fs.isEmpty) continue;
         final tv = t == 'tv', ser = t == 'series';
-        out.add(ObraAgrupada(chaveGrupo: 'usr_cat_${t}_${_normKey(tit)}', titulo: tit, tituloOriginal: tit, categoria: tv ? 'TV Ao Vivo' : (ser ? 'Série' : 'Filme'), genero: '${m['genero'] ?? ''}'.trim().isNotEmpty ? '${m['genero']}'.trim() : '${m['categoria'] ?? (tv ? 'TV' : 'Pessoal')}', sinopse: '', capaUrl: lg, bannerUrl: lg, ano: '${m['ano'] ?? '2026'}'.trim().isNotEmpty ? '${m['ano'] ?? '2026'}'.trim() : '2026', notaImdb: double.tryParse('${m['nota_imdb'] ?? 0}') ?? 0, isSerieFlag: ser, fontes: fs));
+        out.add(ObraAgrupada(chaveGrupo: 'usr_cat_${t}_${_normKey(tit)}', titulo: tit, tituloOriginal: tit, categoria: tv ? 'TV Ao Vivo' : (ser ? 'Série' : 'Filme'), genero: '${m['genero'] ?? ''}'.trim().isNotEmpty ? '${m['genero']}'.trim() : '${m['categoria'] ?? (tv ? 'TV' : 'Pessoal')}', sinopse: '', capaUrl: lg, bannerUrl: lg, tmdbId: (int.tryParse('${m['tmdb_id'] ?? ''}') ?? 0) > 0 ? int.tryParse('${m['tmdb_id'] ?? ''}') : null, ano: '${m['ano'] ?? ''}'.trim().isNotEmpty ? '${m['ano']}'.trim() : (RegExp(r'\b(19\d{2}|20[0-2]\d)\b').firstMatch(tit)?.group(1) ?? ''), notaImdb: double.tryParse('${m['nota_imdb'] ?? 0}') ?? 0, isSerieFlag: ser, fontes: fs));
       }
       return out;
     } catch (_) { return const []; }

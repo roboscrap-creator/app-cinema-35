@@ -703,7 +703,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
 
   Widget _buildCardJogoAoVivo(JogoAoVivoInfo? jogo, {required bool grande}) {
     return _TvFocusCard(
-      onTap: () => _abrirCanalEsportivoParaJogo(jogo ?? JogoAoVivoInfo(id: 'espn', campeonato: 'Sports', timeCasa: 'ESPN', timeFora: 'Ao Vivo', escudoCasa: '', escudoFora: '', placarCasa: '', placarFora: '', aoVivo: true, statusTexto: 'LIVE', emissora: 'ESPN', prioridade: 10)),
+      onTap: () => _abrirCanalEsportivoParaJogo(jogo ?? JogoAoVivoInfo(id: 'sports_live', campeonato: 'Esportes', timeCasa: 'Esportes', timeFora: 'Ao Vivo', escudoCasa: '', escudoFora: '', placarCasa: '', placarFora: '', aoVivo: true, statusTexto: 'LIVE', emissora: 'SporTV', prioridade: 10)),
       borderRadius: 14,
       child: Container(
         padding: const EdgeInsets.all(12),

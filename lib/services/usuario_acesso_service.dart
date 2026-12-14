@@ -20,11 +20,11 @@ class UsuarioAcessoService {
   static const String _prefDevice = 'cinemax_device_id_v1';
   static const String _beUrl = 'https://vps-e2db130e.vps.ovh.ca/vps-db';
   static const String _renderUrl = 'https://vps-e2db130e.vps.ovh.ca/vps-db';
-  static Future<List<ObraAgrupada>> carregarCatalogoUsuarioVps(String aba, {int offset = 0, int limit = 60}) async {
+  static Future<List<ObraAgrupada>> carregarCatalogoUsuarioVps(String aba, {String genero = 'Todos', int offset = 0, int limit = 60}) async {
     if (!acessoValido || codigoAtual.isEmpty) return const [];
     final a = aba.toLowerCase();
     final t = a.contains('tv') || a.contains('sport') ? 'tv' : (a.contains('ser') || a.contains('sér') || a.contains('anime') ? 'series' : 'filmes');
-    final qs = 'codigo=${Uri.encodeQueryComponent(codigoAtual)}&tipo=$t&offset=$offset&limit=$limit';
+    final qs = 'codigo=${Uri.encodeQueryComponent(codigoAtual)}&tipo=$t&genero=${Uri.encodeQueryComponent(genero)}&offset=$offset&limit=$limit';
     try {
       http.Response r;
       r = await http.get(Uri.parse('$_beUrl/acesso/catalogo?$qs')).timeout(const Duration(seconds: 12));
@@ -38,7 +38,7 @@ class UsuarioAcessoService {
         final fs = _parseFontesUsuarioJson([m], tit);
         if (tit.isEmpty || fs.isEmpty) continue;
         final tv = t == 'tv', ser = t == 'series';
-        out.add(ObraAgrupada(chaveGrupo: 'usr_cat_${t}_${_normKey(tit)}', titulo: tit, tituloOriginal: tit, categoria: tv ? 'TV Ao Vivo' : (ser ? 'Série' : 'Filme'), genero: '${m['categoria'] ?? (tv ? 'TV' : 'Pessoal')}', sinopse: '', capaUrl: lg, bannerUrl: lg, ano: '2026', notaImdb: 0, isSerieFlag: ser, fontes: fs));
+        out.add(ObraAgrupada(chaveGrupo: 'usr_cat_${t}_${_normKey(tit)}', titulo: tit, tituloOriginal: tit, categoria: tv ? 'TV Ao Vivo' : (ser ? 'Série' : 'Filme'), genero: '${m['genero'] ?? ''}'.trim().isNotEmpty ? '${m['genero']}'.trim() : '${m['categoria'] ?? (tv ? 'TV' : 'Pessoal')}', sinopse: '', capaUrl: lg, bannerUrl: lg, ano: '${m['ano'] ?? '2026'}'.trim().isNotEmpty ? '${m['ano'] ?? '2026'}'.trim() : '2026', notaImdb: double.tryParse('${m['nota_imdb'] ?? 0}') ?? 0, isSerieFlag: ser, fontes: fs));
       }
       return out;
     } catch (_) { return const []; }

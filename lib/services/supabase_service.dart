@@ -1388,7 +1388,8 @@ class SupabaseService {
       }
       final ehTv=a=='tv'||a.contains('tv ao vivo');
       final uOk=UsuarioAcessoService.acessoValido&&UsuarioAcessoService.codigoAtual.isNotEmpty;
-      final ehSp=a.contains('sport'); final usrCatFut=uOk?(ehSp?(g=='Todos'?UsuarioAcessoService.buscarCanaisNuvemPorTermos(['espn','sportv','premiere','combate','caze','band sports','tnt sports','dazn','ufc','nba','nosso futebol']):Future.value(const [])):(g=='Todos'?UsuarioAcessoService.carregarCatalogoUsuarioVps(aba,offset:offset,limit:limit):(ehTv?UsuarioAcessoService.buscarCanaisNuvemPorTermos(tvT(gNorm)):Future.value(const [])))):Future.value(const []);
+      final ehSp=a.contains('sport'); // [BLINDADO - ROLAGEM INFINITA SUBABAS GENEROS VPS]
+      final usrCatFut = ehTv ? (g == 'Todos' ? UsuarioAcessoService.carregarCatalogoUsuarioVps(aba, offset: offset, limit: limit) : UsuarioAcessoService.buscarCanaisNuvemPorTermos(tvT(gNorm))) : UsuarioAcessoService.carregarCatalogoUsuarioVps(aba, genero: g, offset: offset, limit: limit);
       final lista = <ObraAgrupada>[];int total = 0;
       // [BLINDADO - NUVEM SEM COUNT EXACT 500] [BLINDADO - ESPORTES SEM FILMES E HUB ESPN VPS]
       if (true) {

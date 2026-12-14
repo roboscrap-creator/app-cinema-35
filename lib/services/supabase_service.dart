@@ -1228,8 +1228,10 @@ class SupabaseService {
               if (titCh.isEmpty || !titulosVistos.add(titCh)) continue;
               final lg = (m["logo"] ?? "").toString().trim();
               final ehS = (m["eh_serie"] ?? 0) == 1;
+              final tidM = int.tryParse("${m['tmdb_id'] ?? ''}");
               out.add(ObraAgrupada(
                 chaveGrupo: "usr_plat_${ehS ? 's' : 'f'}_$titCh",
+                tmdbId: (tidM != null && tidM > 0) ? tidM : null,
                 titulo: titLimpo,
                 tituloOriginal: titLimpo,
                 categoria: ehS ? "Série" : "Filme",
@@ -1261,14 +1263,11 @@ class SupabaseService {
       } catch (_) {}
     }
 
-    // [BLINDADO - LANCAMENTOS PLATAFORMA NO TOPO] Ordena lancamentos mais recentes primeiro em cada plataforma.
-    out.sort((a, b) {
-      final cAno = b.anoInt.compareTo(a.anoInt);
-      if (cAno != 0) return cAno;
-      final cNota = b.notaImdb.compareTo(a.notaImdb);
-      if (cNota != 0) return cNota;
-      return compararRelevanciaCatalogo(a, b);
-    });
+    // [BLINDADO - LANCAMENTOS PLATAFORMA NO TOPO] Mesma classificacao do catalogo principal (hoje/semana/mes -> ano DESC -> IMDb DESC).
+    if (_itensTendenciasTmdb.isEmpty) {
+      await sincronizarTendenciasTmdb();
+    }
+    out.sort(compararRelevanciaCatalogo);
     return out;
   }
 

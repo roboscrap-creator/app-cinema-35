@@ -847,9 +847,9 @@ class SupabaseService {
   // [BLINDADO - BUSCA RAPIDA VPS FTS5] Exposicao publica da busca FTS5 na VPS para a Max e busca rapida.
   static Future<List<ObraAgrupada>> buscarRapidoVps(String q, {String aba = '', int limit = 25}) =>
       _buscarVpsAgrupado(q: q, aba: aba, limit: limit);
-  static Future<List<ObraAgrupada>> _buscarVpsAgrupado({String q = '', String aba = '', String genero = '', int limit = 60}) async {
+  static Future<List<ObraAgrupada>> _buscarVpsAgrupado({String q = '', String aba = '', String genero = '', int offset = 0, int limit = 60}) async {
     try {
-      final qp = <String, String>{'limit': '$limit'};
+      final qp = <String, String>{'limit': '$limit', 'offset': '$offset'};
       if (q.trim().isNotEmpty) qp['q'] = q.trim();
       final a = aba.toLowerCase().trim();
       if (a.contains('filme')) qp['categoria'] = 'Filme';
@@ -1308,7 +1308,7 @@ class SupabaseService {
       }
 
       final qStr = filtros.isNotEmpty ? '&${filtros.join('&')}' : '';
-      final vpsFut = offset == 0 ? _buscarVpsAgrupado(aba: aba, genero: g, limit: limit) : Future.value(<ObraAgrupada>[]);
+      final vpsFut = _buscarVpsAgrupado(aba: aba, genero: g, offset: offset, limit: limit);
       // [BLINDADO - CATALOGO NUVEM COM M3U USUARIO E REPORT VPS]
       List<String> tvT(String gn){
         if(gn.contains('aberto'))return['globo','sbt','record','band','rede tv','cultura'];
@@ -1332,7 +1332,7 @@ class SupabaseService {
           final novosU = usrCatItens.where((v) => vistosU.add(normalizarTexto(v.titulo))).toList();
           if (novosU.isNotEmpty) lista.insertAll(0, novosU.cast());
         }
-        if (offset == 0) {
+        if (true) { // [BLINDADO - ROLAGEM INFINITA CATALOGO COMPLETO VPS]
           final vpsItens = await vpsFut;
           if (vpsItens.isNotEmpty) {
             final vistos = lista.map((x) => normalizarTexto(x.titulo)).toSet();

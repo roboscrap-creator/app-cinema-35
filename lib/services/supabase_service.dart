@@ -1330,7 +1330,7 @@ class SupabaseService {
         if (usrCatItens.isNotEmpty) {
           final vistosU = lista.map((x) => normalizarTexto(x.titulo)).toSet();
           final novosU = usrCatItens.where((v) => vistosU.add(normalizarTexto(v.titulo))).toList();
-          if (novosU.isNotEmpty) lista.insertAll(0, novosU);
+          if (novosU.isNotEmpty) lista.insertAll(0, novosU.cast());
         }
         if (offset == 0) {
           final vpsItens = await vpsFut;

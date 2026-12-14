@@ -16,15 +16,6 @@ class MaxMicButton extends StatefulWidget {
 class _MaxMicButtonState extends State<MaxMicButton> {
   bool _focado = false;
 
-  void _syncVozTexto() {
-    if (!mounted) return;
-    final max = MaxAssistantService.instance;
-    final txt = max.textoReconhecido.trim();
-    if (max.ouvindo && txt.isNotEmpty && _textoCtrl.text != txt) {
-      _textoCtrl.value = TextEditingValue(text: txt, selection: TextSelection.collapsed(offset: txt.length));
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -262,6 +253,16 @@ class _MaxAssistantModalState extends State<MaxAssistantModal> {
   final TextEditingController _textoCtrl = TextEditingController();
   final FocusNode _textoFocus = FocusNode();
   bool _textoFocado = false;
+
+  void _syncVozTexto() {
+    if (!mounted) return;
+    final max = MaxAssistantService.instance;
+    final txt = max.textoReconhecido.trim();
+    if (max.ouvindo && txt.isNotEmpty && _textoCtrl.text != txt) {
+      _textoCtrl.value = TextEditingValue(text: txt, selection: TextSelection.collapsed(offset: txt.length));
+    }
+  }
+
 
   @override
   void initState() {

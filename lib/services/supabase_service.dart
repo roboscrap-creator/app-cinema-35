@@ -1233,12 +1233,12 @@ class SupabaseService {
                 titulo: titLimpo,
                 tituloOriginal: titLimpo,
                 categoria: ehS ? "Série" : "Filme",
-                genero: cat.isNotEmpty ? cat : "Streaming",
+                genero: (m["genero"] ?? "").toString().trim(),
                 sinopse: "",
                 capaUrl: lg,
                 bannerUrl: lg,
-                ano: "2025",
-                notaImdb: 0,
+                ano: (m["ano"] ?? "2025").toString().trim().isNotEmpty ? (m["ano"] ?? "2025").toString().trim() : "2025",
+                notaImdb: double.tryParse("${m["nota_imdb"] ?? 0}") ?? 0.0,
                 isSerieFlag: ehS,
                 fontes: [
                   FonteMidia(

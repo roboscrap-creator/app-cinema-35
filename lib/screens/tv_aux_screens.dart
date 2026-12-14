@@ -402,6 +402,8 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
         final k = normCache.putIfAbsent(g, () => SupabaseService.normalizarTexto(g));
         if (k.isEmpty || k == 'todos' || k.contains('24h') || k.contains('novela') || k.contains('canais') || k.contains('tv ao vivo')) continue;
         if (ehPlat && (k == 'filmes' || k == 'filme' || k == 'series' || k == 'serie')) continue;
+        // [BLINDADO - SUBABAS PLATAFORMA SEM MISTURA] Bloqueia nomes de plataformas e pastas M3U dentro das plataformas.
+        if (ehPlat && (k.contains('netflix') || k.contains('hbo') || k.contains('prime') || k.contains('amazon') || k.contains('disney') || k.contains('star+') || k.contains('telecine') || k.contains('globoplay') || k.contains('paramount') || k.contains('apple') || k.contains('discovery') || k.contains('outros streams') || k.contains('em cartaz') || k.contains('legendad') || k.contains('dublad') || k.contains('pedidos') || k.contains('col.') || k.contains('lancamentos') || k.contains('dorama') || k.contains('turca') || k.contains('directv') || k == 'streaming' || k == 'pessoal')) continue;
         contagem[k] = (contagem[k] ?? 0) + 1;
         final atual = rotuloPorChave[k];
         if (atual == null || (atual == atual.toUpperCase() && g != g.toUpperCase())) {

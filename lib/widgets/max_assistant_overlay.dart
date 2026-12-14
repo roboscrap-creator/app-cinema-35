@@ -16,6 +16,15 @@ class MaxMicButton extends StatefulWidget {
 class _MaxMicButtonState extends State<MaxMicButton> {
   bool _focado = false;
 
+  void _syncVozTexto() {
+    if (!mounted) return;
+    final max = MaxAssistantService.instance;
+    final txt = max.textoReconhecido.trim();
+    if (max.ouvindo && txt.isNotEmpty && _textoCtrl.text != txt) {
+      _textoCtrl.value = TextEditingValue(text: txt, selection: TextSelection.collapsed(offset: txt.length));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -260,6 +269,7 @@ class _MaxAssistantModalState extends State<MaxAssistantModal> {
     _textoFocus.addListener(() {
       if (mounted) setState(() => _textoFocado = _textoFocus.hasFocus);
     });
+    MaxAssistantService.instance.addListener(_syncVozTexto); // [BLINDADO - MIC DIGITA NA CAIXA IA MAX]
     MaxAssistantService.instance.onFecharModal = () {
       if (mounted && Navigator.of(context).canPop()) {
         Navigator.of(context).pop();
@@ -278,6 +288,7 @@ class _MaxAssistantModalState extends State<MaxAssistantModal> {
     MaxAssistantService.instance.onFecharModal = null;
     // [BLINDADO - MAX FALA SEM CORTE PLAYER UNICO] Nao corta fala em andamento ao fechar modal.
     MaxAssistantService.instance.pararEscutaSemCortarFala();
+    MaxAssistantService.instance.removeListener(_syncVozTexto);
     _textoFocus.dispose();
     _textoCtrl.dispose();
     super.dispose();

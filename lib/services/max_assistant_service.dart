@@ -632,7 +632,7 @@ class MaxAssistantService extends ChangeNotifier {
         listenMode: ListenMode.confirmation,
         partialResults: true,
         cancelOnError: false,
-        pauseFor: const Duration(seconds: 3),
+        pauseFor: const Duration(seconds: 5),
         listenFor: const Duration(seconds: 25),
         onResult: (res) async {
           final txt = res.recognizedWords.trim();
@@ -649,7 +649,7 @@ class MaxAssistantService extends ChangeNotifier {
             return;
           }
           if (txt.isNotEmpty && !_comandoDisparadoNaEscuta) {
-            _silencioTimer = Timer(const Duration(milliseconds: 2400), () async {
+            _silencioTimer = Timer(const Duration(milliseconds: 4200), () async {
               if (_comandoDisparadoNaEscuta) return;
               final finalTxt = _textoReconhecido.trim();
               if (finalTxt.isEmpty) return;

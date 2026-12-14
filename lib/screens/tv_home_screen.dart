@@ -237,50 +237,32 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
     }).toList();
   }
 
-    ObraAgrupada? _resolverCanalAoVivoParaJogo(JogoAoVivoInfo jogo) {
+  ObraAgrupada? _resolverCanalAoVivoParaJogo(JogoAoVivoInfo jogo) {
+    final canalEx = jogo.canalExato.toLowerCase().trim();
     final emissoraNorm = jogo.emissora.toLowerCase().trim();
-    final prioridades = <String>[
-      if (emissoraNorm.isNotEmpty &&
-          !emissoraNorm.contains('peacock') &&
-          !emissoraNorm.contains('usa net') &&
-          !emissoraNorm.contains('paramount'))
-        emissoraNorm,
-      'espn',
-      'espn 2',
-      'espn 3',
-      'espn 4',
-      'sportv',
-      'premiere',
-      'tnt',
-      'caze',
-      'band sports',
-      'fox sports',
-      'combate',
-    ];
-
     final comStream = widget.catalogo.where((o) => o.isTvAoVivo || o.totalFontes > 0 || o.fontes.isNotEmpty).toList();
-    for (final termo in prioridades) {
+    if (canalEx.isNotEmpty) {
+      for (final obra in comStream) {
+        if (obra.titulo.toLowerCase().contains(canalEx)) return obra;
+      }
+    }
+    if (emissoraNorm.isEmpty) return null;
+    final aliases = [emissoraNorm];
+    if (emissoraNorm.contains('disney')) aliases.addAll(['disney+', 'disney']);
+    if (emissoraNorm.contains('caze') || emissoraNorm.contains('cazé') || emissoraNorm.contains('youtube')) aliases.addAll(['caze', 'cazé']);
+    if (emissoraNorm.contains('max') || emissoraNorm.contains('hbo')) aliases.addAll(['hbo max', 'max sports', 'max']);
+    if (emissoraNorm.contains('paramount')) aliases.addAll(['paramount']);
+    if (emissoraNorm.contains('prime')) aliases.addAll(['prime video']);
+    if (emissoraNorm.contains('sportv')) aliases.addAll(['sportv']);
+    if (emissoraNorm.contains('premiere')) aliases.addAll(['premiere']);
+    if (emissoraNorm.contains('espn')) aliases.addAll(['espn']);
+    // [BLINDADO - SEM CRASH FONTES VAZIAS] Checa isNotEmpty antes de acessar fontes.first.
+    for (final termo in aliases) {
       for (final obra in comStream) {
         final tit = obra.titulo.toLowerCase();
         final cat = '${obra.tipo} ${obra.genero}'.toLowerCase();
-        if (tit.contains(termo) &&
-            (cat.contains('tv') ||
-                cat.contains('ao vivo') ||
-                cat.contains('canal') ||
-                cat.contains('sport') ||
-                cat.contains('esporte') ||
-                // [BLINDADO - SEM CRASH FONTES VAZIAS] Checa isNotEmpty antes de acessar fontes.first.
-                (obra.fontes.isNotEmpty &&
-                    (obra.fontes.first.urlStream.toLowerCase().contains('.m3u8') ||
-                        obra.fontes.first.urlStream.toLowerCase().contains('.ts'))))) {
-          return obra;
-        }
-      }
-    }
-
-    for (final termo in prioridades) {
-      for (final obra in comStream) {
-        if (obra.titulo.toLowerCase().contains(termo)) {
+        if ((tit.contains(termo) || cat.contains(termo)) &&
+            (cat.contains('tv') || cat.contains('ao vivo') || cat.contains('cana') || cat.contains('sport') || cat.contains('esporte') || cat.contains('disney') || cat.contains('caze') || cat.contains('max'))) {
           return obra;
         }
       }

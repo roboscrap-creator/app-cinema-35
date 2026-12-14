@@ -865,7 +865,7 @@ class SupabaseService {
         else if (gn.contains('hbo') || gn.contains('max')) qp['q'] = 'max';
         else if (gn.contains('tnt')) qp['q'] = 'tnt';
         else qp['genero'] = 'Esportes';
-      } else if (g.isNotEmpty && g != 'Todos' && g != 'Filmes' && g != 'Séries') qp['genero'] = g;
+      } else if (a.contains('sport')) { qp['genero'] = 'Esportes'; } else if (g.isNotEmpty && g != 'Todos' && g != 'Filmes' && g != 'Séries') qp['genero'] = g;
       final r = await http.get(Uri.parse('$vpsDbUrl/catalogo_agrupado').replace(queryParameters: qp)).timeout(const Duration(seconds: 12));
       if (r.statusCode == 200) {
         final d = jsonDecode(utf8.decode(r.bodyBytes));
@@ -1322,7 +1322,7 @@ class SupabaseService {
       }
       final ehTv=a=='tv'||a.contains('tv ao vivo');
       final uOk=UsuarioAcessoService.acessoValido&&UsuarioAcessoService.codigoAtual.isNotEmpty;
-      final usrCatFut=uOk?(g=='Todos'?UsuarioAcessoService.carregarCatalogoUsuarioVps(aba,offset:offset,limit:limit):(ehTv?UsuarioAcessoService.buscarCanaisNuvemPorTermos(tvT(gNorm)):Future.value(<ObraAgrupada>[]))):Future.value(<ObraAgrupada>[]);
+      final ehSp=a.contains('sport'); final usrCatFut=uOk?(ehSp?(g=='Todos'?UsuarioAcessoService.buscarCanaisNuvemPorTermos(['espn','sportv','premiere','combate','caze','band sports','tnt sports','dazn','ufc','nba','nosso futebol']):Future.value(const [])):(g=='Todos'?UsuarioAcessoService.carregarCatalogoUsuarioVps(aba,offset:offset,limit:limit):(ehTv?UsuarioAcessoService.buscarCanaisNuvemPorTermos(tvT(gNorm)):Future.value(const [])))):Future.value(const []);
       final lista = <ObraAgrupada>[];int total = 0;
       // [BLINDADO - NUVEM SEM COUNT EXACT 500] [BLINDADO - ESPORTES SEM FILMES E HUB ESPN VPS]
       if (true) {
@@ -1896,7 +1896,8 @@ final key = await getAnonKey();
     // [BLINDADO - DEDUP TITULO BUSCA MERGE] Evita card duplicado (ex: usr_vod_castle + tmdb_s_1419) e mescla fontes M3U na obra com capa.
     final unicos = <String, ObraAgrupada>{};
     for (final o in resultados.values) {
-      final k = '${normalizarTexto(o.titulo)}_${o.isTvAoVivo ? "tv" : (o.isSerie ? "s" : "m")}';
+      final tLimpo = normalizarTexto(o.titulo.replaceAll(RegExp(r'\s*[\(\[][^\)\]]*[\)\]]'), '').replaceAll(RegExp(r'\s+'), ' ').trim());
+      final k = '${tLimpo}_${o.isTvAoVivo ? "tv" : (o.isSerie ? "s" : "m")}'; // [BLINDADO - DEDUP BUSCA SEM ANO E TAGS]
       if (!unicos.containsKey(k)) {
         unicos[k] = o;
       } else {

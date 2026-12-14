@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-13T23:34:47Z",
+  "atualizado_em": "2026-12-14T00:40:09Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -626,6 +626,10 @@
     },
     {
       "arquivo": "lib/services/supabase_service.dart",
+      "padrao": "[BLINDADO - DEDUP BUSCA SEM ANO E TAGS]"
+    },
+    {
+      "arquivo": "lib/services/supabase_service.dart",
       "padrao": "[BLINDADO - DEDUP TITULO BUSCA MERGE]"
     },
     {
@@ -927,5 +931,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "ab2792901c18047a10d25ffdc6bc92568d0ef6a47edb2be038e9a84dffc68458"
+  "assinatura_hmac": "8b52f67097d3b2c4b9562f55e419b0c02dece072a9f0fb8407f76fcfd62709cf"
 }

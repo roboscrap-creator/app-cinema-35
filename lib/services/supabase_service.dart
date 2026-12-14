@@ -1195,6 +1195,72 @@ class SupabaseService {
       }
     }
 
+    // [BLINDADO - PLATAFORMA COMPLETA M3U USUARIO VPS] Cruza automaticamente lista M3U do usuario na VPS.
+    if (UsuarioAcessoService.acessoValido &&
+        UsuarioAcessoService.codigoAtual.isNotEmpty &&
+        chave != "espn" &&
+        !chave.contains("premiere") &&
+        !chave.contains("sportv")) {
+      try {
+        final uPlat = Uri.parse(
+          "$vpsDbUrl/acesso/plataforma?codigo=${Uri.encodeQueryComponent(UsuarioAcessoService.codigoAtual)}&plataforma=${Uri.encodeQueryComponent(chave)}&limit=300",
+        );
+        final rPlat = await http.get(uPlat).timeout(const Duration(seconds: 12));
+        if (rPlat.statusCode == 200) {
+          final rowsPlat = jsonDecode(utf8.decode(rPlat.bodyBytes));
+          if (rowsPlat is List) {
+            final titulosVistos = out
+                .map((x) => normalizarTexto(x.titulo).replaceAll(RegExp(r"[^a-z0-9]"), ""))
+                .toSet();
+            final regEp = RegExp(
+              r"\s*(S\d{1,2}\s*E\d{1,3}|EP\s*\d{1,3}|TEMPORADA\s*\d{1,2}).*$",
+              caseSensitive: false,
+            );
+            for (final m in rowsPlat) {
+              if (m is! Map) continue;
+              final titRaw = (m["titulo"] ?? "").toString().trim();
+              final titLimpo = titRaw.replaceAll(regEp, "").trim();
+              final cat = (m["categoria"] ?? "").toString().trim();
+              final uStr = (m["url_stream"] ?? "").toString().trim();
+              if (titLimpo.isEmpty || uStr.isEmpty) continue;
+              if (ehConteudoAdulto(titLimpo, cat, cat)) continue;
+              final titCh = normalizarTexto(titLimpo).replaceAll(RegExp(r"[^a-z0-9]"), "");
+              if (titCh.isEmpty || !titulosVistos.add(titCh)) continue;
+              final lg = (m["logo"] ?? "").toString().trim();
+              final ehS = (m["eh_serie"] ?? 0) == 1;
+              out.add(ObraAgrupada(
+                chaveGrupo: "usr_plat_${ehS ? 's' : 'f'}_$titCh",
+                titulo: titLimpo,
+                tituloOriginal: titLimpo,
+                categoria: ehS ? "Série" : "Filme",
+                genero: cat.isNotEmpty ? cat : "Streaming",
+                sinopse: "",
+                capaUrl: lg,
+                bannerUrl: lg,
+                ano: "2025",
+                notaImdb: 0,
+                isSerieFlag: ehS,
+                fontes: [
+                  FonteMidia(
+                    id: "usr_plat_0",
+                    titulo: titRaw,
+                    categoria: cat,
+                    urlStream: uStr,
+                    urlStreamBackup: "",
+                    formato: uStr.contains(".m3u8") ? "m3u8" : (uStr.contains(".mp4") ? "mp4" : "ts"),
+                    resolucao: "HD",
+                    tipoAudio: "Dublado",
+                    idiomasAudio: const ["PT"],
+                    headers: const {"User-Agent": "VLC/3.0.18 LibVLC/3.0.18"},
+                  ),
+                ],
+              ));
+            }
+          }
+        }
+      } catch (_) {}
+    }
+
     // [BLINDADO - LANCAMENTOS PLATAFORMA NO TOPO] Ordena lancamentos mais recentes primeiro em cada plataforma.
     out.sort((a, b) {
       final cAno = b.anoInt.compareTo(a.anoInt);

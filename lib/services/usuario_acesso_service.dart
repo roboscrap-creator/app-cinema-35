@@ -406,7 +406,7 @@ class UsuarioAcessoService {
     final tokens = lp.toLowerCase().split(RegExp(r'[/,|+]+')).map((e) => e.trim()).where((e) => e.length >= 2).toList();
     if (tokens.isEmpty) return null;
     final tN = SupabaseService.normalizarTexto(tokens.first).replaceAll(RegExp(r'[^a-z0-9]'), '');
-    final alvo = tN.contains('disney') ? 'ESPN' : (tN.contains('youtube') ? 'CazeTV' : (tN == 'max' ? 'TNT' : tokens.first));
+    final alvo = tN.contains('disney') ? 'Disney+' : ((tN.contains('youtube') || tN.contains('caze')) ? 'CAZE TV' : (tN.contains('max') ? 'HBO MAX Sports' : tokens.first));
     return ObraAgrupada(chaveGrupo: 'usr_tv_$tN', titulo: alvo, tituloOriginal: alvo, categoria: 'TV Ao Vivo', genero: 'Esportes', sinopse: 'Canal ao vivo da sua nuvem pessoal.', capaUrl: '', bannerUrl: '', ano: '2026', notaImdb: 0, fontes: const []);
   }
 

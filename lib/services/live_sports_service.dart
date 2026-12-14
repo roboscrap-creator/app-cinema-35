@@ -322,7 +322,7 @@ class LiveSportsService {
         final t = _limp(c.titulo);
         if (t.startsWith(ex)) {
           final r = t.substring(ex.length);
-          if (r.isEmpty || !RegExp(r'^\d').hasMatch(r)) return c;
+          if (r.isEmpty || r == '1' || !RegExp(r'^\d').hasMatch(r)) return c;
         }
       }
     }

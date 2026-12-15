@@ -129,7 +129,12 @@ class ObraAgrupada {
   int get anoInt => int.tryParse(ano.replaceAll(_rxNaoDigito, '')) ?? 0;
   // [BLINDADO - DISPONIVEL TV E VIEW] Evita mostrar EM BREVE para canais TV e obras com fontes na nuvem.
   bool get disponivelParaAssistir => fontes.isNotEmpty || totalFontes > 0 || isTvAoVivo;
-  bool get isTvAoVivo => categoria.toLowerCase().contains('tv') || categoria.toLowerCase().contains('sport') || categoria.toLowerCase().contains('ao vivo');
+  bool get isTvAoVivo {
+    if (isSerie || isFilme) return false;
+    final c = categoria.toLowerCase();
+    if (c.contains('filme') || c.contains('serie') || c.contains('série') || c.contains('anime') || c.contains('novela') || c.contains('apple tv')) return false;
+    return c.contains('tv') || c.contains('sport') || c.contains('ao vivo') || c.contains('canal');
+  }
   String get chaveAgrupamento => chaveGrupo;
   String get nome => titulo;
   String get tipo => categoria;

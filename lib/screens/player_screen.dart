@@ -146,10 +146,13 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   String _epgSinopse = '';
 
   bool get _isCanalTv {
+    if (widget.obra.isSerie || widget.listaEpisodios.length > 1) return false;
     final c = widget.obra.categoria.toLowerCase();
+    if (c.contains('filme') || c.contains('serie') || c.contains('série') || c.contains('anime') || c.contains('novela') || c.contains('apple tv')) return false;
     final u = _fonteAtual.urlStream.toLowerCase();
-    return c.contains('tv') || c.contains('canal') || c.contains('live') || c.contains('esporte') || c.contains('sport') || u.contains('/live/') || u.endsWith('.ts') || u.endsWith('/ts') || u.contains('/play/');
+    return c.contains('tv') || c.contains('canal') || c.contains('live') || c.contains('esporte') || c.contains('sport') || u.contains('/live/') || u.endsWith('.ts') || u.endsWith('/ts');
   }
+  DateTime _ultVoltarPlayer = DateTime.fromMillisecondsSinceEpoch(0);
 
   DateTime _ultSeek = DateTime.fromMillisecondsSinceEpoch(0);
   int _ultDir = 0;
@@ -1905,6 +1908,13 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
           setState(() { _controlesVisiveis = false; _arrastandoBarra = false; });
           _descartarPreviewPlayer();
           _fnRoot.requestFocus();
+          return;
+        }
+        final ag = DateTime.now();
+        if (ag.difference(_ultVoltarPlayer).inMilliseconds > 2500) {
+          _ultVoltarPlayer = ag;
+          _mostrarOsd(Icons.arrow_back, 'Pressione Voltar novamente para sair');
+          _reiniciarTimerControles();
           return;
         }
         await _sairDoPlayer();

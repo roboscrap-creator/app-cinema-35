@@ -130,7 +130,7 @@ class ObraAgrupada {
   // [BLINDADO - DISPONIVEL TV E VIEW] Evita mostrar EM BREVE para canais TV e obras com fontes na nuvem.
   bool get disponivelParaAssistir => fontes.isNotEmpty || totalFontes > 0 || isTvAoVivo;
   bool get isTvAoVivo {
-    if (isSerie || isFilme) return false;
+    if (isSerie) return false;
     final c = categoria.toLowerCase();
     if (c.contains('filme') || c.contains('serie') || c.contains('série') || c.contains('anime') || c.contains('novela') || c.contains('apple tv')) return false;
     return c.contains('tv') || c.contains('sport') || c.contains('ao vivo') || c.contains('canal');

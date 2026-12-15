@@ -58,57 +58,7 @@ class LiveSportsService {
         palavrasCanal.any((p) => tit.contains(p));
   }
 
-  List<JogoAoVivoInfo> _fallbackGradeDoDia(DateTime agora) {
-    final amanha = agora.add(const Duration(days: 1));
-    return [
-      JogoAoVivoInfo(
-        id: 'fb_br_1',
-        campeonato: 'Brasileirão Série A',
-        timeCasa: 'Flamengo',
-        escudoCasa: '',
-        placarCasa: '0',
-        timeFora: 'Palmeiras',
-        escudoFora: '',
-        placarFora: '0',
-        statusTexto: 'HOJE • 21:30',
-        aoVivo: false,
-        emissora: 'Premiere / Globo',
-        prioridade: 95,
-        dataHora: DateTime(agora.year, agora.month, agora.day, 21, 30),
-      ),
-      JogoAoVivoInfo(
-        id: 'fb_br_2',
-        campeonato: 'Libertadores',
-        timeCasa: 'São Paulo',
-        escudoCasa: '',
-        placarCasa: '0',
-        timeFora: 'River Plate',
-        escudoFora: '',
-        placarFora: '0',
-        statusTexto: 'HOJE • 21:30',
-        aoVivo: false,
-        emissora: 'ESPN / Disney+',
-        prioridade: 92,
-        dataHora: DateTime(agora.year, agora.month, agora.day, 21, 30),
-      ),
-      JogoAoVivoInfo(
-        id: 'fb_eu_1',
-        campeonato: 'Champions League',
-        timeCasa: 'Real Madrid',
-        escudoCasa: '',
-        placarCasa: '0',
-        timeFora: 'Manchester City',
-        escudoFora: '',
-        placarFora: '0',
-        statusTexto: 'AMANHÃ • 17:00',
-        aoVivo: false,
-        emissora: 'TNT / Max',
-        prioridade: 90,
-        dataHora: DateTime(amanha.year, amanha.month, amanha.day, 17, 0),
-      ),
-    ];
-  }
-
+  List<JogoAoVivoInfo> _fallbackGradeDoDia(DateTime agora) => const [];
 
   LiveSportsService._();
   static final LiveSportsService instance = LiveSportsService._();

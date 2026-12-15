@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-15T11:52:01Z",
+  "atualizado_em": "2026-12-15T22:11:16Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -214,6 +214,10 @@
     },
     {
       "arquivo": "lib/screens/player_screen.dart",
+      "padrao": "[BLINDADO - PLAYER VOD SEM FALSO AO VIVO PLAY]"
+    },
+    {
+      "arquivo": "lib/screens/player_screen.dart",
       "padrao": "[BLINDADO - PREFERENCIAS LEGENDA E SCRUB RAPIDO]"
     },
     {
@@ -279,6 +283,10 @@
     {
       "arquivo": "lib/screens/player_screen.dart",
       "padrao": "[BLINDADO - TIMEOUT FALLBACK RELAY TV]"
+    },
+    {
+      "arquivo": "lib/screens/player_screen.dart",
+      "padrao": "[BLINDADO - TRAVA 2X VOLTAR PLAYER]"
     },
     {
       "arquivo": "lib/screens/player_screen.dart",
@@ -483,6 +491,10 @@
     {
       "arquivo": "lib/services/dlna_cast_service.dart",
       "padrao": "[BLINDADO - DLNA LG WEBOS TORRENT E TS]"
+    },
+    {
+      "arquivo": "lib/services/live_sports_service.dart",
+      "padrao": "[BLINDADO - GRADE ESPORTE SEM FALLBACK FALSO]"
     },
     {
       "arquivo": "lib/services/live_sports_service.dart",
@@ -951,5 +963,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "ade83b44a5528d7a275777d38a421fe4841cc0514a0ae416283501c386c17731"
+  "assinatura_hmac": "9247d260551cf830474cc0d208cabe4b2ebf52c0ead209105628c3fe499698d1"
 }

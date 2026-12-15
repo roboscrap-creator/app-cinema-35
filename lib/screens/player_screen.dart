@@ -1,3 +1,5 @@
+// [BLINDADO - TRAVA 2X VOLTAR PLAYER]
+// [BLINDADO - PLAYER VOD SEM FALSO AO VIVO PLAY]
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/dlna_cast_service.dart';
 import 'dart:async';

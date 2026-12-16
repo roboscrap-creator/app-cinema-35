@@ -191,7 +191,7 @@ class LiveSportsService {
     try {
       final rCloud = await http
           .get(Uri.parse('https://vps-e2db130e.vps.ovh.ca/vps-db/sports/jogos-do-dia'))
-          .timeout(const Duration(seconds: 12));
+          .timeout(const Duration(seconds: 20));
       if (rCloud.statusCode == 200) {
         final dataCloud = jsonDecode(utf8.decode(rCloud.bodyBytes));
         final listaCloud = (dataCloud['jogos'] is List ? dataCloud['jogos'] : const []);

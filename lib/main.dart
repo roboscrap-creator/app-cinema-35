@@ -998,9 +998,9 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
 
   Widget _buildAbaJogosMobile() {
     return JogosDoDiaView(
-      catalogoCompleto: _catalogo,
-      onAbrirObra: _abrirObra,
-      jogosIniciais: _jogosHoje,
+      catalogoCompleto: widget.catalogo,
+      onAbrirObra: widget.onAbrirObra,
+      jogosIniciais: _jogosHoje.whereType<JogoAoVivoInfo>().toList(),
       onRefreshExterno: _carregarJogos,
     );
   }

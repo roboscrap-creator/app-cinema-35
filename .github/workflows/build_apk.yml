@@ -242,6 +242,11 @@ jobs:
 
       - name: Compilar APK Release (arm64)
         run: |
+          PRE_NDK=$(ls -1 /usr/local/lib/android/sdk/ndk 2>/dev/null | sort -V | tail -n 1)
+          if [ -n "$PRE_NDK" ] && [ -f android/app/build.gradle.kts ]; then
+            sed -i "s/ndkVersion = flutter.ndkVersion/ndkVersion = \"$PRE_NDK\"/" android/app/build.gradle.kts
+            echo "Usando NDK pre-instalado: $PRE_NDK"
+          fi
           mkdir -p build/debug-info
           flutter build apk --release --target-platform android-arm,android-arm64 \
             --dart-define=GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }} \

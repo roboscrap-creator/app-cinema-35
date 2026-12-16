@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-16T23:33:26Z",
+  "atualizado_em": "2026-12-16T23:42:56Z",
   "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
   "obrigatorios": [
     {
@@ -963,5 +963,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "7f0c534877d3c20932a26443d2df5e714e928ee9dfcc92908c4f7c0bb8f78afb"
+  "assinatura_hmac": "84556c736a33bdcea53d024936691d2e2e04a685db2bc809b4afc8a60a77121f"
 }

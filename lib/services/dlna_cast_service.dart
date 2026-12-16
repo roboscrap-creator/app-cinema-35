@@ -81,10 +81,10 @@ class DlnaCastService {
             await req.response.close();
             return;
           }
-          hc = HttpClient()
-        ..badCertificateCallback = (_, __, ___) => true
-        ..autoUncompress = false
-        ..connectionTimeout = const Duration(seconds: 10);
+          hc = HttpClient();
+          hc.autoUncompress = false;
+          hc.connectionTimeout = const Duration(seconds: 10);
+          hc.badCertificateCallback = (_, __, ___) => true;
           final upReq = await hc.getUrl(Uri.parse(_bridgeTargetUrl));
           upReq.headers.set('User-Agent', 'VLC/3.0.20 LibVLC/3.0.20');
           final range = req.headers.value('range');

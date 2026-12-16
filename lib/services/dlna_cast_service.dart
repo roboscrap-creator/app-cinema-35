@@ -282,6 +282,18 @@ class DlnaCastService {
     if (await _tentarSetEPlay(tv, urlFinal, titulo, mime, comDidl: true)) return true;
     if (await _tentarSetEPlay(tv, urlFinal, titulo, mime, comDidl: false)) return true;
 
+    // 2b) Fallback na VPS (FFmpeg -c copy -> HLS .m3u8) para canais ao vivo .ts ou .mkv sem .m3u8 nativo
+    final ehRemuxVps = (mime.contains('mp2t') || mime.contains('matroska')) &&
+        !urlFinal.contains('127.0.0.1') &&
+        !urlFinal.contains('localhost') &&
+        !urlFinal.contains('51.161.161.190');
+    if (ehRemuxVps) {
+      const mimeHls = 'application/vnd.apple.mpegurl';
+      final urlVpsHls = 'http://51.161.161.190:8096/hls/live.m3u8?url=${Uri.encodeComponent(urlFinal)}';
+      if (await _tentarSetEPlay(tv, urlVpsHls, titulo, mimeHls, comDidl: true)) return true;
+      if (await _tentarSetEPlay(tv, urlVpsHls, titulo, mimeHls, comDidl: false)) return true;
+    }
+
     // 3) Fallback inteligente: ponte HTTP local na LAN do celular (resolve HTTPS/redirects/TS/LG webOS!)
     final urlPonte = await _iniciarPonteHttpLocal(urlFinal, tv.host, mime);
     if (urlPonte != null) {

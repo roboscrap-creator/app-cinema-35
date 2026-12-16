@@ -381,6 +381,17 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
   bool _carregandoJogos = true;
   String _catTvSelecionada = 'Todos';
   Map<String, Map<String, dynamic>> _progressoMap = {};
+  List<ObraAgrupada> _animesNuvem = [];
+  bool _carregandoAnimes = false;
+  Future<void> _carregarAnimesNuvem() async {
+    if (_carregandoAnimes || _animesNuvem.isNotEmpty) return;
+    _carregandoAnimes = true;
+    try {
+      final res = await SupabaseService.carregarPaginaCatalogoNuvem(aba: 'Animes', genero: 'Todos', offset: 0, limit: 120);
+      final novos = (res['itens'] as List<ObraAgrupada>? ?? <ObraAgrupada>[]);
+      if (mounted) setState(() { _animesNuvem = novos; _carregandoAnimes = false; });
+    } catch (_) { _carregandoAnimes = false; }
+  }
   static const List<String> _abas = ['Início', 'Filmes', 'Séries', 'Kids', 'Anime'];
 
   void _onAbaExtM() { final i = widget.abaExternaNotifier?.value; if (i != null && i != _abaIndex && mounted) { setState(() => _abaIndex = i); MaxAssistantService.instance.definirContextoTela(tela: 'home', aba: _abas[i]); } }
@@ -391,6 +402,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
     MaxAssistantService.instance.definirContextoTela(tela: 'home', aba: _abas[_abaIndex]);
     _carregarProgresso();
     _carregarJogos();
+    _carregarAnimesNuvem();
     _bannerTimer = Timer.periodic(const Duration(seconds: 6), (_) {
       if (!mounted || _bannerFocado || _bannerTotal <= 1 || !_bannerCtrl.hasClients || _navIndex != 0) return;
       _bannerCtrl.animateToPage((_bannerIdx + 1) % _bannerTotal, duration: const Duration(milliseconds: 520), curve: Curves.easeInOut);
@@ -446,7 +458,10 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
         return c.contains('kids') || c.contains('infantil') || g.contains('infantil') || g.contains('animacao');
       }).toList();
     }
-    return widget.catalogo.where(ehAnimeObra).toList();
+    final base = widget.catalogo.where(ehAnimeObra).toList();
+    final vistos = base.map((e) => e.chaveGrupo).toSet();
+    for (final a in _animesNuvem) { if (vistos.add(a.chaveGrupo)) base.add(a); }
+    return base;
   }
 
   List<ObraAgrupada> _porGenero(List<ObraAgrupada> base, String termo) {

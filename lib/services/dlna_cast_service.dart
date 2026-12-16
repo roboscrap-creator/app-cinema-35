@@ -81,7 +81,10 @@ class DlnaCastService {
             await req.response.close();
             return;
           }
-          hc = HttpClient()..badCertificateCallback = (_, __, ___) => true;
+          hc = HttpClient()
+        ..badCertificateCallback = (_, __, ___) => true
+        ..autoUncompress = false
+        ..connectionTimeout = const Duration(seconds: 10);
           final upReq = await hc.getUrl(Uri.parse(_bridgeTargetUrl));
           upReq.headers.set('User-Agent', 'VLC/3.0.20 LibVLC/3.0.20');
           final range = req.headers.value('range');
@@ -220,7 +223,11 @@ class DlnaCastService {
     final tEsc = _escXml(titulo);
     String meta = '';
     if (comDidl) {
-      final proto = 'http-get:*:$mime:DLNA.ORG_OP=01;DLNA.ORG_CI=0';
+      final isLive = mime.contains('mpegurl') || mime.contains('mp2t');
+      final dlnaFlags = isLive
+          ? 'DLNA.ORG_OP=00;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=01700000000000000000000000000000'
+          : 'DLNA.ORG_OP=01;DLNA.ORG_CI=0';
+      final proto = 'http-get:*:$mime:$dlnaFlags';
       final didl = '<DIDL-Lite xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" '
           'xmlns:dc="http://purl.org/dc/elements/1.1/" '
           'xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/">'
@@ -242,6 +249,16 @@ class DlnaCastService {
     return okPlay;
   }
 
+  static String? _converterTsParaM3u8(String url) {
+    final u = url.trim();
+    if (RegExp(r'\.ts(\?.*)?$', caseSensitive: false).hasMatch(u)) {
+      return u.replaceFirst(RegExp(r'\.ts(\?.*)?$', caseSensitive: false), r'.m3u8$1');
+    }
+    if (u.contains('output=ts')) return u.replaceAll('output=ts', 'output=m3u8');
+    if (u.contains('output=mpegts')) return u.replaceAll('output=mpegts', 'output=m3u8');
+    return null;
+  }
+
   static Future<bool> transmitirUrl(DlnaDispositivo tv, String urlOriginal, String titulo) async {
     final mime = _detectarMime(urlOriginal);
     String urlFinal = urlOriginal;
@@ -256,6 +273,12 @@ class DlnaCastService {
 
     // 2) Tenta enviar direto (com DIDL e depois sem DIDL — LG webOS costuma preferir sem DIDL)
     await _enviarSoap(tv, 'Stop', '<InstanceID>0</InstanceID>');
+    final urlM3u8 = _converterTsParaM3u8(urlFinal);
+    if (urlM3u8 != null) {
+      const mimeHls = 'application/vnd.apple.mpegurl';
+      if (await _tentarSetEPlay(tv, urlM3u8, titulo, mimeHls, comDidl: true)) return true;
+      if (await _tentarSetEPlay(tv, urlM3u8, titulo, mimeHls, comDidl: false)) return true;
+    }
     if (await _tentarSetEPlay(tv, urlFinal, titulo, mime, comDidl: true)) return true;
     if (await _tentarSetEPlay(tv, urlFinal, titulo, mime, comDidl: false)) return true;
 

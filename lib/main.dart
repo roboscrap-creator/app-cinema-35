@@ -92,6 +92,7 @@ class _CinemaBootstrapScreenState extends State<CinemaBootstrapScreen> {
   bool _carregando = true;
   bool _perfilSelecionado = false;
   bool? _modoTvForcado;
+  String? _layoutPreferido;
   Timer? _ramCleanTimer;
 
   @override
@@ -119,13 +120,14 @@ class _CinemaBootstrapScreenState extends State<CinemaBootstrapScreen> {
       await MaxAssistantService.instance.inicializar();
       final prefs = await SharedPreferences.getInstance();
       modoSalvo = prefs.getBool('modo_tv_forcado');
+      _layoutPreferido = prefs.getString('layout_preferido');
       obras = await SupabaseService.carregarCatalogoAgrupado();
       MaxAssistantService.instance.atualizarCatalogo(obras);
       MaxAssistantService.instance.onExecutarAcao = _executarAcaoMax;
     } catch (_) {
     } finally {
       if (mounted) {
-        if (modoSalvo == true) SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
+        if (modoSalvo == true || _layoutPreferido == 'tv_moderno' || _layoutPreferido == 'tv_classico') SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
         setState(() {
           _modoTvForcado = modoSalvo;
           _catalogo = obras;
@@ -173,7 +175,7 @@ class _CinemaBootstrapScreenState extends State<CinemaBootstrapScreen> {
   Future<void> _executarAcaoMax(MaxAcaoComando acao) async {
     if (!mounted) return;
     final listaAtual = _catalogoFiltradoPerfil;
-    final usarTv = _modoTvForcado ?? (MediaQuery.of(context).size.shortestSide >= 650);
+    final usarTv = _layoutPreferido == 'tv_classico' ? true : (_layoutPreferido == 'tv_moderno' || _layoutPreferido == 'celular' ? false : (_modoTvForcado ?? (MediaQuery.of(context).size.shortestSide >= 650)));
 
     if (acao.tipo == 'abrir_tabelas') { LiveSportsService.abrirModalTabelas(context); return; }
     if (acao.tipo == 'ir_inicio') { _irAba(0, 'Início'); return; }
@@ -285,12 +287,16 @@ class _CinemaBootstrapScreenState extends State<CinemaBootstrapScreen> {
     }
   }
 
-  Future<void> _alternarModo(bool paraTv) async {
+  Future<void> _alternarModo(bool paraTv) => _definirLayout(paraTv ? 'tv_classico' : 'celular');
+
+  Future<void> _definirLayout(String modo) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('modo_tv_forcado', paraTv);
+    final ehTv = modo == 'tv_classico' || modo == 'tv_moderno';
+    await prefs.setString('layout_preferido', modo);
+    await prefs.setBool('modo_tv_forcado', modo == 'tv_classico');
     // [BLINDADO - ORIENTACAO MODO TV HORIZONTAL CELULAR LIVRE]
-    await SystemChrome.setPreferredOrientations(paraTv ? [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight] : DeviceOrientation.values);
-    if (mounted) setState(() => _modoTvForcado = paraTv);
+    await SystemChrome.setPreferredOrientations(ehTv ? [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight] : DeviceOrientation.values);
+    if (mounted) setState(() { _layoutPreferido = modo; _modoTvForcado = (modo == 'tv_classico'); });
   }
 
   void _abrirObra(ObraAgrupada obra) {
@@ -330,12 +336,12 @@ class _CinemaBootstrapScreenState extends State<CinemaBootstrapScreen> {
     final catalogoAtivo = _catalogoFiltradoPerfil;
     final size = MediaQuery.of(context).size;
     final isTvAuto = size.shortestSide >= 650;
-    final usarLayoutTv = _modoTvForcado ?? isTvAuto;
+    final modoEfetivo = _layoutPreferido ?? ((_modoTvForcado ?? isTvAuto) ? 'tv_classico' : 'celular');
 
-    if (usarLayoutTv) {
-      return TvHomeScreen(catalogo: catalogoAtivo, onRefresh: _recarregarCatalogo, onAbrirObra: _abrirObra, onAlternarModoMobile: () => _alternarModo(false), abaExternaNotifier: _abaNotifier);
+    if (modoEfetivo == 'tv_classico') {
+      return TvHomeScreen(catalogo: catalogoAtivo, onRefresh: _recarregarCatalogo, onAbrirObra: _abrirObra, onAlternarModoMobile: () => _definirLayout('celular'), abaExternaNotifier: _abaNotifier);
     }
-    return MobileHomeScreen(catalogo: catalogoAtivo, onRefresh: _recarregarCatalogo, onAbrirObra: _abrirObra, onAlternarModoTv: () => _alternarModo(true), abaExternaNotifier: _abaNotifier);
+    return MobileHomeScreen(catalogo: catalogoAtivo, onRefresh: _recarregarCatalogo, onAbrirObra: _abrirObra, onAlternarModoTv: () => _definirLayout('tv_classico'), onSelecionarModo: _definirLayout, modoTvModerno: modoEfetivo == 'tv_moderno', abaExternaNotifier: _abaNotifier);
   }
 }
 
@@ -344,6 +350,8 @@ class MobileHomeScreen extends StatefulWidget {
   final Future<void> Function() onRefresh;
   final void Function(ObraAgrupada) onAbrirObra;
   final VoidCallback onAlternarModoTv;
+  final Future<void> Function(String)? onSelecionarModo;
+  final bool modoTvModerno;
   final ValueNotifier<int>? abaExternaNotifier;
 
   const MobileHomeScreen({
@@ -352,6 +360,8 @@ class MobileHomeScreen extends StatefulWidget {
     required this.onRefresh,
     required this.onAbrirObra,
     required this.onAlternarModoTv,
+    this.onSelecionarModo,
+    this.modoTvModerno = false,
     this.abaExternaNotifier,
   });
 
@@ -361,7 +371,12 @@ class MobileHomeScreen extends StatefulWidget {
 
 class _MobileHomeScreenState extends State<MobileHomeScreen> {
   int _abaIndex = 0;
-  int _navIndex = 0; // 0=Inicio, 1=TV ao Vivo, 2=Jogos
+  int _navIndex = 0;
+  final PageController _bannerCtrl = PageController();
+  Timer? _bannerTimer;
+  int _bannerIdx = 0;
+  int _bannerTotal = 0;
+  bool _bannerFocado = false; // 0=Inicio, 1=TV ao Vivo, 2=Jogos
   List<dynamic> _jogosHoje = [];
   bool _carregandoJogos = true;
   String _catTvSelecionada = 'Todos';
@@ -376,9 +391,13 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
     MaxAssistantService.instance.definirContextoTela(tela: 'home', aba: _abas[_abaIndex]);
     _carregarProgresso();
     _carregarJogos();
+    _bannerTimer = Timer.periodic(const Duration(seconds: 6), (_) {
+      if (!mounted || _bannerFocado || _bannerTotal <= 1 || !_bannerCtrl.hasClients || _navIndex != 0) return;
+      _bannerCtrl.animateToPage((_bannerIdx + 1) % _bannerTotal, duration: const Duration(milliseconds: 520), curve: Curves.easeInOut);
+    });
   }
   @override
-  void dispose() { widget.abaExternaNotifier?.removeListener(_onAbaExtM); super.dispose(); }
+  void dispose() { _bannerTimer?.cancel(); _bannerCtrl.dispose(); widget.abaExternaNotifier?.removeListener(_onAbaExtM); super.dispose(); }
 
   Future<void> _carregarProgresso() async {
     final p = await SupabaseService.carregarProgressoAssistido();
@@ -453,6 +472,8 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
     final destaques = (destaquesRecentes.length >= 3 ? destaquesRecentes : vitrineOrdenada).take(6).toList();
     final continuar = widget.catalogo.where((o) => _progressoMap.containsKey(o.chaveGrupo)).toList();
     final top10 = vitrineOrdenada;
+    final isTvModerno = widget.modoTvModerno || MediaQuery.of(context).size.width >= 780;
+    _bannerTotal = destaques.length;
 
     return Scaffold(
       backgroundColor: const Color(0xFF0A0C10),
@@ -477,9 +498,9 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
           ),
           IconButton(
             visualDensity: VisualDensity.compact,
-            tooltip: 'Modo TV Box',
-            icon: const Icon(Icons.tv_rounded, color: Color(0xFFF5B82E)),
-            onPressed: widget.onAlternarModoTv,
+            tooltip: 'Alternar Modo (Celular / TV)',
+            icon: Icon(widget.modoTvModerno ? Icons.stay_current_landscape_rounded : Icons.tv_rounded, color: const Color(0xFFF5B82E)),
+            onPressed: _abrirSeletorModo,
           ),
           PopupMenuButton<String>(
             icon: const Icon(Icons.more_vert, color: Colors.white),
@@ -539,90 +560,10 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
               color: const Color(0xFFF5B82E),
               onRefresh: widget.onRefresh,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(14, 6, 14, 24),
+                padding: EdgeInsets.fromLTRB(isTvModerno ? 28 : 14, 6, isTvModerno ? 28 : 14, 24),
                 children: [
-                  if (destaques.isNotEmpty)
-                    SizedBox(
-                      height: 190,
-                      child: PageView.builder(
-                        itemCount: destaques.length,
-                        itemBuilder: (_, idx) {
-                          final o = destaques[idx];
-                          final img = o.bannerUrl.isNotEmpty ? o.bannerUrl : o.capaUrl;
-                          return GestureDetector(
-                            onTap: () => widget.onAbrirObra(o),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(14),
-                              child: Stack(
-                                fit: StackFit.expand,
-                                children: [
-                                  if (img.isNotEmpty)
-                                    CachedNetworkImage(imageUrl: img, fit: BoxFit.cover, memCacheWidth: 540, placeholder:(_,__)=>ColoredBox(color:const Color(0xFF141821)),fadeInDuration: Duration.zero,errorWidget:(_,__,___)=>ColoredBox(color:const Color(0xFF141821)))
-                                  else
-                                    Container(color: const Color(0xFF161B26)),
-                                  Container(
-                                    decoration: const BoxDecoration(
-                                      gradient: LinearGradient(
-                                        begin: Alignment.topCenter,
-                                        end: Alignment.bottomCenter,
-                                        colors: [Colors.transparent, Colors.black87],
-                                      ),
-                                    ),
-                                  ),
-                                  Positioned(
-                                    left: 14,
-                                    right: 14,
-                                    bottom: 12,
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(o.titulo, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
-                                        Text('${o.ano} • ${o.genero}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 12)),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: ElevatedButton.icon(
-                          style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFF5B82E), foregroundColor: Colors.black),
-                          onPressed: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => TvTop100RankingScreen(fonte: 'imdb', catalogo: widget.catalogo, onAbrirObra: widget.onAbrirObra),
-                            ),
-                          ),
-                          icon: const Icon(Icons.emoji_events, size: 18),
-                          label: const Text('Top 100 IMDb', style: TextStyle(fontWeight: FontWeight.w900)),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: ElevatedButton.icon(
-                          style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF181E2B), foregroundColor: const Color(0xFFF5B82E)),
-                          onPressed: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => TvTop100RankingScreen(fonte: 'tmdb', catalogo: widget.catalogo, onAbrirObra: widget.onAbrirObra),
-                            ),
-                          ),
-                          icon: const Icon(Icons.star_rate_rounded, size: 18),
-                          label: const Text('Top 100 TMDB', style: TextStyle(fontWeight: FontWeight.w900)),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  _buildCarrosselStreamingsMobile(),
-                  // [BLINDADO - PARIDADE CATALOGO NUVEM MOBILE]
+                  _buildTopoHeroEStreamings(destaques, isTvModerno),
+                // [BLINDADO - PARIDADE CATALOGO NUVEM MOBILE]
                   if (_abaIndex > 0)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
@@ -703,51 +644,82 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
     );
   }
 
-  Widget _buildCarrosselStreamingsMobile() {
-    final plataformas = [
-      {'nome': 'Netflix', 'cor': const Color(0xFFE50914), 'aoVivo': false},
-      {'nome': 'Prime Video', 'cor': const Color(0xFF00A8E1), 'aoVivo': false},
-      {'nome': 'HBO Max', 'cor': const Color(0xFF7B2CBF), 'aoVivo': false},
-      {'nome': 'Disney+', 'cor': const Color(0xFF113CCF), 'aoVivo': false},
-      {'nome': 'Telecine', 'cor': const Color(0xFFFF6D00), 'aoVivo': false},
-      {'nome': 'ESPN', 'cor': const Color(0xFFD00000), 'aoVivo': true},
-      {'nome': 'Premiere / SporTV', 'cor': const Color(0xFF1B8A3D), 'aoVivo': true},
-    ];
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: SizedBox(
-        height: 44,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          itemCount: plataformas.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 8),
-          itemBuilder: (_, i) {
-            final p = plataformas[i];
-            final nome = p['nome'] as String;
-            final cor = p['cor'] as Color;
-            final aoVivo = p['aoVivo'] as bool;
-            return InkWell(
-              onTap: () => _abrirPlataformaMobile(nome, aoVivo: aoVivo),
-              borderRadius: BorderRadius.circular(10),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF141923),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: cor.withOpacity(0.6), width: 1.3),
-                ),
-                child: Center(
-                  child: Text(
-                    nome,
-                    style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w800),
-                  ),
-                ),
-              ),
-            );
-          },
+  void _abrirSeletorModo() {
+    if (widget.onSelecionarModo == null) { widget.onAlternarModoTv(); return; }
+    showModalBottomSheet<void>(
+      context: context, backgroundColor: const Color(0xFF141822),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('Escolha o modo de visualização', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 10),
+            ListTile(leading: const Icon(Icons.smartphone_rounded, color: Color(0xFFF5B82E)), title: const Text('Modo Celular', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)), subtitle: const Text('Layout vertical padrão para telefone', style: TextStyle(color: Colors.white60, fontSize: 12)), onTap: () { Navigator.pop(ctx); widget.onSelecionarModo!('celular'); }),
+            ListTile(leading: const Icon(Icons.stay_current_landscape_rounded, color: Color(0xFFF5B82E)), title: const Text('Modo TV Moderno (Estilo Celular)', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)), subtitle: const Text('Este layout adaptado para TV 16:9 e controle remoto', style: TextStyle(color: Colors.white60, fontSize: 12)), onTap: () { Navigator.pop(ctx); widget.onSelecionarModo!('tv_moderno'); }),
+            ListTile(leading: const Icon(Icons.tv_rounded, color: Color(0xFFF5B82E)), title: const Text('Modo TV Clássico', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)), subtitle: const Text('Interface TV tradicional com grade lateral', style: TextStyle(color: Colors.white60, fontSize: 12)), onTap: () { Navigator.pop(ctx); widget.onSelecionarModo!('tv_classico'); }),
+          ]),
         ),
       ),
     );
+  }
+
+  Widget _buildBannerRotativo(List<ObraAgrupada> destaques, {required bool isTvModerno}) {
+    if (destaques.isEmpty) return const SizedBox.shrink();
+    final pager = Focus(
+      onFocusChange: (fc) => _bannerFocado = fc,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: Stack(fit: StackFit.expand, children: [
+          PageView.builder(
+            controller: _bannerCtrl, itemCount: destaques.length,
+            onPageChanged: (i) { if (mounted) setState(() => _bannerIdx = i); },
+            itemBuilder: (_, idx) {
+              final o = destaques[idx]; final img = o.bannerUrl.isNotEmpty ? o.bannerUrl : o.capaUrl;
+              return InkWell(
+                focusColor: const Color(0x33F5B82E), onTap: () => widget.onAbrirObra(o),
+                child: Stack(fit: StackFit.expand, children: [
+                  if (img.isNotEmpty) CachedNetworkImage(imageUrl: img, fit: BoxFit.cover, filterQuality: isTvModerno ? FilterQuality.high : FilterQuality.medium, memCacheWidth: isTvModerno ? 1280 : 540, placeholder: (_, __) => const ColoredBox(color: Color(0xFF141821)), fadeInDuration: Duration.zero, errorWidget: (_, __, ___) => const ColoredBox(color: Color(0xFF141821)))
+                  else Container(color: const Color(0xFF161B26)),
+                  Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black87]))),
+                  Positioned(left: 16, right: 80, bottom: 14, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(o.titulo, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white, fontSize: isTvModerno ? 22 : 18, fontWeight: FontWeight.w900)),
+                    Text('${o.ano} • ${o.genero}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white70, fontSize: isTvModerno ? 13 : 12)),
+                  ])),
+                ]),
+              );
+            },
+          ),
+          if (destaques.length > 1) Positioned(right: 12, bottom: 14, child: Row(mainAxisSize: MainAxisSize.min, children: List.generate(destaques.length, (i) => AnimatedContainer(duration: const Duration(milliseconds: 220), margin: const EdgeInsets.only(left: 5), width: i == _bannerIdx ? 16 : 6, height: 6, decoration: BoxDecoration(color: i == _bannerIdx ? const Color(0xFFF5B82E) : Colors.white38, borderRadius: BorderRadius.circular(4)))))),
+        ]),
+      ),
+    );
+    return isTvModerno ? AspectRatio(aspectRatio: 16 / 9, child: pager) : SizedBox(height: 190, child: pager);
+  }
+
+  Widget _buildBotoesTop100() => Row(children: [
+    Expanded(child: ElevatedButton.icon(style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFF5B82E), foregroundColor: Colors.black), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TvTop100RankingScreen(fonte: 'imdb', catalogo: widget.catalogo, onAbrirObra: widget.onAbrirObra))), icon: const Icon(Icons.emoji_events, size: 18), label: const Text('Top 100 IMDb', style: TextStyle(fontWeight: FontWeight.w900)))),
+    const SizedBox(width: 10),
+    Expanded(child: ElevatedButton.icon(style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF181E2B), foregroundColor: const Color(0xFFF5B82E)), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TvTop100RankingScreen(fonte: 'tmdb', catalogo: widget.catalogo, onAbrirObra: widget.onAbrirObra))), icon: const Icon(Icons.star_rate_rounded, size: 18), label: const Text('Top 100 TMDB', style: TextStyle(fontWeight: FontWeight.w900)))),
+  ]);
+
+  Widget _buildTopoHeroEStreamings(List<ObraAgrupada> destaques, bool isTvModerno) {
+    if (!isTvModerno) return Column(children: [_buildBannerRotativo(destaques, isTvModerno: false), const SizedBox(height: 16), _buildBotoesTop100(), const SizedBox(height: 14), _buildCarrosselStreamingsMobile()]);
+    return Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1140), child: Padding(padding: const EdgeInsets.only(bottom: 14), child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+      Expanded(flex: 58, child: _buildBannerRotativo(destaques, isTvModerno: true)),
+      const SizedBox(width: 18),
+      Expanded(flex: 42, child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [_buildBotoesTop100(), const SizedBox(height: 14), _buildCarrosselStreamingsMobile(emWrap: true)])),
+    ]))));
+  }
+
+  Widget _buildCarrosselStreamingsMobile({bool emWrap = false}) {
+    final plataformas = [{'nome': 'Netflix', 'cor': const Color(0xFFE50914), 'aoVivo': false}, {'nome': 'Prime Video', 'cor': const Color(0xFF00A8E1), 'aoVivo': false}, {'nome': 'HBO Max', 'cor': const Color(0xFF7B2CBF), 'aoVivo': false}, {'nome': 'Disney+', 'cor': const Color(0xFF113CCF), 'aoVivo': false}, {'nome': 'Telecine', 'cor': const Color(0xFFFF6D00), 'aoVivo': false}, {'nome': 'ESPN', 'cor': const Color(0xFFD00000), 'aoVivo': true}, {'nome': 'Premiere / SporTV', 'cor': const Color(0xFF1B8A3D), 'aoVivo': true}];
+    Widget chipPlat(Map<String, dynamic> p) {
+      final nome = p['nome'] as String; final cor = p['cor'] as Color; final aoVivo = p['aoVivo'] as bool;
+      return InkWell(focusColor: const Color(0x33F5B82E), onTap: () => _abrirPlataformaMobile(nome, aoVivo: aoVivo), borderRadius: BorderRadius.circular(10), child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10), decoration: BoxDecoration(color: const Color(0xFF141923), borderRadius: BorderRadius.circular(10), border: Border.all(color: cor.withOpacity(0.6), width: 1.3)), child: Text(nome, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w800))));
+    }
+    if (emWrap) return Wrap(spacing: 8, runSpacing: 8, children: plataformas.map(chipPlat).toList());
+    return Padding(padding: const EdgeInsets.only(bottom: 14), child: SizedBox(height: 44, child: ListView.separated(scrollDirection: Axis.horizontal, itemCount: plataformas.length, separatorBuilder: (_, __) => const SizedBox(width: 8), itemBuilder: (_, i) => chipPlat(plataformas[i]))));
   }
 
   void _abrirPlataformaMobile(String nome, {bool aoVivo = false}) {

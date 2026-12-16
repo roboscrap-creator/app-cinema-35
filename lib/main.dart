@@ -12,6 +12,7 @@ import 'services/supabase_service.dart';
 import 'services/catalog_audit_service.dart';
 import 'widgets/cinema_widgets.dart';
 import 'screens/tv_home_screen.dart';
+import 'screens/jogos_do_dia_screen.dart';
 import 'screens/tv_aux_screens.dart';
 import 'screens/detalhe_obra_screen.dart';
 import 'screens/player_screen.dart';
@@ -996,20 +997,11 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
   }
 
   Widget _buildAbaJogosMobile() {
-    if (_carregandoJogos) {
-      return const Center(child: CircularProgressIndicator(color: Color(0xFFF5B82E)));
-    }
-    if (_jogosHoje.isEmpty) {
-      return const Center(child: Text('Nenhum jogo programado para hoje.', style: TextStyle(color: Colors.white60)));
-    }
-    return RefreshIndicator(
-      onRefresh: _carregarJogos,
-      child: ListView.separated(
-        padding: const EdgeInsets.all(12),
-        itemCount: _jogosHoje.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 10),
-        itemBuilder: (_, idx) => _buildCardJogoMobile(_jogosHoje[idx]),
-      ),
+    return JogosDoDiaView(
+      catalogoCompleto: _catalogo,
+      onAbrirObra: _abrirObra,
+      jogosIniciais: _jogosHoje,
+      onRefreshExterno: _carregarJogos,
     );
   }
 

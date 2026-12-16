@@ -111,7 +111,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
   final ScrollController _scrollController = ScrollController();
 
   static const List<String> _abasTopo = [
-    'Início', 'Filmes', 'Séries', 'Sports', 'TV', 'Kids', 'Animes', 'Procurar', 'Favoritos'
+    'Início', 'Filmes', 'Séries', 'Jogos', 'Sports', 'TV', 'Kids', 'Animes', 'Procurar', 'Favoritos'
   ];
 
   @override
@@ -633,7 +633,6 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
                   : CustomScrollView(
                       controller: _scrollController,
                       slivers: [
-                        SliverToBoxAdapter(child: _buildFaixaJogosDoDia(baseTipo)),
                         if (exibidos.isEmpty)
                           SliverFillRemaining(
                             hasScrollBody: false,

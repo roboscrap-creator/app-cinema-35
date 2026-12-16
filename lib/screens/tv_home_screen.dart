@@ -10,6 +10,7 @@ import '../services/app_updater_service.dart';
 import '../services/usuario_acesso_service.dart';
 import 'player_screen.dart';
 import 'tv_aux_screens.dart';
+import 'jogos_do_dia_screen.dart';
 import '../widgets/max_assistant_overlay.dart';
 
 int _tvUltimoScrollFocoMs = 0;
@@ -36,7 +37,7 @@ class TvHomeScreen extends StatefulWidget {
 
 class _TvHomeScreenState extends State<TvHomeScreen> {
   static const List<String> _abasSuperiores = [
-    'Início', 'Filmes', 'Séries', 'Sports', 'TV', 'Kids', 'Animes', 'Procurar', 'Favoritos',
+    'Início', 'Filmes', 'Séries', 'Jogos', 'Sports', 'TV', 'Kids', 'Animes', 'Procurar', 'Favoritos',
   ];
 
   final PageController _bannerPageController = PageController();
@@ -299,6 +300,10 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
     final lower = aba.toLowerCase();
     if (lower == 'início' || lower == 'inicio') return;
 
+    if (lower == 'jogos') {
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => JogosDoDiaScreen(catalogoCompleto: widget.catalogo, onAbrirObra: widget.onAbrirObra)));
+      return;
+    }
     if (lower == 'favoritos') {
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => TvHistoricoFavoritosScreen(catalogoCompleto: widget.catalogo, onAbrirObra: widget.onAbrirObra, onAlternarModoMobile: widget.onAlternarModoMobile)));
       return;

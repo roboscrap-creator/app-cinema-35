@@ -55,21 +55,6 @@ class CatalogAuditService extends ChangeNotifier {
     final ehAnim = g.contains('anima') || tg.contains('anime');
     final ehJp = paisOrigem.toUpperCase().contains('JP') || paisOrigem.toLowerCase().contains('jap');
     return tg.contains('anime') || g.contains('anime') || (ehAnim && ehJp);
-  }) {
-    final gLower = generos.map((e) => e.toLowerCase().trim()).toList();
-    final tagsLower = tags.map((e) => e.toLowerCase().trim()).toList();
-    final pais = (paisOrigem ?? '').toUpperCase();
-    final lang = (idiomaOriginal ?? '').toLowerCase();
-
-    // Espelho puro da classificação oficial TMDB/IMDb gravada no banco
-    if (gLower.any((g) => g == 'anime') || tagsLower.any((t) => t == 'anime')) {
-      return true;
-    }
-    final ehAnimacao = gLower.any((g) =>
-        g.contains('animação') || g.contains('animacao') || g.contains('animation'));
-    if (!ehAnimacao) return false;
-
-    return pais.contains('JP') || lang == 'ja';
   }
 
   Future<String?> auditarReproducao({

@@ -132,3 +132,26 @@ def _verificar_rolagem_universal_vps():
         sys.exit(1)
 
 _verificar_rolagem_universal_vps()
+
+
+# [BLINDADO - SEM_PRECACHE_LOCAL]
+def _verificar_sem_precache_local():
+    import os, sys
+    erros = []
+    tv = "lib/screens/tv_aux_screens.dart"
+    if os.path.exists(tv):
+        txt = open(tv, "r", encoding="utf-8").read()
+        if "precacheImage(" in txt:
+            erros.append("VIOLACAO: precacheImage ativo em tv_aux_screens.dart (acumula capas em RAM).")
+    md = "lib/main.dart"
+    if os.path.exists(md):
+        txt = open(md, "r", encoding="utf-8").read()
+        if "memCacheWidth: isTvModerno ? 1280" in txt:
+            erros.append("VIOLACAO: memCacheWidth 1280 ativo em main.dart (muito pesado).")
+    if erros:
+        print("\n[BLINDAGEM IRREVOGAVEL - FALHA SEM PRECACHE LOCAL]")
+        for e in erros:
+            print(" -", e)
+        sys.exit(1)
+
+_verificar_sem_precache_local()

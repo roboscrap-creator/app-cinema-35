@@ -102,7 +102,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
     });
     _preCapas(novos);
   }
-  void _preCapas(List<ObraAgrupada> l){if(!mounted)return;for(final o in l.where((x)=>!x.isTvAoVivo&&x.capaUrl.startsWith('http')).take(12))precacheImage(CachedNetworkImageProvider(o.capaUrl.trim()),context).catchError((_){});}
+  void _preCapas(List<ObraAgrupada> l){ /* [BLINDADO - SEM PRECACHE LOCAL] */ });}
   List<JogoAoVivoInfo> _jogosDoDia = [];
   List<ObraAgrupada> _baseCache = [];
   List<String> _generosCache = const ['Todos'];

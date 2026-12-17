@@ -1,8 +1,8 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-17T02:20:22Z",
-  "verificador_sha256": "dd83d7326c3982cbe38341d18d7dec68cfdcd145c8a1fac95d99364013f42e70",
+  "atualizado_em": "2026-12-17T02:33:09Z",
+  "verificador_sha256": "37bc336be56f23bd02e6378570d6c826f05586337ce5bec54ddc0f7f0a126fe0",
   "obrigatorios": [
     {
       "arquivo": ".github/workflows/build_apk.yml",
@@ -595,6 +595,306 @@
     {
       "arquivo": "backup_global_espelho_20261216_231058/scripts_verificar_blindagem.py",
       "padrao": "[BLINDADO - ESPELHO_PURO_VPS]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_main.dart",
+      "padrao": "[BLINDADO - ANIMES NUVEM MODO MODERNO]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_main.dart",
+      "padrao": "[BLINDADO - BANNER MOBILE SO LANCAMENTOS RECENTES]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_main.dart",
+      "padrao": "[BLINDADO - BOTAO ACESSO MOBILE]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_main.dart",
+      "padrao": "[BLINDADO - BOTAO ATUALIZAR APP]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_main.dart",
+      "padrao": "[BLINDADO - DIRETRIZ_GLOBAL_ESPELHO]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_main.dart",
+      "padrao": "[BLINDADO - GUARDA ERROS GLOBAL MAIN]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_main.dart",
+      "padrao": "[BLINDADO - KIDS FILTRO DETALHE E MAX]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_main.dart",
+      "padrao": "[BLINDADO - LIMPEZA RAM CACHE 15S]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_main.dart",
+      "padrao": "[BLINDADO - MAX ABRE OBRA NUVEM DIRETO]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_main.dart",
+      "padrao": "[BLINDADO - MAX EPISODIO EXATO]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_main.dart",
+      "padrao": "[BLINDADO - MAX FILTRO SPORTS TV MOBILE]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_main.dart",
+      "padrao": "[BLINDADO - MAX REPASSA EPISODIO]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_main.dart",
+      "padrao": "[BLINDADO - ORIENTACAO MODO TV HORIZONTAL CELULAR LIVRE]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_main.dart",
+      "padrao": "[BLINDADO - PARIDADE CATALOGO NUVEM MOBILE]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_main.dart",
+      "padrao": "[BLINDADO - RANKING VITRINE MOBILE]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_main.dart",
+      "padrao": "[BLINDADO - UNIFICACAO E LEVEZA CELULAR]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_detalhe_obra_screen.dart",
+      "padrao": "[BLINDADO - BOTAO ENVIAR PARA TV]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_detalhe_obra_screen.dart",
+      "padrao": "[BLINDADO - BUSCA FONTES USR M3U E FILTRO MAGNET]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_detalhe_obra_screen.dart",
+      "padrao": "[BLINDADO - CACHE RELACIONADOS DETALHE]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_detalhe_obra_screen.dart",
+      "padrao": "[BLINDADO - DETALHES EM PARALELO]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_detalhe_obra_screen.dart",
+      "padrao": "[BLINDADO - EPISODIOS DEDUPLICADOS PLAYER]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_detalhe_obra_screen.dart",
+      "padrao": "[BLINDADO - FALLBACK PROG LOCAL DETALHE]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_detalhe_obra_screen.dart",
+      "padrao": "[BLINDADO - GUARD VOLTAR PLAYER]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_detalhe_obra_screen.dart",
+      "padrao": "[BLINDADO - INIT CACHE RELACIONADOS]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_detalhe_obra_screen.dart",
+      "padrao": "[BLINDADO - MAGNET APENAS RESERVA]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_detalhe_obra_screen.dart",
+      "padrao": "[BLINDADO - METODO RELACIONADOS CACHE]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_detalhe_obra_screen.dart",
+      "padrao": "[BLINDADO - OCULTAR CAST NO MODO TV]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_detalhe_obra_screen.dart",
+      "padrao": "[BLINDADO - ORDEM EPISODIOS GLOBAL 1..N]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_detalhe_obra_screen.dart",
+      "padrao": "[BLINDADO - PLAYER PRIORIZA M3U/TS SOBRE MAGNET]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_detalhe_obra_screen.dart",
+      "padrao": "[BLINDADO - REPRODUZIR TV SEMPRE]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_detalhe_obra_screen.dart",
+      "padrao": "[BLINDADO - RETORNO LEVE PLAYER]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_detalhe_obra_screen.dart",
+      "padrao": "[BLINDADO - VERIFICA LINKS REAIS ANTES DE EM BREVE]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_aux_screens.dart",
+      "padrao": "[BLINDADO - ABA SPORTS CRUZAMENTO LISTA PESSOAL]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_aux_screens.dart",
+      "padrao": "[BLINDADO - BUSCA DEBOUNCE TOKEN]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_aux_screens.dart",
+      "padrao": "[BLINDADO - CACHE NORMALIZACAO GENEROS]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_aux_screens.dart",
+      "padrao": "[BLINDADO - CHIP GENERO RECARREGA NUVEM]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_aux_screens.dart",
+      "padrao": "[BLINDADO - CHIPS SEM DUPLICAR]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_aux_screens.dart",
+      "padrao": "[BLINDADO - FILTRO DIDUPDATEWIDGET]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_aux_screens.dart",
+      "padrao": "[BLINDADO - FILTRO PLATAFORMA FILMES]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_aux_screens.dart",
+      "padrao": "[BLINDADO - FOCO BUSCA TV]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_aux_screens.dart",
+      "padrao": "[BLINDADO - FOCO CHIPS GENERO TV]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_aux_screens.dart",
+      "padrao": "[BLINDADO - FOCO GRADE FILTRO TV]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_aux_screens.dart",
+      "padrao": "[BLINDADO - FOCO SORT CHIPS TV]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_aux_screens.dart",
+      "padrao": "[BLINDADO - FOCO TOPBAR FILTRO TV]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_aux_screens.dart",
+      "padrao": "[BLINDADO - GENEROS ISOLADOS POR ABA]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_aux_screens.dart",
+      "padrao": "[BLINDADO - JANELA DESLIZANTE NUVEM E LIMPEZA RAM 15S]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_aux_screens.dart",
+      "padrao": "[BLINDADO - KEEP ALIVE SCROLL TV]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_aux_screens.dart",
+      "padrao": "[BLINDADO - LOADING VISIVEL SUBABAS NUVEM]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_aux_screens.dart",
+      "padrao": "[BLINDADO - NUNCA TRAVA FIM NUVEM POR DEDUP]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_aux_screens.dart",
+      "padrao": "[BLINDADO - REGRAS UNIFICADAS TV CELULAR]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_aux_screens.dart",
+      "padrao": "[BLINDADO - SCROLL INFINITO NUVEM TVFILTRO]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_aux_screens.dart",
+      "padrao": "[BLINDADO - SCROLL SEM DISPARO INFINITO]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_aux_screens.dart",
+      "padrao": "[BLINDADO - SUBABAS PLATAFORMA SEM MISTURA]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_home_screen.dart",
+      "padrao": "[BLINDADO - BANNER TV SO LANCAMENTOS RECENTES]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_home_screen.dart",
+      "padrao": "[BLINDADO - BOTAO ACESSO TV]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_home_screen.dart",
+      "padrao": "[BLINDADO - BOTAO ATUALIZAR APP]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_home_screen.dart",
+      "padrao": "[BLINDADO - BUSCA NUVEM UNIFICADA TV]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_home_screen.dart",
+      "padrao": "[BLINDADO - CACHE SPORTS HOME TV]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_home_screen.dart",
+      "padrao": "[BLINDADO - CARROSSEL PAUSA NO FOCO]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_home_screen.dart",
+      "padrao": "[BLINDADO - DISPOSE BUSCA TV]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_home_screen.dart",
+      "padrao": "[BLINDADO - DPAD FLUIDO 60FPS TV]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_home_screen.dart",
+      "padrao": "[BLINDADO - ESCUTA CINEMAX CONNECT TV]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_home_screen.dart",
+      "padrao": "[BLINDADO - MAPA RAPIDO CANAIS SPORTS]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_home_screen.dart",
+      "padrao": "[BLINDADO - MEMCACHE LEVE BANNER]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_home_screen.dart",
+      "padrao": "[BLINDADO - PLATAFORMA ESPN NUVEM]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_home_screen.dart",
+      "padrao": "[BLINDADO - POPULA CACHE SPORTS]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_home_screen.dart",
+      "padrao": "[BLINDADO - SEM CRASH FONTES VAZIAS]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_home_screen.dart",
+      "padrao": "[BLINDADO - SEM FOCO DUPLO BANNER]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_home_screen.dart",
+      "padrao": "[BLINDADO - SPORTS CRUZAMENTO LISTA PESSOAL E CATALOGO]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_home_screen.dart",
+      "padrao": "[BLINDADO - THROTTLE SCROLL FOCO TV]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_home_screen.dart",
+      "padrao": "[BLINDADO - TV FOCUS CARD LEVE]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/lib_screens_tv_home_screen.dart",
+      "padrao": "[BLINDADO - USA CACHE SPORTS]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/scripts_verificar_blindagem.py",
+      "padrao": "[BLINDADO - DIRETRIZ_GLOBAL_ESPELHO]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/scripts_verificar_blindagem.py",
+      "padrao": "[BLINDADO - ESPELHO_PURO_VPS]"
+    },
+    {
+      "arquivo": "backup_limpeza_final_20261216_233102/scripts_verificar_blindagem.py",
+      "padrao": "[BLINDADO - ROLAGEM_UNIVERSAL_VPS]"
     },
     {
       "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
@@ -1242,6 +1542,10 @@
     },
     {
       "arquivo": "lib/screens/tv_aux_screens.dart",
+      "padrao": "[BLINDADO - SEM PRECACHE LOCAL]"
+    },
+    {
+      "arquivo": "lib/screens/tv_aux_screens.dart",
       "padrao": "[BLINDADO - SUBABAS PLATAFORMA SEM MISTURA]"
     },
     {
@@ -1355,6 +1659,10 @@
     {
       "arquivo": "lib/services/dlna_cast_service.dart",
       "padrao": "[BLINDADO - DLNA LG WEBOS TORRENT E TS]"
+    },
+    {
+      "arquivo": "lib/services/espelho_vps_service.dart",
+      "padrao": "[BLINDADO - ESPELHO_RAM_VPS]"
     },
     {
       "arquivo": "lib/services/live_sports_service.dart",
@@ -1827,5 +2135,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "34d12a031510de517f2f6c1a455fc69314886cc958078713efeb17deb38c366b"
+  "assinatura_hmac": "c7d45b8cb570657684c7001b523cd80337c6d890d6cdc07e098d11a34d157f0d"
 }

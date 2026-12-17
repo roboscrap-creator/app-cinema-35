@@ -699,7 +699,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
               return InkWell(
                 focusColor: const Color(0x33F5B82E), onTap: () => widget.onAbrirObra(o),
                 child: Stack(fit: StackFit.expand, children: [
-                  if (img.isNotEmpty) CachedNetworkImage(imageUrl: img, fit: BoxFit.cover, filterQuality: isTvModerno ? FilterQuality.high : FilterQuality.medium, memCacheWidth: isTvModerno ? 1280 : 540, placeholder: (_, __) => const ColoredBox(color: Color(0xFF141821)), fadeInDuration: Duration.zero, errorWidget: (_, __, ___) => const ColoredBox(color: Color(0xFF141821)))
+                  if (img.isNotEmpty) CachedNetworkImage(imageUrl: img, fit: BoxFit.cover, filterQuality: isTvModerno ? FilterQuality.high : FilterQuality.medium, memCacheWidth: isTvModerno ? 480 : 360, placeholder: (_, __) => const ColoredBox(color: Color(0xFF141821)), fadeInDuration: Duration.zero, errorWidget: (_, __, ___) => const ColoredBox(color: Color(0xFF141821)))
                   else Container(color: const Color(0xFF161B26)),
                   Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black87]))),
                   Positioned(left: 16, right: 80, bottom: 14, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

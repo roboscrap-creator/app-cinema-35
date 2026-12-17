@@ -217,6 +217,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
       final numEp = ep.episodio ?? -1;
       if (numEp <= 0 || epsVistos.add(numEp)) eps.add(ep);
     }
+    eps.sort((a, b) => (a.episodio ?? 0).compareTo(b.episodio ?? 0));
     final mesmoEpSalvo = !_obraAtual.isSerie ||
         fonteEspecifica == null ||
         alvo.id == _fonteSalvaId ||
@@ -304,7 +305,8 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
       final numEp = f.episodio ?? (epsUnicos.length + 1);
       epsUnicos.putIfAbsent(numEp, () => f);
     }
-    final listaEps = epsUnicos.values.toList();
+    final chavesEps = epsUnicos.keys.toList()..sort();
+    final listaEps = chavesEps.map((k) => epsUnicos[k]!).toList();
 
     return PopScope(
       canPop: false,

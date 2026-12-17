@@ -1286,7 +1286,7 @@ class SupabaseService {
     }
     Map _savePag(Map out) {
       if ((out['itens'] as List).isNotEmpty) {
-        if (_cachePaginasNuvem.length >= 40) {
+        if (_cachePaginasNuvem.length >= 8) {
           final k0 = _cachePaginasNuvem.keys.first;
           _cachePaginasNuvem.remove(k0);
           _cachePaginasTs.remove(k0);
@@ -1308,7 +1308,7 @@ class SupabaseService {
         filtros.add('is_serie=eq.true');
         filtros.add('categoria=not.ilike.*anime*');
       } else if (a.contains('anime')) {
-        filtros.add('or=(categoria.ilike.*anime*,genero.ilike.*anime*)');
+        filtros.add('categoria=eq.Anime');
       } else if (a.contains('kid') || a.contains('infantil')) {
         filtros.add('or=(categoria.ilike.*kid*,categoria.ilike.*infantil*,genero.ilike.*anima*,genero.ilike.*fam*)');
       } else if (a.contains('sport')) {

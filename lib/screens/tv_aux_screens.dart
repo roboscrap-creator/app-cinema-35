@@ -1,3 +1,4 @@
+import '../services/vps_ram_service.dart';
 import 'dart:async';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
@@ -1072,41 +1073,74 @@ class TvHistoricoFavoritosScreen extends StatelessWidget {
   }
 }
 
-class TvTop100RankingScreen extends StatelessWidget {
+class TvTop100RankingScreen extends StatefulWidget {
   final String fonte;
   final String? titulo;
   final List<ObraAgrupada> catalogo;
   final Function(ObraAgrupada) onAbrirObra;
   final VoidCallback? onAlternarModoMobile;
+  const TvTop100RankingScreen({super.key, this.fonte = 'imdb', this.titulo, List<ObraAgrupada>? catalogo, List<ObraAgrupada>? itens, required this.onAbrirObra, this.onAlternarModoMobile}) : catalogo = catalogo ?? itens ?? const [];
+  @override
+  State<TvTop100RankingScreen> createState() => _TvTop100RankingScreenState();
+}
 
-  const TvTop100RankingScreen({
-    super.key,
-    this.fonte = 'imdb',
-    this.titulo,
-    List<ObraAgrupada>? catalogo,
-    List<ObraAgrupada>? itens,
-    required this.onAbrirObra,
-    this.onAlternarModoMobile,
-  }) : catalogo = catalogo ?? itens ?? const [];
-
+class _TvTop100RankingScreenState extends State<TvTop100RankingScreen> {
+  static const _abas = ['Filmes', 'Séries', 'Animes', 'Infantis'];
+  int _aba = 0;
+  static bool _ehCanalLixo(ObraAgrupada o) {
+    if (o.isTvAoVivo) return true;
+    final t = '${o.titulo} ${o.genero}'.toLowerCase();
+    return RegExp(r'\b(sbt|record|globo|band|rede ?tv|play ?tv|tv ?brasil|telecine|premiere|sportv|espn|fox|axn|sony|universal|discovery|cartoon|fhd|uhd|h265)\b').hasMatch(t);
+  }
+  List<ObraAgrupada> _filtrarLocal(String cat) {
+    final base = widget.catalogo.where((o) => !_ehCanalLixo(o)).where((o) {
+      final g = '${o.genero} ${o.titulo}'.toLowerCase();
+      final ehAnime = g.contains('anime');
+      final ehKids = g.contains('kids') || g.contains('infantil') || g.contains('desenho') || g.contains('família') || g.contains('familia');
+      if (cat == 'Animes') return ehAnime;
+      if (cat == 'Infantis') return ehKids && !ehAnime;
+      if (cat == 'Séries') return o.isSerie && !ehAnime && !ehKids;
+      return !o.isSerie && !ehAnime && !ehKids;
+    }).toList();
+    base.sort((a, b) => b.notaImdb.compareTo(a.notaImdb));
+    return base.take(100).toList();
+  }
   @override
   Widget build(BuildContext context) {
-    final tituloExibir = titulo ?? (fonte.toLowerCase() == 'tmdb' ? 'Top 100 TMDB' : 'Top 100 IMDb');
-    return FutureBuilder<List<ObraAgrupada>>(
-      future: SupabaseService.carregarTop100Ranking(
-        fonte: fonte,
-        categoria: 'Filmes',
-        catalogoLocal: catalogo,
-      ),
-      builder: (context, snap) {
-        final lista = (snap.data != null && snap.data!.isNotEmpty) ? snap.data! : catalogo;
-        return TvFiltroScreen(
-          tituloPagina: tituloExibir,
-          catalogoCompleto: lista,
-          onAbrirObra: onAbrirObra,
-          onAlternarModoMobile: onAlternarModoMobile,
-        );
-      },
+    final cat = _abas[_aba];
+    final tituloExibir = widget.titulo ?? (widget.fonte.toLowerCase() == 'tmdb' ? 'Top 100 TMDB' : 'Top 100 IMDb');
+    final semTv = _filtrarLocal(cat);
+    return Scaffold(
+      backgroundColor: const Color(0xFF0A0E17),
+      appBar: AppBar(backgroundColor: const Color(0xFF0A0E17), title: Text(tituloExibir, style: const TextStyle(fontWeight: FontWeight.w900))),
+      body: Column(children: [
+        Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), child: Wrap(spacing: 8, children: List.generate(_abas.length, (idx) => ChoiceChip(label: Text(_abas[idx]), selected: _aba == idx, selectedColor: const Color(0xFFF5B82E), labelStyle: TextStyle(color: _aba == idx ? Colors.black : Colors.white, fontWeight: FontWeight.w800), onSelected: (_) => setState(() => _aba = idx))))),
+        Expanded(child: FutureBuilder<List<ObraAgrupada>>(
+          key: ValueKey('${widget.fonte}_$cat'),
+          future: SupabaseService.carregarTop100Ranking(fonte: widget.fonte, categoria: cat, catalogoLocal: semTv),
+          builder: (context, snap) {
+            final bruto = (snap.data != null && snap.data!.isNotEmpty) ? snap.data! : semTv;
+            final lista = bruto.where((o) => !_ehCanalLixo(o)).toList()..sort((a, b) => b.notaImdb.compareTo(a.notaImdb));
+            final top = lista.take(100).toList();
+            if (snap.connectionState == ConnectionState.waiting && top.isEmpty) return const Center(child: CircularProgressIndicator());
+            if (top.isEmpty) return const Center(child: Text('Nenhum título encontrado', style: TextStyle(color: Colors.white70)));
+            return GridView.builder(
+              padding: const EdgeInsets.all(12),
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 155, childAspectRatio: 0.66, crossAxisSpacing: 10, mainAxisSpacing: 10),
+              itemCount: top.length,
+              itemBuilder: (_, idx) {
+                final o = top[idx];
+                final img = o.capaUrl.isNotEmpty ? o.capaUrl : o.bannerUrl;
+                return GestureDetector(onTap: () => widget.onAbrirObra(o), child: ClipRRect(borderRadius: BorderRadius.circular(10), child: Stack(fit: StackFit.expand, children: [
+                  if (img.isNotEmpty) Image.network(VpsRamService.imgProxy(img, w: 280), fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: const Color(0xFF141923))) else Container(color: const Color(0xFF141923)),
+                  Positioned(top: 6, left: 6, child: Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2), decoration: BoxDecoration(color: const Color(0xCC000000), borderRadius: BorderRadius.circular(6)), child: Text('#${idx + 1}', style: const TextStyle(color: Color(0xFFF5B82E), fontSize: 11, fontWeight: FontWeight.w900)))),
+                  Positioned(left: 0, right: 0, bottom: 0, child: Container(padding: const EdgeInsets.all(6), color: const Color(0xCC0A0E17), child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [Text(o.titulo, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w800)), Text('${o.ano} • ★ ${o.notaImdb.toStringAsFixed(1)}', style: const TextStyle(color: Color(0xFFF5B82E), fontSize: 10.5, fontWeight: FontWeight.w700))]))),
+                ])));
+              },
+            );
+          },
+        )),
+      ]),
     );
   }
 }

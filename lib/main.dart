@@ -406,7 +406,8 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
     _carregarProgresso();
     _carregarJogos();
     _carregarAnimesNuvem();
-    _bannerTimer = Timer.periodic(const Duration(seconds: 6), (_) {
+    _bannerTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (mounted && !_bannerCtrl.hasClients) setState(() => _bannerIdx = (_bannerIdx + 1) % 6);
       if (!mounted || _bannerFocado || _bannerTotal <= 1 || !_bannerCtrl.hasClients || _navIndex != 0) return;
       _bannerCtrl.animateToPage((_bannerIdx + 1) % _bannerTotal, duration: const Duration(milliseconds: 520), curve: Curves.easeInOut);
     });
@@ -758,14 +759,19 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
     if (!isTvModerno) return Column(children: [_buildBannerRotativo(destaques, isTvModerno: false), const SizedBox(height: 16), _buildBotoesTop100(), const SizedBox(height: 14), _buildCarrosselStreamingsMobile()]);
     final filmes = widget.catalogo.where((o) => !o.isSerie && !o.isTvAoVivo && (o.bannerUrl.isNotEmpty || o.capaUrl.isNotEmpty)).toList()..sort(SupabaseService.compararRelevanciaCatalogo);
     final series = widget.catalogo.where((o) => o.isSerie && (o.bannerUrl.isNotEmpty || o.capaUrl.isNotEmpty)).toList()..sort(SupabaseService.compararRelevanciaCatalogo);
-    final ehInicio = _abaIndex == 0 && filmes.isNotEmpty && series.isNotEmpty;
+    final comImg = destaques.where((o) => !o.isTvAoVivo && (o.bannerUrl.isNotEmpty || o.capaUrl.isNotEmpty)).toList();
+    final labels = ['FILMES', 'FILMES', 'SÉRIES', 'KIDS', 'ANIME'];
+    final esq = _abaIndex == 0 ? filmes : (comImg.isNotEmpty ? comImg : filmes);
+    final dir = _abaIndex == 0 ? series : (comImg.length > 1 ? comImg : esq);
+    final lblE = _abaIndex == 0 ? 'FILMES' : labels[_abaIndex.clamp(0, 4)];
+    final lblD = _abaIndex == 0 ? 'SÉRIES' : labels[_abaIndex.clamp(0, 4)];
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (ehInicio) Row(children: [
-          Expanded(child: _buildMiniBannerBadge(filmes, 'FILMES')),
+        if (esq.isNotEmpty && dir.isNotEmpty) Row(children: [
+          Expanded(child: _buildMiniBannerBadge(esq, lblE)),
           const SizedBox(width: 14),
-          Expanded(child: _buildMiniBannerBadge(series, 'SÉRIES', offset: 1)),
+          Expanded(child: _buildMiniBannerBadge(dir, lblD, offset: _abaIndex == 0 ? 1 : 3)),
         ]) else _buildBannerRotativo(destaques, isTvModerno: true),
         const SizedBox(height: 12),
         _buildCarrosselStreamingsMobile(),

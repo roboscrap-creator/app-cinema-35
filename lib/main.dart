@@ -462,10 +462,8 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
         return c.contains('kids') || c.contains('infantil') || g.contains('infantil') || g.contains('animacao');
       }).toList();
     }
-    final base = widget.catalogo.where(ehAnimeObra).toList();
-    final vistos = base.map((e) => e.chaveGrupo).toSet();
-    for (final a in _animesNuvem) { if (vistos.add(a.chaveGrupo)) base.add(a); }
-    return base;
+    if (_animesNuvem.isNotEmpty) return _animesNuvem; // [BLINDADO - ANIME PURO VPS]
+    return widget.catalogo.where((o) => SupabaseService.normalizarTexto(o.categoria).contains('anime')).toList();
   }
 
   List<ObraAgrupada> _porGenero(List<ObraAgrupada> base, String termo) {

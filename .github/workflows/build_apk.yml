@@ -224,6 +224,37 @@ jobs:
       - name: Configurar Google Maven Mirror (evitar erro 429)
         run: |
           GOOGLE_MIRROR="https://maven-central.storage-download.googleapis.com/maven2/"
+          mkdir -p "$HOME/.gradle/init.d"
+          cat << 'INITEOF' > "$HOME/.gradle/init.d/01-mirror.gradle"
+          def gMirror = "https://maven-central.storage-download.googleapis.com/maven2/"
+          gradle.beforeSettings { s ->
+              s.pluginManagement.repositories {
+                  maven { url = uri(gMirror) }
+              }
+          }
+          allprojects {
+              buildscript {
+                  repositories {
+                      maven { url = uri(gMirror) }
+                      all { repo ->
+                          if (repo instanceof MavenArtifactRepository && (repo.url.toString().contains("repo.maven.apache.org") || repo.url.toString().contains("repo1.maven.org"))) {
+                              repo.url = uri(gMirror)
+                          }
+                      }
+                  }
+              }
+              repositories {
+                  maven { url = uri(gMirror) }
+                  all { repo ->
+                      if (repo instanceof MavenArtifactRepository && (repo.url.toString().contains("repo.maven.apache.org") || repo.url.toString().contains("repo1.maven.org"))) {
+                          repo.url = uri(gMirror)
+                      }
+                  }
+              }
+          }
+          INITEOF
+          FLUTTER_ROOT="${FLUTTER_ROOT:-$(dirname "$(dirname "$(command -v flutter)")")}"
+
           find android "$FLUTTER_ROOT/packages/flutter_tools/gradle" -type f \( -name "*.gradle" -o -name "*.gradle.kts" \) 2>/dev/null | while read -r f; do
             sed -i "s|mavenCentral()|maven { url = uri(\"$GOOGLE_MIRROR\") }|g" "$f"
             sed -i "s|https://repo.maven.apache.org/maven2/|$GOOGLE_MIRROR|g" "$f"

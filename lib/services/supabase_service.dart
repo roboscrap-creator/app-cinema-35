@@ -291,7 +291,7 @@ class SupabaseService {
     } catch (_) {}
     try {
       final perfil = await _perfilAtualChave();
-      return adicionado; // [BLINDADO - SUPABASE SOMENTE LEITURA]
+      // [BLINDADO - SUPABASE SOMENTE LEITURA] sync favorito na VPS
       final key = await getAnonKey();
       if (adicionado) {
         await http.post(

@@ -763,6 +763,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       if (mounted) setState(() => _arrastandoBarra = false);
     });
     // [BLINDADO - PREVIEW CENAS REAIS NO SCRUB]
+    return; // espelho leve sem 2o libmpv
     if (urlStreamAtual.isEmpty || _isCanalTv) return;
     _previewSeekPendente = alvo;
     _previewSeekTimer?.cancel();

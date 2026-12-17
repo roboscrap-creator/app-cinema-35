@@ -31,12 +31,9 @@ class CinemaOrientation {
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   // [BLINDADO - DIRETRIZ_GLOBAL_ESPELHO] Cache minimo global (todos os aparelhos/usuarios)
-  PaintingBinding.instance.imageCache.maximumSize = 60;
-  PaintingBinding.instance.imageCache.maximumSizeBytes = 24 * 1024 * 1024;
-
   // [BLINDADO - GUARDA ERROS GLOBAL MAIN] Captura erros nao tratados e configura imageCache uma unica vez no boot.
-  PaintingBinding.instance.imageCache.maximumSize = 60;
-  PaintingBinding.instance.imageCache.maximumSizeBytes = 24 * 1024 * 1024; // [BLINDADO - LIMPEZA RAM CACHE 15S] LRU nativo 25MB sem timer
+  PaintingBinding.instance.imageCache.maximumSize = 30;
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 12 * 1024 * 1024; // [BLINDADO - LIMPEZA RAM CACHE 15S] LRU nativo 25MB sem timer
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
   };
@@ -746,7 +743,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
         child: AspectRatio(
           aspectRatio: 16 / 6.8,
           child: Stack(fit: StackFit.expand, children: [
-            if (img.isNotEmpty) CachedNetworkImage(imageUrl: img, fit: BoxFit.cover, memCacheWidth: 960, filterQuality: FilterQuality.high, errorWidget: (_, __, ___) => Container(color: const Color(0xFF141923))),
+            if (img.isNotEmpty) CachedNetworkImage(imageUrl: img, fit: BoxFit.cover, memCacheWidth: 420, maxWidthDiskCache: 420, filterQuality: FilterQuality.low, errorWidget: (_, __, ___) => Container(color: const Color(0xFF141923))),
             const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Color(0xAA000000)]))),
             Positioned(top: 10, right: 12, child: Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), decoration: BoxDecoration(color: const Color(0xCC0D111A), borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white24)), child: Text(badge, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 0.6)))),
             Positioned(left: 0, right: 0, bottom: 8, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: List.generate(itens.length, (i) => AnimatedContainer(duration: const Duration(milliseconds: 220), margin: const EdgeInsets.symmetric(horizontal: 3), width: i == idx ? 14 : 6, height: 6, decoration: BoxDecoration(color: i == idx ? Colors.white : Colors.white38, borderRadius: BorderRadius.circular(4)))))),

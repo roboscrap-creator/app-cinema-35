@@ -305,6 +305,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
       final numEp = f.episodio ?? (epsUnicos.length + 1);
       epsUnicos.putIfAbsent(numEp, () => f);
     }
+    // [BLINDADO - ORDEM EPISODIOS GLOBAL 1..N]
     final chavesEps = epsUnicos.keys.toList()..sort();
     final listaEps = chavesEps.map((k) => epsUnicos[k]!).toList();
 

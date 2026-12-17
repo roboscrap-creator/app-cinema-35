@@ -81,6 +81,7 @@ class DlnaCastService {
             await req.response.close();
             return;
           }
+          // [BLINDADO - DLNA HTTPCLIENT SEM CASCATA]
           hc = HttpClient();
           hc.autoUncompress = false;
           hc.connectionTimeout = const Duration(seconds: 10);

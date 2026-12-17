@@ -2198,7 +2198,8 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                             onPressed: _abrirMiniGuiaCanais,
                                           ),
                                         ),
-                                      if (!(_modoTvForcado ?? false) && MediaQuery.of(context).size.width < 780 && MediaQuery.of(context).size.shortestSide < 650)
+                                      // [BLINDADO - OCULTA TRANSMITIR MODO TV]
+                                    if (!(_modoTvForcado ?? false) && MediaQuery.of(context).size.width < 780 && MediaQuery.of(context).size.shortestSide < 650)
                                       ActionChip(
                                         avatar: const Icon(Icons.cast, size: 15, color: Colors.white),
                                         label: const Text('Transmitir', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11)),

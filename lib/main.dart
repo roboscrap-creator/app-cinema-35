@@ -383,6 +383,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
   Map<String, Map<String, dynamic>> _progressoMap = {};
   List<ObraAgrupada> _animesNuvem = [];
   bool _carregandoAnimes = false;
+  // [BLINDADO - ANIMES NUVEM MODO MODERNO]
   Future<void> _carregarAnimesNuvem() async {
     if (_carregandoAnimes || _animesNuvem.isNotEmpty) return;
     _carregandoAnimes = true;

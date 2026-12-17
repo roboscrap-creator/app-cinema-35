@@ -44,12 +44,17 @@ class CatalogAuditService extends ChangeNotifier {
   List<SerieIncompletaInfo> get seriesIncompletas => List.unmodifiable(_seriesIncompletas);
 
   static bool ehAnime({
-    required String titulo,
+    String titulo = '',
     List<String> generos = const [],
     List<String> tags = const [],
-    String? paisOrigem,
-    String? idiomaOriginal,
-    String? sinopse,
+    String paisOrigem = '',
+    String sinopse = '',
+  }) {
+    final g = generos.join(' ').toLowerCase();
+    final tg = tags.join(' ').toLowerCase();
+    final ehAnim = g.contains('anima') || tg.contains('anime');
+    final ehJp = paisOrigem.toUpperCase().contains('JP') || paisOrigem.toLowerCase().contains('jap');
+    return tg.contains('anime') || g.contains('anime') || (ehAnim && ehJp);
   }) {
     final gLower = generos.map((e) => e.toLowerCase().trim()).toList();
     final tagsLower = tags.map((e) => e.toLowerCase().trim()).toList();

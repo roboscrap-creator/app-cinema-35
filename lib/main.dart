@@ -446,20 +446,14 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
       final g = SupabaseService.normalizarTexto(o.genero);
       final t = o.tags.map((e) => SupabaseService.normalizarTexto(e)).toList();
       if (c.contains('anime') || g.contains('anime') || t.contains('anime')) return true;
-      return CatalogAuditService.ehAnime(
-        titulo: o.titulo,
-        generos: o.genero.split(','),
-        tags: o.tags,
-        paisOrigem: o.pais,
-        sinopse: o.sinopse,
-      );
+      return false; // [BLINDADO - SEM HEURISTICA LOCAL ANIME]
     }
     if (_abaIndex == 3) {
       return widget.catalogo.where((o) {
         if (ehAnimeObra(o)) return false;
         final c = SupabaseService.normalizarTexto(o.categoria);
         final g = SupabaseService.normalizarTexto(o.genero);
-        return c.contains('kids') || c.contains('infantil') || g.contains('infantil') || g.contains('animacao');
+        return c.contains('kids') || c.contains('infantil') || g.contains('infantil') || g.contains('familia');
       }).toList();
     }
     if (_animesNuvem.isNotEmpty) return _animesNuvem; // [BLINDADO - ANIME PURO VPS]

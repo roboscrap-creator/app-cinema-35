@@ -225,7 +225,7 @@ jobs:
         run: |
           GOOGLE_MIRROR="https://maven-central.storage-download.googleapis.com/maven2/"
           mkdir -p "$HOME/.gradle/init.d"
-          python3 -c 'import os; open(os.path.expanduser("~/.gradle/init.d/01-mirror.gradle"),"w").write('def g = "https://maven-central.storage-download.googleapis.com/maven2/"\ndef fix = { r -> if (r instanceof MavenArtifactRepository && (r.url.toString().contains("repo.maven.apache.org") || r.url.toString().contains("repo1.maven.org"))) r.url = uri(g) }\ngradle.settingsEvaluated { s -> s.pluginManagement.repositories.all fix }\nallprojects { buildscript.repositories.all fix; repositories.all fix }\n')'
+          echo ZGVmIGcgPSAiaHR0cHM6Ly9tYXZlbi1jZW50cmFsLnN0b3JhZ2UtZG93bmxvYWQuZ29vZ2xlYXBpcy5jb20vbWF2ZW4yLyIKZGVmIGZpeCA9IHsgciAtPiBpZiAociBpbnN0YW5jZW9mIE1hdmVuQXJ0aWZhY3RSZXBvc2l0b3J5ICYmIChyLnVybC50b1N0cmluZygpLmNvbnRhaW5zKCJyZXBvLm1hdmVuLmFwYWNoZS5vcmciKSB8fCByLnVybC50b1N0cmluZygpLmNvbnRhaW5zKCJyZXBvMS5tYXZlbi5vcmciKSkpIHIudXJsID0gdXJpKGcpIH0KZ3JhZGxlLnNldHRpbmdzRXZhbHVhdGVkIHsgcyAtPiBzLnBsdWdpbk1hbmFnZW1lbnQucmVwb3NpdG9yaWVzLmFsbCBmaXggfQphbGxwcm9qZWN0cyB7IGJ1aWxkc2NyaXB0LnJlcG9zaXRvcmllcy5hbGwgZml4OyByZXBvc2l0b3JpZXMuYWxsIGZpeCB9Cg== | base64 -d > "$HOME/.gradle/init.d/01-mirror.gradle"
           FLUTTER_ROOT="${FLUTTER_ROOT:-$(dirname "$(dirname "$(command -v flutter)")")}"
 
           find android "$FLUTTER_ROOT/packages/flutter_tools/gradle" -type f \( -name "*.gradle" -o -name "*.gradle.kts" \) 2>/dev/null | while read -r f; do

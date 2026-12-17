@@ -89,7 +89,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
         final pref = novos.where((it) => vistos.add('${it.tmdbId}_${it.titulo}')).toList();
         _nuvemItens.insertAll(0, pref);
         _janelaOffset = off; _fimNuvem = false;
-        if (_nuvemItens.length > 120) _nuvemItens.removeRange(250, _nuvemItens.length);
+        if (_nuvemItens.length > 120) _nuvemItens.removeRange(120, _nuvemItens.length);
       } else {
         final vistos = _nuvemItens.map((e) => '${e.tmdbId}_${e.titulo}').toSet();
         for (final it in novos) { if (vistos.add('${it.tmdbId}_${it.titulo}')) _nuvemItens.add(it); }
@@ -531,7 +531,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
     super.build(context);
     final baseTipo = _baseCache;
     final generos = _generosCache;
-    final listaAtiva = (_usaPaginacaoNuvem && _nuvemItens.isNotEmpty) ? _nuvemItens : baseTipo;
+    final listaAtiva = _usaPaginacaoNuvem ? _nuvemItens : baseTipo; // [BLINDADO - NUVEM PURA SEM BASE LOCAL MISTURADA]
     final exibidos = _usaPaginacaoNuvem ? listaAtiva : listaAtiva.take(_limiteExibido).toList();
     final totalExibido = (_usaPaginacaoNuvem && _nuvemTotal > 0) ? _nuvemTotal : baseTipo.length;
 

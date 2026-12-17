@@ -23,7 +23,8 @@ class UsuarioAcessoService {
   static Future<List<ObraAgrupada>> carregarCatalogoUsuarioVps(String aba, {String genero = 'Todos', int offset = 0, int limit = 60}) async {
     if (!acessoValido || codigoAtual.isEmpty) return const [];
     final a = aba.toLowerCase();
-    final t = a.contains('tv') || a.contains('sport') ? 'tv' : (a.contains('ser') || a.contains('sér') || a.contains('anime') ? 'series' : 'filmes');
+    if (a.contains('anime') || a.contains('kid') || a.contains('infantil')) return const []; // [BLINDADO - SEM VAZAR M3U EM ANIME/KIDS]
+    final t = a.contains('tv') || a.contains('sport') ? 'tv' : (a.contains('ser') || a.contains('sér') ? 'series' : 'filmes');
     final qs = 'codigo=${Uri.encodeQueryComponent(codigoAtual)}&tipo=$t&genero=${Uri.encodeQueryComponent(genero)}&offset=$offset&limit=$limit';
     try {
       http.Response r;

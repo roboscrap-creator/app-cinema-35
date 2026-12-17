@@ -7,7 +7,7 @@ import 'usuario_acesso_service.dart';
 class EspelhoVpsService {
   static String get _base => '${SupabaseService.vpsDbUrl}/espelho/ram';
 
-  static Future?> lerEConsumir(String chave, {bool consumir = true}) async {
+  static Future<Map<String, dynamic>?> lerEConsumir(String chave, {bool consumir = true}) async {
     try {
       final codigo = Uri.encodeQueryComponent(UsuarioAcessoService.codigoAtual);
       final deviceId = Uri.encodeQueryComponent(await SupabaseService.obterDeviceId());

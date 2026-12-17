@@ -83,3 +83,5 @@
 - **[2026-12-11 20:05] Jogos do Dia Fixos e Sem Expirados:** Filtra jogos encerrados/expirados (>2h15), corrige datas HOJE/AMANHA e trava os 3 principais jogos do dia fixos ate acabarem
 - **[2026-12-11 20:24] Jogos Fixos, Match M3U e Prioridade M3U/TS:** Trava 3 jogos do dia sem expirados, corrige match multi-variacoes M3U (ex: CB Strike) e prioriza M3U/.ts sobre magnet/torrent
 - **[2026-12-11 20:43] Revisao Player: Legendas Fixas e Scrub Rapido:** Salva preferencias de tamanho/cor/estado da legenda no aparelho, evita salto no slider e ativa hr-seek=no no preview
+
+- [BLINDADO - RAM PROVISORIA E IMG PROXY] VPS usa /dev/shm/cinemax_img (300MB, TTL 5m, auto-limpeza 60s), /img-proxy (no-store) e /sessao/limpar. App sem 2o libmpv, imageCache 30/12MB, 2 banners TV Moderno mantidos em 420px.

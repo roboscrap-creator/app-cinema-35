@@ -225,30 +225,7 @@ jobs:
         run: |
           GOOGLE_MIRROR="https://maven-central.storage-download.googleapis.com/maven2/"
           mkdir -p "$HOME/.gradle/init.d"
-          cat << 'INITEOF' > "$HOME/.gradle/init.d/01-mirror.gradle"
-def gMirror = "https://maven-central.storage-download.googleapis.com/maven2/"
-gradle.settingsEvaluated { s ->
-    s.pluginManagement.repositories {
-        all { repo ->
-            if (repo instanceof MavenArtifactRepository && (repo.url.toString().contains("repo.maven.apache.org") || repo.url.toString().contains("repo1.maven.org"))) {
-                repo.url = uri(gMirror)
-            }
-        }
-    }
-}
-allprojects {
-    buildscript.repositories.all { repo ->
-        if (repo instanceof MavenArtifactRepository && (repo.url.toString().contains("repo.maven.apache.org") || repo.url.toString().contains("repo1.maven.org"))) {
-            repo.url = uri(gMirror)
-        }
-    }
-    repositories.all { repo ->
-        if (repo instanceof MavenArtifactRepository && (repo.url.toString().contains("repo.maven.apache.org") || repo.url.toString().contains("repo1.maven.org"))) {
-            repo.url = uri(gMirror)
-        }
-    }
-}
-INITEOF
+          python3 -c 'import os; open(os.path.expanduser("~/.gradle/init.d/01-mirror.gradle"),"w").write('def g = "https://maven-central.storage-download.googleapis.com/maven2/"\ndef fix = { r -> if (r instanceof MavenArtifactRepository && (r.url.toString().contains("repo.maven.apache.org") || r.url.toString().contains("repo1.maven.org"))) r.url = uri(g) }\ngradle.settingsEvaluated { s -> s.pluginManagement.repositories.all fix }\nallprojects { buildscript.repositories.all fix; repositories.all fix }\n')'
           FLUTTER_ROOT="${FLUTTER_ROOT:-$(dirname "$(dirname "$(command -v flutter)")")}"
 
           find android "$FLUTTER_ROOT/packages/flutter_tools/gradle" -type f \( -name "*.gradle" -o -name "*.gradle.kts" \) 2>/dev/null | while read -r f; do

@@ -1,3 +1,4 @@
+import 'services/vps_ram_service.dart';
 import 'dart:async';
 import 'services/tv_connect_service.dart';
 import 'dart:ui';
@@ -705,7 +706,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
               return InkWell(
                 focusColor: const Color(0x33F5B82E), onTap: () => widget.onAbrirObra(o),
                 child: Stack(fit: StackFit.expand, children: [
-                  if (img.isNotEmpty) CachedNetworkImage(imageUrl: img, fit: BoxFit.cover, filterQuality: isTvModerno ? FilterQuality.high : FilterQuality.medium, memCacheWidth: isTvModerno ? 480 : 360, placeholder: (_, __) => const ColoredBox(color: Color(0xFF141821)), fadeInDuration: Duration.zero, errorWidget: (_, __, ___) => const ColoredBox(color: Color(0xFF141821)))
+                  if (img.isNotEmpty) CachedNetworkImage(imageUrl: VpsRamService.imgProxy(img, w: 420), fit: BoxFit.cover, filterQuality: FilterQuality.low, memCacheWidth: 420, maxWidthDiskCache: 420, placeholder: (_, __) => const ColoredBox(color: Color(0xFF141821)), fadeInDuration: Duration.zero, errorWidget: (_, __, ___) => const ColoredBox(color: Color(0xFF141821)))
                   else Container(color: const Color(0xFF161B26)),
                   Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black87]))),
                   Positioned(left: 16, right: 80, bottom: 14, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -743,7 +744,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
         child: AspectRatio(
           aspectRatio: 16 / 6.8,
           child: Stack(fit: StackFit.expand, children: [
-            if (img.isNotEmpty) CachedNetworkImage(imageUrl: img, fit: BoxFit.cover, memCacheWidth: 420, maxWidthDiskCache: 420, filterQuality: FilterQuality.low, errorWidget: (_, __, ___) => Container(color: const Color(0xFF141923))),
+            if (img.isNotEmpty) CachedNetworkImage(imageUrl: VpsRamService.imgProxy(img, w: 420), fit: BoxFit.cover, memCacheWidth: 420, maxWidthDiskCache: 420, filterQuality: FilterQuality.low, errorWidget: (_, __, ___) => Container(color: const Color(0xFF141923))),
             const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Color(0xAA000000)]))),
             Positioned(top: 10, right: 12, child: Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), decoration: BoxDecoration(color: const Color(0xCC0D111A), borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white24)), child: Text(badge, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 0.6)))),
             Positioned(left: 0, right: 0, bottom: 8, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: List.generate(itens.length, (i) => AnimatedContainer(duration: const Duration(milliseconds: 220), margin: const EdgeInsets.symmetric(horizontal: 3), width: i == idx ? 14 : 6, height: 6, decoration: BoxDecoration(color: i == idx ? Colors.white : Colors.white38, borderRadius: BorderRadius.circular(4)))))),
@@ -906,7 +907,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [if (jogo.escudoCasa.toString().startsWith('http')) ...[CachedNetworkImage(imageUrl: jogo.escudoCasa, width: 20, height: 20, fit: BoxFit.contain, errorWidget: (_, __, ___) => const Icon(Icons.shield_outlined, size: 16, color: Colors.white54)), const SizedBox(width: 5)], Expanded(child: Text('${jogo.timeCasa}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)))]),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [if (jogo.escudoCasa.toString().startsWith('http')) ...[CachedNetworkImage(imageUrl: jogo.escudoCasa, width: 20, height: 20, memCacheWidth: 64, maxWidthDiskCache: 64, fit: BoxFit.contain, errorWidget: (_, __, ___) => const Icon(Icons.shield_outlined, size: 16, color: Colors.white54)), const SizedBox(width: 5)], Expanded(child: Text('${jogo.timeCasa}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)))]),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -916,7 +917,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                   ),
                 ),
                 Expanded(
-                  child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.end, children: [Expanded(child: Text('${jogo.timeFora}', maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700))), if (jogo.escudoFora.toString().startsWith('http')) ...[const SizedBox(width: 5), CachedNetworkImage(imageUrl: jogo.escudoFora, width: 20, height: 20, fit: BoxFit.contain, errorWidget: (_, __, ___) => const Icon(Icons.shield_outlined, size: 16, color: Colors.white54))]]),
+                  child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.end, children: [Expanded(child: Text('${jogo.timeFora}', maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700))), if (jogo.escudoFora.toString().startsWith('http')) ...[const SizedBox(width: 5), CachedNetworkImage(imageUrl: jogo.escudoFora, width: 20, height: 20, memCacheWidth: 64, maxWidthDiskCache: 64, fit: BoxFit.contain, errorWidget: (_, __, ___) => const Icon(Icons.shield_outlined, size: 16, color: Colors.white54))]]),
                 ),
               ],
             ),

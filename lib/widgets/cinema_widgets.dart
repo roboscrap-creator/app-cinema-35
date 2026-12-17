@@ -1,3 +1,4 @@
+import '../services/vps_ram_service.dart';
 import 'package:flutter/services.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -603,7 +604,7 @@ class _CinemaPosterImageState extends State<CinemaPosterImage> {
     try {
       final enr = await SupabaseService.enriquecerComTmdb(widget.obra);
       final url = enr.capaUrl.trim().isNotEmpty ? enr.capaUrl.trim() : enr.bannerUrl.trim();
-      if (url.isNotEmpty) _tmdbPosterCache[key] = url;
+      if (url.isNotEmpty) { if (_tmdbPosterCache.length >= 40) _tmdbPosterCache.remove(_tmdbPosterCache.keys.first); _tmdbPosterCache[key] = url; }
       if (mounted && url.isNotEmpty) {
         setState(() => _urlTmdbRecuperada = url);
       }
@@ -627,7 +628,7 @@ class _CinemaPosterImageState extends State<CinemaPosterImage> {
     final banner = (bannerLow.contains('onixtv.top') || !bannerLow.startsWith('http')) ? '' : bannerRaw;
     final tmdb = (_urlTmdbRecuperada ?? '').trim();
 
-    if (tmdb.isNotEmpty) { return CachedNetworkImage(imageUrl: tmdb, fit: BoxFit.cover, httpHeaders: const {'User-Agent': 'Mozilla/5.0'}, memCacheWidth: widget.memCacheWidth ?? 240, maxWidthDiskCache: 320, fadeInDuration: Duration.zero, placeholder:(_,__)=>_placeholder(), errorWidget: (_, __, ___) => _placeholder()); }
+    if (tmdb.isNotEmpty) { return CachedNetworkImage(imageUrl: VpsRamService.imgProxy(tmdb, w: 280), fit: BoxFit.cover, httpHeaders: const {'User-Agent': 'Mozilla/5.0'}, memCacheWidth: widget.memCacheWidth ?? 240, maxWidthDiskCache: 320, fadeInDuration: Duration.zero, placeholder:(_,__)=>_placeholder(), errorWidget: (_, __, ___) => _placeholder()); }
     if (capa.isNotEmpty && !_capaFalhou) {
       return CachedNetworkImage(
         imageUrl: capa,

@@ -287,7 +287,7 @@ class SupabaseService {
         po[chaveGrupo] = {'c': obra.chaveGrupo, 't': obra.tmdbId, 'n': obra.titulo, 'k': obra.categoria, 'g': obra.genero, 's': obra.sinopse, 'p': obra.capaUrl, 'b': obra.bannerUrl, 'a': obra.ano, 'i': obra.notaImdb, 'sr': obra.isSerie, 'f': obra.totalFontes > 0 ? obra.totalFontes : obra.fontes.length};
       } else if (!adicionado) { po.remove(chaveGrupo); }
       to[perfil] = po;
-      await prefs.setString('cinemax_fav_obras_v1', jsonEncode(to));
+      // [BLINDADO - RAM PROVISORIA E IMG PROXY] sem dump fav_obras no disco
     } catch (_) {}
     try {
       final perfil = await _perfilAtualChave();
@@ -1564,7 +1564,8 @@ final key = await getAnonKey();
         'total_fontes': o.totalFontes,
         'is_serie': o.isSerie,
       }).toList();
-      await prefs.setString(_prefCacheVitrine, jsonEncode(amostra));
+      // [BLINDADO - RAM PROVISORIA E IMG PROXY] sem dump vitrine no disco
+      // await prefs.setString(_prefCacheVitrine, jsonEncode(amostra));
     } catch (_) {}
   }
 

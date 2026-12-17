@@ -77,7 +77,7 @@ class _JogosDoDiaViewState extends State<JogosDoDiaView> {
   Widget _escudo(String url) {
     final fb = Container(width: 48, height: 48, decoration: const BoxDecoration(color: Color(0xFF2B2F3A), shape: BoxShape.circle), child: const Icon(Icons.sports_soccer_rounded, color: Colors.white38, size: 28));
     if (url.trim().isEmpty) return fb;
-    return CachedNetworkImage(imageUrl: url.trim(), width: 48, height: 48, fit: BoxFit.contain, errorWidget: (_, __, ___) => fb);
+    return CachedNetworkImage(imageUrl: url.trim(), width: 48, height: 48, memCacheWidth: 64, maxWidthDiskCache: 64, fit: BoxFit.contain, errorWidget: (_, __, ___) => fb);
   }
 
   @override

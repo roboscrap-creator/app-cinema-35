@@ -325,7 +325,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
             CachedNetworkImage(
               imageUrl: bgImg,
               fit: BoxFit.cover,
-              memCacheWidth: 360,
+              memCacheWidth: 360, maxWidthDiskCache: 360,
               fadeInDuration: Duration.zero,
               color: Colors.black.withOpacity(0.76),
               colorBlendMode: BlendMode.darken,
@@ -495,7 +495,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
             fit: StackFit.expand,
             children: [
               if (img.isNotEmpty)
-                CachedNetworkImage(imageUrl: img, fit: BoxFit.cover, memCacheWidth: 360, fadeInDuration: Duration.zero)
+                CachedNetworkImage(imageUrl: img, fit: BoxFit.cover, memCacheWidth: 360, maxWidthDiskCache: 360, fadeInDuration: Duration.zero)
               else
                 Container(color: const Color(0xFF161A23)),
               Container(color: Colors.black38),

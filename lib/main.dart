@@ -560,9 +560,18 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: 14),
               scrollDirection: Axis.horizontal,
-              itemCount: _abas.length,
+              itemCount: _abas.length + (isTvModerno ? 2 : 0),
               separatorBuilder: (_, __) => const SizedBox(width: 8),
               itemBuilder: (_, idx) {
+                if (isTvModerno && idx >= _abas.length) {
+                  final ehImdb = idx == _abas.length;
+                  return ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(backgroundColor: ehImdb ? const Color(0xFFF5B82E) : const Color(0xFF181E2B), foregroundColor: ehImdb ? Colors.black : const Color(0xFFF5B82E), padding: const EdgeInsets.symmetric(horizontal: 14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+                    onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TvTop100RankingScreen(fonte: ehImdb ? 'imdb' : 'tmdb', catalogo: widget.catalogo, onAbrirObra: widget.onAbrirObra))),
+                    icon: Icon(ehImdb ? Icons.emoji_events : Icons.star_rate_rounded, size: 16),
+                    label: Text(ehImdb ? 'Top 100 IMDb' : 'Top 100 TMDB', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12.5)),
+                  );
+                }
                 final ativo = idx == _abaIndex;
                 return ChoiceChip(
                   label: Text(_abas[idx]),
@@ -723,13 +732,47 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
     Expanded(child: ElevatedButton.icon(style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF181E2B), foregroundColor: const Color(0xFFF5B82E)), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TvTop100RankingScreen(fonte: 'tmdb', catalogo: widget.catalogo, onAbrirObra: widget.onAbrirObra))), icon: const Icon(Icons.star_rate_rounded, size: 18), label: const Text('Top 100 TMDB', style: TextStyle(fontWeight: FontWeight.w900)))),
   ]);
 
+  // [BLINDADO - LAYOUT TV MODERNO BANNER DUPLO]
+  Widget _buildMiniBannerBadge(List<ObraAgrupada> lista, String badge, {int offset = 0}) {
+    final itens = lista.isNotEmpty ? lista.take(6).toList() : <ObraAgrupada>[];
+    if (itens.isEmpty) return const SizedBox.shrink();
+    final idx = (_bannerIdx + offset) % itens.length;
+    final o = itens[idx];
+    final img = o.bannerUrl.isNotEmpty ? o.bannerUrl : o.capaUrl;
+    return GestureDetector(
+      onTap: () => widget.onAbrirObra(o),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: AspectRatio(
+          aspectRatio: 16 / 6.8,
+          child: Stack(fit: StackFit.expand, children: [
+            if (img.isNotEmpty) CachedNetworkImage(imageUrl: img, fit: BoxFit.cover, memCacheWidth: 960, filterQuality: FilterQuality.high, errorWidget: (_, __, ___) => Container(color: const Color(0xFF141923))),
+            const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Color(0xAA000000)]))),
+            Positioned(top: 10, right: 12, child: Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), decoration: BoxDecoration(color: const Color(0xCC0D111A), borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white24)), child: Text(badge, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 0.6)))),
+            Positioned(left: 0, right: 0, bottom: 8, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: List.generate(itens.length, (i) => AnimatedContainer(duration: const Duration(milliseconds: 220), margin: const EdgeInsets.symmetric(horizontal: 3), width: i == idx ? 14 : 6, height: 6, decoration: BoxDecoration(color: i == idx ? Colors.white : Colors.white38, borderRadius: BorderRadius.circular(4)))))),
+          ]),
+        ),
+      ),
+    );
+  }
+
   Widget _buildTopoHeroEStreamings(List<ObraAgrupada> destaques, bool isTvModerno) {
     if (!isTvModerno) return Column(children: [_buildBannerRotativo(destaques, isTvModerno: false), const SizedBox(height: 16), _buildBotoesTop100(), const SizedBox(height: 14), _buildCarrosselStreamingsMobile()]);
-    return Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1140), child: Padding(padding: const EdgeInsets.only(bottom: 14), child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-      Expanded(flex: 58, child: _buildBannerRotativo(destaques, isTvModerno: true)),
-      const SizedBox(width: 18),
-      Expanded(flex: 42, child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [_buildBotoesTop100(), const SizedBox(height: 14), _buildCarrosselStreamingsMobile(emWrap: true)])),
-    ]))));
+    final filmes = widget.catalogo.where((o) => !o.isSerie && !o.isTvAoVivo && (o.bannerUrl.isNotEmpty || o.capaUrl.isNotEmpty)).toList()..sort(SupabaseService.compararRelevanciaCatalogo);
+    final series = widget.catalogo.where((o) => o.isSerie && (o.bannerUrl.isNotEmpty || o.capaUrl.isNotEmpty)).toList()..sort(SupabaseService.compararRelevanciaCatalogo);
+    final ehInicio = _abaIndex == 0 && filmes.isNotEmpty && series.isNotEmpty;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (ehInicio) Row(children: [
+          Expanded(child: _buildMiniBannerBadge(filmes, 'FILMES')),
+          const SizedBox(width: 14),
+          Expanded(child: _buildMiniBannerBadge(series, 'SÉRIES', offset: 1)),
+        ]) else _buildBannerRotativo(destaques, isTvModerno: true),
+        const SizedBox(height: 12),
+        _buildCarrosselStreamingsMobile(),
+      ]),
+    );
   }
 
   Widget _buildCarrosselStreamingsMobile({bool emWrap = false}) {
@@ -866,7 +909,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                  child: Text('${jogo.timeCasa}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [if (jogo.escudoCasa.toString().startsWith('http')) ...[CachedNetworkImage(imageUrl: jogo.escudoCasa, width: 20, height: 20, fit: BoxFit.contain, errorWidget: (_, __, ___) => const Icon(Icons.shield_outlined, size: 16, color: Colors.white54)), const SizedBox(width: 5)], Expanded(child: Text('${jogo.timeCasa}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)))]),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -876,7 +919,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                   ),
                 ),
                 Expanded(
-                  child: Text('${jogo.timeFora}', maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                  child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.end, children: [Expanded(child: Text('${jogo.timeFora}', maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700))), if (jogo.escudoFora.toString().startsWith('http')) ...[const SizedBox(width: 5), CachedNetworkImage(imageUrl: jogo.escudoFora, width: 20, height: 20, fit: BoxFit.contain, errorWidget: (_, __, ___) => const Icon(Icons.shield_outlined, size: 16, color: Colors.white54))]]),
                 ),
               ],
             ),

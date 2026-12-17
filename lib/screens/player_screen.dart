@@ -195,7 +195,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     final bool ehAoVivoInit = widget.obra.isTvAoVivo;
     _player = Player(
       configuration: PlayerConfiguration(
-        bufferSize: ehAoVivoInit ? 12 * 1024 * 1024 : 24 * 1024 * 1024,
+        bufferSize: ehAoVivoInit ? 8 * 1024 * 1024 : 12 * 1024 * 1024,
       ),
     );
     if (_player.platform is NativePlayer) {
@@ -213,7 +213,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       np.setProperty('cache-pause-initial', 'yes');
       np.setProperty('cache-pause-wait', ehAoVivoInit ? '0.5' : '1.0');
       np.setProperty('demuxer-readahead-secs', ehAoVivoInit ? '3' : '10');
-      np.setProperty('demuxer-max-bytes', ehAoVivoInit ? '12582912' : '25165824');
+      np.setProperty('demuxer-max-bytes', ehAoVivoInit ? '8388608' : '12582912');
     }
     _videoCtrl = VideoController(
       _player,

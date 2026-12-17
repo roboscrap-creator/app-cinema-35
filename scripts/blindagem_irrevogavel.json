@@ -1,12 +1,856 @@
 {
   "versao": 1,
   "repositorio": "app-cinema-35",
-  "atualizado_em": "2026-12-17T00:55:07Z",
-  "verificador_sha256": "ebf035ce76dafa608f66555b256753be003d4f684a143a7745050af7aebd07c4",
+  "atualizado_em": "2026-12-17T02:20:22Z",
+  "verificador_sha256": "dd83d7326c3982cbe38341d18d7dec68cfdcd145c8a1fac95d99364013f42e70",
   "obrigatorios": [
     {
       "arquivo": ".github/workflows/build_apk.yml",
       "padrao": "[BLINDADO - OTA SHA256 VERSION JSON]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - AGRUPAMENTO EM COMPUTE ISOLATE]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - ANO REAL VIEW MAT]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - BOOT INSTANTANEO CACHE VITRINE]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - BOOT RAPIDO SEM VIEW 57014]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - BUSCA FONTES REAIS IGNORA EM BREVE]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - BUSCA NA VIEW MATERIALIZADA]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - BUSCA ORIGINAL VPS E LISTA M3U]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - BUSCA RAPIDA VPS FTS5]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - CACHE MEMORIA ANON KEY]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - CACHE PAGINA NUVEM RAM 3MIN]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - CACHE TMDB COM CAPA]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - CACHE TMDB VAZIA SEM REDE]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - CACHE VITRINE COM TV E SPORTS]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - CANAIS TV ZAPPING]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - CAPA BUSCA AUTOMATICA]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - CAPA LEVE TV W342]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - CATALOGO DUPLO SUPABASE VPS]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - CATALOGO NUVEM COM M3U USUARIO E REPORT VPS]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - CATALOGO PLATAFORMAS TMDB BR NUVEM]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - CHAVE GRUPO UNICA SEM COLISAO]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - CLASSIFICACAO ESPELHO]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - DEDUP BUSCA SEM ANO E TAGS]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - DEDUP TITULO BUSCA MERGE]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - DESDUPLICACAO GLOBAL CATALOGO]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - ESPELHO LEVE 3000]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - ESPORTES SEM FILMES E HUB ESPN VPS]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - FALLBACK COMPLETO 341K]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - FILTRO GENERO E TV NUVEM]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - FONTES CURINGA COMPLETO]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - FONTES GLOBAIS E LISTAS ISOLADAS]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - FONTES TV INDICE EQ]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - GARANTE CANAIS TV VIEW]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - HUB ESPN NUVEM MAT]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - LANCAMENTOS PLATAFORMA NO TOPO]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - MAGNET APENAS RESERVA]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - NUVEM SEM COUNT EXACT 500]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - PAGINACAO INFINITA NUVEM MAT]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - PAREAMENTO 6 DIGITOS TV CELULAR]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - PAREAMENTO RPC TTL USO UNICO]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - PLATAFORMA COMPLETA M3U USUARIO VPS]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - PLATAFORMAS OFICIAIS]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - PRESERVA FONTES PESSOAIS CANAIS AO VIVO]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - PRIORIDADE M3U/TS SOBRE MAGNET]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - PROGRESSO ASSISTIDO 100% VPS]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - RANKING SEMANA MES ANO IMDB]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - REGEXP ESTATICO CPU]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - REGRAS UNIFICADAS TV CELULAR]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - ROLAGEM INFINITA CATALOGO COMPLETO VPS]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - ROLAGEM INFINITA SUBABAS GENEROS VPS]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - SEM ORDER BY PESADO NA VIEW]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - SUPABASE SOMENTE LEITURA]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - TENDENCIA PRESERVA LINKS REAIS]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - TENDENCIAS HOJE E SEMANA NO TOPO]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - TENDENCIAS SEMPRE GARANTIDAS NA NUVEM]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - TENDENCIAS TMDB TOPO FILMES E SERIES]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - THROTTLE SYNC NOTAS 6H]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - TMDB CAPA VIA RENDER]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - TMDB POSTER COPY]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - TMDB POSTER EXTRACT]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - TMDB SEARCH PROXY RENDER]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - TV AO VIVO COMPLETO]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - ZERO SUPABASE 100% OVH VPS]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_usuario_acesso_service.dart",
+      "padrao": "[BLINDADO - ACESSO PERSISTENTE 1 DISPOSITIVO POR CODIGO]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_usuario_acesso_service.dart",
+      "padrao": "[BLINDADO - ACESSO USUARIO 12H TOTAL E LISTAS ISOLADAS]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_usuario_acesso_service.dart",
+      "padrao": "[BLINDADO - AVISO EXPIRACAO PLAYER]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_usuario_acesso_service.dart",
+      "padrao": "[BLINDADO - BUSCA CANAL SPORTS NA LISTA USUARIO]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_usuario_acesso_service.dart",
+      "padrao": "[BLINDADO - BUSCA MULTI VARIACOES M3U]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_usuario_acesso_service.dart",
+      "padrao": "[BLINDADO - BUSCA NUVEM SEM CACHE VAZIO]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_usuario_acesso_service.dart",
+      "padrao": "[BLINDADO - JOGO PELO NOME TIMES PRIMEIRO]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_usuario_acesso_service.dart",
+      "padrao": "[BLINDADO - MATCH CANAIS CURTOS TV M3U]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_usuario_acesso_service.dart",
+      "padrao": "[BLINDADO - NORMALIZACAO CANAIS E ESPORTES M3U]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_usuario_acesso_service.dart",
+      "padrao": "[BLINDADO - PARSE M3U ISOLATE ZERO ANR]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_usuario_acesso_service.dart",
+      "padrao": "[BLINDADO - PLATAFORMA ESPN NUVEM PESSOAL]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_usuario_acesso_service.dart",
+      "padrao": "[BLINDADO - REGEXP ESTATICO USUARIO]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_usuario_acesso_service.dart",
+      "padrao": "[BLINDADO - REGRA MESTRA 1: APP SOMENTE ESPELHO DA NUVEM]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_usuario_acesso_service.dart",
+      "padrao": "[BLINDADO - SESSAO SEMPRE ATIVA]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_usuario_acesso_service.dart",
+      "padrao": "[BLINDADO - SYNC NUVEM RESILIENTE COLD START]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_services_usuario_acesso_service.dart",
+      "padrao": "[BLINDADO - VPS 100% FALLBACK RENDER E SEM MAGNET]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_widgets_cinema_widgets.dart",
+      "padrao": "[BLINDADO - CACHE IMAGEM LEVE TV]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_widgets_cinema_widgets.dart",
+      "padrao": "[BLINDADO - FILA CAPAS TMDB SEM DESISTIR]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_widgets_cinema_widgets.dart",
+      "padrao": "[BLINDADO - FOCUS BOX LEVE TV]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_widgets_cinema_widgets.dart",
+      "padrao": "[BLINDADO - IGNORA CAPA HOST MORTO]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_widgets_cinema_widgets.dart",
+      "padrao": "[BLINDADO - LIMITE BUSCA TMDB]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_widgets_cinema_widgets.dart",
+      "padrao": "[BLINDADO - POSTER FALLBACK TMDB]"
+    },
+    {
+      "arquivo": "backup_espelho_20261216_230449/lib_widgets_cinema_widgets.dart",
+      "padrao": "[BLINDADO - THROTTLE TMDB]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_main.dart",
+      "padrao": "[BLINDADO - ANIMES NUVEM MODO MODERNO]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_main.dart",
+      "padrao": "[BLINDADO - BANNER MOBILE SO LANCAMENTOS RECENTES]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_main.dart",
+      "padrao": "[BLINDADO - BOTAO ACESSO MOBILE]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_main.dart",
+      "padrao": "[BLINDADO - BOTAO ATUALIZAR APP]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_main.dart",
+      "padrao": "[BLINDADO - GUARDA ERROS GLOBAL MAIN]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_main.dart",
+      "padrao": "[BLINDADO - KIDS FILTRO DETALHE E MAX]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_main.dart",
+      "padrao": "[BLINDADO - LIMPEZA RAM CACHE 15S]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_main.dart",
+      "padrao": "[BLINDADO - MAX ABRE OBRA NUVEM DIRETO]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_main.dart",
+      "padrao": "[BLINDADO - MAX EPISODIO EXATO]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_main.dart",
+      "padrao": "[BLINDADO - MAX FILTRO SPORTS TV MOBILE]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_main.dart",
+      "padrao": "[BLINDADO - MAX REPASSA EPISODIO]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_main.dart",
+      "padrao": "[BLINDADO - ORIENTACAO MODO TV HORIZONTAL CELULAR LIVRE]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_main.dart",
+      "padrao": "[BLINDADO - PARIDADE CATALOGO NUVEM MOBILE]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_main.dart",
+      "padrao": "[BLINDADO - RANKING VITRINE MOBILE]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_main.dart",
+      "padrao": "[BLINDADO - UNIFICACAO E LEVEZA CELULAR]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - ANTI SAIDA ACIDENTAL PLAYER 450MS]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - AVISO EXPIRACAO PLAYER]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - BOTAO TRANSMITIR DLNA PLAYER]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - CONTROLE TV AUTO RECUPERACAO FOCO]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - CONVERTER RELAY V2]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - DISPOSE SCRUB TIMER]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - FAILOVER UNICO]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - FALLBACK DIRETO SEM RELAY]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - FALLBACK PLAY SEM SUFIXO TS]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - FLAG FALLBACK RELAY]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - GUARDA ERRO PLAYER]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - HR-SEEK NO PLAYER PRINCIPAL KEYFRAME SYNC]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - IPTV TS DIRETO VLC UA]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - OCULTA TRANSMITIR MODO TV]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - PAUSE AUTO OCULTA 3S]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - PLAYER CENTRO PLAY UNICO E SEEK IMEDIATO]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - PLAYER HARDWARE TURBO TV]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - PLAYER VOD SEM FALSO AO VIVO PLAY]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - PREFERENCIAS LEGENDA E SCRUB RAPIDO]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - PREVIEW CENAS REAIS NO SCRUB]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - PREVIEW LEVE SEM CONFLITO HWDEC]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - PREVIEW SCRUB 10MS]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - PREVIEW SCRUB SOB DEMANDA]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - RELAY COM FALLBACK]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - RELAY HTTPS OVH]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - RELAY TV AO VIVO]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - RELAY VPS CONTINGENCIA]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - RESERVA MAGNET QUALIDADE BAIXA OU AUSENTE]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - RESET FALLBACK RELAY]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - RETOMADA EXATA POSICAO SALVA]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - SEEK DEBOUNCE 320MS]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - SEM CHAVE TMDB LITERAL]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - SEM SEGREDO HARDCODED RELAY]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - STOP LOCAL ANTES DO DLNA]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - TIMEOUT FALLBACK RELAY TV]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - TRAVA 2X VOLTAR PLAYER]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - VOLTAR 1X FECHA CONTROLES 2X SAI PLAYER]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - VOLTAR TOPO SALVA PROGRESSO]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_screens_player_screen.dart",
+      "padrao": "[BLINDADO - ZAPPING E MINI GUIA PLAYER]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_widgets_cinema_widgets.dart",
+      "padrao": "[BLINDADO - CACHE IMAGEM LEVE TV]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_widgets_cinema_widgets.dart",
+      "padrao": "[BLINDADO - FILA CAPAS TMDB SEM DESISTIR]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_widgets_cinema_widgets.dart",
+      "padrao": "[BLINDADO - FOCUS BOX LEVE TV]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_widgets_cinema_widgets.dart",
+      "padrao": "[BLINDADO - IGNORA CAPA HOST MORTO]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_widgets_cinema_widgets.dart",
+      "padrao": "[BLINDADO - LIMITE BUSCA TMDB]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_widgets_cinema_widgets.dart",
+      "padrao": "[BLINDADO - POSTER FALLBACK TMDB]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/lib_widgets_cinema_widgets.dart",
+      "padrao": "[BLINDADO - THROTTLE TMDB]"
+    },
+    {
+      "arquivo": "backup_global_espelho_20261216_231058/scripts_verificar_blindagem.py",
+      "padrao": "[BLINDADO - ESPELHO_PURO_VPS]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - AGRUPAMENTO EM COMPUTE ISOLATE]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - ANO REAL VIEW MAT]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - BOOT INSTANTANEO CACHE VITRINE]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - BOOT RAPIDO SEM VIEW 57014]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - BUSCA FONTES REAIS IGNORA EM BREVE]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - BUSCA NA VIEW MATERIALIZADA]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - BUSCA ORIGINAL VPS E LISTA M3U]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - BUSCA RAPIDA VPS FTS5]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - CACHE MEMORIA ANON KEY]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - CACHE PAGINA NUVEM RAM 3MIN]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - CACHE TMDB COM CAPA]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - CACHE TMDB VAZIA SEM REDE]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - CACHE VITRINE COM TV E SPORTS]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - CANAIS TV ZAPPING]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - CAPA BUSCA AUTOMATICA]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - CAPA LEVE TV W342]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - CATALOGO DUPLO SUPABASE VPS]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - CATALOGO NUVEM COM M3U USUARIO E REPORT VPS]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - CATALOGO PLATAFORMAS TMDB BR NUVEM]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - CHAVE GRUPO UNICA SEM COLISAO]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - CLASSIFICACAO ESPELHO]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - DEDUP BUSCA SEM ANO E TAGS]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - DEDUP TITULO BUSCA MERGE]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - DESDUPLICACAO GLOBAL CATALOGO]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - ESPELHO LEVE 3000]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - ESPORTES SEM FILMES E HUB ESPN VPS]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - FALLBACK COMPLETO 341K]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - FILTRO GENERO E TV NUVEM]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - FONTES CURINGA COMPLETO]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - FONTES GLOBAIS E LISTAS ISOLADAS]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - FONTES TV INDICE EQ]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - GARANTE CANAIS TV VIEW]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - HUB ESPN NUVEM MAT]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - LANCAMENTOS PLATAFORMA NO TOPO]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - MAGNET APENAS RESERVA]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - NUVEM SEM COUNT EXACT 500]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - PAGINACAO INFINITA NUVEM MAT]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - PAREAMENTO 6 DIGITOS TV CELULAR]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - PAREAMENTO RPC TTL USO UNICO]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - PLATAFORMA COMPLETA M3U USUARIO VPS]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - PLATAFORMAS OFICIAIS]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - PRESERVA FONTES PESSOAIS CANAIS AO VIVO]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - PRIORIDADE M3U/TS SOBRE MAGNET]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - PROGRESSO ASSISTIDO 100% VPS]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - RANKING SEMANA MES ANO IMDB]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - REGEXP ESTATICO CPU]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - REGRAS UNIFICADAS TV CELULAR]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - ROLAGEM INFINITA CATALOGO COMPLETO VPS]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - ROLAGEM INFINITA SUBABAS GENEROS VPS]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - SEM ORDER BY PESADO NA VIEW]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - SUPABASE SOMENTE LEITURA]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - TENDENCIA PRESERVA LINKS REAIS]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - TENDENCIAS HOJE E SEMANA NO TOPO]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - TENDENCIAS SEMPRE GARANTIDAS NA NUVEM]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - TENDENCIAS TMDB TOPO FILMES E SERIES]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - THROTTLE SYNC NOTAS 6H]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - TMDB CAPA VIA RENDER]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - TMDB POSTER COPY]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - TMDB POSTER EXTRACT]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - TMDB SEARCH PROXY RENDER]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - TV AO VIVO COMPLETO]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/lib_services_supabase_service.dart",
+      "padrao": "[BLINDADO - ZERO SUPABASE 100% OVH VPS]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/scripts_verificar_blindagem.py",
+      "padrao": "[BLINDADO - DIRETRIZ_GLOBAL_ESPELHO]"
+    },
+    {
+      "arquivo": "backup_rolagem_20261216_232022/scripts_verificar_blindagem.py",
+      "padrao": "[BLINDADO - ESPELHO_PURO_VPS]"
     },
     {
       "arquivo": "lib/main.dart",
@@ -23,6 +867,10 @@
     {
       "arquivo": "lib/main.dart",
       "padrao": "[BLINDADO - BOTAO ATUALIZAR APP]"
+    },
+    {
+      "arquivo": "lib/main.dart",
+      "padrao": "[BLINDADO - DIRETRIZ_GLOBAL_ESPELHO]"
     },
     {
       "arquivo": "lib/main.dart",
@@ -979,5 +1827,5 @@
       "motivo": "Fallback aleatorio na TV (Bloco 24)"
     }
   ],
-  "assinatura_hmac": "da0e590f298e14dc9ed762e769d4f20c29eb2d8ec311f15a661b0d5e0cfe646e"
+  "assinatura_hmac": "34d12a031510de517f2f6c1a455fc69314886cc958078713efeb17deb38c366b"
 }

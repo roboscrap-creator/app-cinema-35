@@ -1471,7 +1471,7 @@ class SupabaseService {
       if (row is List && row.isEmpty) return 0;
       return 1;
     } catch (_) {
-      return 1;
+      return 0;
     }
   }
 
@@ -1585,7 +1585,7 @@ final key = await getAnonKey();
 
   static Future<List<ObraAgrupada>> carregarCatalogoAgrupado({
     bool forcarRefresh = false,
-    int limite = 3000,
+    int limite = 240,
   }) async {
     // [BLINDADO - ESPELHO LEVE 3000]
     // [BLINDADO - SEM ORDER BY PESADO NA VIEW]
@@ -1612,9 +1612,9 @@ final key = await getAnonKey();
     // [BLINDADO - AGRUPAMENTO EM COMPUTE ISOLATE] 100% VPS.
     final resVps = await Future.wait([
       sincronizarTendenciasTmdb().then((_) => <ObraAgrupada>[]).catchError((_) => <ObraAgrupada>[]),
-      UsuarioAcessoService.carregarCatalogoUsuarioVps('Filmes', limit: 200),
-      UsuarioAcessoService.carregarCatalogoUsuarioVps('Séries', limit: 200),
-      UsuarioAcessoService.carregarCatalogoUsuarioVps('TV ao Vivo', limit: 200),
+      UsuarioAcessoService.carregarCatalogoUsuarioVps('Filmes', limit: 60),
+      UsuarioAcessoService.carregarCatalogoUsuarioVps('Séries', limit: 60),
+      UsuarioAcessoService.carregarCatalogoUsuarioVps('TV ao Vivo', limit: 60),
       _buscarVpsAgrupado(limit: 120),
     ]);
     final agrupadoBruto = _dedupObras([...resVps[1], ...resVps[2], ...resVps[3], ...resVps[4]]);
@@ -1755,8 +1755,7 @@ final key = await getAnonKey();
     });
     return fontes;
   }
-  static Future<void> registrarVisualizacao(String id) async {
-    return; // [BLINDADO - SUPABASE SOMENTE LEITURA]
+  static Future<void> registrarVisualizacao(String id) async { // [BLINDADO - SUPABASE SOMENTE LEITURA]
     try {
       final key = await getAnonKey();
       await http.post(

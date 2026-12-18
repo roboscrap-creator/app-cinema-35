@@ -805,9 +805,13 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   Future<void> _sairDoPlayer() async {
     if (_saindoPlayer) return;
     _saindoPlayer = true;
-    _descartarPreviewPlayer();
-    await _salvarProgressoAtual();
-    if (mounted) Navigator.of(context).pop(true);
+    try {
+      _descartarPreviewPlayer();
+      await _salvarProgressoAtual().timeout(const Duration(milliseconds: 900));
+    } catch (_) {} finally {
+      if (mounted) Navigator.of(context).pop(true);
+      _saindoPlayer = false;
+    }
   }
 
   void _mostrarControlesEFocarPlay() {
@@ -1917,7 +1921,6 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
         if (ag.difference(_ultVoltarPlayer).inMilliseconds > 2500) {
           _ultVoltarPlayer = ag;
           _mostrarOsd(Icons.arrow_back, 'Pressione Voltar novamente para sair');
-          _reiniciarTimerControles();
           return;
         }
         await _sairDoPlayer();

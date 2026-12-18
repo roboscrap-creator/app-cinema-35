@@ -491,7 +491,7 @@ class _CinemaFocusBoxState extends State<CinemaFocusBox> {
             if (mounted) setState(() => _focused = f);
             widget.onFocusChanged?.call(f);
             if (f) {
-              Scrollable.ensureVisible(context, alignment: 0.45, duration: const Duration(milliseconds: 110));
+              Scrollable.ensureVisible(context, alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd, duration: const Duration(milliseconds: 90));
             }
           },
           onKeyEvent: (node, event) {

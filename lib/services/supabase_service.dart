@@ -1688,7 +1688,7 @@ final key = await getAnonKey();
       if (id.isNotEmpty && !seenIds.add(id)) continue;
       final url = (row["url_stream"] ?? "").toString().trim();
       // [BLINDADO - FONTES GLOBAIS E LISTAS ISOLADAS] Banco central entrega apenas VPS/CDN/Torrent; listas vem do usuario.
-      if (url.isEmpty || (!id.startsWith("vps_") && !UsuarioAcessoService.ehFonteGlobal(url))) continue;
+      if (url.isEmpty || !ehLinkValido(url)) continue;
 
       final rowTitle = (row["titulo"] ?? "").toString();
       int? temp = row["temporada"] is num

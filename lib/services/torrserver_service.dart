@@ -304,14 +304,22 @@ class TorrServerService {
     }
     int? reqTempEp, reqNumEp;
     String magnetSemFrag = magnetUrl;
+    final altHashes = <String>[];
     final hashIdx = magnetUrl.indexOf('#ep=');
     if (hashIdx >= 0) {
       final frag = magnetUrl.substring(hashIdx + 4);
       magnetSemFrag = magnetUrl.substring(0, hashIdx);
-      final mEp = RegExp(r'[sStT]?(\d{1,2})[eExX](\d{1,3})').firstMatch(frag);
+      final partesFrag = frag.split('|');
+      final mEp = RegExp(r'[sStT]?(\d{1,2})[eExX](\d{1,3})').firstMatch(partesFrag.first);
       if (mEp != null) {
         reqTempEp = int.tryParse(mEp.group(1) ?? '');
         reqNumEp = int.tryParse(mEp.group(2) ?? '');
+      }
+      if (partesFrag.length > 1) {
+        for (final h in partesFrag[1].split(',')) {
+          final hc = h.trim().toLowerCase();
+          if (hc.length == 40 && !altHashes.contains(hc)) altHashes.add(hc);
+        }
       }
     }
     final cleanMagnet = _enriquecerMagnet(magnetSemFrag);
@@ -383,6 +391,17 @@ class TorrServerService {
                 if (rxSE.hasMatch(fp)) { achadoExato = f; break; }
                 if (achadoEp == null && rxE.hasMatch(fp)) { achadoEp = f; }
               }
+            }
+            if (achadoExato == null && achadoEp == null && altHashes.isNotEmpty) {
+              final proxHash = altHashes.first;
+              final resto = altHashes.skip(1).join(',');
+              final sufAlts = resto.isNotEmpty ? '|$resto' : '';
+              return prepararMagnet(
+                'magnet:?xt=urn:btih:$proxHash#ep=S${reqTempEp}E$reqNumEp$sufAlts',
+                onStatus: onStatus,
+                onProgress: onProgress,
+                cancelado: cancelado,
+              );
             }
             maior = achadoExato ?? achadoEp ?? maior;
           }

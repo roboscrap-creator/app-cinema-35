@@ -430,25 +430,39 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
                           if (_ehMagnet(f) && (f.temporada ?? 1) == tEp && f.episodio == nEp) { torEp = f; break; }
                         }
                         if (torEp == null) {
+                          final packs = <FonteMidia>[];
+                          final packHashes = <String>{};
+                          final rxBtih = RegExp(r'btih:([a-fA-F0-9]{40})');
                           for (final f in _obraAtual.fontes) {
                             if (_ehMagnet(f) && (f.episodio == null || f.episodio! <= 0)) {
-                              final baseMag = f.urlStream.split('#').first;
-                              torEp = FonteMidia(
-                                id: '${f.id}_S${tEp}E$nEp',
-                                titulo: '${_obraAtual.titulo} T${tEp}E$nEp [Torrent]',
-                                categoria: f.categoria,
-                                urlStream: '$baseMag#ep=S${tEp}E$nEp',
+                              final mH = rxBtih.firstMatch(f.urlStream);
+                              final hLow = (mH?.group(1) ?? f.urlStream).toLowerCase();
+                              if (packHashes.add(hLow)) packs.add(f);
+                            }
+                          }
+                          if (packs.isNotEmpty) {
+                            final f = packs.first;
+                            final baseMag = f.urlStream.split('#').first;
+                            final alts = <String>[];
+                            for (final p in packs.skip(1)) {
+                              final mH = rxBtih.firstMatch(p.urlStream);
+                              if (mH != null) alts.add(mH.group(1)!.toLowerCase());
+                            }
+                            final sufAlts = alts.isNotEmpty ? '|${alts.join(',')}' : '';
+                            torEp = FonteMidia(
+                              id: '${f.id}_S${tEp}E$nEp',
+                              titulo: '${_obraAtual.titulo} T${tEp}E$nEp [Torrent]',
+                              categoria: f.categoria,
+                              urlStream: '$baseMag#ep=S${tEp}E$nEp$sufAlts',
                                 urlStreamBackup: f.urlStreamBackup,
                                 formato: f.formato,
                                 resolucao: f.resolucao,
                                 tipoAudio: f.tipoAudio,
                                 idiomasAudio: f.idiomasAudio,
                                 headers: f.headers,
-                                temporada: tEp,
-                                episodio: nEp,
-                              );
-                              break;
-                            }
+                              temporada: tEp,
+                              episodio: nEp,
+                            );
                           }
                         }
                         final btnEp = CinemaFocusBox(

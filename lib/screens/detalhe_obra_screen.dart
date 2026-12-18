@@ -423,12 +423,40 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
                       children: List.generate(listaEps.length, (idx) {
                         final ep = listaEps[idx];
                         final label = ep.etiquetaEpisodio.isNotEmpty ? ep.etiquetaEpisodio : 'Episódio ${idx + 1}';
-                        return CinemaFocusBox(
+                        final tEp = ep.temporada ?? _temporadaSelecionada;
+                        final nEp = ep.episodio ?? (idx + 1);
+                        FonteMidia? torEp;
+                        for (final f in _obraAtual.fontes) {
+                          if (_ehMagnet(f) && (f.temporada ?? 1) == tEp && f.episodio == nEp) { torEp = f; break; }
+                        }
+                        if (torEp == null) {
+                          for (final f in _obraAtual.fontes) {
+                            if (_ehMagnet(f) && (f.episodio == null || f.episodio! <= 0)) {
+                              final baseMag = f.urlStream.split('#').first;
+                              torEp = FonteMidia(
+                                id: '${f.id}_S${tEp}E$nEp',
+                                titulo: '${_obraAtual.titulo} T${tEp}E$nEp [Torrent]',
+                                categoria: f.categoria,
+                                urlStream: '$baseMag#ep=S${tEp}E$nEp',
+                                urlStreamBackup: f.urlStreamBackup,
+                                formato: f.formato,
+                                resolucao: f.resolucao,
+                                tipoAudio: f.tipoAudio,
+                                idiomasAudio: f.idiomasAudio,
+                                headers: f.headers,
+                                temporada: tEp,
+                                episodio: nEp,
+                              );
+                              break;
+                            }
+                          }
+                        }
+                        final btnEp = CinemaFocusBox(
                           borderRadius: 8,
                           scaleOnFocus: 1.05,
                           onTap: () => _reproduzir(_escolherMelhorFonte(ep.episodio) ?? ep),
                           child: Container(
-                            width: 156,
+                            width: torEp == null ? 156 : 148,
                             height: 48,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
@@ -438,6 +466,31 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
                             ),
                             child: Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13.5)),
                           ),
+                        );
+                        if (torEp == null) return btnEp;
+                        final torAlvo = torEp;
+                        return Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            btnEp,
+                            const SizedBox(width: 6),
+                            CinemaFocusBox(
+                              borderRadius: 8,
+                              scaleOnFocus: 1.06,
+                              onTap: () => _reproduzir(torAlvo),
+                              child: Container(
+                                height: 48,
+                                padding: const EdgeInsets.symmetric(horizontal: 10),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF2B210B),
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(color: const Color(0xFFF5B82E)),
+                                ),
+                                child: const Text('Torrent', style: TextStyle(color: Color(0xFFF5B82E), fontWeight: FontWeight.w800, fontSize: 12)),
+                              ),
+                            ),
+                          ],
                         );
                       }),
                     ),

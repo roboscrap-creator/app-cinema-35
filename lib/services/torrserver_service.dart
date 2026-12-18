@@ -302,7 +302,19 @@ class TorrServerService {
       ultimoErro = 'Magnet negado: ausente prefixo obrigatório magnet:?xt=urn:btih:';
       return null;
     }
-    final cleanMagnet = _enriquecerMagnet(magnetUrl);
+    int? reqTempEp, reqNumEp;
+    String magnetSemFrag = magnetUrl;
+    final hashIdx = magnetUrl.indexOf('#ep=');
+    if (hashIdx >= 0) {
+      final frag = magnetUrl.substring(hashIdx + 4);
+      magnetSemFrag = magnetUrl.substring(0, hashIdx);
+      final mEp = RegExp(r'[sStT]?(\d{1,2})[eExX](\d{1,3})').firstMatch(frag);
+      if (mEp != null) {
+        reqTempEp = int.tryParse(mEp.group(1) ?? '');
+        reqNumEp = int.tryParse(mEp.group(2) ?? '');
+      }
+    }
+    final cleanMagnet = _enriquecerMagnet(magnetSemFrag);
     final hash = _extrairHash(cleanMagnet);
     onProgress?.call(0.12);
     onStatus?.call('Iniciando motor de vídeo...');
@@ -357,6 +369,22 @@ class TorrServerService {
                 maior = f;
               }
             }
+          }
+          if (reqTempEp != null && reqNumEp != null) {
+            Map? achadoExato;
+            Map? achadoEp;
+            final rxSE = RegExp('(?:s|t)\\s*0*$reqTempEp\\s*[-._ ]*e(?:p)?\\s*0*$reqNumEp(?!\\d)|(?<!\\d)0*$reqTempEp\\s*x\\s*0*$reqNumEp(?!\\d)', caseSensitive: false);
+            final rxE = RegExp('(?:^|[\\s._\\-\\[\\(])e(?:p)?\\s*0*$reqNumEp(?!\\d)', caseSensitive: false);
+            for (final f in files) {
+              if (f is Map) {
+                final fp = (f['path'] ?? '').toString().toLowerCase();
+                final ehVid = fp.endsWith('.mkv') || fp.endsWith('.mp4') || fp.endsWith('.avi') || fp.endsWith('.ts');
+                if (!ehVid) continue;
+                if (rxSE.hasMatch(fp)) { achadoExato = f; break; }
+                if (achadoEp == null && rxE.hasMatch(fp)) { achadoEp = f; }
+              }
+            }
+            maior = achadoExato ?? achadoEp ?? maior;
           }
           maior ??= files.first as Map;
           fileId = (maior['id'] is int) ? maior['id'] as int : 1;

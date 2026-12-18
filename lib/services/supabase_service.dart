@@ -1683,6 +1683,14 @@ final key = await getAnonKey();
       caseSensitive: false,
     );
 
+    final _catObra = obra.categoria.toLowerCase();
+    final _ehFilmeCard = _catObra.contains("filme") && !_catObra.contains("sér") && !_catObra.contains("ser");
+    String normTitFilme(String v) {
+      var t = v.toLowerCase();
+      t = t.replaceAll(RegExp(r'\(\d{4}\)|\[[^\]]*\]'), ' ');
+      t = t.replaceAll('á','a').replaceAll('à','a').replaceAll('ã','a').replaceAll('â','a').replaceAll('é','e').replaceAll('ê','e').replaceAll('í','i').replaceAll('ó','o').replaceAll('ô','o').replaceAll('õ','o').replaceAll('ú','u').replaceAll('ç','c');
+      return t.replaceAll(RegExp(r'[^a-z0-9]'), '');
+    }
     for (final row in rawRows) {
       final id = (row["id"] ?? "").toString();
       if (id.isNotEmpty && !seenIds.add(id)) continue;
@@ -1691,6 +1699,15 @@ final key = await getAnonKey();
       if (url.isEmpty || !ehLinkValido(url)) continue;
 
       final rowTitle = (row["titulo"] ?? "").toString();
+      if (_ehFilmeCard) {
+        final nr = normTitFilme(rowTitle);
+        final nt = normTitFilme(tituloLimpo);
+        final no = normTitFilme(obra.tituloOriginal);
+        final okT = nt.isNotEmpty && (nr == nt || (nt.length >= 5 && nr.startsWith(nt)) || (nr.length >= 5 && nt.startsWith(nr)));
+        final okO = no.isNotEmpty && (nr == no || (no.length >= 5 && nr.startsWith(no)) || (nr.length >= 5 && no.startsWith(nr)));
+        if (nr.isNotEmpty && !okT && !okO) continue;
+      }
+
       int? temp = row["temporada"] is num
           ? (row["temporada"] as num).toInt()
           : int.tryParse((row["temporada"] ?? "").toString());

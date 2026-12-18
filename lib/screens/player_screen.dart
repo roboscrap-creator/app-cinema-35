@@ -134,6 +134,8 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   DateTime _ultimoSeekPreview = DateTime.fromMillisecondsSinceEpoch(0);
   bool _preAqueceuProx = false;
   int _contagemAutoPlay = 0;
+  bool _mostrarBotaoProx40 = false;
+  int _voltarCliquesSaida = 0;
   Timer? _autoPlayTimer;
   int _introInicio = 5;
   int _introFim = 0;
@@ -233,6 +235,9 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       final proxEp = _proximoEpisodio;
       if (proxEp != null && _duracao.inSeconds > 90 && _erroPlayer == null) {
         final faltam = _duracao.inSeconds - p.inSeconds;
+        if (faltam <= 40 && faltam > 0 && !_mostrarBotaoProx40 && mounted) {
+          setState(() => _mostrarBotaoProx40 = true);
+        }
         if (faltam <= 35 && !_preAqueceuProx) {
           _preAqueceuProx = true;
           CdnStreamService.preAquecerMagnet(proxEp.urlStream);
@@ -310,6 +315,17 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       if (mounted && !b) setState(() => _carregandoStream = false);
     }));
 
+    _subs.add(_player.stream.completed.listen((done) {
+      if (!done || !mounted || _isCanalTv || _erroPlayer != null || _carregandoStream) return;
+      final proxEp = _proximoEpisodio;
+      if (proxEp != null && _posicao.inSeconds > 15) {
+        _autoPlayTimer?.cancel();
+        _autoPlayTimer = null;
+        setState(() { _contagemAutoPlay = 0; _mostrarBotaoProx40 = false; });
+        _iniciarFonte(proxEp);
+      }
+    }));
+
     _subs.add(_player.stream.error.listen((err) async {
       if (!mounted || _tratandoErroPlayer) return;
       _tratandoErroPlayer = true;
@@ -380,10 +396,12 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
         });
       }
     });
-    SharedPreferences.getInstance().then((sp) {
-      final seg = sp.getInt('prog_seg_${widget.obra.chaveGrupo}_${_fonteAtual.id}') ?? sp.getInt('prog_seg_${widget.obra.chaveGrupo}') ?? 0;
-      if (seg > 5) _alvoRetomadaPendenteSeg = seg;
-    });
+    if (widget.posicaoInicialSegundos > 0 || widget.progressoInicial > 0.0) {
+      SharedPreferences.getInstance().then((sp) {
+        final seg = sp.getInt('prog_seg_${widget.obra.chaveGrupo}_${_fonteAtual.id}') ?? (widget.obra.isSerie ? 0 : (sp.getInt('prog_seg_${widget.obra.chaveGrupo}') ?? 0));
+        if (seg > 5) _alvoRetomadaPendenteSeg = seg;
+      });
+    }
     _iniciarFonte(_fonteAtual);
     _reiniciarTimerControles();
     _saveProgressTimer = Timer.periodic(const Duration(seconds: 12), (_) => _salvarProgressoAtual());
@@ -556,6 +574,12 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       _osdTexto = null;
       _preAqueceuProx = false;
       _contagemAutoPlay = 0;
+      _mostrarBotaoProx40 = false;
+      if (fonte.id != widget.fonteInicial.id) {
+        _retomadaAplicada = true;
+        _alvoRetomadaPendenteSeg = 0;
+        _mostrarBotaoInicio = false;
+      }
     });
     _relayTimeoutTimer?.cancel();
     _relayTimeoutTimer = null;
@@ -738,7 +762,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     final pct = _posicao.inSeconds / durEf;
     try {
       final sp = await SharedPreferences.getInstance();
-      await sp.setInt('prog_seg_${widget.obra.chaveGrupo}', _posicao.inSeconds);
+      if (!widget.obra.isSerie) await sp.setInt('prog_seg_${widget.obra.chaveGrupo}', _posicao.inSeconds);
       await sp.setInt('prog_seg_${widget.obra.chaveGrupo}_${_fonteAtual.id}', _posicao.inSeconds);
       if (_fonteAtual.etiquetaEpisodio.isNotEmpty) await sp.setInt('prog_seg_${widget.obra.chaveGrupo}_${_fonteAtual.etiquetaEpisodio}', _posicao.inSeconds);
     } catch (_) {}
@@ -802,6 +826,30 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     } catch (_) {}
   }
 
+  void _processarVoltarUnificado() {
+    if (_controlesVisiveis || _arrastandoBarra) {
+      _bloqueioSairAte = DateTime.now().add(const Duration(milliseconds: 400));
+      _voltarCliquesSaida = 0;
+      setState(() { _controlesVisiveis = false; _arrastandoBarra = false; _osdTexto = null; });
+      _descartarPreviewPlayer();
+      _fnRoot.requestFocus();
+      return;
+    }
+    final ag = DateTime.now();
+    if (ag.isBefore(_bloqueioSairAte)) return;
+    if (ag.difference(_ultVoltarPlayer).inMilliseconds > 2500) {
+      _voltarCliquesSaida = 1;
+      _ultVoltarPlayer = ag;
+      return;
+    }
+    _voltarCliquesSaida++;
+    _ultVoltarPlayer = ag;
+    if (_voltarCliquesSaida >= 2) {
+      _voltarCliquesSaida = 0;
+      _sairDoPlayer();
+    }
+  }
+
   Future<void> _sairDoPlayer() async {
     if (_saindoPlayer) return;
     _saindoPlayer = true;
@@ -830,7 +878,6 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   void _reiniciarTimerControles() {
     _hideTimer?.cancel();
     _scrubHideTimer?.cancel(); // [BLINDADO - DISPOSE SCRUB TIMER]
-    _scrubHideTimer?.cancel();
     if (!mounted) return;
     if (!_controlesVisiveis) {
       setState(() => _controlesVisiveis = true);
@@ -847,9 +894,36 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
 
   FonteMidia? get _proximoEpisodio {
     if (widget.listaEpisodios.isEmpty) return null;
-    final idx = widget.listaEpisodios.indexWhere((e) => e.id == _fonteAtual.id);
+    var idx = widget.listaEpisodios.indexWhere((e) => e.id == _fonteAtual.id);
+    if (idx < 0 && _fonteAtual.episodio != null) {
+      final tAt = _fonteAtual.temporada ?? 1;
+      idx = widget.listaEpisodios.indexWhere((e) => (e.temporada ?? 1) == tAt && e.episodio == _fonteAtual.episodio);
+    }
     if (idx >= 0 && idx + 1 < widget.listaEpisodios.length) {
-      return widget.listaEpisodios[idx + 1];
+      final nextEp = widget.listaEpisodios[idx + 1];
+      final uAt = _fonteAtual.urlStream;
+      if (uAt.contains('#ep=')) {
+        final baseMag = uAt.split('#').first;
+        final frag = uAt.split('#ep=').last;
+        final sufAlts = frag.contains('|') ? '|${frag.split('|').skip(1).join('|')}' : '';
+        final tNx = nextEp.temporada ?? _fonteAtual.temporada ?? 1;
+        final nNx = nextEp.episodio ?? (idx + 2);
+        return FonteMidia(
+          id: '${baseMag.hashCode}_S${tNx}E$nNx',
+          titulo: '${widget.obra.titulo} T${tNx}E$nNx [Torrent]',
+          categoria: nextEp.categoria,
+          urlStream: '$baseMag#ep=S${tNx}E$nNx$sufAlts',
+          urlStreamBackup: nextEp.urlStreamBackup,
+          formato: nextEp.formato,
+          resolucao: nextEp.resolucao,
+          tipoAudio: nextEp.tipoAudio,
+          idiomasAudio: nextEp.idiomasAudio,
+          headers: nextEp.headers,
+          temporada: tNx,
+          episodio: nNx,
+        );
+      }
+      return nextEp;
     }
     return null;
   }
@@ -1146,14 +1220,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     }
 
     if (k == LogicalKeyboardKey.escape || k == LogicalKeyboardKey.goBack) {
-      if (_controlesVisiveis && !_carregandoStream && _erroPlayer == null) {
-        _bloqueioSairAte = DateTime.now().add(const Duration(milliseconds: 450));
-        setState(() { _controlesVisiveis = false; _arrastandoBarra = false; });
-        _fnRoot.requestFocus();
-        return KeyEventResult.handled;
-      }
-      if (DateTime.now().isBefore(_bloqueioSairAte)) return KeyEventResult.handled;
-      _sairDoPlayer();
+      _processarVoltarUnificado();
       return KeyEventResult.handled;
     }
 
@@ -1869,7 +1936,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   void _alternarPlayPause() {
     _player.playOrPause();
     final vaiPausar = _tocando;
-    _mostrarOsd(vaiPausar ? Icons.pause_circle_filled : Icons.play_circle_filled, vaiPausar ? 'Pausado' : 'Reproduzindo');
+    // apenas botao central play/pause sem texto OSD
     _reiniciarTimerControles();
   }
 
@@ -1911,19 +1978,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
-        if (_controlesVisiveis || _arrastandoBarra) {
-          setState(() { _controlesVisiveis = false; _arrastandoBarra = false; });
-          _descartarPreviewPlayer();
-          _fnRoot.requestFocus();
-          return;
-        }
-        final ag = DateTime.now();
-        if (ag.difference(_ultVoltarPlayer).inMilliseconds > 2500) {
-          _ultVoltarPlayer = ag;
-          _mostrarOsd(Icons.arrow_back, 'Pressione Voltar novamente para sair');
-          return;
-        }
-        await _sairDoPlayer();
+        _processarVoltarUnificado();
       },
       child: Scaffold(
       backgroundColor: Colors.black,
@@ -2108,7 +2163,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                         );
                       },
                     ),
-                    if (_contagemAutoPlay > 0 && prox != null && _erroPlayer == null)
+                    if ((_mostrarBotaoProx40 || _contagemAutoPlay > 0) && prox != null && _erroPlayer == null)
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -2142,7 +2197,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                 children: [
                                   const Icon(Icons.skip_next, color: Colors.black),
                                   const SizedBox(width: 6),
-                                  Text('Próximo (${prox.etiquetaEpisodio}) em ${_contagemAutoPlay}s', style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900)),
+                                  Text(_contagemAutoPlay > 0 ? 'Próximo (${prox.etiquetaEpisodio}) em ${_contagemAutoPlay}s' : 'Próximo Episódio (${prox.etiquetaEpisodio})', style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900)),
                                 ],
                               ),
                             ),

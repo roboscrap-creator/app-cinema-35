@@ -243,7 +243,16 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
         ],
       ));
       if (esc == null || !mounted) return;
-      if (!esc) { progAbrir = 0.0; posAbrir = 0; }
+      if (!esc) {
+        progAbrir = 0.0;
+        posAbrir = 0;
+        try {
+          final sp = await SharedPreferences.getInstance();
+          await sp.remove('prog_seg_${_obraAtual.chaveGrupo}_${alvo.id}');
+          if (alvo.etiquetaEpisodio.isNotEmpty) await sp.remove('prog_seg_${_obraAtual.chaveGrupo}_${alvo.etiquetaEpisodio}');
+          if (!_obraAtual.isSerie) await sp.remove('prog_seg_${_obraAtual.chaveGrupo}');
+        } catch (_) {}
+      }
     }
     Navigator.push(
       context,

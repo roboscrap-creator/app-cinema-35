@@ -1712,6 +1712,7 @@ final key = await getAnonKey();
         }
       }
 
+      if (!obra.isSerie && !obra.isTvAoVivo) { final rCat = (row["categoria"] ?? "").toString().toLowerCase(); final rUrl = url.toLowerCase(); if ((temp != null && temp > 0) || (ep != null && ep > 0) || rCat.contains("serie") || rCat.contains("série") || rUrl.contains("/series/")) continue; }
       final normalizado = Map<String, dynamic>.from(row);
       if (temp != null) normalizado["temporada"] = temp;
       if (ep != null) normalizado["episodio"] = ep;
@@ -1724,6 +1725,7 @@ final key = await getAnonKey();
       if ((f.id.startsWith('u_') || f.id.startsWith('usr_') || obra.chaveGrupo.startsWith('usr_tv_')) && seenUrls.add(f.urlStream)) fontes.add(f);
     }
     for (final fu in usrPre) {
+      if (!obra.isSerie && !obra.isTvAoVivo && ((fu.temporada ?? 0) > 0 || (fu.episodio ?? 0) > 0 || fu.urlStream.toLowerCase().contains("/series/"))) continue;
       if (seenUrls.add(fu.urlStream)) fontes.add(fu);
     }
     if (fontes.isEmpty && obra.isTvAoVivo) {

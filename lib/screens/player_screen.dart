@@ -177,7 +177,21 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   final FocusNode _fnFontes = FocusNode(debugLabel: 'btn_fontes');
   final FocusNode _fnLegendas = FocusNode(debugLabel: 'btn_legendas');
   final FocusNode _fnTorrent = FocusNode(debugLabel: 'btn_torrent');
-  FonteMidia? get _fonteTorrentManual { final u=_fonteAtual.urlStream.trim().toLowerCase(); if(u.startsWith('magnet:')||u.contains('.torrent'))return null; for(final f in widget.obra.fontes){ final fu=f.urlStream.trim().toLowerCase(); if(!fu.startsWith('magnet:')&&!fu.contains('.torrent'))continue; if(widget.obra.isSerie&&_fonteAtual.episodio!=null&&(f.episodio!=_fonteAtual.episodio||(f.temporada??1)!=(_fonteAtual.temporada??1)))continue; return f; } return null; }
+  FonteMidia? get _fonteTorrentManual {
+    final u = _fonteAtual.urlStream.trim().toLowerCase();
+    if (u.startsWith('magnet:') || u.contains('.torrent')) return null;
+    for (final f in widget.obra.fontes) {
+      if (widget.obra.isSerie && _fonteAtual.episodio != null && (f.episodio != _fonteAtual.episodio || (f.temporada ?? 1) != (_fonteAtual.temporada ?? 1))) continue;
+      final fu = f.urlStream.trim().toLowerCase();
+      if (fu.startsWith('magnet:') || fu.contains('.torrent')) return f;
+      final b = f.urlStreamBackup.trim();
+      final bl = b.toLowerCase();
+      if (bl.startsWith('magnet:') || bl.contains('.torrent')) {
+        return FonteMidia(id: f.id, titulo: f.titulo, categoria: f.categoria, urlStream: b, urlStreamBackup: f.urlStream, formato: f.formato, resolucao: f.resolucao, tipoAudio: f.tipoAudio, idiomasAudio: f.idiomasAudio, headers: f.headers, temporada: f.temporada, episodio: f.episodio);
+      }
+    }
+    return null;
+  }
   final FocusNode _fnPularAbertura = FocusNode(debugLabel: 'btn_pular_abertura');
   final FocusNode _fnAssistirInicio = FocusNode(debugLabel: 'btn_assistir_inicio');
   final FocusNode _fnRetry = FocusNode(debugLabel: 'btn_retry');

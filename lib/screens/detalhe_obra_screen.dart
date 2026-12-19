@@ -239,7 +239,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
       final esc = await showDialog<bool>(context: context, builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF141923),
         title: const Text('Continuar assistindo?', style: TextStyle(color: Colors.white)),
-        content: Text(_obraAtual.isSerie && alvo.etiquetaEpisodio.isNotEmpty ? '${alvo.etiquetaEpisodio} • Você parou em $mm:$ss.' : 'Você parou em $mm:$ss.', style: const TextStyle(color: Colors.white70)),
+        content: Text(_obraAtual.isSerie && alvo!.etiquetaEpisodio.isNotEmpty ? '${alvo!.etiquetaEpisodio} • Você parou em $mm:$ss.' : 'Você parou em $mm:$ss.', style: const TextStyle(color: Colors.white70)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Começar do início', style: TextStyle(color: Colors.white70))),
           ElevatedButton(autofocus: true, style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFF5B82E), foregroundColor: Colors.black), onPressed: () => Navigator.pop(c, true), child: Text('Continuar de $mm:$ss')),

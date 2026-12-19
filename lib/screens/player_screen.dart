@@ -89,6 +89,8 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   double _tamanhoLegenda = 28.0;
   Color _corLegenda = Colors.white;
   String _legendaSelecionada = 'Nenhuma';
+  int _perfilImagem = 0; // 0=Padrão, 1=Nitidez, 2=Cinema
+  final FocusNode _fnImagem = FocusNode();
 
   int _retryAutoCount = 0;
   int _geracaoPlayback = 0;
@@ -1973,6 +1975,38 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
         k == LogicalKeyboardKey.space;
   }
 
+
+  void _alternarPerfilImagem() {
+    setState(() => _perfilImagem = (_perfilImagem + 1) % 3);
+    final nomes = ['Padrão', 'Nitidez', 'Cinema'];
+    if (_player.platform is NativePlayer) {
+      final np = _player.platform as NativePlayer;
+      if (_perfilImagem == 0) {
+        np.setProperty('sharpen', '0');
+        np.setProperty('contrast', '0');
+        np.setProperty('brightness', '0');
+        np.setProperty('saturation', '0');
+        np.setProperty('gamma', '0');
+        np.setProperty('deband', 'no');
+      } else if (_perfilImagem == 1) {
+        np.setProperty('sharpen', '0.8');
+        np.setProperty('contrast', '4');
+        np.setProperty('brightness', '0');
+        np.setProperty('saturation', '6');
+        np.setProperty('gamma', '0');
+        np.setProperty('deband', 'yes');
+      } else {
+        np.setProperty('sharpen', '0.3');
+        np.setProperty('contrast', '8');
+        np.setProperty('brightness', '-2');
+        np.setProperty('saturation', '4');
+        np.setProperty('gamma', '4');
+        np.setProperty('deband', 'yes');
+      }
+    }
+    _mostrarOsd(Icons.auto_fix_high, 'Imagem: ${nomes[_perfilImagem]}');
+  }
+
   @override
   Widget build(BuildContext context) {
     final prox = _proximoEpisodio;
@@ -2599,6 +2633,26 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                     ),
                                   ),
                                 ),
+const SizedBox(width: 10),
+CinemaFocusBox(
+  focusNode: _fnImagem,
+  borderRadius: 8,
+  onTap: _alternarPerfilImagem,
+  child: Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.auto_fix_high, color: Color(0xFFF5B82E), size: 19),
+        const SizedBox(width: 4),
+        Text(
+          _perfilImagem == 0 ? 'Imagem' : (_perfilImagem == 1 ? 'Nitidez' : 'Cinema'),
+          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+        ),
+      ],
+    ),
+  ),
+),
                               ],
                             ),
                           ],

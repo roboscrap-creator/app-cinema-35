@@ -89,7 +89,14 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   double _tamanhoLegenda = 28.0;
   Color _corLegenda = Colors.white;
   String _legendaSelecionada = 'Nenhuma';
-  int _perfilImagem = 0; // 0=Padrão, 1=Nitidez, 2=Cinema
+  int _perfilImagem = 0; // 0=Padrão, 1=Nitidez, 2=Cinema, 3=Vívido, 4=Noite, 5=Personalizado
+  double _imgSharpen = 0.0;
+  double _imgBrightness = 0.0;
+  double _imgContrast = 0.0;
+  double _imgSaturation = 0.0;
+  double _imgGamma = 0.0;
+  double _imgHue = 0.0;
+  bool _imgDeband = false;
   final FocusNode _fnImagem = FocusNode();
 
   int _retryAutoCount = 0;
@@ -1990,35 +1997,171 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   }
 
 
-  void _alternarPerfilImagem() {
-    setState(() => _perfilImagem = (_perfilImagem + 1) % 3);
-    final nomes = ['Padrão', 'Nitidez', 'Cinema'];
+  void _aplicarPropsImagem() {
     if (_player.platform is NativePlayer) {
       final np = _player.platform as NativePlayer;
-      if (_perfilImagem == 0) {
-        np.setProperty('sharpen', '0');
-        np.setProperty('contrast', '0');
-        np.setProperty('brightness', '0');
-        np.setProperty('saturation', '0');
-        np.setProperty('gamma', '0');
-        np.setProperty('deband', 'no');
-      } else if (_perfilImagem == 1) {
-        np.setProperty('sharpen', '0.8');
-        np.setProperty('contrast', '4');
-        np.setProperty('brightness', '0');
-        np.setProperty('saturation', '6');
-        np.setProperty('gamma', '0');
-        np.setProperty('deband', 'yes');
-      } else {
-        np.setProperty('sharpen', '0.3');
-        np.setProperty('contrast', '8');
-        np.setProperty('brightness', '-2');
-        np.setProperty('saturation', '4');
-        np.setProperty('gamma', '4');
-        np.setProperty('deband', 'yes');
-      }
+      np.setProperty('sharpen', _imgSharpen.toStringAsFixed(1));
+      np.setProperty('brightness', _imgBrightness.round().toString());
+      np.setProperty('contrast', _imgContrast.round().toString());
+      np.setProperty('saturation', _imgSaturation.round().toString());
+      np.setProperty('gamma', _imgGamma.round().toString());
+      np.setProperty('hue', _imgHue.round().toString());
+      np.setProperty('deband', _imgDeband ? 'yes' : 'no');
     }
-    _mostrarOsd(Icons.auto_fix_high, 'Imagem: ${nomes[_perfilImagem]}');
+  }
+
+  void _aplicarPresetImagem(int idx) {
+    setState(() {
+      _perfilImagem = idx;
+      if (idx == 0) {
+        _imgSharpen = 0; _imgBrightness = 0; _imgContrast = 0; _imgSaturation = 0; _imgGamma = 0; _imgHue = 0; _imgDeband = false;
+      } else if (idx == 1) {
+        _imgSharpen = 0.8; _imgBrightness = 0; _imgContrast = 4; _imgSaturation = 6; _imgGamma = 0; _imgHue = 0; _imgDeband = true;
+      } else if (idx == 2) {
+        _imgSharpen = 0.3; _imgBrightness = -2; _imgContrast = 8; _imgSaturation = 4; _imgGamma = 4; _imgHue = 0; _imgDeband = true;
+      } else if (idx == 3) {
+        _imgSharpen = 0.6; _imgBrightness = 2; _imgContrast = 6; _imgSaturation = 14; _imgGamma = 2; _imgHue = 0; _imgDeband = true;
+      } else if (idx == 4) {
+        _imgSharpen = 0.2; _imgBrightness = 6; _imgContrast = -2; _imgSaturation = -4; _imgGamma = 8; _imgHue = 0; _imgDeband = true;
+      }
+    });
+    _aplicarPropsImagem();
+  }
+
+  void _alternarPerfilImagem() {
+    final presets = ['Padrão', 'Nitidez', 'Cinema', 'Vívido', 'Noite'];
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModal) {
+          Widget sliderRow(String label, double val, double min, double max, int div, String txt, ValueChanged<double> onChanged) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Row(
+                children: [
+                  SizedBox(width: 88, child: Text(label, style: const TextStyle(color: Colors.white70, fontSize: 12.5, fontWeight: FontWeight.w600))),
+                  Expanded(
+                    child: SliderTheme(
+                      data: SliderTheme.of(ctx).copyWith(
+                        activeTrackColor: const Color(0xFFF5B82E),
+                        thumbColor: const Color(0xFFF5B82E),
+                        inactiveTrackColor: Colors.white24,
+                        trackHeight: 3,
+                        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+                        overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
+                      ),
+                      child: Slider(
+                        value: val.clamp(min, max),
+                        min: min,
+                        max: max,
+                        divisions: div,
+                        onChanged: (v) {
+                          onChanged(v);
+                          setState(() => _perfilImagem = 5);
+                          _aplicarPropsImagem();
+                          setModal(() {});
+                        },
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 42, child: Text(txt, textAlign: TextAlign.right, style: const TextStyle(color: Color(0xFFF5B82E), fontSize: 12, fontWeight: FontWeight.w800))),
+                ],
+              ),
+            );
+          }
+
+          return Align(
+            alignment: Alignment.bottomRight,
+            child: Container(
+              width: 390,
+              margin: const EdgeInsets.all(14),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+              decoration: BoxDecoration(
+                color: const Color(0xE60D111A),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0x66F5B82E)),
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.auto_fix_high, color: Color(0xFFF5B82E), size: 19),
+                        const SizedBox(width: 6),
+                        const Text('Editor de Imagem (GPU)', style: TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w800)),
+                        const Spacer(),
+                        TextButton(
+                          onPressed: () {
+                            _aplicarPresetImagem(0);
+                            setModal(() {});
+                          },
+                          child: const Text('Resetar', style: TextStyle(color: Color(0xFFF5B82E), fontSize: 12, fontWeight: FontWeight.w700)),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: List.generate(presets.length, (i) {
+                        final ativo = _perfilImagem == i;
+                        return InkWell(
+                          onTap: () {
+                            _aplicarPresetImagem(i);
+                            setModal(() {});
+                          },
+                          borderRadius: BorderRadius.circular(18),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: ativo ? const Color(0xFFF5B82E) : Colors.white12,
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                            child: Text(
+                              presets[i],
+                              style: TextStyle(color: ativo ? Colors.black : Colors.white, fontSize: 11.5, fontWeight: FontWeight.w800),
+                            ),
+                          ),
+                        );
+                      }),
+                    ),
+                    const SizedBox(height: 8),
+                    sliderRow('Nitidez', _imgSharpen, 0, 2, 20, _imgSharpen.toStringAsFixed(1), (v) => _imgSharpen = v),
+                    sliderRow('Brilho', _imgBrightness, -20, 20, 40, '${_imgBrightness.round()}', (v) => _imgBrightness = v),
+                    sliderRow('Contraste', _imgContrast, -20, 20, 40, '${_imgContrast.round()}', (v) => _imgContrast = v),
+                    sliderRow('Saturação', _imgSaturation, -20, 25, 45, '${_imgSaturation.round()}', (v) => _imgSaturation = v),
+                    sliderRow('Luminosid.', _imgGamma, -15, 15, 30, '${_imgGamma.round()}', (v) => _imgGamma = v),
+                    sliderRow('Matiz/Cor', _imgHue, -15, 15, 30, '${_imgHue.round()}', (v) => _imgHue = v),
+                    Row(
+                      children: [
+                        const Text('Reduzir faixas (Deband)', style: TextStyle(color: Colors.white70, fontSize: 12.5, fontWeight: FontWeight.w600)),
+                        const Spacer(),
+                        Switch(
+                          value: _imgDeband,
+                          activeColor: const Color(0xFFF5B82E),
+                          onChanged: (v) {
+                            setState(() {
+                              _imgDeband = v;
+                              _perfilImagem = 5;
+                            });
+                            _aplicarPropsImagem();
+                            setModal(() {});
+                          },
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 
   @override
@@ -2672,7 +2815,7 @@ CinemaFocusBox(
         const Icon(Icons.auto_fix_high, color: Color(0xFFF5B82E), size: 19),
         const SizedBox(width: 4),
         Text(
-          _perfilImagem == 0 ? 'Imagem' : (_perfilImagem == 1 ? 'Nitidez' : 'Cinema'),
+          const ['Imagem', 'Nitidez', 'Cinema', 'Vívido', 'Noite', 'Custom'][_perfilImagem.clamp(0, 5)],
           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
         ),
       ],

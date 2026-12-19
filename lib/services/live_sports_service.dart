@@ -1,5 +1,6 @@
 // [BLINDADO - GRADE ESPORTE SEM FALLBACK FALSO]
 import 'dart:convert';
+import 'vps_ram_service.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -340,7 +341,7 @@ class LiveSportsService {
                 final r = rows[idx - 1]; final pos = r['pos'] ?? idx;
                 return Padding(padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 6), child: Row(children: [
                   SizedBox(width: 26, child: Text('$pos', style: TextStyle(color: pos <= 4 ? Colors.greenAccent : (sel == 'bra.1' && pos >= 17 ? Colors.redAccent : Colors.white70), fontSize: 12, fontWeight: FontWeight.bold))),
-                  if ((r['escudo'] ?? '').toString().isNotEmpty) Padding(padding: const EdgeInsets.only(right: 6), child: Image.network('${r['escudo']}', width: 18, height: 18, errorBuilder: (_, __, ___) => const SizedBox(width: 18))),
+                  if ((r['escudo'] ?? '').toString().isNotEmpty) Padding(padding: const EdgeInsets.only(right: 6), child: Image.network(VpsRamService.imgProxy('${r['escudo']}'), width: 18, height: 18, errorBuilder: (_, __, ___) => const SizedBox(width: 18))),
                   Expanded(child: Text('${r['time'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12.5))),
                   SizedBox(width: 30, child: Text('${r['pts'] ?? 0}', textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFF5B82E), fontSize: 12.5, fontWeight: FontWeight.bold))),
                   SizedBox(width: 26, child: Text('${r['j'] ?? 0}', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 12))),

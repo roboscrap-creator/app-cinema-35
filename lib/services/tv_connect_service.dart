@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'supabase_service.dart';
 
 class TvConnectService {
+  static bool _escutaAtiva = false;
   static const String _prefSala = 'cinemax_tv_connect_sala';
   static Timer? _pollTimer;
   static bool _consultando = false;
@@ -62,10 +63,10 @@ class TvConnectService {
     _pollTimer?.cancel();
     // [BLINDADO - BACKOFF PROGRESSIVO CONNECT] Polls a 2.5s ativo e desacelera ate 8s ocioso.
     int intervaloMs = 2500;
-    bool ativo = true;
+    _escutaAtiva = true;
     void agendar() {
       _pollTimer?.cancel();
-      if (!ativo) return;
+      if (!_escutaAtiva) return;
       _pollTimer = Timer(Duration(milliseconds: intervaloMs), () async {
 
       if (_consultando) return;
@@ -106,6 +107,7 @@ class TvConnectService {
   }
 
   static void pararEscutaTv() {
+    _escutaAtiva = false;
     _pollTimer?.cancel();
     _pollTimer = null;
   }

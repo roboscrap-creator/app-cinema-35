@@ -607,7 +607,7 @@ class SupabaseService {
 
   // [BLINDADO - CAPA LEVE TV W342] Evita forcar w780 em todas as capas para economizar RAM e cache na TV Box.
   static String _normalizarUrlImagem(String url) {
-    var u = url.trim().replaceAll("/t/p/w780/", "/t/p/w342/").replaceAll("/t/p/w500/", "/t/p/w342/");
+    var u = url.trim().replaceAll("/t/p/w780/", "/t/p/w342/").replaceAll("/t/p/w342/", "/t/p/w342/");
     if (u.startsWith("http://image.tmdb.org") ||
         u.startsWith("http://i.imgur.com")) {
       u = u.replaceFirst("http://", "https://");

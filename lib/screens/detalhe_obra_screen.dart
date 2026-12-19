@@ -253,6 +253,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
           final sp = await SharedPreferences.getInstance();
           await sp.remove('prog_seg_${_obraAtual.chaveGrupo}_${alvo.id}');
           if (alvo.etiquetaEpisodio.isNotEmpty) await sp.remove('prog_seg_${_obraAtual.chaveGrupo}_${alvo.etiquetaEpisodio}');
+          if (_obraAtual.isSerie) await sp.remove('prog_seg_${_obraAtual.chaveGrupo}_S${alvo.temporada ?? 1}E${alvo.episodio ?? 0}');
           if (!_obraAtual.isSerie) await sp.remove('prog_seg_${_obraAtual.chaveGrupo}');
         } catch (_) {}
       }
@@ -525,7 +526,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
                               scaleOnFocus: 1.06,
                               onTap: () => _reproduzir(torAlvo),
                               child: Container(
-                                height: 48,
+                                height: 52,
                                 padding: const EdgeInsets.symmetric(horizontal: 10),
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(

@@ -292,16 +292,10 @@ class SupabaseService {
     try {
       final perfil = await _perfilAtualChave();
       // [BLINDADO - SUPABASE SOMENTE LEITURA] sync favorito na VPS
-      final key = await getAnonKey();
       if (adicionado) {
         await http.post(
           Uri.parse('$vpsDbUrl/kv/user_favoritos'),
-          headers: {
-            'apikey': key,
-            'Authorization': 'Bearer $key',
-            'Content-Type': 'application/json',
-            'Prefer': 'resolution=merge-duplicates',
-          },
+          headers: vpsHeaders,
           body: jsonEncode({'perfil': perfil, 'chave_grupo': chaveGrupo}),
         ).timeout(const Duration(seconds: 5));
       } else {
@@ -309,7 +303,7 @@ class SupabaseService {
           Uri.parse(
             '$vpsDbUrl/kv/user_favoritos?perfil=${Uri.encodeComponent(perfil)}&chave_grupo=${Uri.encodeComponent(chaveGrupo)}',
           ),
-          headers: {'apikey': key, 'Authorization': 'Bearer $key'},
+          headers: vpsHeaders,
         ).timeout(const Duration(seconds: 5));
       }
     } catch (_) {}
@@ -1542,6 +1536,8 @@ final key = await getAnonKey();
   static const String _prefCacheVitrine = 'cinemax_vitrine_cache_v3';
 
   static Future<void> _salvarCacheVitrineLocal(List<ObraAgrupada> obras) async {
+    return; // Desativado: vitrine 100% na nuvem
+
     try {
       final prefs = await SharedPreferences.getInstance();
       // [BLINDADO - CACHE VITRINE COM TV E SPORTS] Inclui filmes/series + canais TV/Sports no boot instantaneo.

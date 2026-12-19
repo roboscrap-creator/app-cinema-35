@@ -36,11 +36,12 @@ class AppUpdaterService {
       final data = jsonDecode(resp.body) as Map<String, dynamic>;
       final assets = (data['assets'] as List<dynamic>? ?? []);
       Map<String, dynamic>? apkAsset;
+      Map<String, dynamic>? verAsset;
       for (final a in assets) {
-        if (a is Map<String, dynamic> &&
-            (a['name'] ?? '').toString().toLowerCase().endsWith('.apk')) {
-          apkAsset = a;
-          break;
+        if (a is Map<String, dynamic>) {
+          final nome = (a['name'] ?? '').toString().toLowerCase();
+          if (apkAsset == null && nome.endsWith('.apk')) apkAsset = a;
+          if (verAsset == null && nome == 'version.json') verAsset = a;
         }
       }
 
@@ -81,6 +82,21 @@ class AppUpdaterService {
             (DateTime.now().millisecondsSinceEpoch - adiadoTs) < 86400000) {
           return;
         }
+      }
+
+      _expectedApkSha256 = '';
+      if (verAsset != null) {
+        try {
+          final vUrl = (verAsset['browser_download_url'] ?? '').toString();
+          if (vUrl.isNotEmpty) {
+            final vr = await http.get(Uri.parse(vUrl)).timeout(const Duration(seconds: 5));
+            if (vr.statusCode == 200) {
+              final vj = jsonDecode(vr.body) as Map<String, dynamic>;
+              final h = (vj['sha256'] ?? '').toString().trim().toLowerCase();
+              if (h.length == 64) _expectedApkSha256 = h;
+            }
+          }
+        } catch (_) {}
       }
 
       if (!context.mounted) return;

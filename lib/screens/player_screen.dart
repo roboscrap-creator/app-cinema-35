@@ -2465,20 +2465,32 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                                           child: SizedBox(
                                                             width: thumbW,
                                                             height: 86,
-                                                            child: (_previewPronto && _previewVideoCtrl != null)
-                                                                ? Video(
-                                                                    controller: _previewVideoCtrl!,
-                                                                    controls: NoVideoControls,
-                                                                    fit: BoxFit.cover,
-                                                                  )
-                                                                : (imgFallback.isNotEmpty
-                                                                    ? CachedNetworkImage(
-                                                                        imageUrl: VpsRamService.imgProxy(imgFallback),
-                                                                        fit: BoxFit.cover,
-                                                                        memCacheWidth: 360,
-                                                                        fadeInDuration: Duration.zero,
-                                                                      )
-                                                                    : Container(color: const Color(0xFF161A23))),
+                                                            child: Builder(
+                                      builder: (_) {
+                                        final _src = _urlFinalAberta.trim();
+                                        final _okVps = (_src.startsWith('http://') || _src.startsWith('https://')) && !_src.toLowerCase().contains('.m3u8');
+                                        final _bucket = (tempoRef.inSeconds ~/ 10) * 10;
+                                        final Widget _fb = imgFallback.isNotEmpty
+                                            ? CachedNetworkImage(
+                                                imageUrl: VpsRamService.imgProxy(imgFallback),
+                                                fit: BoxFit.cover,
+                                                memCacheWidth: 360,
+                                                fadeInDuration: Duration.zero,
+                                              )
+                                            : Container(color: const Color(0xFF161A23));
+                                        if (!_okVps) return _fb;
+                                        final _tUrl = '${SupabaseService.vpsDbUrl}/preview-frame?url=${Uri.encodeComponent(_src)}&t=$_bucket';
+                                        return CachedNetworkImage(
+                                          imageUrl: _tUrl,
+                                          httpHeaders: SupabaseService.vpsHeaders,
+                                          fit: BoxFit.cover,
+                                          memCacheWidth: 240,
+                                          fadeInDuration: Duration.zero,
+                                          placeholder: (_, __) => _fb,
+                                          errorWidget: (_, __, ___) => _fb,
+                                        );
+                                      },
+                                    ),
                                                           ),
                                                         ),
                                                         Container(

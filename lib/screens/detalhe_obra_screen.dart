@@ -131,7 +131,31 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
   }
 
   FonteMidia? get _fonteMagnetDisponivel {
-    final l = _obraAtual.fontes.where((f) => _ehMagnet(f) && f.urlStream.trim().isNotEmpty).toList();
+    final l = <FonteMidia>[];
+    for (final f in _obraAtual.fontes) {
+      if (_ehMagnet(f) && f.urlStream.trim().isNotEmpty) {
+        l.add(f);
+      } else {
+        final b = f.urlStreamBackup.trim();
+        final bl = b.toLowerCase();
+        if (bl.startsWith('magnet:') || bl.endsWith('.torrent')) {
+          l.add(FonteMidia(
+            id: f.id,
+            titulo: f.titulo,
+            categoria: f.categoria,
+            urlStream: b,
+            urlStreamBackup: f.urlStream,
+            formato: f.formato,
+            resolucao: f.resolucao,
+            tipoAudio: f.tipoAudio,
+            idiomasAudio: f.idiomasAudio,
+            headers: f.headers,
+            temporada: f.temporada,
+            episodio: f.episodio,
+          ));
+        }
+      }
+    }
     if (l.isEmpty) return null;
     if (_audioSelecionado.isNotEmpty) {
       final a = l.where((f) => (f.tipoAudio == _audioSelecionado || f.idiomasAudio.contains(_audioSelecionado))).toList();

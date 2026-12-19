@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/vps_ram_service.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../services/max_assistant_service.dart';
 import '../services/max_memory_service.dart';
@@ -98,7 +99,7 @@ class AvatarIlustradoWidget extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: (av.imageUrl != null && av.imageUrl!.isNotEmpty)
               ? CachedNetworkImage(
-                  imageUrl: av.imageUrl!,
+                  imageUrl: VpsRamService.imgProxy(av.imageUrl!),
                   width: size,
                   height: size,
                   fit: BoxFit.cover,

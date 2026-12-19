@@ -13,7 +13,7 @@ class EspelhoVpsService {
       final deviceId = Uri.encodeQueryComponent(await SupabaseService.obterDeviceId());
       final ck = Uri.encodeQueryComponent(chave);
       final uri = Uri.parse('$_base/ler?codigo=$codigo&device_id=$deviceId&chave=$ck&consumir=$consumir');
-      final res = await http.get(uri).timeout(const Duration(seconds: 6));
+      final res = await http.get(uri, headers: SupabaseService.vpsHeaders).timeout(const Duration(seconds: 6));
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
         if (data is Map && data['ok'] == true) {
@@ -30,7 +30,7 @@ class EspelhoVpsService {
       final deviceId = Uri.encodeQueryComponent(await SupabaseService.obterDeviceId());
       final ck = Uri.encodeQueryComponent(chave);
       final uri = Uri.parse('$_base/limpar?codigo=$codigo&device_id=$deviceId&chave=$ck');
-      await http.delete(uri).timeout(const Duration(seconds: 4));
+      await http.delete(uri, headers: SupabaseService.vpsHeaders).timeout(const Duration(seconds: 4));
     } catch (_) {}
   }
 }

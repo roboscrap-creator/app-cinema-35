@@ -1,4 +1,5 @@
 import '../services/tv_connect_service.dart';
+import '../services/vps_ram_service.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -336,7 +337,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
         children: [
           if (bgImg.isNotEmpty)
             CachedNetworkImage(
-              imageUrl: bgImg,
+              imageUrl: VpsRamService.imgProxy(bgImg),
               fit: BoxFit.cover,
               memCacheWidth: 360, maxWidthDiskCache: 360,
               fadeInDuration: Duration.zero,
@@ -595,7 +596,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
             fit: StackFit.expand,
             children: [
               if (img.isNotEmpty)
-                CachedNetworkImage(imageUrl: img, fit: BoxFit.cover, memCacheWidth: 360, maxWidthDiskCache: 360, fadeInDuration: Duration.zero)
+                CachedNetworkImage(imageUrl: VpsRamService.imgProxy(img), fit: BoxFit.cover, memCacheWidth: 360, maxWidthDiskCache: 360, fadeInDuration: Duration.zero)
               else
                 Container(color: const Color(0xFF161A23)),
               Container(color: Colors.black38),

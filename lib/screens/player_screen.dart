@@ -1,6 +1,7 @@
 // [BLINDADO - TRAVA 2X VOLTAR PLAYER]
 // [BLINDADO - PLAYER VOD SEM FALSO AO VIVO PLAY]
 import 'package:shared_preferences/shared_preferences.dart';
+import '../services/vps_ram_service.dart';
 import '../services/dlna_cast_service.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -2357,7 +2358,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                                         ),
                                                         child: widget.obra.capaUrl.isNotEmpty
                                                             ? CachedNetworkImage(
-                                                                imageUrl: widget.obra.capaUrl,
+                                                                imageUrl: VpsRamService.imgProxy(widget.obra.capaUrl),
                                                                 fit: BoxFit.cover,
                                                                 memCacheWidth: 240,
                                                                 fadeInDuration: Duration.zero,
@@ -2424,7 +2425,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                                                   )
                                                                 : (imgFallback.isNotEmpty
                                                                     ? CachedNetworkImage(
-                                                                        imageUrl: imgFallback,
+                                                                        imageUrl: VpsRamService.imgProxy(imgFallback),
                                                                         fit: BoxFit.cover,
                                                                         memCacheWidth: 360,
                                                                         fadeInDuration: Duration.zero,

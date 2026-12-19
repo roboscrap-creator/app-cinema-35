@@ -905,7 +905,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [if (jogo.escudoCasa.toString().startsWith('http')) ...[CachedNetworkImage(imageUrl: jogo.escudoCasa, width: 20, height: 20, memCacheWidth: 64, maxWidthDiskCache: 64, fit: BoxFit.contain, errorWidget: (_, __, ___) => const Icon(Icons.shield_outlined, size: 16, color: Colors.white54)), const SizedBox(width: 5)], Expanded(child: Text('${jogo.timeCasa}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)))]),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [if (jogo.escudoCasa.toString().startsWith('http')) ...[CachedNetworkImage(imageUrl: VpsRamService.imgProxy(jogo.escudoCasa), width: 20, height: 20, memCacheWidth: 64, maxWidthDiskCache: 64, fit: BoxFit.contain, errorWidget: (_, __, ___) => const Icon(Icons.shield_outlined, size: 16, color: Colors.white54)), const SizedBox(width: 5)], Expanded(child: Text('${jogo.timeCasa}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)))]),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -915,7 +915,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                   ),
                 ),
                 Expanded(
-                  child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.end, children: [Expanded(child: Text('${jogo.timeFora}', maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700))), if (jogo.escudoFora.toString().startsWith('http')) ...[const SizedBox(width: 5), CachedNetworkImage(imageUrl: jogo.escudoFora, width: 20, height: 20, memCacheWidth: 64, maxWidthDiskCache: 64, fit: BoxFit.contain, errorWidget: (_, __, ___) => const Icon(Icons.shield_outlined, size: 16, color: Colors.white54))]]),
+                  child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.end, children: [Expanded(child: Text('${jogo.timeFora}', maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700))), if (jogo.escudoFora.toString().startsWith('http')) ...[const SizedBox(width: 5), CachedNetworkImage(imageUrl: VpsRamService.imgProxy(jogo.escudoFora), width: 20, height: 20, memCacheWidth: 64, maxWidthDiskCache: 64, fit: BoxFit.contain, errorWidget: (_, __, ___) => const Icon(Icons.shield_outlined, size: 16, color: Colors.white54))]]),
                 ),
               ],
             ),
@@ -1012,7 +1012,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                       leading: ClipRRect(
                         borderRadius: BorderRadius.circular(8),
                         child: canal.capaUrl.isNotEmpty
-                            ? CachedNetworkImage(imageUrl: canal.capaUrl, width: 48, height: 48, memCacheWidth: 120, placeholder:(_,__)=>ColoredBox(color:const Color(0xFF141821)),fadeInDuration: Duration.zero, fit: BoxFit.cover, errorWidget: (_, __, ___) => const Icon(Icons.live_tv, color: Color(0xFFF5B82E)))
+                            ? CachedNetworkImage(imageUrl: VpsRamService.imgProxy(canal.capaUrl), width: 48, height: 48, memCacheWidth: 120, placeholder:(_,__)=>ColoredBox(color:const Color(0xFF141821)),fadeInDuration: Duration.zero, fit: BoxFit.cover, errorWidget: (_, __, ___) => const Icon(Icons.live_tv, color: Color(0xFFF5B82E)))
                             : const Icon(Icons.live_tv, color: Color(0xFFF5B82E), size: 32),
                       ),
                       title: Text(canal.titulo, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),

@@ -799,7 +799,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
                               child: Column(
                                 children: [
                                   if (jogo.escudoCasa.isNotEmpty)
-                                    CachedNetworkImage(imageUrl: jogo.escudoCasa, width: 26, height: 26, memCacheWidth: 64, fadeInDuration: Duration.zero, errorWidget: (_, __, ___) => const Icon(Icons.shield, color: Colors.white54, size: 22)),
+                                    CachedNetworkImage(imageUrl: VpsRamService.imgProxy(jogo.escudoCasa), width: 26, height: 26, memCacheWidth: 64, fadeInDuration: Duration.zero, errorWidget: (_, __, ___) => const Icon(Icons.shield, color: Colors.white54, size: 22)),
                                   const SizedBox(height: 2),
                                   Text(jogo.timeCasa, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
                                 ],
@@ -816,7 +816,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
                               child: Column(
                                 children: [
                                   if (jogo.escudoFora.isNotEmpty)
-                                    CachedNetworkImage(imageUrl: jogo.escudoFora, width: 26, height: 26, memCacheWidth: 64, fadeInDuration: Duration.zero, errorWidget: (_, __, ___) => const Icon(Icons.shield, color: Colors.white54, size: 22)),
+                                    CachedNetworkImage(imageUrl: VpsRamService.imgProxy(jogo.escudoFora), width: 26, height: 26, memCacheWidth: 64, fadeInDuration: Duration.zero, errorWidget: (_, __, ___) => const Icon(Icons.shield, color: Colors.white54, size: 22)),
                                   const SizedBox(height: 2),
                                   Text(jogo.timeFora, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
                                 ],

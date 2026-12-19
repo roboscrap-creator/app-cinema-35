@@ -282,19 +282,20 @@ class LiveSportsService {
   }
 
   static final Map<String, List<Map<String, dynamic>>> _tabCache = {};
+  static final Map<String, DateTime> _tabCacheAt = {};
   static const List<List<String>> ligasTabela = [
     ['bra.1', 'Brasileirão'], ['conmebol.libertadores', 'Libertadores'], ['uefa.champions', 'Champions'],
     ['eng.1', 'Premier League'], ['esp.1', 'La Liga'], ['ita.1', 'Serie A'], ['ger.1', 'Bundesliga'], ['fra.1', 'Ligue 1'],
   ];
 
   Future<List<Map<String, dynamic>>> buscarTabelaLiga(String slug) async {
-    if (_tabCache.containsKey(slug) && _tabCache[slug]!.isNotEmpty) return _tabCache[slug]!;
+    if (_tabCache.containsKey(slug) && _tabCache[slug]!.isNotEmpty && _tabCacheAt[slug] != null && DateTime.now().difference(_tabCacheAt[slug]!).inMinutes < 10) return _tabCache[slug]!;
     try {
       final r = await http.get(Uri.parse('https://vps-e2db130e.vps.ovh.ca/vps-db/sports/tabelas?liga=$slug')).timeout(const Duration(seconds: 10));
       if (r.statusCode == 200) {
         final j = jsonDecode(utf8.decode(r.bodyBytes));
         final l = (j['linhas'] is List ? j['linhas'] : const []).cast<Map<String, dynamic>>();
-        if (l.isNotEmpty) { _tabCache[slug] = l; return l; }
+        if (l.isNotEmpty) { _tabCache[slug] = l; _tabCacheAt[slug] = DateTime.now(); return l; }
       }
     } catch (_) {}
     return const [];

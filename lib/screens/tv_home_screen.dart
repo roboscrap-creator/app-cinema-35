@@ -771,7 +771,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (logoUrl.isNotEmpty) CachedNetworkImage(imageUrl: logoUrl, width: size, height: size, memCacheWidth: 64, maxWidthDiskCache: 64, fit: BoxFit.contain, errorWidget: (_, __, ___) => Icon(Icons.shield, color: Colors.white54, size: size)) else Icon(Icons.shield, color: Colors.white54, size: size),
+          if (logoUrl.isNotEmpty) CachedNetworkImage(imageUrl: VpsRamService.imgProxy(logoUrl), width: size, height: size, memCacheWidth: 64, maxWidthDiskCache: 64, fit: BoxFit.contain, errorWidget: (_, __, ___) => Icon(Icons.shield, color: Colors.white54, size: size)) else Icon(Icons.shield, color: Colors.white54, size: size),
           const SizedBox(height: 4),
           Text(nome, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
         ],

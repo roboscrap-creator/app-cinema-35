@@ -631,7 +631,7 @@ class _CinemaPosterImageState extends State<CinemaPosterImage> {
     if (tmdb.isNotEmpty) { return CachedNetworkImage(imageUrl: VpsRamService.imgProxy(tmdb, w: 280), fit: BoxFit.cover, httpHeaders: const {'User-Agent': 'Mozilla/5.0'}, memCacheWidth: widget.memCacheWidth ?? 240, maxWidthDiskCache: 320, fadeInDuration: Duration.zero, placeholder:(_,__)=>_placeholder(), errorWidget: (_, __, ___) => _placeholder()); }
     if (capa.isNotEmpty && !_capaFalhou) {
       return CachedNetworkImage(
-        imageUrl: capa,
+        imageUrl: VpsRamService.imgProxy(capa),
         fit: BoxFit.cover,
         httpHeaders: const {'User-Agent': 'Mozilla/5.0'},
         memCacheWidth: widget.memCacheWidth ?? 240,
@@ -650,7 +650,7 @@ class _CinemaPosterImageState extends State<CinemaPosterImage> {
 
     if (banner.isNotEmpty && banner != capa && !_bannerFalhou) {
       return CachedNetworkImage(
-        imageUrl: banner,
+        imageUrl: VpsRamService.imgProxy(banner),
         fit: BoxFit.cover,
         httpHeaders: const {'User-Agent': 'Mozilla/5.0'},
         memCacheWidth: widget.memCacheWidth ?? 240,
@@ -669,7 +669,7 @@ class _CinemaPosterImageState extends State<CinemaPosterImage> {
 
     if (tmdb.isNotEmpty) {
       return CachedNetworkImage(
-        imageUrl: tmdb,
+        imageUrl: VpsRamService.imgProxy(tmdb),
         fit: BoxFit.cover,
         httpHeaders: const {'User-Agent': 'Mozilla/5.0'},
         memCacheWidth: widget.memCacheWidth ?? 240,

@@ -434,9 +434,19 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
                       runSpacing: 12,
                       children: List.generate(listaEps.length, (idx) {
                         final ep = listaEps[idx];
-                        final label = ep.etiquetaEpisodio.isNotEmpty ? ep.etiquetaEpisodio : 'Episódio ${idx + 1}';
                         final tEp = ep.temporada ?? _temporadaSelecionada;
                         final nEp = ep.episodio ?? (idx + 1);
+                        final label = ep.etiquetaEpisodio.isNotEmpty ? ep.etiquetaEpisodio : 'S$tEp - E$nEp';
+                        String nomeEp = '';
+                        for (final fx in _obraAtual.fontes) {
+                          if ((fx.temporada ?? 1) == tEp && fx.episodio == nEp && fx.titulo.contains('—')) {
+                            final pt = fx.titulo.split('—').last.trim();
+                            if (pt.isNotEmpty) { nomeEp = pt; break; }
+                          }
+                        }
+                        if (nomeEp.isEmpty && ep.titulo.contains('—')) {
+                          nomeEp = ep.titulo.split('—').last.trim();
+                        }
                         FonteMidia? torEp;
                         for (final f in _obraAtual.fontes) {
                           if (_ehMagnet(f) && (f.temporada ?? 1) == tEp && f.episodio == nEp) { torEp = f; break; }
@@ -482,15 +492,25 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
                           scaleOnFocus: 1.05,
                           onTap: () => _reproduzir(_escolherMelhorFonte(ep.episodio) ?? ep),
                           child: Container(
-                            width: torEp == null ? 156 : 148,
-                            height: 48,
+                            width: nomeEp.isNotEmpty ? (torEp == null ? 210 : 196) : (torEp == null ? 156 : 148),
+                            height: 52,
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               color: const Color(0xFF171C26),
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(color: Colors.white24),
                             ),
-                            child: Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13.5)),
+                            child: nomeEp.isEmpty
+                                ? Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13.5))
+                                : Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12.5)),
+                                      const SizedBox(height: 2),
+                                      Text(nomeEp, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w500)),
+                                    ],
+                                  ),
                           ),
                         );
                         if (torEp == null) return btnEp;

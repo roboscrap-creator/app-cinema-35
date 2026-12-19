@@ -398,7 +398,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     });
     if (widget.posicaoInicialSegundos > 0 || widget.progressoInicial > 0.0) {
       SharedPreferences.getInstance().then((sp) {
-        final seg = sp.getInt('prog_seg_${widget.obra.chaveGrupo}_${_fonteAtual.id}') ?? (widget.obra.isSerie ? 0 : (sp.getInt('prog_seg_${widget.obra.chaveGrupo}') ?? 0));
+        final seg = (widget.obra.isSerie ? sp.getInt('prog_seg_${widget.obra.chaveGrupo}_S${_fonteAtual.temporada ?? 1}E${_fonteAtual.episodio ?? 0}') : null) ?? sp.getInt('prog_seg_${widget.obra.chaveGrupo}_${_fonteAtual.id}') ?? (widget.obra.isSerie ? 0 : (sp.getInt('prog_seg_${widget.obra.chaveGrupo}') ?? 0));
         if (seg > 5) _alvoRetomadaPendenteSeg = seg;
       });
     }
@@ -764,6 +764,9 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       final sp = await SharedPreferences.getInstance();
       if (!widget.obra.isSerie) await sp.setInt('prog_seg_${widget.obra.chaveGrupo}', _posicao.inSeconds);
       await sp.setInt('prog_seg_${widget.obra.chaveGrupo}_${_fonteAtual.id}', _posicao.inSeconds);
+      if (widget.obra.isSerie) {
+        await sp.setInt('prog_seg_${widget.obra.chaveGrupo}_S${_fonteAtual.temporada ?? 1}E${_fonteAtual.episodio ?? 0}', _posicao.inSeconds);
+      }
       if (_fonteAtual.etiquetaEpisodio.isNotEmpty) await sp.setInt('prog_seg_${widget.obra.chaveGrupo}_${_fonteAtual.etiquetaEpisodio}', _posicao.inSeconds);
     } catch (_) {}
     await SupabaseService.salvarProgressoAssistido(

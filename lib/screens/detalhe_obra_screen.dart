@@ -219,15 +219,18 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
     }
     eps.sort((a, b) => (a.episodio ?? 0).compareTo(b.episodio ?? 0));
     final mesmoEpSalvo = !_obraAtual.isSerie ||
-        fonteEspecifica == null ||
-        alvo.id == _fonteSalvaId ||
-        (_etiquetaSalva.isNotEmpty && alvo.etiquetaEpisodio == _etiquetaSalva);
+        (fonteEspecifica == null && _fonteSalvaId.isNotEmpty) ||
+        (_fonteSalvaId.isNotEmpty && alvo.id == _fonteSalvaId) ||
+        (_etiquetaSalva.isNotEmpty && alvo.etiquetaEpisodio.isNotEmpty && alvo.etiquetaEpisodio == _etiquetaSalva);
     double progAbrir = mesmoEpSalvo ? _progressoSalvo : 0.0;
     int posAbrir = mesmoEpSalvo ? _posicaoSalvaSegundos : 0;
     if (posAbrir < 10 && !_obraAtual.isTvAoVivo) { // [BLINDADO - FALLBACK PROG LOCAL DETALHE]
       try {
         final sp = await SharedPreferences.getInstance();
-        final pLoc = (alvo.etiquetaEpisodio.isNotEmpty ? sp.getInt('prog_seg_${_obraAtual.chaveGrupo}_${alvo.etiquetaEpisodio}') : null) ?? sp.getInt('prog_seg_${_obraAtual.chaveGrupo}_${alvo.id}') ?? (_obraAtual.isSerie ? 0 : (sp.getInt('prog_seg_${_obraAtual.chaveGrupo}') ?? 0));
+        final _kEpSe = _obraAtual.isSerie ? 'prog_seg_${_obraAtual.chaveGrupo}_S${alvo.temporada ?? 1}E${alvo.episodio ?? 0}' : 'prog_seg_${_obraAtual.chaveGrupo}';
+        final pLoc = _obraAtual.isSerie
+            ? (sp.getInt(_kEpSe) ?? sp.getInt('prog_seg_${_obraAtual.chaveGrupo}_${alvo.id}') ?? 0)
+            : (sp.getInt('prog_seg_${_obraAtual.chaveGrupo}_${alvo.id}') ?? sp.getInt(_kEpSe) ?? 0);
         if (pLoc > posAbrir) { posAbrir = pLoc; if (progAbrir <= 0.0) progAbrir = 0.1; }
       } catch (_) {}
     }
@@ -236,7 +239,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
       final esc = await showDialog<bool>(context: context, builder: (c) => AlertDialog(
         backgroundColor: const Color(0xFF141923),
         title: const Text('Continuar assistindo?', style: TextStyle(color: Colors.white)),
-        content: Text('Você parou em $mm:$ss.', style: const TextStyle(color: Colors.white70)),
+        content: Text(_obraAtual.isSerie && alvo.etiquetaEpisodio.isNotEmpty ? '${alvo.etiquetaEpisodio} • Você parou em $mm:$ss.' : 'Você parou em $mm:$ss.', style: const TextStyle(color: Colors.white70)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Começar do início', style: TextStyle(color: Colors.white70))),
           ElevatedButton(autofocus: true, style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFF5B82E), foregroundColor: Colors.black), onPressed: () => Navigator.pop(c, true), child: Text('Continuar de $mm:$ss')),

@@ -649,7 +649,7 @@ class SupabaseService {
     final low = u.toLowerCase();
     if (low.startsWith('magnet:?xt=urn:btih:')) {
       return RegExp(
-              r'^magnet:\?xt=urn:btih:(?:[a-f0-9]{40}|[a-z2-7]{32})(?:&|$)',
+              r'^magnet:\?xt=urn:btih:(?:[a-f0-9]{40}|[a-z2-7]{32})(?:&|#|$)',
               caseSensitive: false)
           .hasMatch(u);
     }

@@ -2779,7 +2779,11 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                                             child: Builder(
                                       builder: (_) {
                                         final _src = _urlFinalAberta.trim();
-                                        final _okVps = (_src.startsWith('http://') || _src.startsWith('https://')) && !widget.obra.isTvAoVivo;
+                                        final _ul = _src.toLowerCase();
+                                        final _urlVod = _ul.contains('/movie/') || _ul.contains('/series/') || _ul.contains('.mp4') || _ul.contains('.mkv') || _ul.contains('.avi');
+                                        final _urlLive = _ul.contains('/live/') || _ul.endsWith('.ts') || _ul.contains('.ts?');
+                                        final _ehVodReal = _urlVod || _duracao.inSeconds >= 60 || widget.obra.isSerie || widget.listaEpisodios.length > 1 || !widget.obra.isTvAoVivo;
+                                        final _okVps = (_src.startsWith('http://') || _src.startsWith('https://')) && !_urlLive && _ehVodReal;
                                         final _bucket = (tempoRef.inSeconds ~/ 10) * 10;
                                         final Widget _fb = imgFallback.isNotEmpty
                                             ? CachedNetworkImage(

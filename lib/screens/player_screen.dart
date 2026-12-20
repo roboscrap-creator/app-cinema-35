@@ -629,12 +629,16 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   Future<bool> _tentarProximaFonteOuBackup(String motivoFalha, {int? geracao}) async {
     final ger = geracao ?? _geracaoPlayback;
     if (ger != _geracaoPlayback) return true;
+    final _ehFonteMag = _fonteAtual.urlStream.toLowerCase().startsWith('magnet:') || _fonteAtual.urlStream.toLowerCase().endsWith('.torrent');
     if (!_tentouBackup && _fonteAtual.urlStreamBackup.isNotEmpty) {
-      _tentouBackup = true;
-      _forcandoP2pNaSessao = false;
-      if (mounted) setState(() { _carregandoStream = true; _erroPlayer = null; _statusCarregamento = 'Tentando link alternativo...'; });
-      await _abrirMidia(_fonteAtual.urlStreamBackup, geracao: ger);
-      return true;
+      final _bLow = _fonteAtual.urlStreamBackup.toLowerCase();
+      if (!_ehFonteMag || _bLow.startsWith('magnet:') || _bLow.endsWith('.torrent')) {
+        _tentouBackup = true;
+        _forcandoP2pNaSessao = false;
+        if (mounted) setState(() { _carregandoStream = true; _erroPlayer = null; _statusCarregamento = 'Tentando link alternativo...'; });
+        await _abrirMidia(_fonteAtual.urlStreamBackup, geracao: ger);
+        return true;
+      }
     }
     if (_isCanalTv && !_tentouRelayVpsContingencia && _urlFinalAberta.startsWith('http') && !_urlFinalAberta.contains('vps-e2db130e.vps.ovh.ca/vps-db/relay_tv')) {
       _tentouRelayVpsContingencia = true;
@@ -644,6 +648,10 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     }
     var alternativas = widget.obra.fontes.where((f) {
       if (_fontesTentadas.contains(f.id)) return false;
+      if (_ehFonteMag) {
+        final _fu = f.urlStream.toLowerCase();
+        if (!_fu.startsWith('magnet:') && !_fu.endsWith('.torrent')) return false;
+      }
       if (_fonteAtual.episodio != null) return f.temporada == _fonteAtual.temporada && f.episodio == _fonteAtual.episodio;
       return true;
     }).toList();
@@ -2643,7 +2651,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                   Text(
                                     _isCanalTv
                                         ? (_epgAgora.isNotEmpty ? 'AGORA: $_epgAgora${_epgProximo.isNotEmpty ? "  •  A SEGUIR: $_epgProximo" : ""}' : 'AO VIVO • ${_fonteAtual.resolucao}')
-                                        : '${_fonteAtual.etiquetaEpisodio} ${_fonteAtual.badgeResumo}'.trim(),
+                                        : '${_fonteAtual.etiquetaEpisodio} ${_fonteAtual.badgeResumo}${_viaAtual == 'cdn' ? ' • TORRENT CDN' : (_viaAtual == 'p2p' ? ' • TORRENT P2P' : (_viaAtual == 'direto' ? ' • M3U HTTP' : ''))}'.trim(),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(color: Color(0xFFF5B82E), fontSize: 12.5, fontWeight: FontWeight.w700),

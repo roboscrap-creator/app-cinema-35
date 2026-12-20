@@ -176,14 +176,13 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
     final key = '${tid}_$temp';
     if (_cacheNomesEpTmdb.containsKey(key) || _buscandoNomesEpTmdb.contains(key)) return;
     final apiKey = SupabaseService.tmdbApiKey;
-    if (apiKey.isEmpty) return;
     _buscandoNomesEpTmdb.add(key);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
-        final uri = Uri.parse(
-          'https://api.themoviedb.org/3/tv/$tid/season/$temp?api_key=$apiKey&language=pt-BR',
-        );
-        final r = await http.get(uri).timeout(const Duration(seconds: 6));
+        final uri = apiKey.isNotEmpty
+            ? Uri.parse('https://api.themoviedb.org/3/tv/$tid/season/$temp?api_key=$apiKey&language=pt-BR')
+            : Uri.parse('${SupabaseService.vpsDbUrl}/tmdb/season/$tid/$temp');
+        final r = await http.get(uri, headers: apiKey.isEmpty ? SupabaseService.vpsHeaders : null).timeout(const Duration(seconds: 8));
         if (r.statusCode == 200) {
           final j = jsonDecode(r.body);
           final eps = j is Map ? j['episodes'] : null;
@@ -200,7 +199,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
           _cacheNomesEpTmdb[key] = mapa;
           if (mounted && mapa.isNotEmpty) setState(() {});
         } else {
-          _cacheNomesEpTmdb[key] = {};
+          _buscandoNomesEpTmdb.remove(key);
         }
       } catch (_) {
         _buscandoNomesEpTmdb.remove(key);

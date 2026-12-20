@@ -810,7 +810,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       _arrastandoBarra = true;
       _posicaoPreview = alvo;
     });
-    _scrubHideTimer = Timer(const Duration(milliseconds: 1800), () {
+    _scrubHideTimer = Timer(const Duration(milliseconds: 3500), () {
       if (mounted) setState(() => _arrastandoBarra = false);
     });
     // [BLINDADO - PREVIEW CENAS REAIS NO SCRUB]
@@ -1403,6 +1403,8 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
           _abrirModalFontes();
         } else if (atual == _fnLegendas) {
           _abrirModalLegendas();
+        } else if (atual == _fnImagem) {
+          _alternarPerfilImagem();
         } else if (atual == _fnTorrent && _fonteTorrentManual != null) {
           final m = _fonteTorrentManual!;
           if (_posicao.inSeconds > 2) _ultimaPosicaoBoa = _posicao;
@@ -2029,9 +2031,11 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     _aplicarPropsImagem();
   }
 
-  void _alternarPerfilImagem() {
+  Future<void> _alternarPerfilImagem() async {
+    if (!mounted) return;
+    setState(() => _modalAberto = true);
     final presets = ['Padrão', 'Nitidez', 'Cinema', 'Vívido', 'Noite'];
-    showModalBottomSheet(
+    await showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
@@ -2532,9 +2536,10 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                           return Stack(
                                             clipBehavior: Clip.none,
                                             children: [
-                                              Positioned(
-                                                left: 4,
-                                                bottom: 0,
+                                              if (!_arrastandoBarra)
+                                                Positioned(
+                                                  left: 4,
+                                                  bottom: 0,
                                                 child: Row(
                                                   crossAxisAlignment: CrossAxisAlignment.end,
                                                   children: [
@@ -2695,7 +2700,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                                   _posicao = dAlvo;
                                                   _posNotifier.value = dAlvo;
                                                   _player.seek(dAlvo);
-                                                  _scrubHideTimer = Timer(const Duration(milliseconds: 1400), () {
+                                                  _scrubHideTimer = Timer(const Duration(milliseconds: 3500), () {
                                                     if (mounted) { setState(() => _arrastandoBarra = false); _descartarPreviewPlayer(); }
                                                   });
                                                   _reiniciarTimerControles();
@@ -2837,6 +2842,7 @@ CinemaFocusBox(
       ),
       ),
     );
+    if (mounted) { setState(() => _modalAberto = false); _fnImagem.requestFocus(); }
   }
 }
 

@@ -2612,7 +2612,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                                             child: Builder(
                                       builder: (_) {
                                         final _src = _urlFinalAberta.trim();
-                                        final _okVps = (_src.startsWith('http://') || _src.startsWith('https://')) && !_src.toLowerCase().contains('.m3u8');
+                                        final _okVps = (_src.startsWith('http://') || _src.startsWith('https://')) && !widget.obra.isTvAoVivo;
                                         final _bucket = (tempoRef.inSeconds ~/ 10) * 10;
                                         final Widget _fb = imgFallback.isNotEmpty
                                             ? CachedNetworkImage(

@@ -2040,32 +2040,100 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModal) {
           Widget sliderRow(String label, double val, double min, double max, int div, String txt, ValueChanged<double> onChanged) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Row(
-                children: [
-                  SizedBox(width: 88, child: Text(label, style: const TextStyle(color: Colors.white70, fontSize: 12.5, fontWeight: FontWeight.w600))),
-                  Expanded(
-                    child: SliderTheme(
-                      data: SliderTheme.of(ctx).copyWith(
-                        activeTrackColor: const Color(0xFFF5B82E),
-                        thumbColor: const Color(0xFFF5B82E),
-                        inactiveTrackColor: Colors.white24,
-                        trackHeight: 3,
-                        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
-                        overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
+          final step = (max - min) / (div > 0 ? div : 1);
+          void aplicar(double novo) {
+            final clamped = novo.clamp(min, max).toDouble();
+            onChanged(clamped);
+            setState(() => _perfilImagem = 5);
+            _aplicarPropsImagem();
+            setModal(() {});
+          }
+
+          return Focus(
+            onKeyEvent: (node, event) {
+              if (event is! KeyDownEvent && event is! KeyRepeatEvent) return KeyEventResult.ignored;
+              final key = event.logicalKey;
+              if (key == LogicalKeyboardKey.arrowRight) {
+                aplicar(val + step);
+                return KeyEventResult.handled;
+              }
+              if (key == LogicalKeyboardKey.arrowLeft) {
+                aplicar(val - step);
+                return KeyEventResult.handled;
+              }
+              if (key == LogicalKeyboardKey.arrowDown) {
+                FocusScope.of(node.context ?? ctx).nextFocus();
+                return KeyEventResult.handled;
+              }
+              if (key == LogicalKeyboardKey.arrowUp) {
+                FocusScope.of(node.context ?? ctx).previousFocus();
+                return KeyEventResult.handled;
+              }
+              return KeyEventResult.ignored;
+            },
+            child: Builder(
+              builder: (fCtx) {
+                final focused = Focus.of(fCtx).hasFocus;
+                return Container(
+                  margin: const EdgeInsets.symmetric(vertical: 2),
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: focused ? const Color(0x22F5B82E) : Colors.transparent,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: focused ? const Color(0xFFF5B82E) : Colors.transparent,
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 88,
+                        child: Text(
+                          label,
+                          style: TextStyle(
+                            color: focused ? const Color(0xFFF5B82E) : Colors.white70,
+                            fontSize: 12.5,
+                            fontWeight: focused ? FontWeight.w800 : FontWeight.w600,
+                          ),
+                        ),
                       ),
-                      child: Slider(
-                        value: val.clamp(min, max),
-                        min: min,
-                        max: max,
-                        divisions: div,
-                        onChanged: (v) {
-                          onChanged(v);
-                          setState(() => _perfilImagem = 5);
-                          _aplicarPropsImagem();
-                          setModal(() {});
-                        },
+                      Expanded(
+                        child: ExcludeFocus(
+                          child: SliderTheme(
+                            data: SliderTheme.of(ctx).copyWith(
+                              activeTrackColor: const Color(0xFFF5B82E),
+                              thumbColor: const Color(0xFFF5B82E),
+                              inactiveTrackColor: Colors.white24,
+                              trackHeight: focused ? 4 : 3,
+                              thumbShape: RoundSliderThumbShape(enabledThumbRadius: focused ? 8 : 7),
+                              overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
+                            ),
+                            child: Slider(
+                              value: val.clamp(min, max),
+                              min: min,
+                              max: max,
+                              divisions: div,
+                              onChanged: aplicar,
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 42,
+                        child: Text(
+                          txt,
+                          textAlign: TextAlign.right,
+                          style: const TextStyle(color: Color(0xFFF5B82E), fontSize: 12, fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          );
+        },
                       ),
                     ),
                   ),

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import '../services/vps_ram_service.dart';
 import 'dart:async';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -942,6 +943,8 @@ class _TvBuscaScreenState extends State<TvBuscaScreen> with AutomaticKeepAliveCl
   bool get wantKeepAlive => true;
 
   final TextEditingController _ctrl = TextEditingController();
+  final FocusNode _fnCampoBusca = FocusNode(debugLabel: 'busca_input');
+  final FocusNode _fnPrimeiroCard = FocusNode(debugLabel: 'busca_card_0');
   List<ObraAgrupada> _resultados = [];
   // [BLINDADO - BUSCA DEBOUNCE TOKEN] Debounce 350ms e token anti-corrida na busca.
   Timer? _buscaDebounce;
@@ -951,11 +954,22 @@ class _TvBuscaScreenState extends State<TvBuscaScreen> with AutomaticKeepAliveCl
   void initState() {
     super.initState();
     _resultados = List<ObraAgrupada>.from(widget.catalogo);
+    _fnCampoBusca.onKeyEvent = (_, e) {
+      if (e is! KeyDownEvent && e is! KeyRepeatEvent) return KeyEventResult.ignored;
+      if (e.logicalKey == LogicalKeyboardKey.arrowDown && _resultados.isNotEmpty) {
+        _fnCampoBusca.unfocus();
+        _fnPrimeiroCard.requestFocus();
+        return KeyEventResult.handled;
+      }
+      return KeyEventResult.ignored;
+    };
   }
 
   @override
   void dispose() {
     _buscaDebounce?.cancel();
+    _fnCampoBusca.dispose();
+    _fnPrimeiroCard.dispose();
     _ctrl.dispose();
     super.dispose();
   }
@@ -984,7 +998,15 @@ class _TvBuscaScreenState extends State<TvBuscaScreen> with AutomaticKeepAliveCl
         actions: [Center(child: Padding(padding: const EdgeInsets.only(right: 12), child: MaxMicButton(onPressed: () => MaxAssistantModal.abrir(context))))],
         title: TextField(
           controller: _ctrl,
+          focusNode: _fnCampoBusca,
           autofocus: true,
+          textInputAction: TextInputAction.search,
+          onSubmitted: (_) {
+            if (_resultados.isNotEmpty) {
+              _fnCampoBusca.unfocus();
+              _fnPrimeiroCard.requestFocus();
+            }
+          },
           style: const TextStyle(color: Colors.white),
           decoration: const InputDecoration(
             hintText: 'Buscar filmes, séries, animes, atores ou diretores...',
@@ -1007,6 +1029,7 @@ class _TvBuscaScreenState extends State<TvBuscaScreen> with AutomaticKeepAliveCl
           final obra = _resultados[index];
           // [BLINDADO - FOCO BUSCA TV] Cards da busca com foco dourado visivel.
           return CinemaFocusBox(
+            focusNode: index == 0 ? _fnPrimeiroCard : null,
             onTap: () => widget.onAbrirObra(obra),
             borderRadius: 10,
             child: Container(

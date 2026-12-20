@@ -200,6 +200,8 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     return null;
   }
   final FocusNode _fnPularAbertura = FocusNode(debugLabel: 'btn_pular_abertura');
+  final FocusNode _fnProxFloat = FocusNode(debugLabel: 'btn_prox_float');
+  final FocusNode _fnCancelProxFloat = FocusNode(debugLabel: 'btn_cancel_prox_float');
   final FocusNode _fnAssistirInicio = FocusNode(debugLabel: 'btn_assistir_inicio');
   final FocusNode _fnRetry = FocusNode(debugLabel: 'btn_retry');
 
@@ -599,6 +601,10 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       _preAqueceuProx = false;
       _contagemAutoPlay = 0;
       _mostrarBotaoProx40 = false;
+      if (fonte.id != _fonteAtual.id) {
+        _posicao = Duration.zero; _posNotifier.value = Duration.zero;
+        _duracao = Duration.zero; _durNotifier.value = Duration.zero;
+      }
       if (fonte.id != widget.fonteInicial.id) {
         _retomadaAplicada = true;
         _alvoRetomadaPendenteSeg = 0;
@@ -788,8 +794,8 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       final sp = await SharedPreferences.getInstance();
       if (!widget.obra.isSerie) await sp.setInt('prog_seg_${widget.obra.chaveGrupo}', _posicao.inSeconds);
       await sp.setInt('prog_seg_${widget.obra.chaveGrupo}_${_fonteAtual.id}', _posicao.inSeconds);
-      if (widget.obra.isSerie) {
-        await sp.setInt('prog_seg_${widget.obra.chaveGrupo}_S${_fonteAtual.temporada ?? 1}E${_fonteAtual.episodio ?? 0}', _posicao.inSeconds);
+      if (widget.obra.isSerie && (_fonteAtual.episodio ?? 0) > 0) {
+        await sp.setInt('prog_seg_${widget.obra.chaveGrupo}_S${_fonteAtual.temporada ?? 1}E${_fonteAtual.episodio}', _posicao.inSeconds);
       }
       if (_fonteAtual.etiquetaEpisodio.isNotEmpty) await sp.setInt('prog_seg_${widget.obra.chaveGrupo}_${_fonteAtual.etiquetaEpisodio}', _posicao.inSeconds);
     } catch (_) {}
@@ -998,7 +1004,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     for (final fn in [
       _fnRoot, _fnVoltar, _fnRewind, _fnPlayPause, _fnForward,
       _fnSlider, _fnSliderDummy, _fnProxEp, _fnEpisodios,
-      _fnFontes, _fnLegendas, _fnImagem, _fnTorrent, _fnPularAbertura, _fnAssistirInicio, _fnRetry,
+      _fnFontes, _fnLegendas, _fnImagem, _fnTorrent, _fnPularAbertura, _fnProxFloat, _fnCancelProxFloat, _fnAssistirInicio, _fnRetry,
     ]) {
       fn.dispose();
     }
@@ -1285,7 +1291,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     _reiniciarTimerControles();
 
     // [BLINDADO - CONTROLE TV AUTO RECUPERACAO FOCO]
-    final algumFoco = _fnVoltar.hasFocus || _fnRewind.hasFocus || _fnPlayPause.hasFocus || _fnForward.hasFocus || _fnSlider.hasFocus || _fnPularAbertura.hasFocus || _fnAssistirInicio.hasFocus || _botoesRodapeAtivos.any((fn) => fn.hasFocus);
+    final algumFoco = _fnVoltar.hasFocus || _fnRewind.hasFocus || _fnPlayPause.hasFocus || _fnForward.hasFocus || _fnSlider.hasFocus || _fnPularAbertura.hasFocus || _fnProxFloat.hasFocus || _fnCancelProxFloat.hasFocus || _fnAssistirInicio.hasFocus || _botoesRodapeAtivos.any((fn) => fn.hasFocus);
     if (_fnRoot.hasPrimaryFocus || !algumFoco) {
       _fnPlayPause.requestFocus();
       if (_isConfirmKey(k)) _alternarPlayPause();
@@ -1324,6 +1330,10 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
         _fnPularAbertura.requestFocus();
         return KeyEventResult.handled;
       }
+      if (k == LogicalKeyboardKey.arrowRight && (_mostrarBotaoProx40 || _contagemAutoPlay > 0) && _proximoEpisodio != null) {
+        _fnProxFloat.requestFocus();
+        return KeyEventResult.handled;
+      }
       if (k == LogicalKeyboardKey.arrowUp) { _fnVoltar.requestFocus(); return KeyEventResult.handled; }
       if (k == LogicalKeyboardKey.arrowDown) { _fnSlider.requestFocus(); return KeyEventResult.handled; }
       if (_isConfirmKey(k)) { _buscarRelativo(10); return KeyEventResult.handled; }
@@ -1335,6 +1345,32 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       if (k == LogicalKeyboardKey.arrowUp) { _fnPlayPause.requestFocus(); return KeyEventResult.handled; }
       if (k == LogicalKeyboardKey.arrowDown) { _fnSlider.requestFocus(); return KeyEventResult.handled; }
       if (_isConfirmKey(k)) { _pularAbertura(); return KeyEventResult.handled; }
+      return KeyEventResult.handled;
+    }
+
+    if (_fnProxFloat.hasFocus) {
+      if (k == LogicalKeyboardKey.arrowLeft) { _fnCancelProxFloat.requestFocus(); return KeyEventResult.handled; }
+      if (k == LogicalKeyboardKey.arrowUp) { _fnPlayPause.requestFocus(); return KeyEventResult.handled; }
+      if (k == LogicalKeyboardKey.arrowDown) { _fnSlider.requestFocus(); return KeyEventResult.handled; }
+      if (_isConfirmKey(k) && _proximoEpisodio != null) {
+        _autoPlayTimer?.cancel(); _autoPlayTimer = null;
+        setState(() => _contagemAutoPlay = 0);
+        _iniciarFonte(_proximoEpisodio!);
+        return KeyEventResult.handled;
+      }
+      return KeyEventResult.handled;
+    }
+
+    if (_fnCancelProxFloat.hasFocus) {
+      if (k == LogicalKeyboardKey.arrowRight) { _fnProxFloat.requestFocus(); return KeyEventResult.handled; }
+      if (k == LogicalKeyboardKey.arrowLeft || k == LogicalKeyboardKey.arrowUp) { _fnPlayPause.requestFocus(); return KeyEventResult.handled; }
+      if (k == LogicalKeyboardKey.arrowDown) { _fnSlider.requestFocus(); return KeyEventResult.handled; }
+      if (_isConfirmKey(k)) {
+        _autoPlayTimer?.cancel(); _autoPlayTimer = null;
+        setState(() => _contagemAutoPlay = 0);
+        _fnPlayPause.requestFocus();
+        return KeyEventResult.handled;
+      }
       return KeyEventResult.handled;
     }
 
@@ -1356,7 +1392,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     }
 
     if (_fnSlider.hasFocus) {
-      if (k == LogicalKeyboardKey.arrowUp) { _fnPlayPause.requestFocus(); return KeyEventResult.handled; }
+      if (k == LogicalKeyboardKey.arrowUp) { if ((_mostrarBotaoProx40 || _contagemAutoPlay > 0) && _proximoEpisodio != null) { _fnProxFloat.requestFocus(); } else { _fnPlayPause.requestFocus(); } return KeyEventResult.handled; }
       if (k == LogicalKeyboardKey.arrowDown) {
         if (_mostrarBotaoInicio) {
           _fnAssistirInicio.requestFocus();
@@ -2032,112 +2068,95 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   }
 
   void _alternarPerfilImagem() {
+    if (!mounted) return;
+    if (mounted) setState(() => _modalAberto = true);
     final presets = ['Padrão', 'Nitidez', 'Cinema', 'Vívido', 'Noite'];
+    int row = 0; // 0=presets,1..6=sliders,7=deband,8=resetar,9=fechar
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModal) {
-          Widget sliderRow(String label, double val, double min, double max, int div, String txt, ValueChanged<double> onChanged) {
-          final step = (max - min) / (div > 0 ? div : 1);
-          void aplicar(double novo) {
-            final clamped = novo.clamp(min, max).toDouble();
-            onChanged(clamped);
-            setState(() => _perfilImagem = 5);
-            _aplicarPropsImagem();
+          void adj(int dir) {
+            if (row == 0) {
+              final np = ((_perfilImagem < 5 ? _perfilImagem : 0) + dir + presets.length) % presets.length;
+              _aplicarPresetImagem(np);
+            } else if (row == 1) {
+              _imgSharpen = (_imgSharpen + dir * 0.1).clamp(0.0, 2.0);
+              setState(() => _perfilImagem = 5);
+              _aplicarPropsImagem();
+            } else if (row == 2) {
+              _imgBrightness = (_imgBrightness + dir * 1.0).clamp(-20.0, 20.0);
+              setState(() => _perfilImagem = 5);
+              _aplicarPropsImagem();
+            } else if (row == 3) {
+              _imgContrast = (_imgContrast + dir * 1.0).clamp(-20.0, 20.0);
+              setState(() => _perfilImagem = 5);
+              _aplicarPropsImagem();
+            } else if (row == 4) {
+              _imgSaturation = (_imgSaturation + dir * 1.0).clamp(-20.0, 25.0);
+              setState(() => _perfilImagem = 5);
+              _aplicarPropsImagem();
+            } else if (row == 5) {
+              _imgGamma = (_imgGamma + dir * 1.0).clamp(-15.0, 15.0);
+              setState(() => _perfilImagem = 5);
+              _aplicarPropsImagem();
+            } else if (row == 6) {
+              _imgHue = (_imgHue + dir * 1.0).clamp(-15.0, 15.0);
+              setState(() => _perfilImagem = 5);
+              _aplicarPropsImagem();
+            } else if (row == 7) {
+              setState(() { _imgDeband = !_imgDeband; _perfilImagem = 5; });
+              _aplicarPropsImagem();
+            }
             setModal(() {});
           }
 
-          return Focus(
-            onKeyEvent: (node, event) {
-              if (event is! KeyDownEvent && event is! KeyRepeatEvent) return KeyEventResult.ignored;
-              final key = event.logicalKey;
-              if (key == LogicalKeyboardKey.arrowRight) {
-                aplicar(val + step);
-                return KeyEventResult.handled;
-              }
-              if (key == LogicalKeyboardKey.arrowLeft) {
-                aplicar(val - step);
-                return KeyEventResult.handled;
-              }
-              if (key == LogicalKeyboardKey.arrowDown) {
-                FocusScope.of(node.context ?? ctx).nextFocus();
-                return KeyEventResult.handled;
-              }
-              if (key == LogicalKeyboardKey.arrowUp) {
-                FocusScope.of(node.context ?? ctx).previousFocus();
-                return KeyEventResult.handled;
-              }
-              return KeyEventResult.ignored;
-            },
-            child: Builder(
-              builder: (fCtx) {
-                final focused = Focus.of(fCtx).hasFocus;
-                return Container(
-                  margin: const EdgeInsets.symmetric(vertical: 2),
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: focused ? const Color(0x22F5B82E) : Colors.transparent,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: focused ? const Color(0xFFF5B82E) : Colors.transparent,
-                      width: 1.5,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 88,
-                        child: Text(
-                          label,
-                          style: TextStyle(
-                            color: focused ? const Color(0xFFF5B82E) : Colors.white70,
-                            fontSize: 12.5,
-                            fontWeight: focused ? FontWeight.w800 : FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: ExcludeFocus(
-                          child: SliderTheme(
-                            data: SliderTheme.of(ctx).copyWith(
-                              activeTrackColor: const Color(0xFFF5B82E),
-                              thumbColor: const Color(0xFFF5B82E),
-                              inactiveTrackColor: Colors.white24,
-                              trackHeight: focused ? 4 : 3,
-                              thumbShape: RoundSliderThumbShape(enabledThumbRadius: focused ? 8 : 7),
-                              overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
-                            ),
-                            child: Slider(
-                              value: val.clamp(min, max),
-                              min: min,
-                              max: max,
-                              divisions: div,
-                              onChanged: aplicar,
-                            ),
-                          ),
-                        ),
-                      ),
-                      SizedBox(
-                        width: 42,
-                        child: Text(
-                          txt,
-                          textAlign: TextAlign.right,
-                          style: const TextStyle(color: Color(0xFFF5B82E), fontSize: 12, fontWeight: FontWeight.w800),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
+          BoxDecoration foco(bool ativo) => BoxDecoration(
+            color: ativo ? const Color(0x28F5B82E) : Colors.transparent,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: ativo ? const Color(0xFFF5B82E) : Colors.transparent,
+              width: 1.5,
             ),
           );
-        },
+
+          Widget sliderRow(int idx, String label, double val, double min, double max, int div, String txt, ValueChanged<double> onChanged) {
+            final ativo = row == idx;
+            return Container(
+              margin: const EdgeInsets.symmetric(vertical: 1.5),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+              decoration: foco(ativo),
+              child: Row(
+                children: [
+                  SizedBox(width: 84, child: Text(label, style: TextStyle(color: ativo ? Colors.white : Colors.white70, fontSize: 12.5, fontWeight: ativo ? FontWeight.w800 : FontWeight.w600))),
+                  Expanded(
+                    child: SliderTheme(
+                      data: SliderTheme.of(ctx).copyWith(
+                        activeTrackColor: const Color(0xFFF5B82E),
+                        thumbColor: const Color(0xFFF5B82E),
+                        inactiveTrackColor: Colors.white24,
+                        trackHeight: 3,
+                        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+                        overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
+                      ),
+                      child: Slider(
+                        value: val.clamp(min, max),
+                        min: min,
+                        max: max,
+                        divisions: div,
+                        onChanged: (v) {
+                          row = idx;
+                          onChanged(v);
+                          setState(() => _perfilImagem = 5);
+                          _aplicarPropsImagem();
+                          setModal(() {});
+                        },
                       ),
                     ),
                   ),
-                  SizedBox(width: 42, child: Text(txt, textAlign: TextAlign.right, style: const TextStyle(color: Color(0xFFF5B82E), fontSize: 12, fontWeight: FontWeight.w800))),
+                  SizedBox(width: 40, child: Text(txt, textAlign: TextAlign.right, style: const TextStyle(color: Color(0xFFF5B82E), fontSize: 12, fontWeight: FontWeight.w800))),
                 ],
               ),
             );
@@ -2145,92 +2164,171 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
 
           return Align(
             alignment: Alignment.bottomRight,
-            child: Container(
-              width: 390,
-              margin: const EdgeInsets.all(14),
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-              decoration: BoxDecoration(
-                color: const Color(0xE60D111A),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0x66F5B82E)),
-              ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(Icons.auto_fix_high, color: Color(0xFFF5B82E), size: 19),
-                        const SizedBox(width: 6),
-                        const Text('Editor de Imagem (GPU)', style: TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w800)),
-                        const Spacer(),
-                        TextButton(
-                          onPressed: () {
-                            _aplicarPresetImagem(0);
-                            setModal(() {});
-                          },
-                          child: const Text('Resetar', style: TextStyle(color: Color(0xFFF5B82E), fontSize: 12, fontWeight: FontWeight.w700)),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: List.generate(presets.length, (i) {
-                        final ativo = _perfilImagem == i;
-                        return InkWell(
-                          onTap: () {
-                            _aplicarPresetImagem(i);
-                            setModal(() {});
-                          },
-                          borderRadius: BorderRadius.circular(18),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-                            decoration: BoxDecoration(
-                              color: ativo ? const Color(0xFFF5B82E) : Colors.white12,
+            child: Focus(
+              autofocus: true,
+              onKeyEvent: (_, e) {
+                if (e is! KeyDownEvent && e is! KeyRepeatEvent) return KeyEventResult.ignored;
+                final k = e.logicalKey;
+                if (k == LogicalKeyboardKey.arrowDown) {
+                  row = (row + 1) % 10;
+                  setModal(() {});
+                  return KeyEventResult.handled;
+                }
+                if (k == LogicalKeyboardKey.arrowUp) {
+                  row = (row - 1 + 10) % 10;
+                  setModal(() {});
+                  return KeyEventResult.handled;
+                }
+                if (k == LogicalKeyboardKey.arrowRight) {
+                  if (row <= 7) adj(1);
+                  return KeyEventResult.handled;
+                }
+                if (k == LogicalKeyboardKey.arrowLeft) {
+                  if (row <= 7) adj(-1);
+                  return KeyEventResult.handled;
+                }
+                if (k == LogicalKeyboardKey.select || k == LogicalKeyboardKey.enter || k == LogicalKeyboardKey.space) {
+                  if (row == 7) {
+                    adj(1);
+                  } else if (row == 8) {
+                    _aplicarPresetImagem(0);
+                    setModal(() {});
+                  } else if (row == 9) {
+                    Navigator.of(ctx).pop();
+                  } else {
+                    adj(1);
+                  }
+                  return KeyEventResult.handled;
+                }
+                if (k == LogicalKeyboardKey.escape || k == LogicalKeyboardKey.goBack) {
+                  Navigator.of(ctx).pop();
+                  return KeyEventResult.handled;
+                }
+                return KeyEventResult.ignored;
+              },
+              child: Container(
+                width: 396,
+                margin: const EdgeInsets.all(14),
+                padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+                decoration: BoxDecoration(
+                  color: const Color(0xEB0D111A),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0x88F5B82E)),
+                ),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Row(
+                        children: [
+                          Icon(Icons.auto_fix_high, color: Color(0xFFF5B82E), size: 18),
+                          SizedBox(width: 6),
+                          Text('Editor de Imagem (GPU)', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800)),
+                          Spacer(),
+                          Text('▲▼ Linha  ◀▶ Ajustar', style: TextStyle(color: Colors.white54, fontSize: 10.5)),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: foco(row == 0),
+                        child: Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: List.generate(presets.length, (i) {
+                            final ativo = _perfilImagem == i;
+                            return InkWell(
+                              onTap: () {
+                                row = 0;
+                                _aplicarPresetImagem(i);
+                                setModal(() {});
+                              },
                               borderRadius: BorderRadius.circular(18),
-                            ),
-                            child: Text(
-                              presets[i],
-                              style: TextStyle(color: ativo ? Colors.black : Colors.white, fontSize: 11.5, fontWeight: FontWeight.w800),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                decoration: BoxDecoration(
+                                  color: ativo ? const Color(0xFFF5B82E) : Colors.white12,
+                                  borderRadius: BorderRadius.circular(18),
+                                ),
+                                child: Text(presets[i], style: TextStyle(color: ativo ? Colors.black : Colors.white, fontSize: 11.5, fontWeight: FontWeight.w800)),
+                              ),
+                            );
+                          }),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      sliderRow(1, 'Nitidez', _imgSharpen, 0, 2, 20, _imgSharpen.toStringAsFixed(1), (v) => _imgSharpen = v),
+                      sliderRow(2, 'Brilho', _imgBrightness, -20, 20, 40, '${_imgBrightness.round()}', (v) => _imgBrightness = v),
+                      sliderRow(3, 'Contraste', _imgContrast, -20, 20, 40, '${_imgContrast.round()}', (v) => _imgContrast = v),
+                      sliderRow(4, 'Saturação', _imgSaturation, -20, 25, 45, '${_imgSaturation.round()}', (v) => _imgSaturation = v),
+                      sliderRow(5, 'Luminosid.', _imgGamma, -15, 15, 30, '${_imgGamma.round()}', (v) => _imgGamma = v),
+                      sliderRow(6, 'Matiz/Cor', _imgHue, -15, 15, 30, '${_imgHue.round()}', (v) => _imgHue = v),
+                      Container(
+                        margin: const EdgeInsets.symmetric(vertical: 2),
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        decoration: foco(row == 7),
+                        child: InkWell(
+                          onTap: () { row = 7; adj(1); },
+                          child: Row(
+                            children: [
+                              Text('Reduzir faixas (Deband)', style: TextStyle(color: row == 7 ? Colors.white : Colors.white70, fontSize: 12.5, fontWeight: row == 7 ? FontWeight.w800 : FontWeight.w600)),
+                              const Spacer(),
+                              Switch(
+                                value: _imgDeband,
+                                activeColor: const Color(0xFFF5B82E),
+                                onChanged: (v) {
+                                  row = 7;
+                                  setState(() { _imgDeband = v; _perfilImagem = 5; });
+                                  _aplicarPropsImagem();
+                                  setModal(() {});
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: InkWell(
+                              onTap: () { row = 8; _aplicarPresetImagem(0); setModal(() {}); },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 7),
+                                alignment: Alignment.center,
+                                decoration: foco(row == 8),
+                                child: Text('Resetar', style: TextStyle(color: row == 8 ? const Color(0xFFF5B82E) : Colors.white70, fontSize: 12.5, fontWeight: FontWeight.w800)),
+                              ),
                             ),
                           ),
-                        );
-                      }),
-                    ),
-                    const SizedBox(height: 8),
-                    sliderRow('Nitidez', _imgSharpen, 0, 2, 20, _imgSharpen.toStringAsFixed(1), (v) => _imgSharpen = v),
-                    sliderRow('Brilho', _imgBrightness, -20, 20, 40, '${_imgBrightness.round()}', (v) => _imgBrightness = v),
-                    sliderRow('Contraste', _imgContrast, -20, 20, 40, '${_imgContrast.round()}', (v) => _imgContrast = v),
-                    sliderRow('Saturação', _imgSaturation, -20, 25, 45, '${_imgSaturation.round()}', (v) => _imgSaturation = v),
-                    sliderRow('Luminosid.', _imgGamma, -15, 15, 30, '${_imgGamma.round()}', (v) => _imgGamma = v),
-                    sliderRow('Matiz/Cor', _imgHue, -15, 15, 30, '${_imgHue.round()}', (v) => _imgHue = v),
-                    Row(
-                      children: [
-                        const Text('Reduzir faixas (Deband)', style: TextStyle(color: Colors.white70, fontSize: 12.5, fontWeight: FontWeight.w600)),
-                        const Spacer(),
-                        Switch(
-                          value: _imgDeband,
-                          activeColor: const Color(0xFFF5B82E),
-                          onChanged: (v) {
-                            setState(() {
-                              _imgDeband = v;
-                              _perfilImagem = 5;
-                            });
-                            _aplicarPropsImagem();
-                            setModal(() {});
-                          },
-                        ),
-                      ],
-                    ),
-                  ],
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: InkWell(
+                              onTap: () => Navigator.of(ctx).pop(),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 7),
+                                alignment: Alignment.center,
+                                decoration: foco(row == 9),
+                                child: Text('Fechar', style: TextStyle(color: row == 9 ? const Color(0xFFF5B82E) : Colors.white70, fontSize: 12.5, fontWeight: FontWeight.w800)),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           );
         },
+      ),
+    ).whenComplete(() {
+      if (mounted) setState(() => _modalAberto = false);
+      if (mounted) _fnImagem.requestFocus();
+    });
+  },
       ),
     );
   }
@@ -2434,6 +2532,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           CinemaFocusBox(
+                            focusNode: _fnCancelProxFloat,
                             borderRadius: 8,
                             onTap: () {
                               _autoPlayTimer?.cancel();
@@ -2448,6 +2547,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                           ),
                           const SizedBox(width: 10),
                           CinemaFocusBox(
+                            focusNode: _fnProxFloat,
                             borderRadius: 8,
                             onTap: () {
                               _autoPlayTimer?.cancel();

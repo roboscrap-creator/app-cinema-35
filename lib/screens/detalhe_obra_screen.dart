@@ -295,10 +295,11 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
     if (posAbrir < 10 && !_obraAtual.isTvAoVivo) { // [BLINDADO - FALLBACK PROG LOCAL DETALHE]
       try {
         final sp = await SharedPreferences.getInstance();
-        final _kEpSe = _obraAtual.isSerie ? 'prog_seg_${_obraAtual.chaveGrupo}_S${alvo.temporada ?? 1}E${alvo.episodio ?? 0}' : 'prog_seg_${_obraAtual.chaveGrupo}';
+        final _temEpNum = _obraAtual.isSerie && (alvo.episodio ?? 0) > 0;
+        final _kEpSe = _temEpNum ? 'prog_seg_${_obraAtual.chaveGrupo}_S${alvo.temporada ?? 1}E${alvo.episodio}' : '';
         final pLoc = _obraAtual.isSerie
-            ? (sp.getInt(_kEpSe) ?? sp.getInt('prog_seg_${_obraAtual.chaveGrupo}_${alvo.id}') ?? 0)
-            : (sp.getInt('prog_seg_${_obraAtual.chaveGrupo}_${alvo.id}') ?? sp.getInt(_kEpSe) ?? 0);
+            ? (sp.getInt('prog_seg_${_obraAtual.chaveGrupo}_${alvo.id}') ?? (_temEpNum ? sp.getInt(_kEpSe) : null) ?? 0)
+            : (sp.getInt('prog_seg_${_obraAtual.chaveGrupo}_${alvo.id}') ?? sp.getInt('prog_seg_${_obraAtual.chaveGrupo}') ?? 0);
         if (pLoc > posAbrir) { posAbrir = pLoc; if (progAbrir <= 0.0) progAbrir = 0.1; }
       } catch (_) {}
     }
@@ -321,7 +322,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
           final sp = await SharedPreferences.getInstance();
           await sp.remove('prog_seg_${_obraAtual.chaveGrupo}_${alvo.id}');
           if (alvo.etiquetaEpisodio.isNotEmpty) await sp.remove('prog_seg_${_obraAtual.chaveGrupo}_${alvo.etiquetaEpisodio}');
-          if (_obraAtual.isSerie) await sp.remove('prog_seg_${_obraAtual.chaveGrupo}_S${alvo.temporada ?? 1}E${alvo.episodio ?? 0}');
+          if (_obraAtual.isSerie && (alvo.episodio ?? 0) > 0) await sp.remove('prog_seg_${_obraAtual.chaveGrupo}_S${alvo.temporada ?? 1}E${alvo.episodio}');
           if (!_obraAtual.isSerie) await sp.remove('prog_seg_${_obraAtual.chaveGrupo}');
         } catch (_) {}
       }

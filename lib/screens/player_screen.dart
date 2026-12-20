@@ -2328,9 +2328,6 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       if (mounted) setState(() => _modalAberto = false);
       if (mounted) _fnImagem.requestFocus();
     });
-  },
-      ),
-    );
   }
 
   @override

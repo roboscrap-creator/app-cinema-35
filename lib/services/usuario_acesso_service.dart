@@ -308,7 +308,7 @@ class UsuarioAcessoService {
     if (q.length < 3) return const [];
     final out = <ObraAgrupada>[];
     final vistos = <String>{};
-    for (final isTv in [false, true]) {
+    for (final isTv in [true]) { // [BLINDADO - CATALOGO GLOBAL] Filmes/series so do catalogo global; lista pessoal fornece apenas links
       try {
         final r = await _postVps('/acesso/buscar', {'codigo': codigoAtual, 'titulo_norm': q, 'is_tv': isTv, 'limit': 400}, sec: 6);
         if (r.statusCode != 200) continue;

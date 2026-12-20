@@ -998,7 +998,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     for (final fn in [
       _fnRoot, _fnVoltar, _fnRewind, _fnPlayPause, _fnForward,
       _fnSlider, _fnSliderDummy, _fnProxEp, _fnEpisodios,
-      _fnFontes, _fnLegendas, _fnTorrent, _fnPularAbertura, _fnAssistirInicio, _fnRetry,
+      _fnFontes, _fnLegendas, _fnImagem, _fnTorrent, _fnPularAbertura, _fnAssistirInicio, _fnRetry,
     ]) {
       fn.dispose();
     }
@@ -1015,6 +1015,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
         _fnFontes,
         if (_fonteTorrentManual != null) _fnTorrent,
         _fnLegendas,
+        _fnImagem,
       ];
 
   void _zappingCanalTv(int delta) {

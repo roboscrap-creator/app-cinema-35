@@ -1,3 +1,5 @@
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 import '../services/tv_connect_service.dart';
 import '../services/vps_ram_service.dart';
 import 'package:flutter/material.dart';
@@ -162,6 +164,48 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
       if (a.isNotEmpty) return a.first;
     }
     return l.first;
+  }
+
+
+  static final Map<String, Map<int, String>> _cacheNomesEpTmdb = {};
+  final Set<String> _buscandoNomesEpTmdb = {};
+
+  void _agendarNomesEpTmdb(int temp) {
+    final tid = _obraAtual.tmdbId ?? 0;
+    if (!_obraAtual.isSerie || tid <= 0) return;
+    final key = '${tid}_$temp';
+    if (_cacheNomesEpTmdb.containsKey(key) || _buscandoNomesEpTmdb.contains(key)) return;
+    final apiKey = SupabaseService.tmdbApiKey;
+    if (apiKey.isEmpty) return;
+    _buscandoNomesEpTmdb.add(key);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      try {
+        final uri = Uri.parse(
+          'https://api.themoviedb.org/3/tv/$tid/season/$temp?api_key=$apiKey&language=pt-BR',
+        );
+        final r = await http.get(uri).timeout(const Duration(seconds: 6));
+        if (r.statusCode == 200) {
+          final j = jsonDecode(r.body);
+          final eps = j is Map ? j['episodes'] : null;
+          final mapa = <int, String>{};
+          if (eps is List) {
+            for (final e in eps) {
+              if (e is Map) {
+                final numEp = e['episode_number'];
+                final nm = (e['name'] ?? '').toString().trim();
+                if (numEp is int && nm.isNotEmpty) mapa[numEp] = nm;
+              }
+            }
+          }
+          _cacheNomesEpTmdb[key] = mapa;
+          if (mounted && mapa.isNotEmpty) setState(() {});
+        } else {
+          _cacheNomesEpTmdb[key] = {};
+        }
+      } catch (_) {
+        _buscandoNomesEpTmdb.remove(key);
+      }
+    });
   }
 
   static bool _ehMagnet(FonteMidia f){final u=f.urlStream.trim().toLowerCase();return u.startsWith('magnet:')||u.endsWith('.torrent');}
@@ -473,9 +517,41 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
                         if (nomeEp.isEmpty && ep.titulo.contains('—')) {
                           nomeEp = ep.titulo.split('—').last.trim();
                         }
+                        if (nomeEp.isEmpty && _obraAtual.isSerie) {
+                          final _tKey = '${_obraAtual.tmdbId ?? 0}_$tEp';
+                          final _tNome = _cacheNomesEpTmdb[_tKey]?[nEp];
+                          if (_tNome != null && _tNome.isNotEmpty) {
+                            nomeEp = _tNome;
+                          } else {
+                            _agendarNomesEpTmdb(tEp);
+                          }
+                        }
                         FonteMidia? torEp;
                         for (final f in _obraAtual.fontes) {
-                          if (_ehMagnet(f) && (f.temporada ?? 1) == tEp && f.episodio == nEp) { torEp = f; break; }
+                          if ((f.temporada ?? 1) != tEp || f.episodio != nEp) continue;
+                          if (_ehMagnet(f) && f.urlStream.trim().isNotEmpty) {
+                            torEp = f;
+                            break;
+                          }
+                          final _b = f.urlStreamBackup.trim();
+                          final _bl = _b.toLowerCase();
+                          if (_bl.startsWith('magnet:') || _bl.endsWith('.torrent')) {
+                            torEp = FonteMidia(
+                              id: f.id,
+                              titulo: f.titulo,
+                              categoria: f.categoria,
+                              urlStream: _b,
+                              urlStreamBackup: f.urlStream,
+                              formato: f.formato,
+                              resolucao: f.resolucao,
+                              tipoAudio: f.tipoAudio,
+                              idiomasAudio: f.idiomasAudio,
+                              headers: f.headers,
+                              temporada: f.temporada,
+                              episodio: f.episodio,
+                            );
+                            break;
+                          }
                         }
                         if (torEp == null) {
                           final packs = <FonteMidia>[];

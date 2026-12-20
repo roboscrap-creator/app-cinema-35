@@ -171,6 +171,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   DateTime _ultSeek = DateTime.fromMillisecondsSinceEpoch(0);
   int _ultDir = 0;
   bool _modalAberto = false;
+  DateTime? _ignorarErroSubAte;
 
   final FocusNode _fnRoot = FocusNode(debugLabel: 'player_root');
   final FocusNode _fnVoltar = FocusNode(debugLabel: 'btn_voltar');
@@ -357,7 +358,11 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       _tratandoErroPlayer = true;
       try {
       final errLow = err.toLowerCase();
-      if (errLow.contains('could not open codec') || errLow.contains('subtitle')) return;
+      final emJanelaSub = _ignorarErroSubAte != null && DateTime.now().isBefore(_ignorarErroSubAte!);
+      if (errLow.contains('could not open codec') || errLow.contains('subtitle') || errLow.contains('external file') || errLow.contains('sub-add') || errLow.contains('legenda') || errLow.contains('.vtt') || errLow.contains('.srt') || errLow.contains('.ass') || (emJanelaSub && _tocando)) {
+        if (emJanelaSub && mounted) _mostrarOsd(Icons.subtitles_off, 'Legenda indisponível');
+        return;
+      }
       final ger = _geracaoPlayback;
       if (_posicao.inSeconds > 2) _ultimaPosicaoBoa = _posicao;
 
@@ -1763,15 +1768,20 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                         child: CinemaFocusBox(
                                           borderRadius: 8,
                                           onTap: () async {
-                                            final proxyUrl = SubtitleService.montarUrlProxyVtt(item.url);
-                                            await _player.setSubtitleTrack(
-                                              SubtitleTrack.uri(proxyUrl, title: item.nome, language: item.idioma),
-                                            );
-                                            setState(() {
-                                              _legendaAtiva = true;
-                                              _legendaSelecionada = item.nome;
-                                            });
-                                            _mostrarOsd(Icons.subtitles, 'Legenda: ${item.idioma}');
+                                            _ignorarErroSubAte = DateTime.now().add(const Duration(seconds: 6));
+                                            try {
+                                              final proxyUrl = SubtitleService.montarUrlProxyVtt(item.url);
+                                              await _player.setSubtitleTrack(
+                                                SubtitleTrack.uri(proxyUrl, title: item.nome, language: item.idioma),
+                                              );
+                                              if (mounted) setState(() {
+                                                _legendaAtiva = true;
+                                                _legendaSelecionada = item.nome;
+                                              });
+                                              _mostrarOsd(Icons.subtitles, 'Legenda: ${item.idioma}');
+                                            } catch (_) {
+                                              if (mounted) _mostrarOsd(Icons.subtitles_off, 'Falha ao carregar legenda');
+                                            }
                                             if (ctx.mounted) Navigator.pop(ctx);
                                           },
                                           child: Container(

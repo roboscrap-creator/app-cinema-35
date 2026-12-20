@@ -347,6 +347,20 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
 
   void _abrirBuscaRapidaTv() {
     final ctrl = TextEditingController();
+    final fnBuscaRapida = FocusNode(onKeyEvent: (n, e) {
+      if (e is! KeyDownEvent && e is! KeyRepeatEvent) return KeyEventResult.ignored;
+      if (e.logicalKey == LogicalKeyboardKey.arrowDown) {
+        n.unfocus();
+        if (!n.focusInDirection(TraversalDirection.down)) n.nextFocus();
+        return KeyEventResult.handled;
+      }
+      if (e.logicalKey == LogicalKeyboardKey.arrowUp) {
+        n.unfocus();
+        if (!n.focusInDirection(TraversalDirection.up)) n.previousFocus();
+        return KeyEventResult.handled;
+      }
+      return KeyEventResult.ignored;
+    });
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -354,6 +368,8 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
         title: const Text('Procurar no CineMAX', style: TextStyle(color: Colors.white)),
         content: TextField(
           controller: ctrl,
+          focusNode: fnBuscaRapida,
+          textInputAction: TextInputAction.search,
           autofocus: true,
           style: const TextStyle(color: Colors.white),
           decoration: const InputDecoration(hintText: 'Digite o nome do filme, série, anime ou canal...', hintStyle: TextStyle(color: Colors.white38)),
@@ -364,7 +380,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
           },
         ),
       ),
-    ).whenComplete(ctrl.dispose); // [BLINDADO - DISPOSE BUSCA TV]
+    ).whenComplete(() { fnBuscaRapida.dispose(); ctrl.dispose(); }); // [BLINDADO - DISPOSE BUSCA TV]
   }
 
   @override

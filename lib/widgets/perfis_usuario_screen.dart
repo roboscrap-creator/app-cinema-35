@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import '../services/vps_ram_service.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -213,6 +214,20 @@ class _PerfisSelectionOverlayState extends State<PerfisSelectionOverlay> {
     final ehEdicao = editar != null;
     final ehGeral = editar?.nome.toLowerCase() == 'geral';
     final nomeCtrl = TextEditingController(text: editar?.nome ?? '');
+    final fnNomePerfil = FocusNode(onKeyEvent: (n, e) {
+      if (e is! KeyDownEvent && e is! KeyRepeatEvent) return KeyEventResult.ignored;
+      if (e.logicalKey == LogicalKeyboardKey.arrowDown) {
+        n.unfocus();
+        if (!n.focusInDirection(TraversalDirection.down)) n.nextFocus();
+        return KeyEventResult.handled;
+      }
+      if (e.logicalKey == LogicalKeyboardKey.arrowUp) {
+        n.unfocus();
+        if (!n.focusInDirection(TraversalDirection.up)) n.previousFocus();
+        return KeyEventResult.handled;
+      }
+      return KeyEventResult.ignored;
+    });
     bool ehInfantil = editar?.infantil ?? false;
     String categoriaFiltro = 'Todos';
     String avatarSelecionado = editar?.avatarId ?? 'geral_pipoca';
@@ -243,6 +258,9 @@ class _PerfisSelectionOverlayState extends State<PerfisSelectionOverlay> {
                   children: [
                     TextField(
                       controller: nomeCtrl,
+                      focusNode: fnNomePerfil,
+                      textInputAction: TextInputAction.next,
+                      onSubmitted: (_) { fnNomePerfil.unfocus(); fnNomePerfil.nextFocus(); },
                       enabled: !ehGeral,
                       autofocus: !ehEdicao,
                       style: const TextStyle(color: Colors.white),
@@ -390,6 +408,7 @@ class _PerfisSelectionOverlayState extends State<PerfisSelectionOverlay> {
       ),
     );
     } finally {
+      fnNomePerfil.dispose();
       nomeCtrl.dispose();
     }
   }
@@ -397,6 +416,20 @@ class _PerfisSelectionOverlayState extends State<PerfisSelectionOverlay> {
   // [BLINDADO - PAREAMENTO 6 DIGITOS TV CELULAR] Dialogo simples de pareamento por 6 digitos para controle remoto.
   Future<void> _abrirDialogoPareamento() async {
     final ctrl = TextEditingController();
+    final fnCodigoPerfil = FocusNode(onKeyEvent: (n, e) {
+      if (e is! KeyDownEvent && e is! KeyRepeatEvent) return KeyEventResult.ignored;
+      if (e.logicalKey == LogicalKeyboardKey.arrowDown) {
+        n.unfocus();
+        if (!n.focusInDirection(TraversalDirection.down)) n.nextFocus();
+        return KeyEventResult.handled;
+      }
+      if (e.logicalKey == LogicalKeyboardKey.arrowUp) {
+        n.unfocus();
+        if (!n.focusInDirection(TraversalDirection.up)) n.previousFocus();
+        return KeyEventResult.handled;
+      }
+      return KeyEventResult.ignored;
+    });
     String? codigoGerado;
     bool carregando = false;
     String status = 'Gere um código aqui para digitar no outro aparelho, ou digite o código de 6 números do outro aparelho abaixo.';
@@ -470,6 +503,9 @@ class _PerfisSelectionOverlayState extends State<PerfisSelectionOverlay> {
                 const SizedBox(height: 16),
                 TextField(
                   controller: ctrl,
+                  focusNode: fnCodigoPerfil,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) { fnCodigoPerfil.unfocus(); fnCodigoPerfil.nextFocus(); },
                   keyboardType: TextInputType.number,
                   maxLength: 6,
                   style: const TextStyle(color: Colors.white, fontSize: 18, letterSpacing: 4, fontWeight: FontWeight.bold),

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
@@ -413,6 +414,20 @@ class UsuarioAcessoService {
 
   static Future<void> abrirModalAcesso(BuildContext context) async {
     final ctrl = TextEditingController(text: codigoAtual);
+    final fnCodigoAcesso = FocusNode(onKeyEvent: (n, e) {
+      if (e is! KeyDownEvent && e is! KeyRepeatEvent) return KeyEventResult.ignored;
+      if (e.logicalKey == LogicalKeyboardKey.arrowDown) {
+        n.unfocus();
+        if (!n.focusInDirection(TraversalDirection.down)) n.nextFocus();
+        return KeyEventResult.handled;
+      }
+      if (e.logicalKey == LogicalKeyboardKey.arrowUp) {
+        n.unfocus();
+        if (!n.focusInDirection(TraversalDirection.up)) n.previousFocus();
+        return KeyEventResult.handled;
+      }
+      return KeyEventResult.ignored;
+    });
     bool busy = false;
     await showDialog(context: context, builder: (ctx) => StatefulBuilder(builder: (ctx, setSt) => AlertDialog(
       backgroundColor: const Color(0xFF141923),
@@ -420,7 +435,7 @@ class UsuarioAcessoService {
       content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(statusMensagem, style: TextStyle(color: acessoValido ? Colors.greenAccent : Colors.white70, fontSize: 12)),
         const SizedBox(height: 12),
-        TextField(controller: ctrl, textCapitalization: TextCapitalization.characters, style: const TextStyle(color: Colors.white),
+        TextField(controller: ctrl, focusNode: fnCodigoAcesso, textInputAction: TextInputAction.done, onSubmitted: (_) { fnCodigoAcesso.unfocus(); fnCodigoAcesso.nextFocus(); }, textCapitalization: TextCapitalization.characters, style: const TextStyle(color: Colors.white),
           decoration: const InputDecoration(labelText: 'Codigo de Acesso', labelStyle: TextStyle(color: Colors.white60), enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: Colors.white24)), focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: Color(0xFFE50914))))),
       ]),
       actions: [

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 // [BLINDADO - IA MAX V3.5] NAO ALTERAR ESTE ARQUIVO SEM AUTORIZACAO EXPRESSA DO PROPRIETARIO.
 import 'package:flutter/material.dart';
 import 'cinema_widgets.dart';
@@ -89,11 +90,18 @@ class PedidosScreenModal extends StatefulWidget {
 
 class _PedidosScreenModalState extends State<PedidosScreenModal> {
   final TextEditingController _tituloCtrl = TextEditingController();
+  final FocusNode _fnTituloPedido = FocusNode(onKeyEvent: (n, e) {
+    if (e is! KeyDownEvent && e is! KeyRepeatEvent) return KeyEventResult.ignored;
+    if (e.logicalKey == LogicalKeyboardKey.arrowDown) { n.unfocus(); if (!n.focusInDirection(TraversalDirection.down)) n.nextFocus(); return KeyEventResult.handled; }
+    if (e.logicalKey == LogicalKeyboardKey.arrowUp) { n.unfocus(); if (!n.focusInDirection(TraversalDirection.up)) n.previousFocus(); return KeyEventResult.handled; }
+    return KeyEventResult.ignored;
+  });
   String _tipoSelecionado = 'Filme';
   bool _enviando = false;
 
   @override
   void dispose() {
+    _fnTituloPedido.dispose();
     _tituloCtrl.dispose();
     super.dispose();
   }
@@ -160,6 +168,8 @@ class _PedidosScreenModalState extends State<PedidosScreenModal> {
                   Expanded(
                     child: TextField(
                       controller: _tituloCtrl,
+                      focusNode: _fnTituloPedido,
+                      textInputAction: TextInputAction.send,
                       style: const TextStyle(color: Colors.white),
                       decoration: InputDecoration(
                         hintText: 'Nome do filme, série ou anime...',

@@ -1,7 +1,6 @@
 // [BLINDADO - TRAVA 2X VOLTAR PLAYER]
 // [BLINDADO - PLAYER VOD SEM FALSO AO VIVO PLAY]
 import 'package:shared_preferences/shared_preferences.dart';
-import '../services/vps_ram_service.dart';
 import '../services/dlna_cast_service.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -89,15 +88,6 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   double _tamanhoLegenda = 28.0;
   Color _corLegenda = Colors.white;
   String _legendaSelecionada = 'Nenhuma';
-  int _perfilImagem = 0; // 0=Padrão, 1=Nitidez, 2=Cinema, 3=Vívido, 4=Noite, 5=Personalizado
-  double _imgSharpen = 0.0;
-  double _imgBrightness = 0.0;
-  double _imgContrast = 0.0;
-  double _imgSaturation = 0.0;
-  double _imgGamma = 0.0;
-  double _imgHue = 0.0;
-  bool _imgDeband = false;
-  final FocusNode _fnImagem = FocusNode();
 
   int _retryAutoCount = 0;
   int _geracaoPlayback = 0;
@@ -184,21 +174,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   final FocusNode _fnFontes = FocusNode(debugLabel: 'btn_fontes');
   final FocusNode _fnLegendas = FocusNode(debugLabel: 'btn_legendas');
   final FocusNode _fnTorrent = FocusNode(debugLabel: 'btn_torrent');
-  FonteMidia? get _fonteTorrentManual {
-    final u = _fonteAtual.urlStream.trim().toLowerCase();
-    if (u.startsWith('magnet:') || u.contains('.torrent')) return null;
-    for (final f in widget.obra.fontes) {
-      if (widget.obra.isSerie && _fonteAtual.episodio != null && (f.episodio != _fonteAtual.episodio || (f.temporada ?? 1) != (_fonteAtual.temporada ?? 1))) continue;
-      final fu = f.urlStream.trim().toLowerCase();
-      if (fu.startsWith('magnet:') || fu.contains('.torrent')) return f;
-      final b = f.urlStreamBackup.trim();
-      final bl = b.toLowerCase();
-      if (bl.startsWith('magnet:') || bl.contains('.torrent')) {
-        return FonteMidia(id: f.id, titulo: f.titulo, categoria: f.categoria, urlStream: b, urlStreamBackup: f.urlStream, formato: f.formato, resolucao: f.resolucao, tipoAudio: f.tipoAudio, idiomasAudio: f.idiomasAudio, headers: f.headers, temporada: f.temporada, episodio: f.episodio);
-      }
-    }
-    return null;
-  }
+  FonteMidia? get _fonteTorrentManual { final u=_fonteAtual.urlStream.trim().toLowerCase(); if(u.startsWith('magnet:')||u.contains('.torrent'))return null; for(final f in widget.obra.fontes){ final fu=f.urlStream.trim().toLowerCase(); if(!fu.startsWith('magnet:')&&!fu.contains('.torrent'))continue; if(widget.obra.isSerie&&_fonteAtual.episodio!=null&&(f.episodio!=_fonteAtual.episodio||(f.temporada??1)!=(_fonteAtual.temporada??1)))continue; return f; } return null; }
   final FocusNode _fnPularAbertura = FocusNode(debugLabel: 'btn_pular_abertura');
   final FocusNode _fnAssistirInicio = FocusNode(debugLabel: 'btn_assistir_inicio');
   final FocusNode _fnRetry = FocusNode(debugLabel: 'btn_retry');
@@ -810,7 +786,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       _arrastandoBarra = true;
       _posicaoPreview = alvo;
     });
-    _scrubHideTimer = Timer(const Duration(milliseconds: 3500), () {
+    _scrubHideTimer = Timer(const Duration(milliseconds: 1800), () {
       if (mounted) setState(() => _arrastandoBarra = false);
     });
     // [BLINDADO - PREVIEW CENAS REAIS NO SCRUB]
@@ -998,7 +974,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     for (final fn in [
       _fnRoot, _fnVoltar, _fnRewind, _fnPlayPause, _fnForward,
       _fnSlider, _fnSliderDummy, _fnProxEp, _fnEpisodios,
-      _fnFontes, _fnLegendas, _fnImagem, _fnTorrent, _fnPularAbertura, _fnAssistirInicio, _fnRetry,
+      _fnFontes, _fnLegendas, _fnTorrent, _fnPularAbertura, _fnAssistirInicio, _fnRetry,
     ]) {
       fn.dispose();
     }
@@ -1015,7 +991,6 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
         _fnFontes,
         if (_fonteTorrentManual != null) _fnTorrent,
         _fnLegendas,
-        _fnImagem,
       ];
 
   void _zappingCanalTv(int delta) {
@@ -1403,8 +1378,6 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
           _abrirModalFontes();
         } else if (atual == _fnLegendas) {
           _abrirModalLegendas();
-        } else if (atual == _fnImagem) {
-          _alternarPerfilImagem();
         } else if (atual == _fnTorrent && _fonteTorrentManual != null) {
           final m = _fonteTorrentManual!;
           if (_posicao.inSeconds > 2) _ultimaPosicaoBoa = _posicao;
@@ -1999,176 +1972,6 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
         k == LogicalKeyboardKey.space;
   }
 
-
-  void _aplicarPropsImagem() {
-    if (_player.platform is NativePlayer) {
-      final np = _player.platform as NativePlayer;
-      np.setProperty('sharpen', _imgSharpen.toStringAsFixed(1));
-      np.setProperty('brightness', _imgBrightness.round().toString());
-      np.setProperty('contrast', _imgContrast.round().toString());
-      np.setProperty('saturation', _imgSaturation.round().toString());
-      np.setProperty('gamma', _imgGamma.round().toString());
-      np.setProperty('hue', _imgHue.round().toString());
-      np.setProperty('deband', _imgDeband ? 'yes' : 'no');
-    }
-  }
-
-  void _aplicarPresetImagem(int idx) {
-    setState(() {
-      _perfilImagem = idx;
-      if (idx == 0) {
-        _imgSharpen = 0; _imgBrightness = 0; _imgContrast = 0; _imgSaturation = 0; _imgGamma = 0; _imgHue = 0; _imgDeband = false;
-      } else if (idx == 1) {
-        _imgSharpen = 0.8; _imgBrightness = 0; _imgContrast = 4; _imgSaturation = 6; _imgGamma = 0; _imgHue = 0; _imgDeband = true;
-      } else if (idx == 2) {
-        _imgSharpen = 0.3; _imgBrightness = -2; _imgContrast = 8; _imgSaturation = 4; _imgGamma = 4; _imgHue = 0; _imgDeband = true;
-      } else if (idx == 3) {
-        _imgSharpen = 0.6; _imgBrightness = 2; _imgContrast = 6; _imgSaturation = 14; _imgGamma = 2; _imgHue = 0; _imgDeband = true;
-      } else if (idx == 4) {
-        _imgSharpen = 0.2; _imgBrightness = 6; _imgContrast = -2; _imgSaturation = -4; _imgGamma = 8; _imgHue = 0; _imgDeband = true;
-      }
-    });
-    _aplicarPropsImagem();
-  }
-
-  Future<void> _alternarPerfilImagem() async {
-    if (!mounted) return;
-    setState(() => _modalAberto = true);
-    final presets = ['Padrão', 'Nitidez', 'Cinema', 'Vívido', 'Noite'];
-    await showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModal) {
-          Widget sliderRow(String label, double val, double min, double max, int div, String txt, ValueChanged<double> onChanged) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Row(
-                children: [
-                  SizedBox(width: 88, child: Text(label, style: const TextStyle(color: Colors.white70, fontSize: 12.5, fontWeight: FontWeight.w600))),
-                  Expanded(
-                    child: SliderTheme(
-                      data: SliderTheme.of(ctx).copyWith(
-                        activeTrackColor: const Color(0xFFF5B82E),
-                        thumbColor: const Color(0xFFF5B82E),
-                        inactiveTrackColor: Colors.white24,
-                        trackHeight: 3,
-                        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
-                        overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
-                      ),
-                      child: Slider(
-                        value: val.clamp(min, max),
-                        min: min,
-                        max: max,
-                        divisions: div,
-                        onChanged: (v) {
-                          onChanged(v);
-                          setState(() => _perfilImagem = 5);
-                          _aplicarPropsImagem();
-                          setModal(() {});
-                        },
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 42, child: Text(txt, textAlign: TextAlign.right, style: const TextStyle(color: Color(0xFFF5B82E), fontSize: 12, fontWeight: FontWeight.w800))),
-                ],
-              ),
-            );
-          }
-
-          return Align(
-            alignment: Alignment.bottomRight,
-            child: Container(
-              width: 390,
-              margin: const EdgeInsets.all(14),
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-              decoration: BoxDecoration(
-                color: const Color(0xE60D111A),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0x66F5B82E)),
-              ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(Icons.auto_fix_high, color: Color(0xFFF5B82E), size: 19),
-                        const SizedBox(width: 6),
-                        const Text('Editor de Imagem (GPU)', style: TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w800)),
-                        const Spacer(),
-                        TextButton(
-                          onPressed: () {
-                            _aplicarPresetImagem(0);
-                            setModal(() {});
-                          },
-                          child: const Text('Resetar', style: TextStyle(color: Color(0xFFF5B82E), fontSize: 12, fontWeight: FontWeight.w700)),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: List.generate(presets.length, (i) {
-                        final ativo = _perfilImagem == i;
-                        return InkWell(
-                          onTap: () {
-                            _aplicarPresetImagem(i);
-                            setModal(() {});
-                          },
-                          borderRadius: BorderRadius.circular(18),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-                            decoration: BoxDecoration(
-                              color: ativo ? const Color(0xFFF5B82E) : Colors.white12,
-                              borderRadius: BorderRadius.circular(18),
-                            ),
-                            child: Text(
-                              presets[i],
-                              style: TextStyle(color: ativo ? Colors.black : Colors.white, fontSize: 11.5, fontWeight: FontWeight.w800),
-                            ),
-                          ),
-                        );
-                      }),
-                    ),
-                    const SizedBox(height: 8),
-                    sliderRow('Nitidez', _imgSharpen, 0, 2, 20, _imgSharpen.toStringAsFixed(1), (v) => _imgSharpen = v),
-                    sliderRow('Brilho', _imgBrightness, -20, 20, 40, '${_imgBrightness.round()}', (v) => _imgBrightness = v),
-                    sliderRow('Contraste', _imgContrast, -20, 20, 40, '${_imgContrast.round()}', (v) => _imgContrast = v),
-                    sliderRow('Saturação', _imgSaturation, -20, 25, 45, '${_imgSaturation.round()}', (v) => _imgSaturation = v),
-                    sliderRow('Luminosid.', _imgGamma, -15, 15, 30, '${_imgGamma.round()}', (v) => _imgGamma = v),
-                    sliderRow('Matiz/Cor', _imgHue, -15, 15, 30, '${_imgHue.round()}', (v) => _imgHue = v),
-                    Row(
-                      children: [
-                        const Text('Reduzir faixas (Deband)', style: TextStyle(color: Colors.white70, fontSize: 12.5, fontWeight: FontWeight.w600)),
-                        const Spacer(),
-                        Switch(
-                          value: _imgDeband,
-                          activeColor: const Color(0xFFF5B82E),
-                          onChanged: (v) {
-                            setState(() {
-                              _imgDeband = v;
-                              _perfilImagem = 5;
-                            });
-                            _aplicarPropsImagem();
-                            setModal(() {});
-                          },
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final prox = _proximoEpisodio;
@@ -2536,10 +2339,9 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                           return Stack(
                                             clipBehavior: Clip.none,
                                             children: [
-                                              if (!_arrastandoBarra)
-                                                Positioned(
-                                                  left: 4,
-                                                  bottom: 0,
+                                              Positioned(
+                                                left: 4,
+                                                bottom: 0,
                                                 child: Row(
                                                   crossAxisAlignment: CrossAxisAlignment.end,
                                                   children: [
@@ -2555,7 +2357,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                                         ),
                                                         child: widget.obra.capaUrl.isNotEmpty
                                                             ? CachedNetworkImage(
-                                                                imageUrl: VpsRamService.imgProxy(widget.obra.capaUrl),
+                                                                imageUrl: widget.obra.capaUrl,
                                                                 fit: BoxFit.cover,
                                                                 memCacheWidth: 240,
                                                                 fadeInDuration: Duration.zero,
@@ -2614,32 +2416,20 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                                           child: SizedBox(
                                                             width: thumbW,
                                                             height: 86,
-                                                            child: Builder(
-                                      builder: (_) {
-                                        final _src = _urlFinalAberta.trim();
-                                        final _okVps = (_src.startsWith('http://') || _src.startsWith('https://')) && !widget.obra.isTvAoVivo;
-                                        final _bucket = (tempoRef.inSeconds ~/ 10) * 10;
-                                        final Widget _fb = imgFallback.isNotEmpty
-                                            ? CachedNetworkImage(
-                                                imageUrl: VpsRamService.imgProxy(imgFallback),
-                                                fit: BoxFit.cover,
-                                                memCacheWidth: 360,
-                                                fadeInDuration: Duration.zero,
-                                              )
-                                            : Container(color: const Color(0xFF161A23));
-                                        if (!_okVps) return _fb;
-                                        final _tUrl = '${SupabaseService.vpsDbUrl}/preview-frame?url=${Uri.encodeComponent(_src)}&t=$_bucket';
-                                        return CachedNetworkImage(
-                                          imageUrl: _tUrl,
-                                          httpHeaders: SupabaseService.vpsHeaders,
-                                          fit: BoxFit.cover,
-                                          memCacheWidth: 240,
-                                          fadeInDuration: Duration.zero,
-                                          placeholder: (_, __) => _fb,
-                                          errorWidget: (_, __, ___) => _fb,
-                                        );
-                                      },
-                                    ),
+                                                            child: (_previewPronto && _previewVideoCtrl != null)
+                                                                ? Video(
+                                                                    controller: _previewVideoCtrl!,
+                                                                    controls: NoVideoControls,
+                                                                    fit: BoxFit.cover,
+                                                                  )
+                                                                : (imgFallback.isNotEmpty
+                                                                    ? CachedNetworkImage(
+                                                                        imageUrl: imgFallback,
+                                                                        fit: BoxFit.cover,
+                                                                        memCacheWidth: 360,
+                                                                        fadeInDuration: Duration.zero,
+                                                                      )
+                                                                    : Container(color: const Color(0xFF161A23))),
                                                           ),
                                                         ),
                                                         Container(
@@ -2700,7 +2490,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                                   _posicao = dAlvo;
                                                   _posNotifier.value = dAlvo;
                                                   _player.seek(dAlvo);
-                                                  _scrubHideTimer = Timer(const Duration(milliseconds: 3500), () {
+                                                  _scrubHideTimer = Timer(const Duration(milliseconds: 1400), () {
                                                     if (mounted) { setState(() => _arrastandoBarra = false); _descartarPreviewPlayer(); }
                                                   });
                                                   _reiniciarTimerControles();
@@ -2808,26 +2598,6 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                     ),
                                   ),
                                 ),
-const SizedBox(width: 10),
-CinemaFocusBox(
-  focusNode: _fnImagem,
-  borderRadius: 8,
-  onTap: _alternarPerfilImagem,
-  child: Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const Icon(Icons.auto_fix_high, color: Color(0xFFF5B82E), size: 19),
-        const SizedBox(width: 4),
-        Text(
-          const ['Imagem', 'Nitidez', 'Cinema', 'Vívido', 'Noite', 'Custom'][_perfilImagem.clamp(0, 5)],
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
-        ),
-      ],
-    ),
-  ),
-),
                               ],
                             ),
                           ],
@@ -2842,7 +2612,6 @@ CinemaFocusBox(
       ),
       ),
     );
-    if (mounted) { setState(() => _modalAberto = false); _fnImagem.requestFocus(); }
   }
 }
 

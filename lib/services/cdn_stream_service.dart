@@ -43,9 +43,11 @@ class CdnStreamService {
   static String? ultimoDiagnostico;
 
   static String _chaveMagnet(String magnet) {
-    final m = RegExp(r'btih:([a-zA-Z0-9]{32,40})', caseSensitive: false)
-        .firstMatch(magnet);
-    return (m?.group(1) ?? magnet.trim()).toLowerCase();
+    final clean = magnet.trim();
+    final epM = RegExp(r'#ep=([^&|]+)', caseSensitive: false).firstMatch(clean);
+    final ep = epM != null ? '_${epM.group(1)!.toLowerCase()}' : '';
+    final m = RegExp(r'btih:([a-zA-Z0-9]{32,40})', caseSensitive: false).firstMatch(clean);
+    return '${(m?.group(1) ?? clean).toLowerCase()}$ep';
   }
 
   static void invalidarCache(String magnet) { _cache.remove(_chaveMagnet(magnet)); }
@@ -108,7 +110,7 @@ class CdnStreamService {
               headers: authHeaders(json: true),
               body: jsonEncode({'magnet': magnet}),
             )
-            .timeout(const Duration(seconds: 18));
+            .timeout(const Duration(seconds: 5));
         if (res.statusCode == 200) {
           final data = jsonDecode(utf8.decode(res.bodyBytes));
           final u = (data is Map ? data['url'] : null)?.toString().trim() ?? '';

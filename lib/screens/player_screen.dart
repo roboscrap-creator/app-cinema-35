@@ -238,11 +238,11 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       if (!ehAoVivoInit) if (!_isCanalTv) np.setProperty('force-seekable', 'yes');
       np.setProperty('network-timeout', '25');
       np.setProperty('cache', 'yes');
-      np.setProperty('cache-secs', ehAoVivoInit ? '4' : '12');
+      np.setProperty('cache-secs', ehAoVivoInit ? '4' : '30');
       np.setProperty('cache-pause-initial', 'yes');
       np.setProperty('cache-pause-wait', ehAoVivoInit ? '0.5' : '1.0');
-      np.setProperty('demuxer-readahead-secs', ehAoVivoInit ? '3' : '10');
-      np.setProperty('demuxer-max-bytes', ehAoVivoInit ? '8388608' : '12582912');
+      np.setProperty('demuxer-readahead-secs', ehAoVivoInit ? '3' : '25');
+      np.setProperty('demuxer-max-bytes', ehAoVivoInit ? '8388608' : '33554432');
     }
     _videoCtrl = VideoController(
       _player,
@@ -358,6 +358,10 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       _tratandoErroPlayer = true;
       try {
       final errLow = err.toLowerCase();
+      if (errLow.contains('vtt_proxy') || errLow.contains('strem.io') || errLow.contains('subencoding') || errLow.contains('opensubtitles') || errLow.contains('.srt') || errLow.contains('.vtt')) {
+        if (mounted) _mostrarOsd(Icons.subtitles_off, 'Legenda indisponível (tente outra)');
+        return;
+      }
       final emJanelaSub = _ignorarErroSubAte != null && DateTime.now().isBefore(_ignorarErroSubAte!);
       if (errLow.contains('could not open codec') || errLow.contains('subtitle') || errLow.contains('external file') || errLow.contains('sub-add') || errLow.contains('legenda') || errLow.contains('.vtt') || errLow.contains('.srt') || errLow.contains('.ass') || (emJanelaSub && _tocando)) {
         if (emJanelaSub && mounted) _mostrarOsd(Icons.subtitles_off, 'Legenda indisponível');

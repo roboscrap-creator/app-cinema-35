@@ -209,7 +209,10 @@ class AppUpdaterService {
                   try { await apkFile.delete(); } catch (_) {}
                   throw Exception('Download incompleto ($recebido de $total bytes). Tente novamente.');
                 }
-                if (_expectedApkSha256.length == 64) {
+                if (_expectedApkSha256.length != 64) {
+                  throw Exception('SHA-256 do APK ausente ou invalido no version.json');
+                }
+                {
                   if (ctx.mounted) {
                     setModal(() => status = 'Verificando integridade (SHA-256)...');
                   }

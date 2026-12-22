@@ -1105,7 +1105,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
               itemBuilder: (_, idx) {
                 final obra = itens[idx];
                 final prog = mostrarProgresso
-                    ? (_progressoMap[obra.chaveGrupo]?['progresso'] as double?)
+                    ? (_progressoMap[obra.chaveGrupo]?['progresso'] as num?)?.toDouble()
                     : null;
                 return TvPosterCard(
                   obra: obra,

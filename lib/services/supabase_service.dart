@@ -182,6 +182,7 @@ class SupabaseService {
               'posicao_seg': (r['posicao_seg'] as num?)?.toInt() ?? 0,
               'duracao_seg': (r['duracao_seg'] as num?)?.toInt() ?? 0,
               'fonte_id': (r['fonte_id'] ?? '').toString(),
+              'atualizado_em': (r['atualizado_em'] ?? '').toString(),
             };
           }
         }

@@ -1030,7 +1030,14 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     _player.dispose();
     TorrServerService.encerrar();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
+    if (_modoTvForcado) {
+      SystemChrome.setPreferredOrientations(const [
+        DeviceOrientation.landscapeLeft,
+        DeviceOrientation.landscapeRight,
+      ]);
+    } else {
+      SystemChrome.setPreferredOrientations(DeviceOrientation.values);
+    }
     super.dispose();
   }
   List<FocusNode> get _botoesRodapeAtivos => [

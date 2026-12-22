@@ -1030,7 +1030,7 @@ class MaxAssistantService extends ChangeNotifier {
         ).timeout(const Duration(seconds: 15));
       }
 
-      if (resp.statusCode == 200) {
+      if (resp != null && resp.statusCode == 200) {
         final data = jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
         final acao = MaxAcaoComando.fromJson(data);
         _historicoDialogo.add({'role': 'assistant', 'content': acao.falaResposta});

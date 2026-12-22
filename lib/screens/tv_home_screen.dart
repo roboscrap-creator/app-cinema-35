@@ -952,7 +952,8 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
         SizedBox(
           height: visiveis.length >= 5 ? 118 : 138,
           child: Row(
-            children: List.generate(visiveis.length, (i) {
+            children: List.generate(visiveis.length >= 4 ? visiveis.length : 4, (i) {
+              if (i >= visiveis.length) return const Expanded(child: SizedBox());
               final item = visiveis[i];
               final obra = item['obra'] as ObraAgrupada;
               final prog = (item['progresso'] as double).clamp(0.0, 1.0);

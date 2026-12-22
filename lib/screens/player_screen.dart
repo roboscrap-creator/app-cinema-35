@@ -1030,7 +1030,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     _player.dispose();
     TorrServerService.encerrar();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-    if (_modoTvForcado) {
+    if (_modoTvForcado == true) {
       SystemChrome.setPreferredOrientations(const [
         DeviceOrientation.landscapeLeft,
         DeviceOrientation.landscapeRight,

@@ -5,7 +5,6 @@ import 'dart:ui';
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'models/midia_model.dart';
@@ -744,7 +743,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
               return InkWell(
                 focusColor: const Color(0x33F5B82E), onTap: () => widget.onAbrirObra(o),
                 child: Stack(fit: StackFit.expand, children: [
-                  if (img.isNotEmpty) CachedNetworkImage(imageUrl: VpsRamService.imgProxy(img, w: 420), fit: BoxFit.cover, filterQuality: FilterQuality.low, memCacheWidth: 420, maxWidthDiskCache: 420, placeholder: (_, __) => const ColoredBox(color: Color(0xFF141821)), fadeInDuration: Duration.zero, errorWidget: (_, __, ___) => const ColoredBox(color: Color(0xFF141821)))
+                  if (img.isNotEmpty) Image.network(VpsRamService.imgProxy(img, w: 420), fit: BoxFit.cover, filterQuality: FilterQuality.low, cacheWidth: 420, loadingBuilder: (_, child, progress) => progress == null ? child : (const ColoredBox(color: Color(0xFF141821))), errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF141821)), gaplessPlayback: true)
                   else Container(color: const Color(0xFF161B26)),
                   Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black87]))),
                   Positioned(left: 16, right: 80, bottom: 14, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -784,7 +783,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
         child: AspectRatio(
           aspectRatio: 16 / 6.8,
           child: Stack(fit: StackFit.expand, children: [
-            if (img.isNotEmpty) CachedNetworkImage(imageUrl: VpsRamService.imgProxy(img, w: 420), fit: BoxFit.cover, memCacheWidth: 420, maxWidthDiskCache: 420, filterQuality: FilterQuality.low, errorWidget: (_, __, ___) => Container(color: const Color(0xFF141923))),
+            if (img.isNotEmpty) Image.network(VpsRamService.imgProxy(img, w: 420), fit: BoxFit.cover, cacheWidth: 420, filterQuality: FilterQuality.low, errorBuilder: (_, __, ___) => Container(color: const Color(0xFF141923)), gaplessPlayback: true),
             const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Color(0xAA000000)]))),
             Positioned(top: 10, right: 12, child: Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), decoration: BoxDecoration(color: const Color(0xCC0D111A), borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white24)), child: Text(badge, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 0.6)))),
             Positioned(left: 0, right: 0, bottom: 8, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: List.generate(itens.length, (i) => AnimatedContainer(duration: const Duration(milliseconds: 220), margin: const EdgeInsets.symmetric(horizontal: 3), width: i == idx ? 14 : 6, height: 6, decoration: BoxDecoration(color: i == idx ? Colors.white : Colors.white38, borderRadius: BorderRadius.circular(4)))))),
@@ -952,7 +951,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [if (jogo.escudoCasa.toString().startsWith('http')) ...[CachedNetworkImage(imageUrl: VpsRamService.imgProxy(jogo.escudoCasa), width: 20, height: 20, memCacheWidth: 64, maxWidthDiskCache: 64, fit: BoxFit.contain, errorWidget: (_, __, ___) => const Icon(Icons.shield_outlined, size: 16, color: Colors.white54)), const SizedBox(width: 5)], Expanded(child: Text('${jogo.timeCasa}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)))]),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [if (jogo.escudoCasa.toString().startsWith('http')) ...[Image.network(VpsRamService.imgProxy(jogo.escudoCasa), width: 20, height: 20, cacheWidth: 64, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const Icon(Icons.shield_outlined, size: 16, color: Colors.white54), gaplessPlayback: true), const SizedBox(width: 5)], Expanded(child: Text('${jogo.timeCasa}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)))]),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -962,7 +961,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                   ),
                 ),
                 Expanded(
-                  child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.end, children: [Expanded(child: Text('${jogo.timeFora}', maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700))), if (jogo.escudoFora.toString().startsWith('http')) ...[const SizedBox(width: 5), CachedNetworkImage(imageUrl: VpsRamService.imgProxy(jogo.escudoFora), width: 20, height: 20, memCacheWidth: 64, maxWidthDiskCache: 64, fit: BoxFit.contain, errorWidget: (_, __, ___) => const Icon(Icons.shield_outlined, size: 16, color: Colors.white54))]]),
+                  child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.end, children: [Expanded(child: Text('${jogo.timeFora}', maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700))), if (jogo.escudoFora.toString().startsWith('http')) ...[const SizedBox(width: 5), Image.network(VpsRamService.imgProxy(jogo.escudoFora), width: 20, height: 20, cacheWidth: 64, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const Icon(Icons.shield_outlined, size: 16, color: Colors.white54), gaplessPlayback: true)]]),
                 ),
               ],
             ),
@@ -1059,7 +1058,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
                       leading: ClipRRect(
                         borderRadius: BorderRadius.circular(8),
                         child: canal.capaUrl.isNotEmpty
-                            ? CachedNetworkImage(imageUrl: VpsRamService.imgProxy(canal.capaUrl), width: 48, height: 48, memCacheWidth: 120, placeholder:(_,__)=>ColoredBox(color:const Color(0xFF141821)),fadeInDuration: Duration.zero, fit: BoxFit.cover, errorWidget: (_, __, ___) => const Icon(Icons.live_tv, color: Color(0xFFF5B82E)))
+                            ? Image.network(VpsRamService.imgProxy(canal.capaUrl), width: 48, height: 48, cacheWidth: 120, loadingBuilder: (_, child, progress) => progress == null ? child : (ColoredBox(color:const Color(0xFF141821))), fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Icons.live_tv, color: Color(0xFFF5B82E)), gaplessPlayback: true)
                             : const Icon(Icons.live_tv, color: Color(0xFFF5B82E), size: 32),
                       ),
                       title: Text(canal.titulo, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),

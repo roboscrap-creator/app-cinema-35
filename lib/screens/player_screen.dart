@@ -10,7 +10,6 @@ import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import '../main.dart';
 import '../widgets/cinema_widgets.dart';
 import '../models/midia_model.dart';
@@ -2740,12 +2739,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                                           borderRadius: BorderRadius.circular(8),
                                                         ),
                                                         child: widget.obra.capaUrl.isNotEmpty
-                                                            ? CachedNetworkImage(
-                                                                imageUrl: VpsRamService.imgProxy(widget.obra.capaUrl),
-                                                                fit: BoxFit.cover,
-                                                                memCacheWidth: 240,
-                                                                fadeInDuration: Duration.zero,
-                                                              )
+                                                            ? Image.network(VpsRamService.imgProxy(widget.obra.capaUrl), fit: BoxFit.cover, cacheWidth: 240, gaplessPlayback: true)
                                                             : const Icon(Icons.movie, color: Color(0xFFF5B82E), size: 30),
                                                       ),
                                                     ),
@@ -2810,24 +2804,11 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                         final _okVps = (_src.startsWith('http://') || _src.startsWith('https://')) && !_urlLive && _ehVodReal;
                                         final _bucket = (tempoRef.inSeconds ~/ 10) * 10;
                                         final Widget _fb = imgFallback.isNotEmpty
-                                            ? CachedNetworkImage(
-                                                imageUrl: VpsRamService.imgProxy(imgFallback),
-                                                fit: BoxFit.cover,
-                                                memCacheWidth: 360,
-                                                fadeInDuration: Duration.zero,
-                                              )
+                                            ? Image.network(VpsRamService.imgProxy(imgFallback), fit: BoxFit.cover, cacheWidth: 360, gaplessPlayback: true)
                                             : Container(color: const Color(0xFF161A23));
                                         if (!_okVps) return _fb;
                                         final _tUrl = '${SupabaseService.vpsDbUrl}/preview-frame?url=${Uri.encodeComponent(_src)}&t=$_bucket';
-                                        return CachedNetworkImage(
-                                          imageUrl: _tUrl,
-                                          httpHeaders: SupabaseService.vpsHeaders,
-                                          fit: BoxFit.cover,
-                                          memCacheWidth: 240,
-                                          fadeInDuration: Duration.zero,
-                                          placeholder: (_, __) => _fb,
-                                          errorWidget: (_, __, ___) => _fb,
-                                        );
+                                        return Image.network(_tUrl, headers: SupabaseService.vpsHeaders, fit: BoxFit.cover, cacheWidth: 240, loadingBuilder: (_, child, progress) => progress == null ? child : (_fb), errorBuilder: (_, __, ___) => _fb, gaplessPlayback: true);
                                       },
                                     ),
                                                           ),

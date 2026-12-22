@@ -3,7 +3,6 @@ import '../services/tv_connect_service.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import '../models/midia_model.dart';
 import '../services/live_sports_service.dart';
 import '../services/supabase_service.dart';
@@ -678,7 +677,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
                         fit: StackFit.expand,
                         children: [
                           if (imgUrl.isNotEmpty)
-                            CachedNetworkImage(imageUrl: VpsRamService.imgProxy(imgUrl, w: 420), fit: temBannerHorizontal ? BoxFit.cover : BoxFit.contain, alignment: const Alignment(0.0, -0.2), memCacheWidth: 420, maxWidthDiskCache: 420, placeholder:(_,__)=>ColoredBox(color:const Color(0xFF141821)),fadeInDuration: Duration.zero,errorWidget:(_,__,___)=>ColoredBox(color:const Color(0xFF141821))), // [BLINDADO - MEMCACHE LEVE BANNER]
+                            Image.network(VpsRamService.imgProxy(imgUrl, w: 420), fit: temBannerHorizontal ? BoxFit.cover : BoxFit.contain, alignment: const Alignment(0.0, -0.2), cacheWidth: 420, loadingBuilder: (_, child, progress) => progress == null ? child : (ColoredBox(color:const Color(0xFF141821))), errorBuilder: (_,__,___)=>ColoredBox(color:const Color(0xFF141821)), gaplessPlayback: true), // [BLINDADO - MEMCACHE LEVE BANNER]
                           Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Color(0xFF111621), Colors.transparent], stops: [0.0, 0.22]))),
                         ],
                       ),
@@ -723,7 +722,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    if (thumb.isNotEmpty) CachedNetworkImage(imageUrl: VpsRamService.imgProxy(thumb, w: 320), fit: BoxFit.cover, alignment: const Alignment(0.0, -0.2), memCacheWidth: 320, maxWidthDiskCache: 320, fadeInDuration: Duration.zero),
+                    if (thumb.isNotEmpty) Image.network(VpsRamService.imgProxy(thumb, w: 320), fit: BoxFit.cover, alignment: const Alignment(0.0, -0.2), cacheWidth: 320, gaplessPlayback: true),
                     Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [Colors.black87, Colors.transparent]))),
                     Positioned(
                       left: 6, right: 6, bottom: 6,
@@ -854,7 +853,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (logoUrl.isNotEmpty) CachedNetworkImage(imageUrl: VpsRamService.imgProxy(logoUrl), width: size, height: size, memCacheWidth: 64, maxWidthDiskCache: 64, fit: BoxFit.contain, errorWidget: (_, __, ___) => Icon(Icons.shield, color: Colors.white54, size: size)) else Icon(Icons.shield, color: Colors.white54, size: size),
+          if (logoUrl.isNotEmpty) Image.network(VpsRamService.imgProxy(logoUrl), width: size, height: size, cacheWidth: 64, fit: BoxFit.contain, errorBuilder: (_, __, ___) => Icon(Icons.shield, color: Colors.white54, size: size), gaplessPlayback: true) else Icon(Icons.shield, color: Colors.white54, size: size),
           const SizedBox(height: 4),
           Text(nome, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
         ],

@@ -3,7 +3,6 @@ import '../services/vps_ram_service.dart';
 import 'dart:async';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import '../models/midia_model.dart';
 import '../services/supabase_service.dart';
 import '../services/live_sports_service.dart';
@@ -800,7 +799,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
                               child: Column(
                                 children: [
                                   if (jogo.escudoCasa.isNotEmpty)
-                                    CachedNetworkImage(imageUrl: VpsRamService.imgProxy(jogo.escudoCasa), width: 26, height: 26, memCacheWidth: 64, fadeInDuration: Duration.zero, errorWidget: (_, __, ___) => const Icon(Icons.shield, color: Colors.white54, size: 22)),
+                                    Image.network(VpsRamService.imgProxy(jogo.escudoCasa), width: 26, height: 26, cacheWidth: 64, errorBuilder: (_, __, ___) => const Icon(Icons.shield, color: Colors.white54, size: 22), gaplessPlayback: true),
                                   const SizedBox(height: 2),
                                   Text(jogo.timeCasa, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
                                 ],
@@ -817,7 +816,7 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
                               child: Column(
                                 children: [
                                   if (jogo.escudoFora.isNotEmpty)
-                                    CachedNetworkImage(imageUrl: VpsRamService.imgProxy(jogo.escudoFora), width: 26, height: 26, memCacheWidth: 64, fadeInDuration: Duration.zero, errorWidget: (_, __, ___) => const Icon(Icons.shield, color: Colors.white54, size: 22)),
+                                    Image.network(VpsRamService.imgProxy(jogo.escudoFora), width: 26, height: 26, cacheWidth: 64, errorBuilder: (_, __, ___) => const Icon(Icons.shield, color: Colors.white54, size: 22), gaplessPlayback: true),
                                   const SizedBox(height: 2),
                                   Text(jogo.timeFora, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
                                 ],

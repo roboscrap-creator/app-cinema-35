@@ -2,7 +2,6 @@ import '../services/vps_ram_service.dart';
 import 'package:flutter/services.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import '../models/midia_model.dart';
 import '../services/supabase_service.dart';
 
@@ -628,55 +627,31 @@ class _CinemaPosterImageState extends State<CinemaPosterImage> {
     final banner = (bannerLow.contains('onixtv.top') || !bannerLow.startsWith('http')) ? '' : bannerRaw;
     final tmdb = (_urlTmdbRecuperada ?? '').trim();
 
-    if (tmdb.isNotEmpty) { return CachedNetworkImage(imageUrl: VpsRamService.imgProxy(tmdb, w: 280), fit: BoxFit.cover, httpHeaders: const {'User-Agent': 'Mozilla/5.0'}, memCacheWidth: widget.memCacheWidth ?? 240, maxWidthDiskCache: 320, fadeInDuration: Duration.zero, placeholder:(_,__)=>_placeholder(), errorWidget: (_, __, ___) => _placeholder()); }
+    if (tmdb.isNotEmpty) { return Image.network(VpsRamService.imgProxy(tmdb, w: 280), fit: BoxFit.cover, headers: const {'User-Agent': 'Mozilla/5.0'}, cacheWidth: widget.memCacheWidth ?? 240, loadingBuilder: (_, child, progress) => progress == null ? child : (_placeholder()), errorBuilder: (_, __, ___) => _placeholder(), gaplessPlayback: true); }
     if (capa.isNotEmpty && !_capaFalhou) {
-      return CachedNetworkImage(
-        imageUrl: VpsRamService.imgProxy(capa),
-        fit: BoxFit.cover,
-        httpHeaders: const {'User-Agent': 'Mozilla/5.0'},
-        memCacheWidth: widget.memCacheWidth ?? 240,
-        maxWidthDiskCache: 320,
-        fadeInDuration: Duration.zero, placeholder:(_,__)=>_placeholder(),
-        errorWidget: (_, __, ___) {
+      return Image.network(VpsRamService.imgProxy(capa), fit: BoxFit.cover, headers: const {'User-Agent': 'Mozilla/5.0'}, cacheWidth: widget.memCacheWidth ?? 240, loadingBuilder: (_, child, progress) => progress == null ? child : (_placeholder()), errorBuilder: (_, __, ___) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (!mounted || _capaFalhou) return;
             setState(() => _capaFalhou = true);
             if (_precisaBuscarTmdb()) _buscarPosterTmdb();
           });
           return _placeholder();
-        },
-      );
+        }, gaplessPlayback: true);
     }
 
     if (banner.isNotEmpty && banner != capa && !_bannerFalhou) {
-      return CachedNetworkImage(
-        imageUrl: VpsRamService.imgProxy(banner),
-        fit: BoxFit.cover,
-        httpHeaders: const {'User-Agent': 'Mozilla/5.0'},
-        memCacheWidth: widget.memCacheWidth ?? 240,
-        maxWidthDiskCache: 320,
-        fadeInDuration: Duration.zero, placeholder:(_,__)=>_placeholder(),
-        errorWidget: (_, __, ___) {
+      return Image.network(VpsRamService.imgProxy(banner), fit: BoxFit.cover, headers: const {'User-Agent': 'Mozilla/5.0'}, cacheWidth: widget.memCacheWidth ?? 240, loadingBuilder: (_, child, progress) => progress == null ? child : (_placeholder()), errorBuilder: (_, __, ___) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (!mounted || _bannerFalhou) return;
             setState(() => _bannerFalhou = true);
             if (_precisaBuscarTmdb()) _buscarPosterTmdb();
           });
           return _placeholder();
-        },
-      );
+        }, gaplessPlayback: true);
     }
 
     if (tmdb.isNotEmpty) {
-      return CachedNetworkImage(
-        imageUrl: VpsRamService.imgProxy(tmdb),
-        fit: BoxFit.cover,
-        httpHeaders: const {'User-Agent': 'Mozilla/5.0'},
-        memCacheWidth: widget.memCacheWidth ?? 240,
-        maxWidthDiskCache: 320,
-        fadeInDuration: Duration.zero, placeholder:(_,__)=>_placeholder(),
-        errorWidget: (_, __, ___) => _placeholder(),
-      );
+      return Image.network(VpsRamService.imgProxy(tmdb), fit: BoxFit.cover, headers: const {'User-Agent': 'Mozilla/5.0'}, cacheWidth: widget.memCacheWidth ?? 240, loadingBuilder: (_, child, progress) => progress == null ? child : (_placeholder()), errorBuilder: (_, __, ___) => _placeholder(), gaplessPlayback: true);
     }
 
     return _placeholder();

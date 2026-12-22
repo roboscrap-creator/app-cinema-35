@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import '../services/vps_ram_service.dart';
 import 'package:flutter/material.dart';
 import '../models/midia_model.dart';
@@ -78,7 +77,7 @@ class _JogosDoDiaViewState extends State<JogosDoDiaView> {
   Widget _escudo(String url) {
     final fb = Container(width: 48, height: 48, decoration: const BoxDecoration(color: Color(0xFF2B2F3A), shape: BoxShape.circle), child: const Icon(Icons.sports_soccer_rounded, color: Colors.white38, size: 28));
     if (url.trim().isEmpty) return fb;
-    return CachedNetworkImage(imageUrl: VpsRamService.imgProxy(url.trim()), width: 48, height: 48, memCacheWidth: 64, maxWidthDiskCache: 64, fit: BoxFit.contain, errorWidget: (_, __, ___) => fb);
+    return Image.network(VpsRamService.imgProxy(url.trim()), width: 48, height: 48, cacheWidth: 64, fit: BoxFit.contain, errorBuilder: (_, __, ___) => fb, gaplessPlayback: true);
   }
 
   @override

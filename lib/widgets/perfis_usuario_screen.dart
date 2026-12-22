@@ -1,7 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import '../services/vps_ram_service.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import '../services/max_assistant_service.dart';
 import '../services/max_memory_service.dart';
 import '../services/supabase_service.dart';
@@ -99,16 +98,7 @@ class AvatarIlustradoWidget extends StatelessWidget {
           ),
           clipBehavior: Clip.antiAlias,
           child: (av.imageUrl != null && av.imageUrl!.isNotEmpty)
-              ? CachedNetworkImage(
-                  imageUrl: VpsRamService.imgProxy(av.imageUrl!),
-                  width: size,
-                  height: size,
-                  fit: BoxFit.cover,
-                  memCacheWidth: 160,
-                  fadeInDuration: Duration.zero,
-                  placeholder: (_, __) => Center(child: Text(av.emoji, style: TextStyle(fontSize: size * 0.48))),
-                  errorWidget: (_, __, ___) => Center(child: Text(av.emoji, style: TextStyle(fontSize: size * 0.48))),
-                )
+              ? Image.network(VpsRamService.imgProxy(av.imageUrl!), width: size, height: size, fit: BoxFit.cover, cacheWidth: 160, loadingBuilder: (_, child, progress) => progress == null ? child : (Center(child: Text(av.emoji, style: TextStyle(fontSize: size * 0.48)))), errorBuilder: (_, __, ___) => Center(child: Text(av.emoji, style: TextStyle(fontSize: size * 0.48))), gaplessPlayback: true)
               : Text(av.emoji, style: TextStyle(fontSize: size * 0.48)),
         ),
         if (infantil)

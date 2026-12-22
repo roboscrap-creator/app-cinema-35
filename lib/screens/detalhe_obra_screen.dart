@@ -4,7 +4,6 @@ import '../services/tv_connect_service.dart';
 import '../services/vps_ram_service.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import '../models/midia_model.dart';
 import '../services/supabase_service.dart';
 import '../services/cdn_stream_service.dart';
@@ -404,14 +403,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
         fit: StackFit.expand,
         children: [
           if (bgImg.isNotEmpty)
-            CachedNetworkImage(
-              imageUrl: VpsRamService.imgProxy(bgImg),
-              fit: BoxFit.cover,
-              memCacheWidth: 360, maxWidthDiskCache: 360,
-              fadeInDuration: Duration.zero,
-              color: Colors.black.withOpacity(0.76),
-              colorBlendMode: BlendMode.darken,
-            ),
+            Image.network(VpsRamService.imgProxy(bgImg), fit: BoxFit.cover, cacheWidth: 360, color: Colors.black.withOpacity(0.76), colorBlendMode: BlendMode.darken, gaplessPlayback: true),
           Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
@@ -696,7 +688,7 @@ class _DetalheObraScreenState extends State<DetalheObraScreen> {
             fit: StackFit.expand,
             children: [
               if (img.isNotEmpty)
-                CachedNetworkImage(imageUrl: VpsRamService.imgProxy(img), fit: BoxFit.cover, memCacheWidth: 360, maxWidthDiskCache: 360, fadeInDuration: Duration.zero)
+                Image.network(VpsRamService.imgProxy(img), fit: BoxFit.cover, cacheWidth: 360, gaplessPlayback: true)
               else
                 Container(color: const Color(0xFF161A23)),
               Container(color: Colors.black38),

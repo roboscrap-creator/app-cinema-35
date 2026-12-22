@@ -383,6 +383,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
   bool _carregandoJogos = true;
   String _catTvSelecionada = 'Todos';
   Map<String, Map<String, dynamic>> _progressoMap = {};
+  List<ObraAgrupada> _continuarGlobal = [];
   List<ObraAgrupada> _animesNuvem = [];
   bool _carregandoAnimes = false;
   // [BLINDADO - ANIMES NUVEM MODO MODERNO]
@@ -417,7 +418,51 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
 
   Future<void> _carregarProgresso() async {
     final p = await SupabaseService.carregarProgressoAssistido();
-    if (mounted) setState(() => _progressoMap = p);
+    if (!mounted) return;
+    setState(() => _progressoMap = p);
+    if (p.isEmpty) {
+      if (_continuarGlobal.isNotEmpty) setState(() => _continuarGlobal = []);
+      return;
+    }
+    final mapa = <String, ObraAgrupada>{
+      for (final o in widget.catalogo) o.chaveGrupo: o,
+    };
+    final mapaNorm = <String, ObraAgrupada>{
+      for (final o in widget.catalogo)
+        SupabaseService.normalizarTexto(o.titulo).replaceAll(RegExp(r'[^a-z0-9]'), ''): o,
+    };
+    final entradas = p.entries.where((e) {
+      final v = (e.value['progresso'] as num?)?.toDouble() ?? 0.0;
+      return v > 0.01 && v < 0.96;
+    }).toList()
+      ..sort((a, b) {
+        final da = (a.value['atualizado_em'] ?? '').toString();
+        final db = (b.value['atualizado_em'] ?? '').toString();
+        return db.compareTo(da);
+      });
+    final lista = <ObraAgrupada>[];
+    final vistos = <String>{};
+    for (final e in entradas.take(15)) {
+      final chave = e.key;
+      ObraAgrupada? obra = mapa[chave];
+      if (obra == null) {
+        final limpa = chave
+            .replaceFirst(RegExp(r'^(tit_s_|tit_f_|serie_|filme_)'), '')
+            .replaceAll('_', ' ')
+            .trim();
+        final norm = SupabaseService.normalizarTexto(limpa).replaceAll(RegExp(r'[^a-z0-9]'), '');
+        if (norm.isNotEmpty) obra = mapaNorm[norm];
+        if (obra == null && limpa.length >= 2) {
+          try {
+            final achadas = await SupabaseService.buscarComElencoEDiretores(limpa, widget.catalogo);
+            if (achadas.isNotEmpty) obra = achadas.first;
+          } catch (_) {}
+        }
+      }
+      if (obra == null || !vistos.add(obra.chaveGrupo)) continue;
+      lista.add(obra);
+    }
+    if (mounted) setState(() => _continuarGlobal = lista);
   }
 
   Future<void> _carregarJogos() async {
@@ -481,7 +526,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
     final anoMinMb = DateTime.now().year - 1;
     final destaquesRecentes = vitrineOrdenada.where((o) => o.anoInt >= anoMinMb).toList();
     final destaques = (destaquesRecentes.length >= 3 ? destaquesRecentes : vitrineOrdenada).take(6).toList();
-    final continuar = widget.catalogo.where((o) => _progressoMap.containsKey(o.chaveGrupo)).toList();
+    final continuar = _continuarGlobal;
     final top10 = vitrineOrdenada;
     final isTvModerno = widget.modoTvModerno || MediaQuery.of(context).size.width >= 780;
     _bannerTotal = destaques.length;
@@ -730,7 +775,9 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
     final idx = (_bannerIdx + offset) % itens.length;
     final o = itens[idx];
     final img = o.bannerUrl.isNotEmpty ? o.bannerUrl : o.capaUrl;
-    return GestureDetector(
+    return InkWell(
+      focusColor: const Color(0x33F5B82E),
+      borderRadius: BorderRadius.circular(14),
       onTap: () => widget.onAbrirObra(o),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(14),

@@ -165,20 +165,50 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
       final mapa = <String, ObraAgrupada>{
         for (final o in widget.catalogo) o.chaveGrupo: o,
       };
+      final mapaNorm = <String, ObraAgrupada>{
+        for (final o in widget.catalogo)
+          SupabaseService.normalizarTexto(o.titulo).replaceAll(RegExp(r'[^a-z0-9]'), ''): o,
+      };
+      final entradas = progs.entries.where((e) {
+        final p = (e.value['progresso'] as num?)?.toDouble() ?? 0.0;
+        return p > 0.01 && p < 0.96;
+      }).toList()
+        ..sort((a, b) {
+          final da = (a.value['atualizado_em'] ?? '').toString();
+          final db = (b.value['atualizado_em'] ?? '').toString();
+          return db.compareTo(da);
+        });
+
       final lista = <Map<String, dynamic>>[];
-      progs.forEach((chave, info) {
+      final vistos = <String>{};
+      for (final e in entradas.take(15)) {
+        final chave = e.key;
+        final info = e.value;
         final prog = (info['progresso'] as num?)?.toDouble() ?? 0.0;
-        if (prog <= 0.01 || prog >= 0.96) return;
-        final obra = mapa[chave];
-        if (obra == null) return;
+        ObraAgrupada? obra = mapa[chave];
+        if (obra == null) {
+          final limpa = chave
+              .replaceFirst(RegExp(r'^(tit_s_|tit_f_|serie_|filme_)'), '')
+              .replaceAll('_', ' ')
+              .trim();
+          final norm = SupabaseService.normalizarTexto(limpa).replaceAll(RegExp(r'[^a-z0-9]'), '');
+          if (norm.isNotEmpty) obra = mapaNorm[norm];
+          if (obra == null && limpa.length >= 2) {
+            try {
+              final achadas = await SupabaseService.buscarComElencoEDiretores(limpa, widget.catalogo);
+              if (achadas.isNotEmpty) obra = achadas.first;
+            } catch (_) {}
+          }
+        }
+        if (obra == null || !vistos.add(obra.chaveGrupo)) continue;
         lista.add({
           'obra': obra,
           'progresso': prog.clamp(0.0, 1.0),
           'etiqueta': (info['etiqueta'] ?? '').toString().trim(),
         });
-      });
+      }
       if (mounted) {
-        setState(() => _continuarAssistindo = lista.take(12).toList());
+        setState(() => _continuarAssistindo = lista);
       }
     } catch (_) {}
   }
@@ -869,6 +899,9 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
   }
 
   Widget _buildFaixaContinuarAssistindo() {
+    final visiveis = _continuarAssistindo.take(6).toList();
+    final temMais = _continuarAssistindo.length > 6;
+    final todasObras = _continuarAssistindo.map((e) => e['obra'] as ObraAgrupada).take(15).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -881,21 +914,47 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
               style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
             ),
             const Spacer(),
-            Text(
-              '${_continuarAssistindo.length} em andamento',
-              style: const TextStyle(color: Colors.white54, fontSize: 12),
-            ),
+            if (temMais)
+              _TvFocusCard(
+                borderRadius: 16,
+                focusScale: 1.05,
+                onTap: () {
+                  Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => TvFiltroScreen(
+                      tituloPagina: 'Continuar Assistindo',
+                      catalogoCompleto: todasObras,
+                      onAbrirObra: widget.onAbrirObra,
+                      onNavegarAba: _navegarParaAba,
+                      onAlternarModoMobile: widget.onAlternarModoMobile,
+                    ),
+                  ));
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF141923),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: const Color(0xFFF5B82E).withOpacity(0.7)),
+                  ),
+                  child: Text(
+                    'Ver mais (${_continuarAssistindo.length})',
+                    style: const TextStyle(color: Color(0xFFF5B82E), fontSize: 11.5, fontWeight: FontWeight.w700),
+                  ),
+                ),
+              )
+            else
+              Text(
+                '${_continuarAssistindo.length} em andamento',
+                style: const TextStyle(color: Colors.white54, fontSize: 12),
+              ),
           ],
         ),
         const SizedBox(height: 10),
         SizedBox(
-          height: 146,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: _continuarAssistindo.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 12),
-            itemBuilder: (context, i) {
-              final item = _continuarAssistindo[i];
+          height: visiveis.length >= 5 ? 118 : 138,
+          child: Row(
+            children: List.generate(visiveis.length, (i) {
+              final item = visiveis[i];
               final obra = item['obra'] as ObraAgrupada;
               final prog = (item['progresso'] as double).clamp(0.0, 1.0);
               final etiq = (item['etiqueta'] as String);
@@ -903,93 +962,94 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
               final sub = etiq.isNotEmpty
                   ? etiq
                   : '${(prog * 100).round()}% assistido';
-              return SizedBox(
-                width: 210,
-                child: _TvFocusCard(
-                  borderRadius: 12,
-                  onTap: () {
-                    widget.onAbrirObra(obra);
-                    Future.delayed(const Duration(seconds: 2), () {
-                      if (mounted) _carregarContinuarAssistindo();
-                    });
-                  },
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF141923),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.white12),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        if (img.trim().isNotEmpty)
-                          Image.network(
-                            VpsRamService.imgProxy(img, w: 280),
-                            fit: BoxFit.cover,
-                            alignment: const Alignment(0.0, -0.2),
-                            cacheWidth: 280,
-                            filterQuality: FilterQuality.low,
-                            errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF141821)),
-                          )
-                        else
-                          const ColoredBox(color: Color(0xFF141821)),
-                        Container(
-                          decoration: const BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.bottomCenter,
-                              end: Alignment.topCenter,
-                              colors: [Colors.black87, Colors.transparent],
+              return Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(right: i < visiveis.length - 1 ? 10 : 0),
+                  child: _TvFocusCard(
+                    borderRadius: 12,
+                    onTap: () {
+                      widget.onAbrirObra(obra);
+                      Future.delayed(const Duration(seconds: 2), () {
+                        if (mounted) _carregarContinuarAssistindo();
+                      });
+                    },
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF141923),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.white12),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          if (img.trim().isNotEmpty)
+                            Image.network(
+                              VpsRamService.imgProxy(img, w: 280),
+                              fit: BoxFit.cover,
+                              alignment: const Alignment(0.0, -0.2),
+                              cacheWidth: 280,
+                              filterQuality: FilterQuality.low,
+                              errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF141821)),
+                            )
+                          else
+                            const ColoredBox(color: Color(0xFF141821)),
+                          Container(
+                            decoration: const BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.bottomCenter,
+                                end: Alignment.topCenter,
+                                colors: [Colors.black87, Colors.transparent],
+                              ),
                             ),
                           ),
-                        ),
-                        Positioned(
-                          left: 8,
-                          right: 8,
-                          bottom: 10,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                obra.titulo,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
-                              ),
-                              Text(
-                                sub,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: Color(0xFFF5B82E), fontSize: 10, fontWeight: FontWeight.w600),
-                              ),
-                            ],
+                          Positioned(
+                            left: 8,
+                            right: 8,
+                            bottom: 9,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  obra.titulo,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                                ),
+                                Text(
+                                  sub,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(color: Color(0xFFF5B82E), fontSize: 9.5, fontWeight: FontWeight.w600),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          child: LinearProgressIndicator(
-                            value: prog,
-                            minHeight: 3.5,
-                            backgroundColor: Colors.white24,
-                            valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFF5B82E)),
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            child: LinearProgressIndicator(
+                              value: prog,
+                              minHeight: 3.5,
+                              backgroundColor: Colors.white24,
+                              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFF5B82E)),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
               );
-            },
+            }),
           ),
         ),
       ],
     );
   }
 }
-
 
 class _TvFocusCard extends StatefulWidget {
   final Widget child;

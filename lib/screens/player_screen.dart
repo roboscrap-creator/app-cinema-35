@@ -602,6 +602,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     await Future.delayed(const Duration(milliseconds: 250));
     if (!mounted || ger != _geracaoPlayback) return;
     setState(() {
+      final trocouFonte = fonte.id != _fonteAtual.id;
       _fonteAtual = fonte;
       _tentouBackup = false;
       _carregandoStream = true;
@@ -610,7 +611,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       _preAqueceuProx = false;
       _contagemAutoPlay = 0;
       _mostrarBotaoProx40 = false;
-      if (fonte.id != _fonteAtual.id) {
+      if (trocouFonte) {
         _posicao = Duration.zero; _posNotifier.value = Duration.zero;
         _duracao = Duration.zero; _durNotifier.value = Duration.zero;
       }
@@ -1008,6 +1009,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     _salvarProgressoAtual();
     _geracaoPlayback++;
     _hideTimer?.cancel();
+    _scrubHideTimer?.cancel();
     _osdTimer?.cancel();
     _watchdogTimer?.cancel();
     _seekDebounceTimer?.cancel();

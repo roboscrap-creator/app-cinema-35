@@ -69,7 +69,7 @@ class TvConnectService {
       if (!_escutaAtiva) return;
       _pollTimer = Timer(Duration(milliseconds: intervaloMs), () async {
 
-      if (_consultando) return;
+      if (_consultando) { agendar(); return; }
       _consultando = true;
       try {
         final sala = await obterOuGerarCodigoSala();

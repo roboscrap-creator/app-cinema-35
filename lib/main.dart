@@ -397,7 +397,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
   }
   static const List<String> _abas = ['Início', 'Filmes', 'Séries', 'Kids', 'Anime'];
 
-  void _onAbaExtM() { final i = widget.abaExternaNotifier?.value; if (i != null && i != _abaIndex && mounted) { setState(() => _abaIndex = i); MaxAssistantService.instance.definirContextoTela(tela: 'home', aba: _abas[i]); } }
+  void _onAbaExtM() { final i = widget.abaExternaNotifier?.value; if (i != null && i >= 0 && i < _abas.length && i != _abaIndex && mounted) { setState(() => _abaIndex = i); MaxAssistantService.instance.definirContextoTela(tela: 'home', aba: _abas[i]); } }
   @override
   void initState() {
     super.initState();

@@ -565,6 +565,7 @@ class _PerfisSelectionOverlayState extends State<PerfisSelectionOverlay> {
       ),
     );
     ctrl.dispose();
+    fnCodigoPerfil.dispose();
   }
 
   Widget _buildConteudo() {

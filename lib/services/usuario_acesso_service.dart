@@ -446,5 +446,9 @@ class UsuarioAcessoService {
           child: busy ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Text('Ativar')),
       ],
     )));
+    Future.delayed(const Duration(milliseconds: 350), () {
+      ctrl.dispose();
+      fnCodigoAcesso.dispose();
+    });
   }
 }

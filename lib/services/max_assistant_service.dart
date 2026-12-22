@@ -1021,7 +1021,7 @@ class MaxAssistantService extends ChangeNotifier {
         }
       } catch (_) {}
 
-      if (resp == null) {
+      if (resp == null && _brainUrl != _vpsBrainUrl) {
         final anonKey = await SupabaseService.getAnonKey();
         resp = await http.post(
           Uri.parse(_brainUrl),

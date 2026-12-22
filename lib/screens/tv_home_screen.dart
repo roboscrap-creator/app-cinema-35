@@ -56,7 +56,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
   List<ObraAgrupada> _canaisSportsIndiceLista = [];
   Map<String, ObraAgrupada> _indiceCanaisSports = {};
   List<ObraAgrupada> _canaisSportsCache = []; // [BLINDADO - CACHE SPORTS HOME TV]
-  List> _continuarAssistindo = [];
+  List<Map<String, dynamic>> _continuarAssistindo = [];
 
   @override
   void initState() {
@@ -165,7 +165,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
       final mapa = <String, ObraAgrupada>{
         for (final o in widget.catalogo) o.chaveGrupo: o,
       };
-      final lista = >[];
+      final lista = <Map<String, dynamic>>[];
       progs.forEach((chave, info) {
         final prog = (info['progresso'] as num?)?.toDouble() ?? 0.0;
         if (prog <= 0.01 || prog >= 0.96) return;
@@ -930,10 +930,10 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
                             alignment: const Alignment(0.0, -0.2),
                             cacheWidth: 280,
                             filterQuality: FilterQuality.low,
-                            errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF141923)),
+                            errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF141821)),
                           )
                         else
-                          const ColoredBox(color: Color(0xFF141923)),
+                          const ColoredBox(color: Color(0xFF141821)),
                         Container(
                           decoration: const BoxDecoration(
                             gradient: LinearGradient(

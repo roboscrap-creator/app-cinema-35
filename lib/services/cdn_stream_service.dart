@@ -110,7 +110,7 @@ class CdnStreamService {
               headers: authHeaders(json: true),
               body: jsonEncode({'magnet': magnet}),
             )
-            .timeout(const Duration(seconds: 5));
+            .timeout(const Duration(seconds: 12));
         if (res.statusCode == 200) {
           final data = jsonDecode(utf8.decode(res.bodyBytes));
           final u = (data is Map ? data['url'] : null)?.toString().trim() ?? '';

@@ -56,6 +56,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
   List<ObraAgrupada> _canaisSportsIndiceLista = [];
   Map<String, ObraAgrupada> _indiceCanaisSports = {};
   List<ObraAgrupada> _canaisSportsCache = []; // [BLINDADO - CACHE SPORTS HOME TV]
+  List> _continuarAssistindo = [];
 
   @override
   void initState() {
@@ -96,6 +97,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
       }
     });
     _carregarJogosEsporte();
+    _carregarContinuarAssistindo();
     _iniciarCarrosselAutomatico();
     widget.abaExternaNotifier?.addListener(_onAbaExterna);
   }
@@ -121,6 +123,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.catalogo != widget.catalogo) {
       _recalcularDestaques();
+      _carregarContinuarAssistindo();
     }
   }
 
@@ -148,6 +151,36 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
     } catch (_) {
       if (mounted) setState(() => _carregandoJogos = false);
     }
+  }
+
+  Future<void> _carregarContinuarAssistindo() async {
+    try {
+      final progs = await SupabaseService.carregarProgressoAssistido();
+      if (!mounted || progs.isEmpty) {
+        if (mounted && _continuarAssistindo.isNotEmpty) {
+          setState(() => _continuarAssistindo = []);
+        }
+        return;
+      }
+      final mapa = <String, ObraAgrupada>{
+        for (final o in widget.catalogo) o.chaveGrupo: o,
+      };
+      final lista = >[];
+      progs.forEach((chave, info) {
+        final prog = (info['progresso'] as num?)?.toDouble() ?? 0.0;
+        if (prog <= 0.01 || prog >= 0.96) return;
+        final obra = mapa[chave];
+        if (obra == null) return;
+        lista.add({
+          'obra': obra,
+          'progresso': prog.clamp(0.0, 1.0),
+          'etiqueta': (info['etiqueta'] ?? '').toString().trim(),
+        });
+      });
+      if (mounted) {
+        setState(() => _continuarAssistindo = lista.take(12).toList());
+      }
+    } catch (_) {}
   }
 
   @override
@@ -422,6 +455,10 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
                     ),
                     const SizedBox(height: 16),
                     _buildBarraPlataformasInferior(),
+                    if (_continuarAssistindo.isNotEmpty) ...[
+                      const SizedBox(height: 18),
+                      _buildFaixaContinuarAssistindo(),
+                    ],
                   ],
                 ),
               ),
@@ -828,6 +865,127 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
           );
         }),
       ),
+    );
+  }
+
+  Widget _buildFaixaContinuarAssistindo() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Icon(Icons.play_circle_outline_rounded, color: Color(0xFFF5B82E), size: 20),
+            const SizedBox(width: 8),
+            const Text(
+              'Continuar Assistindo',
+              style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
+            ),
+            const Spacer(),
+            Text(
+              '${_continuarAssistindo.length} em andamento',
+              style: const TextStyle(color: Colors.white54, fontSize: 12),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: 146,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: _continuarAssistindo.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            itemBuilder: (context, i) {
+              final item = _continuarAssistindo[i];
+              final obra = item['obra'] as ObraAgrupada;
+              final prog = (item['progresso'] as double).clamp(0.0, 1.0);
+              final etiq = (item['etiqueta'] as String);
+              final img = obra.bannerUrl.trim().isNotEmpty ? obra.bannerUrl : obra.capaUrl;
+              final sub = etiq.isNotEmpty
+                  ? etiq
+                  : '${(prog * 100).round()}% assistido';
+              return SizedBox(
+                width: 210,
+                child: _TvFocusCard(
+                  borderRadius: 12,
+                  onTap: () {
+                    widget.onAbrirObra(obra);
+                    Future.delayed(const Duration(seconds: 2), () {
+                      if (mounted) _carregarContinuarAssistindo();
+                    });
+                  },
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF141923),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.white12),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        if (img.trim().isNotEmpty)
+                          Image.network(
+                            VpsRamService.imgProxy(img, w: 280),
+                            fit: BoxFit.cover,
+                            alignment: const Alignment(0.0, -0.2),
+                            cacheWidth: 280,
+                            filterQuality: FilterQuality.low,
+                            errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF141923)),
+                          )
+                        else
+                          const ColoredBox(color: Color(0xFF141923)),
+                        Container(
+                          decoration: const BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.bottomCenter,
+                              end: Alignment.topCenter,
+                              colors: [Colors.black87, Colors.transparent],
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          left: 8,
+                          right: 8,
+                          bottom: 10,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                obra.titulo,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                              ),
+                              Text(
+                                sub,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: Color(0xFFF5B82E), fontSize: 10, fontWeight: FontWeight.w600),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          child: LinearProgressIndicator(
+                            value: prog,
+                            minHeight: 3.5,
+                            backgroundColor: Colors.white24,
+                            valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFF5B82E)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }

@@ -67,7 +67,6 @@ class MaxAssistantService extends ChangeNotifier {
 
   // [BLINDADO - MAX_BRAIN VPS PRIMEIRO] Consulta /max_brain na VPS antes da Edge Function do Supabase.
   static const String _vpsBrainUrl = '${SupabaseService.vpsDbUrl}/max_brain';
-  static const String _brainUrl = '${SupabaseService.vpsDbUrl}/max_brain';
   static const MethodChannel _vozNativaChannel = MethodChannel('com.chiavegatti.cinema/torrserver'); // [BLINDADO - VOZ NATIVA ANDROID TV]
   final SpeechToText _stt = SpeechToText();
   final FlutterTts _tts = FlutterTts();
@@ -96,6 +95,7 @@ class MaxAssistantService extends ChangeNotifier {
   Timer? _silencioTimer;
 
   String _textoReconhecido = '';
+  String _ultimoTermoPendente = '';
   String _ultimaFalaMax = 'Pode falar.';
   MaxAcaoComando? _pendenteAbrir;
   MaxAcaoComando? _pendentePedidoCatalogo;
@@ -632,7 +632,7 @@ class MaxAssistantService extends ChangeNotifier {
         listenMode: ListenMode.confirmation,
         partialResults: true,
         cancelOnError: false,
-        pauseFor: const Duration(seconds: 5),
+        pauseFor: const Duration(seconds: 2),
         listenFor: const Duration(seconds: 25),
         onResult: (res) async {
           final txt = res.recognizedWords.trim();
@@ -649,7 +649,7 @@ class MaxAssistantService extends ChangeNotifier {
             return;
           }
           if (txt.isNotEmpty && !_comandoDisparadoNaEscuta) {
-            _silencioTimer = Timer(const Duration(milliseconds: 4200), () async {
+            _silencioTimer = Timer(const Duration(milliseconds: 1800), () async {
               if (_comandoDisparadoNaEscuta) return;
               final finalTxt = _textoReconhecido.trim();
               if (finalTxt.isEmpty) return;
@@ -942,9 +942,23 @@ class MaxAssistantService extends ChangeNotifier {
       }
       if (_pendenteAbrir != null) {
         final abr = _pendenteAbrir!;
+        final termoOrig = _ultimoTermoPendente;
         _pendenteAbrir = null;
+        _ultimoTermoPendente = '';
         if (confirmouSim && (abr.titulo ?? '').isNotEmpty) {
-          final acaoExec = MaxAcaoComando(tipo: 'abrir_titulo', falaResposta: '${abr.titulo} aberto.', titulo: abr.titulo);
+          if (termoOrig.length >= 3 && _norm(termoOrig) != _norm(abr.titulo!)) {
+            unawaited(MaxMemoryService.instance.registrarApelidoVoz(termoOrig, abr.titulo!));
+          }
+          final acaoExec = MaxAcaoComando(
+            tipo: 'abrir_titulo',
+            falaResposta: '${abr.titulo} aberto.',
+            titulo: abr.titulo,
+            tipoObra: abr.tipoObra,
+            temporada: abr.temporada,
+            episodio: abr.episodio,
+            autoPlay: abr.autoPlay,
+            obra: abr.obra,
+          );
           _dispararAcaoEFecharSePreciso(acaoExec);
           unawaited(falar(acaoExec.falaResposta));
           return;
@@ -973,12 +987,8 @@ class MaxAssistantService extends ChangeNotifier {
           if (pvs.any((w) => txt.contains(w))) rel.add(o);
           if (rel.length >= 20) break;
         }
-        if (rel.length < 5) {
-          try { rel.addAll((await SupabaseService.buscarRapidoVps(pvs.take(3).join(' '), limit: 15)).take(12)); } catch (_) {}
-          if (rel.length < 5) {
-            try { rel.addAll((await SupabaseService.buscarComElencoEDiretores(pvs.take(3).join(' '), const [])).take(10)); } catch (_) {}
-          }
-          try { rel.addAll((await UsuarioAcessoService.buscarCanaisNuvemPorTermos(pvs.take(3).toList())).take(8)); } catch (_) {}
+        if (rel.length < 3 && pvs.isNotEmpty) {
+          try { rel.addAll((await SupabaseService.buscarRapidoVps(pvs.take(3).join(' '), limit: 10)).take(8)); } catch (_) {}
         }
       }
       final baseAm = (rel.isNotEmpty ? rel : _catalogoMemoria.take(15)).take(20);
@@ -1009,6 +1019,22 @@ class MaxAssistantService extends ChangeNotifier {
               if (_obraEmVisualizacao!.tmdbId != null) 'tmdb_id': _obraEmVisualizacao!.tmdbId,
             },
       });
+      // Cache rapido apenas para perguntas sem obra em aberto e sem pedido
+      final podeUsarCache = _obraEmVisualizacao == null && textoLimpo.length >= 6 && _historicoDialogo.length <= 2;
+      if (podeUsarCache) {
+        final cached = MaxMemoryService.instance.buscarCacheResposta(textoLimpo);
+        if (cached != null && cached.isNotEmpty) {
+          try {
+            final dataC = jsonDecode(cached) as Map<String, dynamic>;
+            final acaoC = MaxAcaoComando.fromJson(dataC);
+            if (acaoC.tipo == 'conversa' && acaoC.falaResposta.isNotEmpty) {
+              _historicoDialogo.add({'role': 'assistant', 'content': acaoC.falaResposta});
+              unawaited(falar(acaoC.falaResposta));
+              return;
+            }
+          } catch (_) {}
+        }
+      }
       http.Response? resp;
       try {
         final vpsResp = await http.post(
@@ -1021,14 +1047,7 @@ class MaxAssistantService extends ChangeNotifier {
         }
       } catch (_) {}
 
-      if (resp == null && _brainUrl != _vpsBrainUrl) {
-        final anonKey = await SupabaseService.getAnonKey();
-        resp = await http.post(
-          Uri.parse(_brainUrl),
-          headers: {'Authorization': 'Bearer $anonKey', 'apikey': anonKey, 'Content-Type': 'application/json'},
-          body: payloadJson,
-        ).timeout(const Duration(seconds: 15));
-      }
+
 
       if (resp != null && resp.statusCode == 200) {
         final data = jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
@@ -1045,7 +1064,13 @@ class MaxAssistantService extends ChangeNotifier {
           }
           _pendentePedidoCatalogo = acao;
         }
-        if (acao.aguardarConfirmacaoAbrir && (acao.titulo ?? '').isNotEmpty) _pendenteAbrir = acao;
+        if (acao.aguardarConfirmacaoAbrir && (acao.titulo ?? '').isNotEmpty) {
+          _pendenteAbrir = acao;
+          _ultimoTermoPendente = textoLimpo;
+        }
+        if (podeUsarCache && acao.tipo == 'conversa' && acao.falaResposta.isNotEmpty && !acao.aguardarConfirmacaoAbrir && !acao.aguardarConfirmacaoPedido) {
+          unawaited(MaxMemoryService.instance.salvarCacheResposta(textoLimpo, jsonEncode(data)));
+        }
         _dispararAcaoEFecharSePreciso(acao);
         unawaited(falar(acao.falaResposta, audioBase64: acao.audioBase64));
       } else {

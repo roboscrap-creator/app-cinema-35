@@ -54,7 +54,7 @@ class _MaxMicButtonState extends State<MaxMicButton> {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    max.ouvindo ? 'Ouvindo...' : 'Max',
+                    'Max',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
@@ -316,7 +316,9 @@ class _MaxAssistantModalState extends State<MaxAssistantModal> {
             ? 'Ouvindo...'
             : max.processando
                 ? 'Pensando...'
-                : 'Toque OK para falar';
+                : max.falando
+                    ? 'Falando...'
+                    : 'Toque OK para falar';
         return Padding(
           padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
           child: Container(
@@ -436,6 +438,7 @@ class _MaxAssistantModalState extends State<MaxAssistantModal> {
                             onSubmitted: (v) {
                               if (v.trim().isNotEmpty) {
                                 _textoCtrl.clear();
+                                _textoFocus.unfocus();
                                 max.processarComando(v.trim());
                               }
                             },
@@ -450,6 +453,7 @@ class _MaxAssistantModalState extends State<MaxAssistantModal> {
                           final v = _textoCtrl.text.trim();
                           if (v.isNotEmpty) {
                             _textoCtrl.clear();
+                            _textoFocus.unfocus();
                             max.processarComando(v);
                           }
                         },

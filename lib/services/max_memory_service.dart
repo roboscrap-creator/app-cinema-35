@@ -241,7 +241,6 @@ class MaxMemoryService {
   Future<void> _removerPerfilSupabase(String chavePerfil) async {
     try {
       final dev = await SupabaseService.getDeviceId();
-      final key = await SupabaseService.getAnonKey();
       final full = '${dev}_$chavePerfil';
       await http.delete(
         Uri.parse('${SupabaseService.vpsDbUrl}/kv/max_perfis_usuario?nome_chave=${Uri.encodeComponent(full)}'),
@@ -363,7 +362,6 @@ class MaxMemoryService {
 
   Future<void> _sincronizarCerebroGlobalSupabase() async {
     try {
-      final key = await SupabaseService.getAnonKey();
       final uri = Uri.parse('${SupabaseService.vpsDbUrl}/kv/max_cerebro_global');
       final resp = await http.get(uri, headers: SupabaseService.vpsHeaders).timeout(const Duration(seconds: 6));
       if (resp.statusCode == 200) {
@@ -382,7 +380,6 @@ class MaxMemoryService {
 
   Future<void> _gravarConhecimentoGlobal(String tipo, String chave, String valor) async {
     try {
-      final key = await SupabaseService.getAnonKey();
       await http.post(
         Uri.parse('${SupabaseService.vpsDbUrl}/kv/max_cerebro_global'),
         headers: SupabaseService.vpsHeaders,
@@ -393,7 +390,6 @@ class MaxMemoryService {
 
   Future<void> _enviarPerfilSupabase(MaxPerfilUsuario perfil) async {
     try {
-      final key = await SupabaseService.getAnonKey();
       await http.post(
         Uri.parse('${SupabaseService.vpsDbUrl}/kv/max_perfis_usuario'),
         headers: SupabaseService.vpsHeaders,

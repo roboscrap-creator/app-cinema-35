@@ -88,6 +88,10 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   double _tamanhoLegenda = 28.0;
   Color _corLegenda = Colors.white;
   String _legendaSelecionada = 'Nenhuma';
+  String _legendaModoPref = ''; // 'embutida' | 'externa' | ''
+  String _legendaIdiomaPref = '';
+  String _legendaLabelPref = '';
+  bool _legendaForcedPref = false;
   int _perfilImagem = 0; // 0=Padrão, 1=Nitidez, 2=Cinema, 3=Vívido, 4=Noite, 5=Personalizado
   double _imgSharpen = 0.0;
   double _imgBrightness = 0.0;
@@ -422,11 +426,19 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       final tam = sp.getDouble('legenda_tamanho_v1');
       final cor = sp.getInt('legenda_cor_v1');
       final atv = sp.getBool('legenda_ativa_v1');
-      if (tam != null || cor != null || atv != null) {
+      final modo = sp.getString('legenda_modo_v1');
+      final idioma = sp.getString('legenda_idioma_v1');
+      final label = sp.getString('legenda_label_v1');
+      final forced = sp.getBool('legenda_forced_v1');
+      if (tam != null || cor != null || atv != null || modo != null || idioma != null || label != null || forced != null) {
         setState(() {
           if (tam != null) _tamanhoLegenda = tam.clamp(18.0, 44.0);
           if (cor != null) _corLegenda = Color(cor);
           if (atv != null) _legendaAtiva = atv;
+          if (modo != null) _legendaModoPref = modo;
+          if (idioma != null) _legendaIdiomaPref = idioma;
+          if (label != null) _legendaLabelPref = label;
+          if (forced != null) _legendaForcedPref = forced;
         });
       }
     });
@@ -628,6 +640,9 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     _carregarIntroEpisodio();
     _carregarEpgCanal();
     await _abrirMidia(fonte.urlStream, geracao: ger);
+    if (!_isCanalTv && ger == _geracaoPlayback) {
+      unawaited(_aplicarPreferenciaLegendaAuto(ger));
+    }
   }
 
   Future<bool> _tentarProximaFonteOuBackup(String motivoFalha, {int? geracao}) async {
@@ -873,6 +888,131 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       await sp.setDouble('legenda_tamanho_v1', _tamanhoLegenda);
       await sp.setInt('legenda_cor_v1', _corLegenda.value);
       await sp.setBool('legenda_ativa_v1', _legendaAtiva);
+      await sp.setString('legenda_modo_v1', _legendaModoPref);
+      await sp.setString('legenda_idioma_v1', _legendaIdiomaPref);
+      await sp.setString('legenda_label_v1', _legendaLabelPref);
+      await sp.setBool('legenda_forced_v1', _legendaForcedPref);
+    } catch (_) {}
+  }
+
+  bool _idiomaCombinaSub(String pref, String cand) {
+    final p = pref.toLowerCase().trim();
+    final c = cand.toLowerCase().trim();
+    if (p.isEmpty || c.isEmpty) return false;
+    if (c == p || c.contains(p) || p.contains(c)) return true;
+    final pPtBr = p.contains('br') || p.contains('brazil');
+    final cPtBr = c.contains('br') || c.contains('brazil');
+    final pPt = pPtBr || p.contains('por') || p.contains('portug');
+    final cPt = cPtBr || c.contains('por') || c.contains('portug');
+    if (pPtBr && cPtBr) return true;
+    if (pPt && cPt && !pPtBr) return true;
+    return false;
+  }
+
+  Future<void> _aplicarPreferenciaLegendaAuto(int geracao) async {
+    try {
+      final sp = await SharedPreferences.getInstance();
+      final atv = sp.getBool('legenda_ativa_v1') ?? _legendaAtiva;
+      final modo = sp.getString('legenda_modo_v1') ?? _legendaModoPref;
+      final idioma = sp.getString('legenda_idioma_v1') ?? _legendaIdiomaPref;
+      final label = sp.getString('legenda_label_v1') ?? _legendaLabelPref;
+      final forced = sp.getBool('legenda_forced_v1') ?? _legendaForcedPref;
+
+      if (!atv || modo.isEmpty) return;
+
+      await Future.delayed(const Duration(milliseconds: 1600));
+      if (!mounted || geracao != _geracaoPlayback || _isCanalTv) return;
+
+      if (modo == 'embutida') {
+        final subs = _player.state.tracks.subtitle
+            .where((t) => t.id != 'no' && t.id != 'auto')
+            .toList();
+        if (subs.isNotEmpty) {
+          dynamic escolhida;
+          for (final st in subs) {
+            final txt = '${st.title ?? ""} ${st.language ?? ""}'.toLowerCase();
+            final ehForced = txt.contains('forced');
+            if (ehForced != forced) continue;
+            if (label.isNotEmpty && txt.contains(label.toLowerCase())) {
+              escolhida = st;
+              break;
+            }
+          }
+          if (escolhida == null && idioma.isNotEmpty) {
+            for (final st in subs) {
+              final txt = '${st.title ?? ""} ${st.language ?? ""}'.toLowerCase();
+              final ehForced = txt.contains('forced');
+              if (ehForced == forced && _idiomaCombinaSub(idioma, txt)) {
+                escolhida = st;
+                break;
+              }
+            }
+          }
+          if (escolhida == null && idioma.isNotEmpty) {
+            for (final st in subs) {
+              final txt = '${st.title ?? ""} ${st.language ?? ""}'.toLowerCase();
+              if (_idiomaCombinaSub(idioma, txt)) {
+                escolhida = st;
+                break;
+              }
+            }
+          }
+          if (escolhida != null) {
+            await _player.setSubtitleTrack(escolhida);
+            if (mounted && geracao == _geracaoPlayback) {
+              final nome = (escolhida.title ?? escolhida.language ?? 'Interna').toString();
+              setState(() {
+                _legendaAtiva = true;
+                _legendaSelecionada = nome;
+              });
+              _mostrarOsd(Icons.subtitles, 'Legenda: $nome');
+            }
+            return;
+          }
+        }
+      }
+
+      // Preferencia externa ou fallback automatico quando embutida nao existir
+      final lista = await SubtitleService.buscarMultiBancos(
+        obra: widget.obra,
+        fonte: _fonteAtual,
+        tituloBusca: widget.obra.titulo,
+      );
+      if (!mounted || geracao != _geracaoPlayback || lista.isEmpty) return;
+
+      dynamic melhor;
+      if (idioma.isNotEmpty) {
+        final prefLow = idioma.toLowerCase();
+        for (final it in lista) {
+          final itLow = it.idioma.toLowerCase();
+          if (itLow == prefLow) {
+            melhor = it;
+            break;
+          }
+        }
+        if (melhor == null) {
+          for (final it in lista) {
+            if (_idiomaCombinaSub(idioma, it.idioma)) {
+              melhor = it;
+              break;
+            }
+          }
+        }
+      }
+      melhor ??= lista.first;
+
+      _ignorarErroSubAte = DateTime.now().add(const Duration(seconds: 6));
+      final proxyUrl = SubtitleService.montarUrlProxyVtt(melhor.url);
+      await _player.setSubtitleTrack(
+        SubtitleTrack.uri(proxyUrl, title: melhor.nome, language: melhor.idioma),
+      );
+      if (mounted && geracao == _geracaoPlayback) {
+        setState(() {
+          _legendaAtiva = true;
+          _legendaSelecionada = melhor.nome;
+        });
+        _mostrarOsd(Icons.subtitles, 'Legenda: ${melhor.idioma}');
+      }
     } catch (_) {}
   }
 
@@ -1735,10 +1875,17 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                       borderRadius: 14,
                                       onTap: () async {
                                         await _player.setSubtitleTrack(st);
+                                        final nomeEm = st.title ?? st.language ?? 'Interna';
+                                        final txtEm = '${st.title ?? ""} ${st.language ?? ""}'.toLowerCase();
                                         setState(() {
                                           _legendaAtiva = true;
-                                          _legendaSelecionada = st.title ?? st.language ?? 'Interna';
+                                          _legendaSelecionada = nomeEm;
+                                          _legendaModoPref = 'embutida';
+                                          _legendaIdiomaPref = st.language ?? nomeEm;
+                                          _legendaLabelPref = nomeEm;
+                                          _legendaForcedPref = txtEm.contains('forced');
                                         });
+                                        _salvarPreferenciasLegenda();
                                         if (ctx.mounted) Navigator.pop(ctx);
                                       },
                                       child: Container(
@@ -1797,7 +1944,12 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                               if (mounted) setState(() {
                                                 _legendaAtiva = true;
                                                 _legendaSelecionada = item.nome;
+                                                _legendaModoPref = 'externa';
+                                                _legendaIdiomaPref = item.idioma;
+                                                _legendaLabelPref = item.nome;
+                                                _legendaForcedPref = item.nome.toLowerCase().contains('forced');
                                               });
+                                              _salvarPreferenciasLegenda();
                                               _mostrarOsd(Icons.subtitles, 'Legenda: ${item.idioma}');
                                             } catch (_) {
                                               if (mounted) _mostrarOsd(Icons.subtitles_off, 'Falha ao carregar legenda');

@@ -432,7 +432,7 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
     };
     final entradas = p.entries.where((e) {
       final v = (e.value['progresso'] as num?)?.toDouble() ?? 0.0;
-      return v > 0.01 && v < 0.96;
+      return v >= 0.01 && v < 0.96;
     }).toList()
       ..sort((a, b) {
         final da = (a.value['atualizado_em'] ?? '').toString();

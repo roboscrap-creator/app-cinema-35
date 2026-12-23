@@ -129,7 +129,7 @@ class SupabaseService {
       final raw = prefs.getString('cinemax_prog_local_v1');
       final Map<String, dynamic> tudo = raw != null && raw.isNotEmpty ? Map<String, dynamic>.from(jsonDecode(raw)) : {};
       final Map<String, dynamic> doPerfil = tudo[perfil] is Map ? Map<String, dynamic>.from(tudo[perfil]) : {};
-      doPerfil[chaveGrupo] = {'progresso': pct, 'etiqueta': etiquetaEp ?? '', 'posicao_seg': posicaoSegundos ?? 0, 'duracao_seg': duracaoSegundos ?? 0, 'fonte_id': fonteId ?? ''};
+      doPerfil[chaveGrupo] = {'progresso': pct, 'etiqueta': etiquetaEp ?? '', 'posicao_seg': posicaoSegundos ?? 0, 'duracao_seg': duracaoSegundos ?? 0, 'fonte_id': fonteId ?? '', 'atualizado_em': DateTime.now().toIso8601String()};
       tudo[perfil] = doPerfil;
       await prefs.setString('cinemax_prog_local_v1', jsonEncode(tudo));
       // [BLINDADO - SUPABASE SOMENTE LEITURA] [BLINDADO - PROGRESSO ASSISTIDO 100% VPS]

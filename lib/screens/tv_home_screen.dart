@@ -170,7 +170,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
       };
       final entradas = progs.entries.where((e) {
         final p = (e.value['progresso'] as num?)?.toDouble() ?? 0.0;
-        return p > 0.01 && p < 0.96;
+        return p >= 0.01 && p < 0.96;
       }).toList()
         ..sort((a, b) {
           final da = (a.value['atualizado_em'] ?? '').toString();

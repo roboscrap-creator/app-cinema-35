@@ -630,12 +630,14 @@ class SupabaseService {
 
   static bool ehConteudoAdulto(String titulo, String genero, String categoria) {
     final txt = ' ${normalizarTexto('$titulo $genero $categoria')} ';
-    const termos = [
-      'xxx', 'porn', 'porno', 'sexo', 'sexy', 'adulto', 'adultos', '+18', '18+',
-      'playboy', 'sextreme', 'venus', 'prive', 'redtube', 'xvideos',
-      'brazzers', 'bangbros', 'penthouse', 'hustler', 'erotic', 'onlyfans', 'sexyhot',
+    const allow = [
+      'adult swim', 'hot wheels', 'red hot', 'hot fuzz', 'sex education', 'planeta venus',
     ];
-    return termos.any((t) => txt.contains(t));
+    if (allow.any((a) => txt.contains(a))) return false;
+    final re = RegExp(
+      r'(?:^|\W)(?:xxx|porn|porno|sexo|sexy ?hot|sexyhot|sexy ?club|playboy|sextreme|venus|prive|sex ?prive|brasileirinhas|brasilerinha|redtube|xvideos|pornhub|brazzers|bangbros|penthouse|hustler|erotic|erotico|erotica|onlyfans|hentai|adulto|adultos|hot ?tv|hot ?club)(?:\W|$)|\+18|18\+',
+    );
+    return re.hasMatch(txt);
   }
 
   static bool ehLinkValido(String url) {

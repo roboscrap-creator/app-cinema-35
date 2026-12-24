@@ -1,3 +1,4 @@
+import '../screens/parental_settings_screen.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import '../services/vps_ram_service.dart';
@@ -668,6 +669,33 @@ class _PerfisSelectionOverlayState extends State<PerfisSelectionOverlay> {
                         fontWeight: FontWeight.w800,
                         fontSize: 13.5,
                       ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            CinemaFocusBox(
+              borderRadius: 22,
+              scaleOnFocus: 1.05,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const ParentalSettingsScreen()),
+              ),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                decoration: BoxDecoration(
+                  color: Colors.white10,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: Colors.white30),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.shield_outlined, color: Color(0xFFE50914), size: 19),
+                    SizedBox(width: 8),
+                    Text(
+                      'Controle Parental & +18',
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13.5),
                     ),
                   ],
                 ),

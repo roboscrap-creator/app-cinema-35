@@ -20,3 +20,4 @@ _historico/
 .idea/
 .vscode/
 *.iml
+*.bak*

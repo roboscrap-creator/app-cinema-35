@@ -41,25 +41,43 @@ class SupabaseService {
 
   static Future<String> getDeviceId() async {
     final prefs = await SharedPreferences.getInstance();
-    var id = prefs.getString('cinemax_device_id_v1') ?? '';
-    if (id.isEmpty) {
+    var id = (prefs.getString('cinemax_device_id_v1') ?? '').trim();
+    if (id.isEmpty || id.startsWith('{') || id.contains(' ') || id.length > 64) {
       id = 'dev_${DateTime.now().microsecondsSinceEpoch}';
       await prefs.setString('cinemax_device_id_v1', id);
     }
     return id;
   }
 
+  /// Chave compartilhada da conta: usa o codigo de ativacao (TV e celular
+  /// no mesmo codigo compartilham perfis, Continuar Assistindo e favoritos).
+  static Future<String> getContaIdSync() async {
+    final prefs = await SharedPreferences.getInstance();
+    final cod = (prefs.getString('cinemax_codigo_acesso_v1') ?? '').trim().toLowerCase();
+    if (cod.isNotEmpty) {
+      final limpo = cod.replaceAll(RegExp(r'[^a-z0-9]'), '');
+      if (limpo.isNotEmpty) return 'cod_$limpo';
+    }
+    return (await getDeviceId()).toLowerCase();
+  }
+
   // [BLINDADO - PAREAMENTO 6 DIGITOS TV CELULAR] Espelha historico, favoritos e perfis entre TV e celular.
   static Future<String?> gerarCodigoPareamento() async {
     try {
-      final devId = await getDeviceId();
-      final key = await getAnonKey();
+      final contaId = await getContaIdSync();
       final rng = Random.secure();
       final codigo = (100000 + rng.nextInt(900000)).toString();
       final resp = await http.post(
         Uri.parse('$vpsDbUrl/kv/contas_pareamento'),
         headers: vpsHeaders,
-        body: jsonEncode({'id': codigo, 'codigo': codigo, 'device_id': devId, 'usado': false}),
+        body: jsonEncode({
+          'id': codigo,
+          'codigo': codigo,
+          'device_id': contaId,
+          'user_id': contaId,
+          'criado_em': DateTime.now().millisecondsSinceEpoch ~/ 1000,
+          'usado': false,
+        }),
       ).timeout(const Duration(seconds: 8));
       if (resp.statusCode >= 200 && resp.statusCode < 300) return codigo;
     } catch (_) {}
@@ -78,8 +96,15 @@ class SupabaseService {
         body: jsonEncode({'codigo': codigo}),
       ).timeout(const Duration(seconds: 8));
       if (respRpc.statusCode == 200) {
-        final devRpc = (jsonDecode(respRpc.body) ?? '').toString().trim();
-        if (devRpc.isNotEmpty) {
+        final decoded = jsonDecode(utf8.decode(respRpc.bodyBytes));
+        String devRpc = '';
+        if (decoded is Map && decoded['ok'] == true) {
+          devRpc = (decoded['user_id'] ?? decoded['device_id'] ?? '').toString().trim();
+        } else if (decoded is String) {
+          final t = decoded.trim();
+          if (!t.startsWith('{') && !t.contains(' ')) devRpc = t;
+        }
+        if (devRpc.isNotEmpty && !devRpc.startsWith('{') && !devRpc.contains(' ')) {
           final prefs = await SharedPreferences.getInstance();
           await prefs.setString('cinemax_device_id_v1', devRpc);
           return true;
@@ -107,11 +132,10 @@ class SupabaseService {
 
   static Future<String> _perfilAtualChave() async {
     final prefs = await SharedPreferences.getInstance();
-    final dev = await getDeviceId();
-    final p = (prefs.getString('cinemax_max_perfil_ativo_v2') ?? 'geral')
-        .trim()
-        .toLowerCase();
-    return '${dev}_${p.isEmpty ? 'geral' : p}';
+    final conta = await getContaIdSync();
+    final pRaw = (prefs.getString('cinemax_max_perfil_ativo_v2') ?? 'geral').trim();
+    final p = normalizarTexto(pRaw).replaceAll(RegExp(r'\s+'), ' ');
+    return '${conta}_${p.isEmpty ? 'geral' : p}';
   }
 
   static Future<void> salvarProgressoAssistido({

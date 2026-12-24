@@ -614,6 +614,7 @@ class _PerfisSelectionOverlayState extends State<PerfisSelectionOverlay> {
                     ),
                   );
                 }),
+                if (perfis.length < MaxMemoryService.maxPerfisPorConta)
                 CinemaFocusBox(
                   borderRadius: 20,
                   scaleOnFocus: 1.08,

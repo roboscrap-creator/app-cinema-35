@@ -137,23 +137,52 @@ class MaxMemoryService {
     _sincronizarCerebroGlobalSupabase();
   }
 
+  static const int maxPerfisPorConta = 4;
+
+  String _chaveNormPerfil(String nome) {
+    return SupabaseService.normalizarTexto(nome.trim()).replaceAll(RegExp(r'\s+'), ' ');
+  }
+
   void _deduplicarPerfis() {
     final mapaLimpo = <String, MaxPerfilUsuario>{};
     for (final p in _perfis.values) {
       final nomeLimpo = p.nome.trim();
       if (nomeLimpo.isEmpty) continue;
-      final ch = nomeLimpo.toLowerCase();
+      final ch = _chaveNormPerfil(nomeLimpo);
+      if (ch.isEmpty) continue;
       final atual = mapaLimpo[ch];
-      if (atual == null || (p.avatarId != 'geral_pipoca' && atual.avatarId == 'geral_pipoca')) {
+      final scoreNovo = p.historicoRecente.length * 10 + p.preferenciasAprendidas.length + (p.avatarId != 'geral_pipoca' ? 5 : 0);
+      final scoreAtual = atual == null ? -1 : (atual.historicoRecente.length * 10 + atual.preferenciasAprendidas.length + (atual.avatarId != 'geral_pipoca' ? 5 : 0));
+      if (atual == null || scoreNovo > scoreAtual) {
         mapaLimpo[ch] = p.copyWith(nome: ch == 'geral' ? 'Geral' : nomeLimpo);
       }
     }
     if (!mapaLimpo.containsKey('geral')) {
       mapaLimpo['geral'] = const MaxPerfilUsuario(nome: 'Geral', infantil: false, avatarId: 'geral_pipoca');
     }
+    if (mapaLimpo.length > maxPerfisPorConta) {
+      final ordenados = mapaLimpo.entries.toList()
+        ..sort((a, b) {
+          if (a.key == 'geral') return -1;
+          if (b.key == 'geral') return 1;
+          final sa = a.value.historicoRecente.length * 10 + a.value.preferenciasAprendidas.length;
+          final sb = b.value.historicoRecente.length * 10 + b.value.preferenciasAprendidas.length;
+          return sb.compareTo(sa);
+        });
+      mapaLimpo
+        ..clear()
+        ..addEntries(ordenados.take(maxPerfisPorConta));
+    }
     _perfis
       ..clear()
       ..addAll(mapaLimpo);
+  }
+
+  Future<void> recarregarDaNuvem() async {
+    _carregado = true;
+    await _carregarPerfisDaNuvem();
+    _deduplicarPerfis();
+    await _salvar();
   }
 
   List<MaxPerfilUsuario> get perfis {
@@ -183,8 +212,9 @@ class MaxMemoryService {
     await inicializar();
     final limpo = nome.trim();
     if (limpo.isEmpty) return;
-    final chave = limpo.toLowerCase();
+    final chave = _chaveNormPerfil(limpo);
     final existente = _perfis[chave];
+    if (existente == null && _perfis.length >= maxPerfisPorConta) return;
     _perfis[chave] = (existente ?? MaxPerfilUsuario(nome: limpo)).copyWith(
       nome: limpo,
       infantil: infantil ?? existente?.infantil ?? false,
@@ -240,7 +270,7 @@ class MaxMemoryService {
 
   Future<void> _removerPerfilSupabase(String chavePerfil) async {
     try {
-      final dev = await SupabaseService.getDeviceId();
+      final dev = await SupabaseService.getContaIdSync();
       final full = '${dev}_$chavePerfil';
       await http.delete(
         Uri.parse('${SupabaseService.vpsDbUrl}/kv/max_perfis_usuario?nome_chave=${Uri.encodeComponent(full)}'),
@@ -350,7 +380,7 @@ class MaxMemoryService {
 
   Future<void> _carregarPerfisDaNuvem() async {
     try {
-      final dev = (await SupabaseService.getDeviceId()).toLowerCase();
+      final dev = (await SupabaseService.getContaIdSync()).toLowerCase();
       _perfis.removeWhere((k, _) => k.startsWith('dev_')); // [BLINDADO - ISOLAMENTO PERFIS POR CONTA DEVICE]
       final uri = Uri.parse('${SupabaseService.vpsDbUrl}/kv/max_perfis_usuario?device_id=${Uri.encodeQueryComponent(dev)}');
       final resp = await http.get(uri, headers: SupabaseService.vpsHeaders).timeout(const Duration(seconds: 6));
@@ -359,7 +389,7 @@ class MaxMemoryService {
           if (row is Map && row['dados'] is Map) {
             final full = (row['nome_chave'] ?? '').toString().toLowerCase();
             if (!full.startsWith('${dev}_')) continue;
-            final ch = full.substring(dev.length + 1);
+            final ch = _chaveNormPerfil(full.substring(dev.length + 1));
             if (ch.isNotEmpty) {
               _perfis[ch] = MaxPerfilUsuario.fromJson(Map<String, dynamic>.from(row['dados'] as Map));
             }
@@ -403,7 +433,7 @@ class MaxMemoryService {
       await http.post(
         Uri.parse('${SupabaseService.vpsDbUrl}/kv/max_perfis_usuario'),
         headers: SupabaseService.vpsHeaders,
-        body: jsonEncode({'device_id': (await SupabaseService.getDeviceId()).toLowerCase(), 'nome_chave': '${(await SupabaseService.getDeviceId()).toLowerCase()}_${perfil.nome.toLowerCase()}', 'dados': perfil.toJson(), 'atualizado_em': DateTime.now().toIso8601String()}),
+        body: jsonEncode({'device_id': (await SupabaseService.getContaIdSync()).toLowerCase(), 'nome_chave': '${(await SupabaseService.getContaIdSync()).toLowerCase()}_${_chaveNormPerfil(perfil.nome)}', 'dados': perfil.toJson(), 'atualizado_em': DateTime.now().toIso8601String()}),
       ).timeout(const Duration(seconds: 5));
     } catch (_) {}
   }

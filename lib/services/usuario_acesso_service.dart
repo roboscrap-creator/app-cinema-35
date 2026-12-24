@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/midia_model.dart';
 import 'supabase_service.dart';
+import 'max_memory_service.dart';
 import 'app_logger.dart';
 
 // [BLINDADO - PARSE M3U ISOLATE ZERO ANR]
@@ -179,6 +180,7 @@ class UsuarioAcessoService {
       _iniciarKeepAlive();
       statusMensagem = '$nomeUsuario ($tipoAcesso) • Sincronizando nuvem...';
       _syncFuture = _sincronizarNuvem(cod);
+      MaxMemoryService.instance.recarregarDaNuvem();
       return true;
     } catch (e) {
       try {

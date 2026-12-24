@@ -126,6 +126,8 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   int _alvoRetomadaPendenteSeg = 0;
   bool _mostrarBotaoInicio = false;
   bool _arrastandoBarra = false;
+  Duration? _alvoSeek;
+  DateTime? _seekGuardAte;
   Duration _posicaoPreview = Duration.zero;
   Timer? _scrubHideTimer;
   bool _saindoPlayer = false;
@@ -303,6 +305,14 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     );
 
     _subs.add(_player.stream.position.listen((p) {
+      if (_seekGuardAte != null && _alvoSeek != null) {
+        if (DateTime.now().isBefore(_seekGuardAte!)) {
+          final diff = (p.inSeconds - _alvoSeek!.inSeconds).abs();
+          if (diff > 3) return;
+        }
+        _seekGuardAte = null;
+        _alvoSeek = null;
+      }
       _posicao = p;
       if (p.inSeconds > 2) {
         _ultimaPosicaoBoa = p;
@@ -639,6 +649,8 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   Future<void> _iniciarFonte(FonteMidia fonte, {bool limparHistoricoTentativas = true}) async {
     final ger = ++_geracaoPlayback;
     _seekDebounceTimer?.cancel();
+    _alvoSeek = null;
+    _seekGuardAte = null;
     _atrasoLegenda = 0.0;
     _spriteUrl = '';
     _spriteUrlSolicitada = '';
@@ -2298,9 +2310,11 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     _posNotifier.value = clamped;
     _segundosTravado = 0;
     _atualizarScrubPreview(clamped, _urlFinalAberta);
+    _alvoSeek = clamped;
+    _seekGuardAte = DateTime.now().add(const Duration(milliseconds: 3500));
     _seekDebounceTimer = Timer(const Duration(milliseconds: 320), () {
       if (!mounted) return;
-      _player.seek(clamped);
+      try { _player.seek(clamped); } catch (_) {}
     });
     _mostrarOsd(
       segundos < 0 ? Icons.replay_10 : Icons.forward_10,
@@ -3158,7 +3172,24 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                                   ],
                                                 ),
                                               ),
-                                              if (_arrastandoBarra)
+                                              if (_arrastandoBarra && _spriteUrl.isEmpty)
+                                                Positioned(
+                                                  left: (trackLeft + (trackW * ratio) - 42).clamp(8.0, (constraints.maxWidth - 92).clamp(8.0, constraints.maxWidth)),
+                                                  bottom: 4,
+                                                  child: Container(
+                                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                                                    decoration: BoxDecoration(
+                                                      color: Colors.black.withOpacity(0.92),
+                                                      borderRadius: BorderRadius.circular(10),
+                                                      border: Border.all(color: const Color(0xFFF5B82E), width: 1.6),
+                                                    ),
+                                                    child: Text(
+                                                      _formatarTempo(tempoRef),
+                                                      style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900),
+                                                    ),
+                                                  ),
+                                                ),
+                                              if (_arrastandoBarra && _spriteUrl.isNotEmpty)
                                                 Positioned(
                                                   left: leftPos,
                                                   bottom: 0,
@@ -3282,12 +3313,13 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                                   final dAlvo = Duration(milliseconds: v.toInt());
                                                   _seekDebounceTimer?.cancel();
                                                   _scrubHideTimer?.cancel();
+                                                  _alvoSeek = dAlvo;
+                                                  _seekGuardAte = DateTime.now().add(const Duration(milliseconds: 3500));
                                                   _posicao = dAlvo;
                                                   _posNotifier.value = dAlvo;
-                                                  _player.seek(dAlvo);
-                                                  _scrubHideTimer = Timer(const Duration(milliseconds: 1400), () {
-                                                    if (mounted) { setState(() => _arrastandoBarra = false); _descartarPreviewPlayer(); }
-                                                  });
+                                                  _segundosTravado = 0;
+                                                  if (mounted) setState(() => _arrastandoBarra = false);
+                                                  try { _player.seek(dAlvo); } catch (_) {}
                                                   _reiniciarTimerControles();
                                                 },
                                                 onChanged: (v) {

@@ -91,6 +91,7 @@ class MaxAssistantService extends ChangeNotifier {
   bool _ouvindo = false;
   bool _processando = false;
   bool _falando = false;
+  final Map<String, String> _ttsNeuralCache = {};
   bool _comandoDisparadoNaEscuta = false;
   Timer? _silencioTimer;
 
@@ -501,8 +502,27 @@ class MaxAssistantService extends ChangeNotifier {
       // [BLINDADO - MAX FALA SEM CORTE PLAYER UNICO] Reutiliza unica instancia de Player para economizar RAM.
       await _tts.stop();
       try { await _audioPlayer?.stop(); } catch (_) {}
-      if (audioBase64 != null && audioBase64.isNotEmpty) {
-        final bytes = base64Decode(audioBase64);
+      String? _b64Neural = (audioBase64 != null && audioBase64.isNotEmpty) ? audioBase64 : _ttsNeuralCache[limpo];
+      if ((_b64Neural == null || _b64Neural.isEmpty) && limpo.isNotEmpty) {
+        try {
+          final _tr = await http.post(
+            Uri.parse('${SupabaseService.vpsDbUrl}/max_tts'),
+            headers: SupabaseService.vpsHeaders,
+            body: jsonEncode({'texto': limpo}),
+          ).timeout(const Duration(milliseconds: 2200));
+          if (_tr.statusCode == 200) {
+            final _td = jsonDecode(utf8.decode(_tr.bodyBytes));
+            final _got = (_td is Map ? _td['audio_base64'] : null)?.toString() ?? '';
+            if (_got.isNotEmpty) {
+              if (_ttsNeuralCache.length > 40) _ttsNeuralCache.remove(_ttsNeuralCache.keys.first);
+              _ttsNeuralCache[limpo] = _got;
+              _b64Neural = _got;
+            }
+          }
+        } catch (_) {}
+      }
+      if (_b64Neural != null && _b64Neural.isNotEmpty) {
+        final bytes = base64Decode(_b64Neural);
         final file = File('${Directory.systemTemp.path}/max_voz_neural.mp3');
         await file.writeAsBytes(bytes, flush: true);
         _audioIdleTimer?.cancel();

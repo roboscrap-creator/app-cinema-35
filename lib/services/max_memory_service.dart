@@ -295,6 +295,8 @@ class MaxMemoryService {
     int? temporada,
     int? episodio,
     String? preferenciaNota,
+    String? genero,
+    String? tipoAudio,
   }) async {
     await inicializar();
     final chave = (_perfilAtivo.isEmpty ? 'geral' : _perfilAtivo.toLowerCase());
@@ -310,6 +312,14 @@ class MaxMemoryService {
       prefsAprendidas.insert(0, preferenciaNota.trim());
       if (prefsAprendidas.length > 12) prefsAprendidas.removeRange(12, prefsAprendidas.length);
     }
+    for (final _tag in [
+      if (genero != null && genero.trim().isNotEmpty) 'gosta de ${genero.trim()}',
+      if (tipoAudio != null && tipoAudio.trim().isNotEmpty) 'prefere ${tipoAudio.trim()}',
+    ]) {
+      prefsAprendidas.remove(_tag);
+      prefsAprendidas.insert(0, _tag);
+    }
+    if (prefsAprendidas.length > 12) prefsAprendidas.removeRange(12, prefsAprendidas.length);
 
     _perfis[chave] = atual.copyWith(
       ultimaSerie: ehSerie ? titulo : atual.ultimaSerie,
@@ -342,7 +352,7 @@ class MaxMemoryService {
     try {
       final dev = (await SupabaseService.getDeviceId()).toLowerCase();
       _perfis.removeWhere((k, _) => k.startsWith('dev_')); // [BLINDADO - ISOLAMENTO PERFIS POR CONTA DEVICE]
-      final uri = Uri.parse('${SupabaseService.vpsDbUrl}/kv/max_perfis_usuario');
+      final uri = Uri.parse('${SupabaseService.vpsDbUrl}/kv/max_perfis_usuario?device_id=${Uri.encodeQueryComponent(dev)}');
       final resp = await http.get(uri, headers: SupabaseService.vpsHeaders).timeout(const Duration(seconds: 6));
       if (resp.statusCode == 200) {
         for (final row in (jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>)) {
@@ -393,7 +403,7 @@ class MaxMemoryService {
       await http.post(
         Uri.parse('${SupabaseService.vpsDbUrl}/kv/max_perfis_usuario'),
         headers: SupabaseService.vpsHeaders,
-        body: jsonEncode({'nome_chave': '${await SupabaseService.getDeviceId()}_${perfil.nome.toLowerCase()}', 'dados': perfil.toJson(), 'atualizado_em': DateTime.now().toIso8601String()}),
+        body: jsonEncode({'device_id': (await SupabaseService.getDeviceId()).toLowerCase(), 'nome_chave': '${(await SupabaseService.getDeviceId()).toLowerCase()}_${perfil.nome.toLowerCase()}', 'dados': perfil.toJson(), 'atualizado_em': DateTime.now().toIso8601String()}),
       ).timeout(const Duration(seconds: 5));
     } catch (_) {}
   }

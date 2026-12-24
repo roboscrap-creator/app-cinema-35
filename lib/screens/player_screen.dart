@@ -3101,11 +3101,12 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                           final trackRight = constraints.maxWidth - 56.0;
                                           final trackW = (trackRight - trackLeft).clamp(60.0, constraints.maxWidth);
                                           final rawX = trackLeft + (trackW * ratio) - (thumbW / 2);
-                                          final leftPos = rawX.clamp(112.0, (constraints.maxWidth - thumbW - 8).clamp(112.0, constraints.maxWidth));
+                                          final leftPos = rawX.clamp(8.0, (constraints.maxWidth - thumbW - 8).clamp(8.0, constraints.maxWidth));
                                           return Stack(
                                             clipBehavior: Clip.none,
                                             children: [
-                                              Positioned(
+                                              if (!_arrastandoBarra)
+                                                Positioned(
                                                 left: 4,
                                                 bottom: 0,
                                                 child: Row(
@@ -3221,14 +3222,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                                                   )
                                                                 else
                                                                   Container(color: const Color(0xFF161A23)),
-                                                                Container(color: Colors.black.withOpacity(0.28)),
-                                                                Center(
-                                                                  child: Icon(
-                                                                    _isCanalTv ? Icons.live_tv : Icons.play_circle_fill,
-                                                                    color: const Color(0xFFF5B82E).withOpacity(0.92),
-                                                                    size: 28,
-                                                                  ),
-                                                                ),
+
                                                               ],
                                                             ),
                                                           ),

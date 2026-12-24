@@ -1848,7 +1848,7 @@ final key = await getAnonKey();
       if (idTmdb == null) {
         final searchUri = tmdbApiKey.isNotEmpty
             ? Uri.parse('https://api.themoviedb.org/3/search/$tipo?api_key=$tmdbApiKey&language=pt-BR&query=${Uri.encodeQueryComponent(obra.titulo)}')
-            : Uri.parse('https://vps-e2db130e.vps.ovh.ca/vps-db/tmdb/search/$tipo?q=${Uri.encodeQueryComponent(obra.titulo)}');
+            : Uri.parse('https://vps-e2db130e.vps.ovh.ca/vps-db/tmdb/search/$tipo?query=${Uri.encodeQueryComponent(obra.titulo)}');
         final sResp =
             await http.get(searchUri).timeout(const Duration(seconds: 6));
         if (sResp.statusCode == 200) {

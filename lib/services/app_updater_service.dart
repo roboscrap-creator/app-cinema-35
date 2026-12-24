@@ -216,7 +216,7 @@ class AppUpdaterService {
                   if (ctx.mounted) {
                     setModal(() => status = 'Verificando integridade (SHA-256)...');
                   }
-                  final digest = sha256.convert(await apkFile.readAsBytes()).toString().toLowerCase();
+                  final digest = (await sha256.bind(apkFile.openRead()).first).toString().toLowerCase();
                   if (digest != _expectedApkSha256) {
                     try { await apkFile.delete(); } catch (_) {}
                     throw Exception('Arquivo corrompido (SHA-256 divergente). Tente novamente.');

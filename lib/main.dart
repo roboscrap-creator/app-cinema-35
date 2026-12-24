@@ -32,8 +32,8 @@ void main() {
   WidgetsFlutterBinding.ensureInitialized();
   // [BLINDADO - DIRETRIZ_GLOBAL_ESPELHO] Cache minimo global (todos os aparelhos/usuarios)
   // [BLINDADO - GUARDA ERROS GLOBAL MAIN] Captura erros nao tratados e configura imageCache uma unica vez no boot.
-  PaintingBinding.instance.imageCache.maximumSize = 30;
-  PaintingBinding.instance.imageCache.maximumSizeBytes = 12 * 1024 * 1024; // [BLINDADO - LIMPEZA RAM CACHE 15S] LRU nativo 25MB sem timer
+  PaintingBinding.instance.imageCache.maximumSize = 80;
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 32 * 1024 * 1024; // [BLINDADO - LIMPEZA RAM CACHE 15S] LRU nativo 25MB sem timer
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
   };

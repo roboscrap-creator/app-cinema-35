@@ -126,8 +126,6 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   int _alvoRetomadaPendenteSeg = 0;
   bool _mostrarBotaoInicio = false;
   bool _arrastandoBarra = false;
-  Duration? _alvoSeek;
-  DateTime? _seekGuardAte;
   Duration _posicaoPreview = Duration.zero;
   Timer? _scrubHideTimer;
   bool _saindoPlayer = false;
@@ -642,8 +640,6 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   Future<void> _iniciarFonte(FonteMidia fonte, {bool limparHistoricoTentativas = true}) async {
     final ger = ++_geracaoPlayback;
     _seekDebounceTimer?.cancel();
-    _alvoSeek = null;
-    _seekGuardAte = null;
     _atrasoLegenda = 0.0;
     _spriteUrl = '';
     _spriteUrlSolicitada = '';
@@ -773,7 +769,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     CatalogAuditService.instance.reportarProblemaParaScrape(
       titulo: widget.obra.titulo,
       categoria: 'link-sem-peers',
-      detalhes: 'Falha em todas as fontes de ${widget.obra.titulo} (${_fonteAtual.etiquetaEpisodio}): $motivoFalha',
+      detalhes: 'Falha em todas as fontes de ${widget.obra.titulo} (${_fonteAtual.etiquetaEpisodio}): ${sanitizarUrlSegura(motivoFalha)}',
     );
     return false;
   }
@@ -2314,8 +2310,6 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     _posNotifier.value = clamped;
     _segundosTravado = 0;
     _atualizarScrubPreview(clamped, _urlFinalAberta);
-    _alvoSeek = clamped;
-    _seekGuardAte = DateTime.now().add(const Duration(milliseconds: 3500));
     _seekDebounceTimer = Timer(const Duration(milliseconds: 320), () {
       if (!mounted) return;
       _mpvSeekAbsoluto(clamped);

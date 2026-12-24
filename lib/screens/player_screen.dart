@@ -445,7 +445,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
         return;
       }
       // [BLINDADO - FALLBACK DIRETO SEM RELAY] Se VPS Relay falhar no canal TV, tenta stream direto antes de desistir.
-      if (_isCanalTv && !_tentouDiretoSemRelay && _urlFinalAberta.isNotEmpty) {
+      if (_isCanalTv && !_tentouDiretoSemRelay && _urlFinalAberta.isNotEmpty && podeFallbackDiretoSemRelay(_urlFinalAberta)) {
         _tentouDiretoSemRelay = true;
         if (mounted) setState(() { _carregandoStream = true; _statusCarregamento = 'Alternando para transmissão direta...'; });
         if (ger == _geracaoPlayback) await _abrirMidia(_urlFinalAberta, geracao: ger);
@@ -518,7 +518,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
               _mostrarOsd(Icons.swap_horiz, 'Oscilação na CDN, alternando para P2P...');
               await _abrirMidia(_fonteAtual.urlStream, geracao: ger);
             } else {
-              if (_isCanalTv && !_tentouDiretoSemRelay && _urlFinalAberta.isNotEmpty) {
+              if (_isCanalTv && !_tentouDiretoSemRelay && _urlFinalAberta.isNotEmpty && podeFallbackDiretoSemRelay(_urlFinalAberta)) {
                 _tentouDiretoSemRelay = true;
                 _mostrarOsd(Icons.swap_horiz, 'Relay oscilando, abrindo link direto...');
                 await _abrirMidia(_urlFinalAberta, geracao: ger);
@@ -546,40 +546,38 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       _epgSinopse = '';
     });
     if (!_isCanalTv) return;
-    final uri = Uri.tryParse(_fonteAtual.urlStream.trim());
-    if (uri == null || uri.host.isEmpty) return;
-    final segs = uri.pathSegments.where((s) => s.isNotEmpty).toList();
-    String user = '', pass = '', sid = '';
-    if (segs.length >= 4 && (segs[0] == 'live' || segs[0] == 'movie')) {
-      user = segs[1]; pass = segs[2]; sid = segs[3].replaceAll(RegExp(r'\.[a-zA-Z0-9]+$'), '');
-    } else if (segs.length == 3) {
-      user = segs[0]; pass = segs[1]; sid = segs[2].replaceAll(RegExp(r'\.[a-zA-Z0-9]+$'), '');
-    }
-    if (user.isEmpty || pass.isEmpty || sid.isEmpty) return;
-    final port = uri.hasPort ? ':${uri.port}' : '';
-    final epgUrl = '${uri.scheme}://${uri.host}$port/player_api.php?username=${Uri.encodeComponent(user)}&password=${Uri.encodeComponent(pass)}&action=get_short_epg&stream_id=$sid&limit=2';
+    final rawUrl = _fonteAtual.urlStream.trim();
+    if (!rawUrl.startsWith('http')) return;
     try {
-      final r = await http.get(Uri.parse(epgUrl)).timeout(const Duration(seconds: 6));
+      final r = await http
+          .post(
+            Uri.parse('https://vps-e2db130e.vps.ovh.ca/vps-db/epg/short'),
+            headers: const {'Content-Type': 'application/json'},
+            body: jsonEncode({'url': rawUrl}),
+          )
+          .timeout(const Duration(seconds: 6));
       if (r.statusCode == 200) {
         final dec = jsonDecode(utf8.decode(r.bodyBytes));
-        if (dec is Map && dec['epg_listings'] is List) {
-          final list = dec['epg_listings'] as List;
-          String decB64(dynamic raw) {
-            final s = (raw ?? '').toString().trim();
-            try { return utf8.decode(base64Decode(s)); } catch (_) { return s; }
-          }
-          final ag = list.isNotEmpty && list[0] is Map ? decB64((list[0] as Map)['title']) : '';
-          final pr = list.length > 1 && list[1] is Map ? decB64((list[1] as Map)['title']) : '';
-          var sin = list.isNotEmpty && list[0] is Map ? decB64((list[0] as Map)['description']) : '';
+        if (dec is Map && dec['ok'] == true) {
+          final ag = (dec['agora'] ?? '').toString().trim();
+          final pr = (dec['proximo'] ?? '').toString().trim();
+          var sin = (dec['sinopse'] ?? '').toString().trim();
           // [BLINDADO - SEM CHAVE TMDB LITERAL] Nunca expoe chave TMDB fixa no codigo.
-          if (sin.isEmpty && ag.length >= 3 && SupabaseService.tmdbApiKey.isNotEmpty) {
+          if (sin.isEmpty && ag.length >= 3) {
             final q = Uri.encodeQueryComponent(ag.split('-').first.trim());
-            final tmdbR = await http.get(Uri.parse('https://api.themoviedb.org/3/search/multi?api_key=${SupabaseService.tmdbApiKey}&language=pt-BR&query=$q')).timeout(const Duration(seconds: 5));
-            if (tmdbR.statusCode == 200) {
-              final td = jsonDecode(utf8.decode(tmdbR.bodyBytes));
-              if (td is Map && td['results'] is List && (td['results'] as List).isNotEmpty) {
-                sin = ((td['results'] as List).first['overview'] ?? '').toString().trim();
-              }
+            for (final tipo in const ['movie', 'tv']) {
+              try {
+                final tmdbR = await http
+                    .get(Uri.parse('https://vps-e2db130e.vps.ovh.ca/vps-db/tmdb/search/$tipo?language=pt-BR&query=$q'))
+                    .timeout(const Duration(seconds: 5));
+                if (tmdbR.statusCode == 200) {
+                  final td = jsonDecode(utf8.decode(tmdbR.bodyBytes));
+                  if (td is Map && td['results'] is List && (td['results'] as List).isNotEmpty) {
+                    sin = ((td['results'] as List).first['overview'] ?? '').toString().trim();
+                    if (sin.isNotEmpty) break;
+                  }
+                }
+              } catch (_) {}
             }
           }
           if (mounted) {
@@ -756,11 +754,12 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       await _iniciarFonte(alternativas.first, limparHistoricoTentativas: false);
       return true;
     }
+    final _urlSegura = sanitizarUrlSegura(_fonteAtual.urlStream);
     SupabaseService.reportarLinkQuebrado(
       fonteId: _fonteAtual.id,
-      urlStream: _fonteAtual.urlStream,
+      urlStream: _urlSegura,
       titulo: widget.obra.titulo,
-      erro: motivoFalha,
+      erro: sanitizarUrlSegura(motivoFalha),
     );
     CatalogAuditService.instance.reportarProblemaParaScrape(
       titulo: widget.obra.titulo,
@@ -850,7 +849,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       final ehIptvExt = ehListaUsr || lowR.contains('/play/') || lowR.endsWith('/ts') || lowR.endsWith('.ts') || lowR.contains('/live/');
       final urlTocar = (_tentouDiretoSemRelay || ehIptvExt) ? urlFinal : _converterParaRelay(urlFinal, forcarAoVivo: _isCanalTv);
       _relayTimeoutTimer?.cancel();
-      if (_isCanalTv && !_tentouDiretoSemRelay && urlTocar != urlFinal) {
+      if (_isCanalTv && !_tentouDiretoSemRelay && urlTocar != urlFinal && podeFallbackDiretoSemRelay(urlFinal)) {
         _relayTimeoutTimer = Timer(const Duration(seconds: 7), () async {
           if (!mounted || ger != _geracaoPlayback || _tentouDiretoSemRelay) return;
           if (_carregandoStream && !_tocando) {

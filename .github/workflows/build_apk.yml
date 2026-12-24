@@ -28,8 +28,6 @@ jobs:
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | base64 -d > cinema-release.jks
             echo "Keystore restaurado do secret KEYSTORE_JKS_B64."
-          elif [ -f cinema-release.jks ]; then
-            echo "AVISO: usando cinema-release.jks que ainda esta no repo; migre para KEYSTORE_JKS_B64 (ver INSTRUCOES_SECRETS.md)."
           else
             echo "ERRO: defina KEYSTORE_JKS_B64 (base64 do .jks) e os secrets de senha em Settings > Secrets and variables > Actions."
             exit 1

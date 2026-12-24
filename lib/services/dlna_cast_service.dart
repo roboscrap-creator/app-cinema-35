@@ -290,7 +290,7 @@ class DlnaCastService {
         !urlFinal.contains('51.161.161.190');
     if (ehRemuxVps) {
       const mimeHls = 'application/vnd.apple.mpegurl';
-      final urlVpsHls = 'http://51.161.161.190:8096/hls/live.m3u8?url=${Uri.encodeComponent(urlFinal)}';
+      final urlVpsHls = 'https://vps-e2db130e.vps.ovh.ca/hls/live.m3u8?url=${Uri.encodeComponent(urlFinal)}';
       if (await _tentarSetEPlay(tv, urlVpsHls, titulo, mimeHls, comDidl: true)) return true;
       if (await _tentarSetEPlay(tv, urlVpsHls, titulo, mimeHls, comDidl: false)) return true;
     }

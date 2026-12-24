@@ -31,6 +31,8 @@ if hash_esp and sha256_file(Path(__file__).resolve()) != hash_esp:
     erros.append("VIOLACAO CRITICA: scripts/verificar_blindagem.py adulterado sem Chave Mestra!")
 
 chave = get_master_key()
+if not chave and os.environ.get("GITHUB_ACTIONS") == "true":
+    erros.append("VIOLACAO CRITICA: BLINDAGEM_MASTER_KEY ausente no GitHub Actions!")
 ass = manifest.get("assinatura_hmac", "")
 if chave:
     esp = hmac.new(chave.encode("utf-8"), canonical_payload(manifest), hashlib.sha256).hexdigest()

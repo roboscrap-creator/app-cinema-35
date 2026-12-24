@@ -591,6 +591,15 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
 
   Future<void> _iniciarFonte(FonteMidia fonte, {bool limparHistoricoTentativas = true}) async {
     final ger = ++_geracaoPlayback;
+    _seekDebounceTimer?.cancel();
+    _atrasoLegenda = 0.0;
+    if (_player.platform is NativePlayer) {
+      try { (_player.platform as NativePlayer).setProperty('sub-delay', '0.0'); } catch (_) {}
+    }
+    if (widget.obra.isTvAoVivo) {
+      _velocidade = 1.0;
+      try { _player.setRate(1.0); } catch (_) {}
+    }
     if (limparHistoricoTentativas) {
       _fontesTentadas.clear();
       _ultimaPosicaoBoa = Duration.zero;
@@ -3025,6 +3034,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                                 inactiveColor: Colors.white24,
                                                 onChangeEnd: (v) {
                                                   final dAlvo = Duration(milliseconds: v.toInt());
+                                                  _seekDebounceTimer?.cancel();
                                                   _previewSeekTimer?.cancel();
                                                   _scrubHideTimer?.cancel();
                                                   _posicao = dAlvo;

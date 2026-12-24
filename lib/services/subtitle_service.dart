@@ -20,6 +20,7 @@ class LegendaOnlineItem {
 }
 
 class SubtitleService {
+  static final Map<String, String> _imdbCache = {};
   static String _labelIdioma(String raw) {
     final l = raw.toLowerCase();
     if (l.contains('pob') || l.contains('pb') || l.contains('brazil')) {
@@ -32,6 +33,9 @@ class SubtitleService {
   }
 
   static Future<String> _descobrirImdbId(ObraAgrupada obra, FonteMidia fonte) async {
+    final cacheKey = '${obra.isSerie ? "tv" : "mv"}_${obra.tmdbId ?? obra.tituloOriginal}_${obra.titulo}'.toLowerCase();
+    final cached = _imdbCache[cacheKey];
+    if (cached != null && cached.isNotEmpty) return cached;
     if (obra.tmdbId != null && obra.tmdbId! > 0) {
       try {
         final mediaType = obra.isSerie ? 'tv' : 'movie';
@@ -42,7 +46,7 @@ class SubtitleService {
         if (r.statusCode == 200) {
           final data = jsonDecode(r.body) as Map<String, dynamic>;
           final ext = (data['external_ids'] as Map?)?['imdb_id']?.toString() ?? '';
-          if (ext.startsWith('tt')) return ext;
+          if (ext.startsWith('tt')) { _imdbCache[cacheKey] = ext; return ext; }
         }
       } catch (e) {
         AppLogger.erro('SubtitleService.tmdbImdb', e);
@@ -60,7 +64,9 @@ class SubtitleService {
         final d = (jsonDecode(r.body)['d'] as List<dynamic>?) ?? [];
         for (final item in d) {
           if (item is Map && (item['id'] ?? '').toString().startsWith('tt')) {
-            return item['id'].toString();
+            final found = item['id'].toString();
+            _imdbCache[cacheKey] = found;
+            return found;
           }
         }
       }
@@ -100,7 +106,7 @@ class SubtitleService {
       );
       final resp = await http
           .get(uri, headers: CdnStreamService.authHeaders())
-          .timeout(const Duration(seconds: 8));
+          .timeout(const Duration(seconds: 4));
       if (resp.statusCode == 200) {
         final data = jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
         final lista = (data['legendas'] as List<dynamic>? ?? []);

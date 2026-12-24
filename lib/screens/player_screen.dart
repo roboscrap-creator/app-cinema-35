@@ -124,7 +124,6 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   bool _arrastandoBarra = false;
   Duration _posicaoPreview = Duration.zero;
   Timer? _scrubHideTimer;
-  Timer? _previewSeekTimer;
   bool _saindoPlayer = false;
   // [BLINDADO - ANTI SAIDA ACIDENTAL PLAYER 450MS]
   DateTime _bloqueioSairAte = DateTime.fromMillisecondsSinceEpoch(0);
@@ -143,8 +142,42 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   final FocusNode _fnVelocidade = FocusNode(debugLabel: 'btn_velocidade');
   final FocusNode _fnAspecto = FocusNode(debugLabel: 'btn_aspecto');
   final FocusNode _fnTravar = FocusNode(debugLabel: 'btn_travar');
-  void _descartarPreviewPlayer() {
-    _previewSeekTimer?.cancel();
+  // [PLAYER PRO] Storyboard / Sprite Sheet real (VPS /dev/shm)
+  String _spriteUrl = '';
+  int _spriteStepSeg = 10;
+  int _spriteCols = 10;
+  int _spriteRows = 10;
+  String _spriteUrlSolicitada = '';
+  void _descartarPreviewPlayer() {}
+
+  Future<void> _carregarStoryboard(String urlStream, int durSeg, int geracao, {int tentativa = 0}) async {
+    final u = urlStream.trim();
+    final ul = u.toLowerCase();
+    if (_isCanalTv || !u.startsWith('http') || ul.contains('/live/') || ul.contains('127.0.0.1') || ul.contains('localhost')) return;
+    if (durSeg < 60 || !mounted || geracao != _geracaoPlayback) return;
+    if (tentativa == 0 && _spriteUrlSolicitada == u) return;
+    _spriteUrlSolicitada = u;
+    try {
+      final uri = Uri.parse('${SupabaseService.vpsDbUrl}/storyboard/meta?url=${Uri.encodeComponent(u)}&dur=$durSeg');
+      final r = await http.get(uri, headers: SupabaseService.vpsHeaders).timeout(const Duration(seconds: 6));
+      if (!mounted || geracao != _geracaoPlayback || r.statusCode != 200) return;
+      final d = jsonDecode(utf8.decode(r.bodyBytes));
+      if (d is! Map) return;
+      if (d['ready'] == true && (d['url'] ?? '').toString().isNotEmpty) {
+        setState(() {
+          _spriteUrl = d['url'].toString();
+          _spriteCols = (d['cols'] as num?)?.toInt() ?? 10;
+          _spriteRows = (d['rows'] as num?)?.toInt() ?? 10;
+          _spriteStepSeg = ((d['step'] as num?)?.toInt() ?? 10).clamp(5, 120);
+        });
+      } else if (d['ok'] == true && tentativa < 2) {
+        Future.delayed(const Duration(seconds: 12), () {
+          if (mounted && geracao == _geracaoPlayback && _spriteUrl.isEmpty) {
+            _carregarStoryboard(u, durSeg, geracao, tentativa: tentativa + 1);
+          }
+        });
+      }
+    } catch (_) {}
   }
   bool _preAqueceuProx = false;
   int _contagemAutoPlay = 0;
@@ -216,7 +249,14 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     // [BLINDADO - AVISO EXPIRACAO PLAYER]
     UsuarioAcessoService.motivoNotifier.addListener(_aoMudarAcesso);
     CinemaOrientation.emPlayer = true;
-    SharedPreferences.getInstance().then((p) { if (mounted) setState(() => _modoTvForcado = p.getBool('modo_tv_forcado')); });
+    SharedPreferences.getInstance().then((p) {
+      if (!mounted) return;
+      final asp = p.getInt('player_aspecto_v1');
+      setState(() {
+        _modoTvForcado = p.getBool('modo_tv_forcado');
+        if (asp != null) _modoAspecto = asp.clamp(0, _nomesAspecto.length - 1);
+      });
+    });
     _fonteAtual = widget.fonteInicial;
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     SystemChrome.setPreferredOrientations([
@@ -242,6 +282,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       if (!ehAoVivoInit && !_isCanalTv) np.setProperty('force-seekable', 'yes');
       np.setProperty('network-timeout', '25');
       np.setProperty('cache', 'yes');
+      np.setProperty('hls-bitrate', 'max');
       np.setProperty('cache-secs', ehAoVivoInit ? '4' : '30');
       np.setProperty('cache-pause-initial', 'yes');
       np.setProperty('cache-pause-wait', ehAoVivoInit ? '0.5' : '1.0');
@@ -292,6 +333,9 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     _subs.add(_player.stream.duration.listen((d) {
       _duracao = d;
       _durNotifier.value = d;
+      if (!_isCanalTv && d.inSeconds >= 60 && _urlFinalAberta.isNotEmpty && _spriteUrl.isEmpty) {
+        unawaited(_carregarStoryboard(_urlFinalAberta, d.inSeconds, _geracaoPlayback));
+      }
       if (!_isCanalTv && _ultimaPosicaoBoa.inSeconds > 5 && d > _ultimaPosicaoBoa + const Duration(seconds: 5)) {
         final alvo = _ultimaPosicaoBoa;
         _ultimaPosicaoBoa = Duration.zero;
@@ -559,7 +603,6 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       });
     }
     try {
-      final key = await SupabaseService.getAnonKey();
       final uri = Uri.parse('${SupabaseService.vpsDbUrl}/kv/episodio_intros?chave_ep=${Uri.encodeComponent(chave)}');
       final r = await http.get(uri, headers: SupabaseService.vpsHeaders).timeout(const Duration(seconds: 4));
       if (r.statusCode == 200) {
@@ -580,7 +623,6 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     final e = _fonteAtual.episodio ?? 1;
     final chave = '${widget.obra.tmdbId ?? widget.obra.chaveGrupo}_s${t}_e$e';
     try {
-      final key = await SupabaseService.getAnonKey();
       await http.post(
         Uri.parse('${SupabaseService.vpsDbUrl}/kv/episodio_intros'),
         headers: SupabaseService.vpsHeaders,
@@ -593,6 +635,8 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     final ger = ++_geracaoPlayback;
     _seekDebounceTimer?.cancel();
     _atrasoLegenda = 0.0;
+    _spriteUrl = '';
+    _spriteUrlSolicitada = '';
     if (_player.platform is NativePlayer) {
       try { (_player.platform as NativePlayer).setProperty('sub-delay', '0.0'); } catch (_) {}
     }
@@ -650,6 +694,9 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     _carregarEpgCanal();
     await _abrirMidia(fonte.urlStream, geracao: ger);
     if (!_isCanalTv && ger == _geracaoPlayback) {
+      if ((_velocidade - 1.0).abs() > 0.01) {
+        try { _player.setRate(_velocidade); } catch (_) {}
+      }
       unawaited(_aplicarPreferenciaLegendaAuto(ger));
     }
   }
@@ -2275,6 +2322,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
         try { np.setProperty('video-aspect-override', '-1'); } catch (_) {}
       }
     }
+    SharedPreferences.getInstance().then((sp) => sp.setInt('player_aspecto_v1', prox)).catchError((_) => false);
     _mostrarOsd(Icons.aspect_ratio, _nomesAspecto[prox]);
     _reiniciarTimerControles();
   }
@@ -2350,7 +2398,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
 
   void _alternarPerfilImagem() {
     if (!mounted) return;
-    if (mounted) setState(() => _modalAberto = true);
+    setState(() => _modalAberto = true);
     final presets = ['Padrão', 'Nitidez', 'Cinema', 'Vívido', 'Noite'];
     int row = 0; // 0=presets,1..6=sliders,7=deband,8=resetar,9=fechar
     showModalBottomSheet(
@@ -3121,7 +3169,38 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                                             child: Stack(
                                                               fit: StackFit.expand,
                                                               children: [
-                                                                if (imgFallback.isNotEmpty)
+                                                                if (_spriteUrl.isNotEmpty && !_isCanalTv)
+                                                                  LayoutBuilder(
+                                                                    builder: (_, sc) {
+                                                                      final tileIdx = (tempoRef.inSeconds ~/ _spriteStepSeg)
+                                                                          .clamp(0, (_spriteCols * _spriteRows) - 1);
+                                                                      final col = tileIdx % _spriteCols;
+                                                                      final row = tileIdx ~/ _spriteCols;
+                                                                      final sheetW = sc.maxWidth * _spriteCols;
+                                                                      final sheetH = sc.maxHeight * _spriteRows;
+                                                                      return ClipRect(
+                                                                        child: OverflowBox(
+                                                                          alignment: Alignment.topLeft,
+                                                                          minWidth: sheetW,
+                                                                          maxWidth: sheetW,
+                                                                          minHeight: sheetH,
+                                                                          maxHeight: sheetH,
+                                                                          child: Transform.translate(
+                                                                            offset: Offset(-col * sc.maxWidth, -row * sc.maxHeight),
+                                                                            child: Image.network(
+                                                                              _spriteUrl,
+                                                                              width: sheetW,
+                                                                              height: sheetH,
+                                                                              fit: BoxFit.fill,
+                                                                              gaplessPlayback: true,
+                                                                              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                                                                            ),
+                                                                          ),
+                                                                        ),
+                                                                      );
+                                                                    },
+                                                                  )
+                                                                else if (imgFallback.isNotEmpty)
                                                                   Image.network(
                                                                     VpsRamService.imgProxy(imgFallback),
                                                                     fit: BoxFit.cover,
@@ -3197,7 +3276,6 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                                 onChangeEnd: (v) {
                                                   final dAlvo = Duration(milliseconds: v.toInt());
                                                   _seekDebounceTimer?.cancel();
-                                                  _previewSeekTimer?.cancel();
                                                   _scrubHideTimer?.cancel();
                                                   _posicao = dAlvo;
                                                   _posNotifier.value = dAlvo;

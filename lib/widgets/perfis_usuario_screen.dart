@@ -196,7 +196,6 @@ class _PerfisSelectionOverlayState extends State<PerfisSelectionOverlay> {
     widget.onPerfilSelecionado?.call();
     if (!widget.obrigatorio && mounted) Navigator.of(context).pop();
     if (perfil.nome.toLowerCase() != 'geral') {
-      MaxAssistantService.instance.falar('Olá, ${perfil.nome}! O que vamos assistir hoje?');
     }
   }
 

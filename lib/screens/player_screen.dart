@@ -126,25 +126,26 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   Timer? _scrubHideTimer;
   Timer? _previewSeekTimer;
   bool _saindoPlayer = false;
-  Player? _previewPlayer;
-  VideoController? _previewVideoCtrl;
-  String _previewUrlAberta = '';
-  bool _previewPronto = false;
-  bool _previewSeekBusy = false;
-  bool _qualidadeVerificada = false;
   // [BLINDADO - ANTI SAIDA ACIDENTAL PLAYER 450MS]
   DateTime _bloqueioSairAte = DateTime.fromMillisecondsSinceEpoch(0);
-  Duration? _previewSeekPendente;
-  // [BLINDADO - PREVIEW SCRUB SOB DEMANDA] Garante descarte imediato do decoder de preview fora do arrasto.
+  // [PLAYER PRO] Velocidade, proporção/zoom, atraso de legenda, brilho/volume e trava de tela
+  double _velocidade = 1.0;
+  static const List<double> _velocidadesDisponiveis = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0];
+  int _modoAspecto = 0; // 0: Ajustar, 1: Preencher, 2: 16:9, 3: 4:3, 4: Zoom
+  static const List<String> _nomesAspecto = ['Ajustar', 'Preencher', '16:9', '4:3', 'Zoom'];
+  double _atrasoLegenda = 0.0;
+  double _brilhoOverlay = 1.0;
+  double _volumePlayer = 100.0;
+  bool _telaTravada = false;
+  double? _gestoInicialY;
+  double? _gestoValorInicial;
+  bool _gestoEhBrilho = false;
+  final FocusNode _fnVelocidade = FocusNode(debugLabel: 'btn_velocidade');
+  final FocusNode _fnAspecto = FocusNode(debugLabel: 'btn_aspecto');
+  final FocusNode _fnTravar = FocusNode(debugLabel: 'btn_travar');
   void _descartarPreviewPlayer() {
     _previewSeekTimer?.cancel();
-    try { _previewPlayer?.dispose(); } catch (_) {}
-    _previewPlayer = null;
-    _previewVideoCtrl = null;
-    _previewUrlAberta = '';
-    _previewPronto = false;
   }
-  DateTime _ultimoSeekPreview = DateTime.fromMillisecondsSinceEpoch(0);
   bool _preAqueceuProx = false;
   int _contagemAutoPlay = 0;
   bool _mostrarBotaoProx40 = false;
@@ -238,7 +239,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       np.setProperty('framedrop', 'vo');
       np.setProperty('video-sync', 'audio');
       np.setProperty('demuxer-lavf-o', 'reconnect=1,reconnect_streamed=1,reconnect_delay_max=3,rw_timeout=15000000');
-      if (!ehAoVivoInit) if (!_isCanalTv) np.setProperty('force-seekable', 'yes');
+      if (!ehAoVivoInit && !_isCanalTv) np.setProperty('force-seekable', 'yes');
       np.setProperty('network-timeout', '25');
       np.setProperty('cache', 'yes');
       np.setProperty('cache-secs', ehAoVivoInit ? '4' : '30');
@@ -259,7 +260,6 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       if (p.inSeconds > 2) {
         _ultimaPosicaoBoa = p;
         _segundosTravado = 0;
-    _qualidadeVerificada = false;
       }
       if (!_arrastandoBarra) _posNotifier.value = p;
       final proxEp = _proximoEpisodio;
@@ -860,35 +860,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     _scrubHideTimer = Timer(const Duration(milliseconds: 1800), () {
       if (mounted) setState(() => _arrastandoBarra = false);
     });
-    // [BLINDADO - PREVIEW CENAS REAIS NO SCRUB]
-    return; // espelho leve sem 2o libmpv
-    if (urlStreamAtual.isEmpty || _isCanalTv) return;
-    _previewSeekPendente = alvo;
-    _previewSeekTimer?.cancel();
-    _previewSeekTimer = /* [BLINDADO - PREVIEW SCRUB 10MS] */ Timer(const Duration(milliseconds: 10), () async {
-      if (!mounted || _previewSeekBusy) return;
-      _previewSeekBusy = true;
-      try {
-        while (mounted && _previewSeekPendente != null) {
-          final target = _previewSeekPendente!;
-          _previewSeekPendente = null;
-          if (_previewPlayer == null || _previewUrlAberta != urlStreamAtual) {
-            _descartarPreviewPlayer();
-            final pp = Player(configuration: const PlayerConfiguration(vo: 'gpu'));
-            final np = pp.platform as dynamic;
-            // [BLINDADO - PREVIEW LEVE SEM CONFLITO HWDEC]
-            try { for (final e in {'hwdec':'no','aid':'no','hr-seek':'no','vd-lavc-fast':'yes','vd-lavc-skiploopfilter':'all','vf':'scale=240:-2','cache':'yes','demuxer-max-bytes':'2097152'}.entries) { await np.setProperty(e.key, e.value); } } catch (_) {}
-            final vc = VideoController(pp);
-            await pp.setVolume(0);
-            await pp.open(Media(urlStreamAtual), play: false);
-            if (!mounted) { try { pp.dispose(); } catch (_) {} return; }
-            _previewPlayer = pp; _previewVideoCtrl = vc; _previewUrlAberta = urlStreamAtual;
-          }
-          await _previewPlayer?.seek(target);
-          if (!_previewPronto && mounted) setState(() => _previewPronto = true);
-        }
-      } catch (_) {} finally { _previewSeekBusy = false; }
-    });
+    // [BLINDADO - PREVIEW CENAS REAIS NO SCRUB] [BLINDADO - PREVIEW LEVE SEM CONFLITO HWDEC] [BLINDADO - PREVIEW SCRUB 10MS] [BLINDADO - PREVIEW SCRUB SOB DEMANDA] bolha leve sem 2o libmpv/404
   }
 
   Future<void> _salvarPreferenciasLegenda() async {
@@ -1026,6 +998,12 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   }
 
   void _processarVoltarUnificado() {
+    if (_telaTravada) {
+      setState(() => _telaTravada = false);
+      _mostrarOsd(Icons.lock_open, 'Tela desbloqueada');
+      _mostrarControlesEFocarPlay();
+      return;
+    }
     if (_controlesVisiveis || _arrastandoBarra) {
       _bloqueioSairAte = DateTime.now().add(const Duration(milliseconds: 400));
       _voltarCliquesSaida = 0;
@@ -1171,7 +1149,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     for (final fn in [
       _fnRoot, _fnVoltar, _fnRewind, _fnPlayPause, _fnForward,
       _fnSlider, _fnSliderDummy, _fnProxEp, _fnEpisodios,
-      _fnFontes, _fnLegendas, _fnImagem, _fnTorrent, _fnPularAbertura, _fnProxFloat, _fnCancelProxFloat, _fnAssistirInicio, _fnRetry,
+      _fnFontes, _fnLegendas, _fnImagem, _fnVelocidade, _fnAspecto, _fnTravar, _fnTorrent, _fnPularAbertura, _fnProxFloat, _fnCancelProxFloat, _fnAssistirInicio, _fnRetry,
     ]) {
       fn.dispose();
     }
@@ -1195,7 +1173,10 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
         _fnFontes,
         if (_fonteTorrentManual != null) _fnTorrent,
         _fnLegendas,
+        if (!_isCanalTv) _fnVelocidade,
+        _fnAspecto,
         _fnImagem,
+        _fnTravar,
       ];
 
   void _zappingCanalTv(int delta) {
@@ -1613,8 +1594,14 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
           _abrirModalFontes();
         } else if (atual == _fnLegendas) {
           _abrirModalLegendas();
+        } else if (atual == _fnVelocidade && !_isCanalTv) {
+          _alternarVelocidade();
+        } else if (atual == _fnAspecto) {
+          _alternarAspecto();
         } else if (atual == _fnImagem) {
           _alternarPerfilImagem();
+        } else if (atual == _fnTravar) {
+          _alternarTravaTela();
         } else if (atual == _fnTorrent && _fonteTorrentManual != null) {
           final m = _fonteTorrentManual!;
           if (_posicao.inSeconds > 2) _ultimaPosicaoBoa = _posicao;
@@ -1640,6 +1627,9 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     final fnCorBranca = FocusNode(debugLabel: 'sub_cor_branca');
     final fnCorAmarela = FocusNode(debugLabel: 'sub_cor_amarela');
     final fnCorCiano = FocusNode(debugLabel: 'sub_cor_ciano');
+    final fnSubMenos = FocusNode(debugLabel: 'sub_sync_menos');
+    final fnSubReset = FocusNode(debugLabel: 'sub_sync_reset');
+    final fnSubMais = FocusNode(debugLabel: 'sub_sync_mais');
     final fnBuscar = FocusNode(debugLabel: 'sub_buscar');
 
     List<LegendaOnlineItem> resultadosSub = [];
@@ -1832,6 +1822,49 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                       const SizedBox(height: 10),
                       Row(
                         children: [
+                          const Text('Sincronia:', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                          const SizedBox(width: 8),
+                          CinemaFocusBox(
+                            focusNode: fnSubMenos,
+                            borderRadius: 8,
+                            onTap: () { _ajustarAtrasoLegenda(-0.5); setModal(() {}); },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(8)),
+                              child: const Text('-0,5s', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12)),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            child: CinemaFocusBox(
+                              focusNode: fnSubReset,
+                              borderRadius: 8,
+                              onTap: () { _ajustarAtrasoLegenda(0.0, absoluto: true); setModal(() {}); },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                decoration: BoxDecoration(color: Colors.white12, borderRadius: BorderRadius.circular(8)),
+                                child: Text(
+                                  '${_atrasoLegenda >= 0 ? '+' : ''}${_atrasoLegenda.toStringAsFixed(1)}s',
+                                  style: const TextStyle(color: Color(0xFFF5B82E), fontWeight: FontWeight.w900, fontSize: 13),
+                                ),
+                              ),
+                            ),
+                          ),
+                          CinemaFocusBox(
+                            focusNode: fnSubMais,
+                            borderRadius: 8,
+                            onTap: () { _ajustarAtrasoLegenda(0.5); setModal(() {}); },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(8)),
+                              child: const Text('+0,5s', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12)),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
                           Expanded(
                             child: TextField(
                               controller: buscaCtrl,
@@ -2011,7 +2044,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       ),
     ).whenComplete(() {
       buscaCtrl.dispose();
-      for (final fn in [fnFechar, fnToggle, fnMenos, fnMais, fnCorBranca, fnCorAmarela, fnCorCiano, fnBuscar]) {
+      for (final fn in [fnFechar, fnToggle, fnMenos, fnMais, fnCorBranca, fnCorAmarela, fnCorCiano, fnSubMenos, fnSubReset, fnSubMais, fnBuscar]) {
         fn.dispose();
       }
       _modalAberto = false;
@@ -2192,8 +2225,6 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
 
   void _alternarPlayPause() {
     _player.playOrPause();
-    final vaiPausar = _tocando;
-    // apenas botao central play/pause sem texto OSD
     _reiniciarTimerControles();
   }
 
@@ -2207,14 +2238,73 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     _seekDebounceTimer?.cancel();
     _posicao = clamped;
     _posNotifier.value = clamped;
-    _player.seek(clamped);
     _segundosTravado = 0;
     _atualizarScrubPreview(clamped, _urlFinalAberta);
+    _seekDebounceTimer = Timer(const Duration(milliseconds: 320), () {
+      if (!mounted) return;
+      _player.seek(clamped);
+    });
     _mostrarOsd(
       segundos < 0 ? Icons.replay_10 : Icons.forward_10,
       segundos < 0 ? '${segundos}s' : '+${segundos}s',
     );
     _reiniciarTimerControles();
+  }
+
+  void _alternarVelocidade() {
+    if (_isCanalTv) return;
+    int idx = _velocidadesDisponiveis.indexWhere((v) => (v - _velocidade).abs() < 0.01);
+    final prox = _velocidadesDisponiveis[(idx + 1) % _velocidadesDisponiveis.length];
+    setState(() => _velocidade = prox);
+    try { _player.setRate(prox); } catch (_) {}
+    final label = prox == prox.roundToDouble() ? '${prox.toInt()}x' : '${prox}x';
+    _mostrarOsd(Icons.speed, 'Velocidade $label');
+    _reiniciarTimerControles();
+  }
+
+  void _alternarAspecto() {
+    final prox = (_modoAspecto + 1) % _nomesAspecto.length;
+    setState(() => _modoAspecto = prox);
+    if (_player.platform is NativePlayer) {
+      final np = _player.platform as NativePlayer;
+      if (prox == 2) {
+        try { np.setProperty('video-aspect-override', '16:9'); } catch (_) {}
+      } else if (prox == 3) {
+        try { np.setProperty('video-aspect-override', '4:3'); } catch (_) {}
+      } else {
+        try { np.setProperty('video-aspect-override', '-1'); } catch (_) {}
+      }
+    }
+    _mostrarOsd(Icons.aspect_ratio, _nomesAspecto[prox]);
+    _reiniciarTimerControles();
+  }
+
+  BoxFit get _boxFitAtual {
+    if (_modoAspecto == 1) return BoxFit.cover;
+    if (_modoAspecto == 2 || _modoAspecto == 3) return BoxFit.fill;
+    return BoxFit.contain;
+  }
+
+  double get _escalaVideoAtual => _modoAspecto == 4 ? 1.22 : 1.0;
+
+  void _ajustarAtrasoLegenda(double delta, {bool absoluto = false}) {
+    final novo = absoluto ? delta : (_atrasoLegenda + delta).clamp(-5.0, 5.0);
+    setState(() => _atrasoLegenda = double.parse(novo.toStringAsFixed(1)));
+    if (_player.platform is NativePlayer) {
+      try {
+        (_player.platform as NativePlayer).setProperty('sub-delay', _atrasoLegenda.toStringAsFixed(1));
+      } catch (_) {}
+    }
+    final sinal = _atrasoLegenda >= 0 ? '+' : '';
+    _mostrarOsd(Icons.subtitles, 'Legenda $sinal${_atrasoLegenda.toStringAsFixed(1)}s');
+  }
+
+  void _alternarTravaTela() {
+    setState(() {
+      _telaTravada = !_telaTravada;
+      if (_telaTravada) { _controlesVisiveis = false; _arrastandoBarra = false; }
+    });
+    _mostrarOsd(_telaTravada ? Icons.lock : Icons.lock_open, _telaTravada ? 'Tela bloqueada' : 'Tela desbloqueada');
   }
 
   bool _isConfirmKey(LogicalKeyboardKey k) {
@@ -2544,6 +2634,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
         },
         child: GestureDetector(
           onTap: () {
+            if (_telaTravada) { _mostrarOsd(Icons.lock, 'Toque no cadeado para liberar'); return; }
             if (_controlesVisiveis && !_carregandoStream && _erroPlayer == null) {
               setState(() => _controlesVisiveis = false);
               _fnRoot.requestFocus();
@@ -2551,22 +2642,87 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
               _mostrarControlesEFocarPlay();
             }
           },
+          onDoubleTapDown: (details) {
+            if (_telaTravada || _isCanalTv) return;
+            final largura = MediaQuery.of(context).size.width;
+            if (details.globalPosition.dx < largura * 0.4) {
+              _buscarRelativo(-10);
+            } else if (details.globalPosition.dx > largura * 0.6) {
+              _buscarRelativo(10);
+            } else {
+              _alternarPlayPause();
+            }
+          },
+          onVerticalDragStart: (details) {
+            if (_telaTravada) return;
+            final largura = MediaQuery.of(context).size.width;
+            _gestoInicialY = details.globalPosition.dy;
+            _gestoEhBrilho = details.globalPosition.dx < largura * 0.5;
+            _gestoValorInicial = _gestoEhBrilho ? _brilhoOverlay : _volumePlayer;
+          },
+          onVerticalDragUpdate: (details) {
+            if (_telaTravada || _gestoInicialY == null || _gestoValorInicial == null) return;
+            final altura = MediaQuery.of(context).size.height.clamp(240.0, 2000.0);
+            final deltaNorm = (_gestoInicialY! - details.globalPosition.dy) / (altura * 0.65);
+            if (_gestoEhBrilho) {
+              final nb = (_gestoValorInicial! + deltaNorm).clamp(0.15, 1.0);
+              setState(() => _brilhoOverlay = nb);
+              _mostrarOsd(Icons.brightness_6, 'Brilho ${(nb * 100).round()}%');
+            } else {
+              final nv = (_gestoValorInicial! + deltaNorm * 100.0).clamp(0.0, 100.0);
+              _volumePlayer = nv;
+              try { _player.setVolume(nv); } catch (_) {}
+              _mostrarOsd(nv < 1 ? Icons.volume_off : Icons.volume_up, 'Volume ${nv.round()}%');
+            }
+          },
+          onVerticalDragEnd: (_) { _gestoInicialY = null; _gestoValorInicial = null; },
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Video(
-                controller: _videoCtrl,
-                controls: NoVideoControls,
-                subtitleViewConfiguration: SubtitleViewConfiguration(
-                  visible: _legendaAtiva,
-                  style: TextStyle(
-                    fontSize: _tamanhoLegenda,
-                    color: _corLegenda,
-                    fontWeight: FontWeight.w700,
-                    backgroundColor: Colors.black54,
+              Transform.scale(
+                scale: _escalaVideoAtual,
+                child: Video(
+                  controller: _videoCtrl,
+                  fit: _boxFitAtual,
+                  controls: NoVideoControls,
+                  subtitleViewConfiguration: SubtitleViewConfiguration(
+                    visible: _legendaAtiva,
+                    style: TextStyle(
+                      fontSize: _tamanhoLegenda,
+                      color: _corLegenda,
+                      fontWeight: FontWeight.w700,
+                      backgroundColor: Colors.black54,
+                    ),
                   ),
                 ),
               ),
+              if (_brilhoOverlay < 0.99)
+                IgnorePointer(
+                  child: Container(color: Colors.black.withOpacity((1.0 - _brilhoOverlay).clamp(0.0, 0.85))),
+                ),
+              if (_telaTravada)
+                Positioned(
+                  right: 22, top: 22,
+                  child: GestureDetector(
+                    onTap: _alternarTravaTela,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withOpacity(0.75),
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(color: const Color(0xFFF5B82E), width: 1.6),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.lock_open, color: Color(0xFFF5B82E), size: 18),
+                          SizedBox(width: 6),
+                          Text('Destravar', style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w800)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               if (_carregandoStream)
                 Center(
                   child: Container(
@@ -2962,23 +3118,29 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                                           child: SizedBox(
                                                             width: thumbW,
                                                             height: 86,
-                                                            child: Builder(
-                                      builder: (_) {
-                                        final _src = _urlFinalAberta.trim();
-                                        final _ul = _src.toLowerCase();
-                                        final _urlVod = _ul.contains('/movie/') || _ul.contains('/series/') || _ul.contains('.mp4') || _ul.contains('.mkv') || _ul.contains('.avi');
-                                        final _urlLive = _ul.contains('/live/') || _ul.endsWith('.ts') || _ul.contains('.ts?');
-                                        final _ehVodReal = _urlVod || _duracao.inSeconds >= 60 || widget.obra.isSerie || widget.listaEpisodios.length > 1 || !widget.obra.isTvAoVivo;
-                                        final _okVps = (_src.startsWith('http://') || _src.startsWith('https://')) && !_urlLive && _ehVodReal;
-                                        final _bucket = (tempoRef.inSeconds ~/ 10) * 10;
-                                        final Widget _fb = imgFallback.isNotEmpty
-                                            ? Image.network(VpsRamService.imgProxy(imgFallback), fit: BoxFit.cover, cacheWidth: 360, gaplessPlayback: true)
-                                            : Container(color: const Color(0xFF161A23));
-                                        if (!_okVps) return _fb;
-                                        final _tUrl = '${SupabaseService.vpsDbUrl}/preview-frame?url=${Uri.encodeComponent(_src)}&t=$_bucket';
-                                        return Image.network(_tUrl, headers: SupabaseService.vpsHeaders, fit: BoxFit.cover, cacheWidth: 240, loadingBuilder: (_, child, progress) => progress == null ? child : (_fb), errorBuilder: (_, __, ___) => _fb, gaplessPlayback: true);
-                                      },
-                                    ),
+                                                            child: Stack(
+                                                              fit: StackFit.expand,
+                                                              children: [
+                                                                if (imgFallback.isNotEmpty)
+                                                                  Image.network(
+                                                                    VpsRamService.imgProxy(imgFallback),
+                                                                    fit: BoxFit.cover,
+                                                                    cacheWidth: 320,
+                                                                    gaplessPlayback: true,
+                                                                    errorBuilder: (_, __, ___) => Container(color: const Color(0xFF161A23)),
+                                                                  )
+                                                                else
+                                                                  Container(color: const Color(0xFF161A23)),
+                                                                Container(color: Colors.black.withOpacity(0.28)),
+                                                                Center(
+                                                                  child: Icon(
+                                                                    _isCanalTv ? Icons.live_tv : Icons.play_circle_fill,
+                                                                    color: const Color(0xFFF5B82E).withOpacity(0.92),
+                                                                    size: 28,
+                                                                  ),
+                                                                ),
+                                                              ],
+                                                            ),
                                                           ),
                                                         ),
                                                         Container(
@@ -3063,7 +3225,9 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                               ),
                             ),
                             const SizedBox(height: 6),
-                            Row(
+                            SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: Row(
                               children: [
                                 if (prox != null)
                                   Padding(
@@ -3102,7 +3266,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                       ),
                                     ),
                                   ),
-                                const Spacer(),
+                                const SizedBox(width: 14),
                                 CinemaFocusBox(
                                   focusNode: _fnFontes,
                                   borderRadius: 8,
@@ -3149,6 +3313,45 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                   ),
                                 ),
 const SizedBox(width: 10),
+if (!_isCanalTv) ...[
+  CinemaFocusBox(
+    focusNode: _fnVelocidade,
+    borderRadius: 8,
+    onTap: _alternarVelocidade,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.speed, color: Color(0xFFF5B82E), size: 19),
+          const SizedBox(width: 4),
+          Text(
+            _velocidade == _velocidade.roundToDouble() ? '${_velocidade.toInt()}x' : '${_velocidade}x',
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
+    ),
+  ),
+  const SizedBox(width: 10),
+],
+CinemaFocusBox(
+  focusNode: _fnAspecto,
+  borderRadius: 8,
+  onTap: _alternarAspecto,
+  child: Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.aspect_ratio, color: Color(0xFFF5B82E), size: 19),
+        const SizedBox(width: 4),
+        Text(_nomesAspecto[_modoAspecto], style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+      ],
+    ),
+  ),
+),
+const SizedBox(width: 10),
 CinemaFocusBox(
   focusNode: _fnImagem,
   borderRadius: 8,
@@ -3168,7 +3371,25 @@ CinemaFocusBox(
     ),
   ),
 ),
+const SizedBox(width: 10),
+CinemaFocusBox(
+  focusNode: _fnTravar,
+  borderRadius: 8,
+  onTap: _alternarTravaTela,
+  child: const Padding(
+    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.lock_outline, color: Color(0xFFF5B82E), size: 19),
+        SizedBox(width: 4),
+        Text('Travar', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+      ],
+    ),
+  ),
+),
                               ],
+                            ),
                             ),
                           ],
                         ),

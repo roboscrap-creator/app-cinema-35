@@ -1,6 +1,8 @@
 // [BLINDADO - TRAVA 2X VOLTAR PLAYER]
 // [BLINDADO - PLAYER VOD SEM FALSO AO VIVO PLAY]
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
+import 'player/player_relay.dart';
 import '../services/vps_ram_service.dart';
 import '../services/dlna_cast_service.dart';
 import 'dart:async';
@@ -249,6 +251,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     // [BLINDADO - AVISO EXPIRACAO PLAYER]
     UsuarioAcessoService.motivoNotifier.addListener(_aoMudarAcesso);
     CinemaOrientation.emPlayer = true;
+    try { WakelockPlus.enable(); } catch (_) {}
     SharedPreferences.getInstance().then((p) {
       if (!mounted) return;
       final asp = p.getInt('player_aspecto_v1');
@@ -1179,6 +1182,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   @override
   void dispose() {
     CinemaOrientation.emPlayer = false;
+    try { WakelockPlus.disable(); } catch (_) {}
     _salvarProgressoAtual();
     _geracaoPlayback++;
     _hideTimer?.cancel();
@@ -3485,36 +3489,7 @@ CinemaFocusBox(
 }
 
 
-// [BLINDADO - RELAY HTTPS OVH] Trafego criptografado via HTTPS + chave configuravel via dart-define.
-const String _relayBaseUrl = 'https://vps-e2db130e.vps.ovh.ca';
-// [BLINDADO - SEM SEGREDO HARDCODED RELAY] Chave injetada exclusivamente via GitHub Secret --dart-define.
-const String _relayKey = String.fromEnvironment('RELAY_KEY', defaultValue: '');
-
-String _gerarCidDeterministico(String url) {
-  int hash = 2166136261;
-  for (final code in utf8.encode(url)) {
-    hash ^= code;
-    hash = (hash * 16777619) & 0xFFFFFFFF;
-  }
-  return 'ch_${hash.toRadixString(16)}';
-}
-
-// [BLINDADO - CONVERTER RELAY V2] Protege contra loop no relay e cobre canais ao vivo .m3u8.
-String _converterParaRelay(String urlOriginal, {bool forcarAoVivo = false}) {
-  final u = urlOriginal.trim();
-  if (u.isEmpty ||
-      u.contains('gcorecdn.com') ||
-      u.contains('127.0.0.1') ||
-      u.contains('localhost') ||
-      u.contains('51.161.161.190') ||
-      u.contains('biafzvvv.lat')) {
-    return u;
-  }
-  final ehCanalAoVivo =
-      forcarAoVivo || u.contains('/live/') || u.endsWith('.ts') || u.contains('.ts?');
-  if (!ehCanalAoVivo) return u;
-
-  final cid = _gerarCidDeterministico(u);
-  final srcB64 = base64Url.encode(utf8.encode(u)).replaceAll('=', '');
-  return '$_relayBaseUrl/live/$cid/index.m3u8?src=$srcB64&key=$_relayKey';
-}
+// [BLINDADO - RELAY HTTPS OVH] [BLINDADO - SEM SEGREDO HARDCODED RELAY] [BLINDADO - CONVERTER RELAY V2]
+// Modularizado em lib/screens/player/player_relay.dart
+String _converterParaRelay(String urlOriginal, {bool forcarAoVivo = false}) =>
+    converterParaRelay(urlOriginal, forcarAoVivo: forcarAoVivo);

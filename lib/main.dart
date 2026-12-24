@@ -158,7 +158,7 @@ class _CinemaBootstrapScreenState extends State<CinemaBootstrapScreen> {
     if (!mounted) return;
     if (alvo.fontes.isNotEmpty) {
       FonteMidia fonteEscolhida = alvo.fontes.first;
-      int tempAlvo = temporada ?? alvo.temporadasDisponiveis.first;
+      int tempAlvo = temporada ?? (alvo.temporadasDisponiveis.isNotEmpty ? alvo.temporadasDisponiveis.first : 1);
       if (alvo.isSerie && temporada != null && episodio != null) {
         final matchEp = alvo.fontes.where((f) => (f.temporada ?? 1) == temporada && f.episodio == episodio);
         if (matchEp.isNotEmpty) fonteEscolhida = matchEp.first;

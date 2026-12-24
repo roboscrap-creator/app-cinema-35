@@ -74,9 +74,17 @@ class _TvFiltroScreenState extends State<TvFiltroScreen> with AutomaticKeepAlive
     final token = ++_nuvemToken;
     if (mounted) setState(() { _carregandoNuvem = true; if (reset) { _nuvemItens = []; _janelaOffset = 0; _proxOffset = 0; _fimNuvem = false; } });
     final off = reset ? 0 : (paraCima ? (_janelaOffset - 60).clamp(0, _janelaOffset) : _proxOffset);
-    final res = await SupabaseService.carregarPaginaCatalogoNuvem(
-      aba: widget.tituloPagina, genero: _generoSelecionado, ordenacao: _ordenacao, offset: off, limit: 60,
-    );
+    Map<String, dynamic> res;
+    try {
+      res = await SupabaseService.carregarPaginaCatalogoNuvem(
+        aba: widget.tituloPagina, genero: _generoSelecionado, ordenacao: _ordenacao, offset: off, limit: 60,
+      );
+    } catch (_) {
+      if (mounted && token == _nuvemToken && _carregandoNuvem) {
+        setState(() => _carregandoNuvem = false);
+      }
+      return;
+    }
     if (!mounted || token != _nuvemToken) return;
     final novos = (res['itens'] as List<ObraAgrupada>? ?? <ObraAgrupada>[]);
     final tot = (res['total'] as int? ?? 0);

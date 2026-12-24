@@ -119,6 +119,11 @@ class MaxAssistantService extends ChangeNotifier {
   ObraAgrupada? get obraEmVisualizacao => _obraEmVisualizacao;
 
   final List<Map<String, String>> _historicoDialogo = [];
+  List<Map<String, String>> get historicoRecente => List.unmodifiable(
+    _historicoDialogo.length > 3
+        ? _historicoDialogo.sublist(_historicoDialogo.length - 3)
+        : _historicoDialogo,
+  );
 
   bool get ouvindo => _ouvindo;
   bool get processando => _processando;
@@ -415,8 +420,13 @@ class MaxAssistantService extends ChangeNotifier {
   void _aoTerminarFala() {
     _falando = false;
     notifyListeners();
-    if (_pendenteAbrir != null || _pendentePedidoCatalogo != null) {
-      Future.delayed(const Duration(milliseconds: 220), iniciarEscuta);
+    final _perguntou = ultimaFalaMax.trim().endsWith('?');
+    if ((_pendenteAbrir != null || _pendentePedidoCatalogo != null || _perguntou) && onFecharModal != null) {
+      Future.delayed(const Duration(milliseconds: 280), () {
+        if (!_falando && !_processando && !_ouvindo && onFecharModal != null) {
+          iniciarEscuta();
+        }
+      });
     }
   }
 

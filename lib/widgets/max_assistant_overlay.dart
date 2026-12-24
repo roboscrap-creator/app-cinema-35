@@ -261,15 +261,34 @@ class MaxAssistantModal extends StatefulWidget {
 // [BLINDADO - MAX CAMPO TEXTO CONTROLE TV] Foco visivel D-pad e botao enviar compativel com controle TV.
 class _MaxAssistantModalState extends State<MaxAssistantModal> {
   final TextEditingController _textoCtrl = TextEditingController();
-  final FocusNode _textoFocus = FocusNode();
+  final FocusNode _textoFocus = FocusNode(onKeyEvent: (n, e) {
+    if (e is! KeyDownEvent && e is! KeyRepeatEvent) return KeyEventResult.ignored;
+    if (e.logicalKey == LogicalKeyboardKey.arrowDown) {
+      n.unfocus();
+      if (!n.focusInDirection(TraversalDirection.down)) n.nextFocus();
+      return KeyEventResult.handled;
+    }
+    if (e.logicalKey == LogicalKeyboardKey.arrowUp) {
+      n.unfocus();
+      if (!n.focusInDirection(TraversalDirection.up)) n.previousFocus();
+      return KeyEventResult.handled;
+    }
+    if (e.logicalKey == LogicalKeyboardKey.escape || e.logicalKey == LogicalKeyboardKey.goBack) {
+      n.unfocus();
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  });
   bool _textoFocado = false;
 
   void _syncVozTexto() {
     if (!mounted) return;
     final max = MaxAssistantService.instance;
     final txt = max.textoReconhecido.trim();
-    if (max.ouvindo && txt.isNotEmpty && _textoCtrl.text != txt) {
+    if ((max.ouvindo || max.processando) && txt.isNotEmpty && _textoCtrl.text != txt) {
       _textoCtrl.value = TextEditingValue(text: txt, selection: TextSelection.collapsed(offset: txt.length));
+    } else if (!max.ouvindo && !max.processando && txt.isEmpty && _textoCtrl.text.isNotEmpty && !_textoFocado) {
+      _textoCtrl.clear();
     }
   }
 
@@ -407,6 +426,50 @@ class _MaxAssistantModalState extends State<MaxAssistantModal> {
                       ),
                   ],
                 ),
+                if (max.historicoRecente.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF141926),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.white10),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final msg in max.historicoRecente)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 2),
+                            child: Align(
+                              alignment: msg['role'] == 'user' ? Alignment.centerRight : Alignment.centerLeft,
+                              child: Container(
+                                constraints: const BoxConstraints(maxWidth: 420),
+                                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                                decoration: BoxDecoration(
+                                  color: msg['role'] == 'user'
+                                      ? const Color(0xFF2B2414)
+                                      : const Color(0xFF1B2233),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  msg['content'] ?? '',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: msg['role'] == 'user' ? const Color(0xFFFFDF73) : Colors.white70,
+                                    fontSize: 11.5,
+                                    height: 1.2,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
                 // [BLINDADO - CAMPO VOZ CONTROLE TV] Campo acessivel tambem na TV para o botao de voz nativo do controle remoto.
                 ...[
                   const SizedBox(height: 12),

@@ -514,7 +514,7 @@ class MaxAssistantService extends ChangeNotifier {
             final _td = jsonDecode(utf8.decode(_tr.bodyBytes));
             final _got = (_td is Map ? _td['audio_base64'] : null)?.toString() ?? '';
             if (_got.isNotEmpty) {
-              if (_ttsNeuralCache.length > 40) _ttsNeuralCache.remove(_ttsNeuralCache.keys.first);
+              if (_ttsNeuralCache.length > 12) _ttsNeuralCache.remove(_ttsNeuralCache.keys.first);
               _ttsNeuralCache[limpo] = _got;
               _b64Neural = _got;
             }

@@ -66,10 +66,12 @@ jobs:
           </network-security-config>
           NETEOF
           mkdir -p android/app/src/main/jniLibs/arm64-v8a
-          curl -fsSL -o android/app/src/main/jniLibs/arm64-v8a/libtorrserver.so https://github.com/YouROK/TorrServer/releases/latest/download/TorrServer-android-arm64
+          curl -fsSL -o android/app/src/main/jniLibs/arm64-v8a/libtorrserver.so https://github.com/YouROK/TorrServer/releases/download/MatriX.152/TorrServer-android-arm64
+          echo "168045641261c30cef6ce035ad0d14cda74b143f242f844a0733b04680401522  android/app/src/main/jniLibs/arm64-v8a/libtorrserver.so" | sha256sum -c -
           chmod +x android/app/src/main/jniLibs/arm64-v8a/libtorrserver.so
           mkdir -p android/app/src/main/jniLibs/armeabi-v7a
-          curl -fsSL -o android/app/src/main/jniLibs/armeabi-v7a/libtorrserver.so https://github.com/YouROK/TorrServer/releases/latest/download/TorrServer-android-arm7
+          curl -fsSL -o android/app/src/main/jniLibs/armeabi-v7a/libtorrserver.so https://github.com/YouROK/TorrServer/releases/download/MatriX.152/TorrServer-android-arm7
+          echo "b0268b7394aa070b9272d94314dddc39d986f20dffb7ce582514a301fe15f486  android/app/src/main/jniLibs/armeabi-v7a/libtorrserver.so" | sha256sum -c -
           chmod +x android/app/src/main/jniLibs/armeabi-v7a/libtorrserver.so
           MAIN_ACT=$(find android/app/src/main -name "MainActivity.kt" | head -n 1)
           cat << 'KTEOF' > "$MAIN_ACT"

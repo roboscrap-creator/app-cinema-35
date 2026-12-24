@@ -286,7 +286,8 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       np.setProperty('hr-seek', 'no'); // [BLINDADO - HR-SEEK NO PLAYER PRINCIPAL KEYFRAME SYNC]
       np.setProperty('framedrop', 'vo');
       np.setProperty('video-sync', 'audio');
-      np.setProperty('demuxer-lavf-o', 'reconnect=1,reconnect_streamed=1,reconnect_delay_max=3,rw_timeout=15000000');
+      np.setProperty('demuxer-lavf-o', (ehAoVivoInit || _isCanalTv) ? 'reconnect=1,reconnect_streamed=1,reconnect_delay_max=3,rw_timeout=15000000' : 'reconnect=1,reconnect_delay_max=3,rw_timeout=15000000');
+      if (!ehAoVivoInit && !_isCanalTv) np.setProperty('demuxer-seekable-cache', 'yes');
       if (!ehAoVivoInit && !_isCanalTv) np.setProperty('force-seekable', 'yes');
       np.setProperty('network-timeout', '25');
       np.setProperty('cache', 'yes');
@@ -305,14 +306,6 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     );
 
     _subs.add(_player.stream.position.listen((p) {
-      if (_seekGuardAte != null && _alvoSeek != null) {
-        if (DateTime.now().isBefore(_seekGuardAte!)) {
-          final diff = (p.inSeconds - _alvoSeek!.inSeconds).abs();
-          if (diff > 3) return;
-        }
-        _seekGuardAte = null;
-        _alvoSeek = null;
-      }
       _posicao = p;
       if (p.inSeconds > 2) {
         _ultimaPosicaoBoa = p;
@@ -2293,6 +2286,17 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     });
   }
 
+  void _mpvSeekAbsoluto(Duration alvo) {
+    final seg = alvo.inSeconds < 0 ? 0 : alvo.inSeconds;
+    try {
+      if (_player.platform is NativePlayer) {
+        (_player.platform as NativePlayer).command(['seek', '$seg', 'absolute']);
+        return;
+      }
+    } catch (_) {}
+    try { _player.seek(alvo); } catch (_) {}
+  }
+
   void _alternarPlayPause() {
     _player.playOrPause();
     _reiniciarTimerControles();
@@ -2314,7 +2318,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     _seekGuardAte = DateTime.now().add(const Duration(milliseconds: 3500));
     _seekDebounceTimer = Timer(const Duration(milliseconds: 320), () {
       if (!mounted) return;
-      try { _player.seek(clamped); } catch (_) {}
+      _mpvSeekAbsoluto(clamped);
     });
     _mostrarOsd(
       segundos < 0 ? Icons.replay_10 : Icons.forward_10,
@@ -3313,13 +3317,11 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                                   final dAlvo = Duration(milliseconds: v.toInt());
                                                   _seekDebounceTimer?.cancel();
                                                   _scrubHideTimer?.cancel();
-                                                  _alvoSeek = dAlvo;
-                                                  _seekGuardAte = DateTime.now().add(const Duration(milliseconds: 3500));
                                                   _posicao = dAlvo;
                                                   _posNotifier.value = dAlvo;
                                                   _segundosTravado = 0;
                                                   if (mounted) setState(() => _arrastandoBarra = false);
-                                                  try { _player.seek(dAlvo); } catch (_) {}
+                                                  _mpvSeekAbsoluto(dAlvo);
                                                   _reiniciarTimerControles();
                                                 },
                                                 onChanged: (v) {

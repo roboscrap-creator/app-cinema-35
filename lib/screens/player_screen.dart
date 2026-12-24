@@ -43,6 +43,8 @@ class CinemaPlayerScreen extends StatefulWidget {
 }
 
 class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
+  static int _sessoesPlayerAtivas = 0;
+
   late final Player _player;
   bool? _modoTvForcado;
   late final VideoController _videoCtrl;
@@ -248,6 +250,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   @override
   void initState() {
     super.initState();
+    _sessoesPlayerAtivas++;
     // [BLINDADO - AVISO EXPIRACAO PLAYER]
     UsuarioAcessoService.motivoNotifier.addListener(_aoMudarAcesso);
     CinemaOrientation.emPlayer = true;
@@ -507,7 +510,8 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
         // [BLINDADO - RESERVA MAGNET QUALIDADE BAIXA OU AUSENTE]
         if (_player.state.buffering) {
           _segundosTravado += 2;
-          if (_segundosTravado >= 12 && _recuperacoesSessao < 2) {
+          final limiteBuffering = _isCanalTv ? 12 : 18;
+          if (_segundosTravado >= limiteBuffering && _recuperacoesSessao < 2) {
             _segundosTravado = 0;
             _recuperacoesSessao++;
             final ger = _geracaoPlayback;
@@ -524,7 +528,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                 await _abrirMidia(_urlFinalAberta, geracao: ger);
               } else {
                 if (!_isCanalTv) _mostrarOsd(Icons.swap_horiz, 'Buscando fonte mais rápida...');
-                await _tentarProximaFonteOuBackup('Buffering prolongado (>12s)', geracao: ger);
+                await _tentarProximaFonteOuBackup('Buffering prolongado (>${limiteBuffering}s)', geracao: ger);
               }
             }
           }
@@ -1205,7 +1209,10 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     }
     _descartarPreviewPlayer();
     _player.dispose();
-    TorrServerService.encerrar();
+    _sessoesPlayerAtivas = (_sessoesPlayerAtivas - 1).clamp(0, 999);
+    if (_sessoesPlayerAtivas == 0) {
+      TorrServerService.encerrar();
+    }
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     if (_modoTvForcado == true) {
       SystemChrome.setPreferredOrientations(const [
@@ -1240,6 +1247,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
 
   void _abrirCanalDoGuia(ObraAgrupada canal) {
     if (!mounted || canal.fontes.isEmpty) return;
+    try { _player.stop(); } catch (_) {}
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
         transitionDuration: Duration.zero,

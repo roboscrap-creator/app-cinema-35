@@ -2,6 +2,7 @@ import '../services/vps_ram_service.dart';
 import '../services/tv_connect_service.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../widgets/max_novidade_banner.dart';
 import 'package:flutter/services.dart';
 import '../models/midia_model.dart';
 import '../services/live_sports_service.dart';
@@ -60,6 +61,7 @@ class _TvHomeScreenState extends State<TvHomeScreen> {
   @override
   void initState() {
     super.initState();
+    MaxNovidadeBanner.agendar(context);
     _recalcularDestaques();
     SupabaseService.catalogoAtualizadoNotifier.addListener(_onNotasAtualizadas);
     // [BLINDADO - ESCUTA CINEMAX CONNECT TV] Recebe comandos e buscas enviados pelo celular.

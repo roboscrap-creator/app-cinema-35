@@ -1031,6 +1031,7 @@ class MaxAssistantService extends ChangeNotifier {
       final payloadJson = jsonEncode({
           'mensagem': textoLimpo,
           'perfil': MaxMemoryService.instance.nomeAtual,
+          'codigo_acesso': UsuarioAcessoService.codigoAtual,
           'kids': MaxMemoryService.instance.modoKidsAtivo,
           'modo_livre': false,
           'estilo': 'curto_e_direto',
@@ -1076,7 +1077,7 @@ class MaxAssistantService extends ChangeNotifier {
           Uri.parse(_vpsBrainUrl),
           headers: {'Content-Type': 'application/json'},
           body: payloadJson,
-        ).timeout(const Duration(seconds: 6));
+        ).timeout(const Duration(seconds: 12));
         if (vpsResp.statusCode == 200) {
           resp = vpsResp;
         }

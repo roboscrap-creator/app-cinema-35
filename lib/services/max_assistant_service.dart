@@ -28,6 +28,8 @@ class MaxAcaoComando {
   final bool aguardarConfirmacaoAbrir;
   final bool aguardarConfirmacaoPedido;
   final ObraAgrupada? obra;
+  final String? comando;
+  final dynamic valor;
 
   const MaxAcaoComando({
     required this.tipo,
@@ -42,6 +44,8 @@ class MaxAcaoComando {
     this.aguardarConfirmacaoAbrir = false,
     this.aguardarConfirmacaoPedido = false,
     this.obra,
+    this.comando,
+    this.valor,
   });
 
   factory MaxAcaoComando.fromJson(Map<String, dynamic> json) {
@@ -57,6 +61,8 @@ class MaxAcaoComando {
       audioBase64: json['audio_base64']?.toString(),
       aguardarConfirmacaoAbrir: json['aguardar_confirmacao_abrir'] == true,
       aguardarConfirmacaoPedido: json['aguardar_confirmacao_pedido'] == true,
+      comando: json['comando']?.toString(),
+      valor: json['valor'],
     );
   }
 }
@@ -106,6 +112,23 @@ class MaxAssistantService extends ChangeNotifier {
 
   void Function(MaxAcaoComando acao)? onExecutarAcao;
   VoidCallback? onFecharModal;
+  static void Function(String comando, dynamic valor)? onControlePlayer;
+
+  static Future<List<Map<String, dynamic>>> buscarNovidadesPerfil({int limit = 3}) async {
+    try {
+      final cod = Uri.encodeComponent(UsuarioAcessoService.codigoAtual);
+      final perf = Uri.encodeComponent(MaxMemoryService.instance.nomeAtual);
+      final uri = Uri.parse('${SupabaseService.vpsDbUrl}/max_novidades?codigo=$cod&perfil=$perf&limit=$limit');
+      final resp = await http.get(uri, headers: SupabaseService.vpsHeaders).timeout(const Duration(seconds: 6));
+      if (resp.statusCode == 200) {
+        final data = jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
+        if (data['novidades'] is List) {
+          return (data['novidades'] as List).whereType<Map>().map((m) => Map<String, dynamic>.from(m)).toList();
+        }
+      }
+    } catch (_) {}
+    return [];
+  }
 
   void definirContextoTela({String? tela, String? aba}) {
     if (tela != null) _telaAtual = tela;
@@ -951,6 +974,11 @@ class MaxAssistantService extends ChangeNotifier {
       onFecharModal?.call();
       return;
     }
+    if (acao.tipo == 'controle_player') {
+      onFecharModal?.call();
+      onControlePlayer?.call(acao.comando ?? '', acao.valor);
+      return;
+    }
     if (!['conversa', 'solicitar_adicao'].contains(acao.tipo)) {
       onFecharModal?.call();
       onExecutarAcao?.call(acao);
@@ -1032,6 +1060,7 @@ class MaxAssistantService extends ChangeNotifier {
           'mensagem': textoLimpo,
           'perfil': MaxMemoryService.instance.nomeAtual,
           'codigo_acesso': UsuarioAcessoService.codigoAtual,
+          'sem_tts': true,
           'kids': MaxMemoryService.instance.modoKidsAtivo,
           'modo_livre': false,
           'estilo': 'curto_e_direto',

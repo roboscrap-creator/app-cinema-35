@@ -21,6 +21,7 @@ import '../services/cdn_stream_service.dart';
 import '../services/usuario_acesso_service.dart';
 import '../services/subtitle_service.dart';
 import '../services/max_memory_service.dart';
+import '../services/max_assistant_service.dart';
 import '../services/catalog_audit_service.dart';
 
 class CinemaPlayerScreen extends StatefulWidget {
@@ -254,6 +255,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     _sessoesPlayerAtivas++;
     // [BLINDADO - AVISO EXPIRACAO PLAYER]
     UsuarioAcessoService.motivoNotifier.addListener(_aoMudarAcesso);
+    MaxAssistantService.onControlePlayer = _executarControlePlayerMax;
     CinemaOrientation.emPlayer = true;
     try { WakelockPlus.enable(); } catch (_) {}
     SharedPreferences.getInstance().then((p) {
@@ -1203,6 +1205,40 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     return h > 0 ? '$h:$m:$s' : '$m:$s';
   }
 
+
+  void _executarControlePlayerMax(String comando, dynamic valor) {
+    if (!mounted) return;
+    try {
+      if (comando == 'pausar') {
+        _player.pause();
+      } else if (comando == 'continuar') {
+        _player.play();
+      } else if (comando == 'avancar' || comando == 'voltar') {
+        final seg = valor is int ? valor : (int.tryParse('$valor') ?? 60);
+        final delta = Duration(seconds: comando == 'avancar' ? seg : -seg);
+        final atual = _posNotifier.value;
+        final dur = _durNotifier.value;
+        var alvo = atual + delta;
+        if (alvo < Duration.zero) alvo = Duration.zero;
+        if (dur > Duration.zero && alvo > dur) alvo = dur;
+        _player.seek(alvo);
+      } else if (comando == 'legenda_on') {
+        setState(() => _legendaAtiva = true);
+      } else if (comando == 'legenda_off') {
+        setState(() => _legendaAtiva = false);
+      } else if (comando == 'legenda_maior') {
+        setState(() => _tamanhoLegenda = (_tamanhoLegenda + 4).clamp(14.0, 44.0));
+      } else if (comando == 'legenda_menor') {
+        setState(() => _tamanhoLegenda = (_tamanhoLegenda - 4).clamp(14.0, 44.0));
+      } else if (comando == 'legenda_idioma' && valor != null) {
+        setState(() {
+          _legendaAtiva = true;
+          _legendaIdiomaPref = valor.toString();
+        });
+      }
+    } catch (_) {}
+  }
+
   @override
   void dispose() {
     CinemaOrientation.emPlayer = false;
@@ -1217,6 +1253,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     _relayTimeoutTimer?.cancel();
     _autoPlayTimer?.cancel();
     UsuarioAcessoService.motivoNotifier.removeListener(_aoMudarAcesso);
+    MaxAssistantService.onControlePlayer = null;
     _saveProgressTimer?.cancel();
     for (final sub in _subs) { sub.cancel(); }
     _posNotifier.dispose();

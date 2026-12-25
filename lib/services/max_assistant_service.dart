@@ -421,9 +421,11 @@ class MaxAssistantService extends ChangeNotifier {
   void _aoTerminarFala() {
     _falando = false;
     notifyListeners();
-    final _perguntou = ultimaFalaMax.trim().endsWith('?');
+    final _ufLow = ultimaFalaMax.trim().toLowerCase();
+    final _ehErro = _ufLow.contains('pode repetir') || _ufLow.contains('tente novamente') || _ufLow.contains('oscilou') || _ufLow.contains('não ouvi');
+    final _perguntou = _ufLow.endsWith('?') && !_ehErro;
     if ((_pendenteAbrir != null || _pendentePedidoCatalogo != null || _perguntou) && onFecharModal != null) {
-      Future.delayed(const Duration(milliseconds: 280), () {
+      Future.delayed(const Duration(milliseconds: 900), () {
         if (!_falando && !_processando && !_ouvindo && onFecharModal != null) {
           iniciarEscuta();
         }
@@ -595,7 +597,8 @@ class MaxAssistantService extends ChangeNotifier {
       notifyListeners();
       final texto = (res ?? '').trim();
       if (texto == 'NO_VOICE_ACTIVITY') {
-        await iniciarEscuta();
+        _ultimaFalaMax = 'Não ouvi. Toque no microfone para falar novamente.';
+        notifyListeners();
         return;
       }
       if (texto.isNotEmpty) {
@@ -609,7 +612,8 @@ class MaxAssistantService extends ChangeNotifier {
     } catch (_) {
       _ouvindo = false;
       notifyListeners();
-      await iniciarEscuta();
+      _ultimaFalaMax = 'Não foi possível abrir o microfone agora. Toque para tentar de novo.';
+      notifyListeners();
     }
   }
 

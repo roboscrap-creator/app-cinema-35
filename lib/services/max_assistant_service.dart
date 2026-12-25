@@ -509,7 +509,7 @@ class MaxAssistantService extends ChangeNotifier {
             Uri.parse('${SupabaseService.vpsDbUrl}/max_tts'),
             headers: SupabaseService.vpsHeaders,
             body: jsonEncode({'texto': limpo}),
-          ).timeout(const Duration(milliseconds: 2200));
+          ).timeout(const Duration(milliseconds: 5000));
           if (_tr.statusCode == 200) {
             final _td = jsonDecode(utf8.decode(_tr.bodyBytes));
             final _got = (_td is Map ? _td['audio_base64'] : null)?.toString() ?? '';
@@ -538,11 +538,12 @@ class MaxAssistantService extends ChangeNotifier {
         final p = _audioPlayer!;
         _falando = true;
         notifyListeners();
-        await p.open(Media(file.path), play: true);
+        await p.open(Media(file.uri.toString()), play: true);
         return;
       }
       await _tts.speak(limpo);
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[MaxTTS] fallback local: $e');
       try { await _tts.speak(limpo); } catch (_) { _falando = false; notifyListeners(); }
     }
   }

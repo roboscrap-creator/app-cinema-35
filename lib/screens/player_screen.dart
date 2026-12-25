@@ -1222,6 +1222,27 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
         if (alvo < Duration.zero) alvo = Duration.zero;
         if (dur > Duration.zero && alvo > dur) alvo = dur;
         _player.seek(alvo);
+      } else if (comando == 'ir_para') {
+        final seg = valor is int ? valor : (int.tryParse('$valor') ?? 0);
+        final dur = _durNotifier.value;
+        var alvo = Duration(seconds: seg < 0 ? 0 : seg);
+        if (dur > Duration.zero && alvo > dur) alvo = dur;
+        _player.seek(alvo);
+      } else if (comando == 'proximo_ep') {
+        final prox = _proximoEpisodio;
+        if (prox != null) {
+          _iniciarFonte(prox);
+        }
+      } else if (comando == 'ir_episodio') {
+        final numEp = valor is int ? valor : (int.tryParse('$valor') ?? 0);
+        if (numEp > 0) {
+          final cand = widget.obra.fontes.where(
+            (f) => f.temporada == _fonteAtual.temporada && f.episodio == numEp,
+          ).toList();
+          if (cand.isNotEmpty) {
+            _iniciarFonte(cand.first);
+          }
+        }
       } else if (comando == 'legenda_on') {
         setState(() => _legendaAtiva = true);
       } else if (comando == 'legenda_off') {

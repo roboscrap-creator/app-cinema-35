@@ -8,6 +8,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:http/http.dart' as http;
 import 'package:media_kit/media_kit.dart';
 import 'package:speech_to_text/speech_to_text.dart';
+import 'package:record/record.dart';
 import '../models/midia_model.dart';
 import 'live_sports_service.dart';
 import 'max_memory_service.dart';
@@ -593,6 +594,125 @@ class MaxAssistantService extends ChangeNotifier {
     _falando = false;
     _processando = false;
     notifyListeners();
+  }
+
+
+  // [BLINDADO - WHISPER UNIVERSAL SMART TV] Ignora SpeechRecognizer bugado do Google TV (TCL 6CK etc.).
+  AudioRecorder? _recorderTv;
+  Timer? _recTvMaxTimer;
+  bool _gravandoWhisperTv = false;
+
+  Future<void> iniciarOuPararEscutaWhisperTv() async {
+    await inicializar();
+    if (_processando) return;
+    if (_gravandoWhisperTv) {
+      await _finalizarETranscreverWhisperTv();
+      return;
+    }
+    try {
+      if (_falando) {
+        try { await _tts.stop(); } catch (_) {}
+        await _descartarAudioPlayer();
+        _falando = false;
+      }
+      _recorderTv ??= AudioRecorder();
+      final permOk = await _recorderTv!.hasPermission();
+      if (!permOk) {
+        _ouvindo = false;
+        _gravandoWhisperTv = false;
+        _ultimaFalaMax = 'Sem permissão de microfone na TV. Use a caixa abaixo ou o controle.';
+        notifyListeners();
+        return;
+      }
+      final tmpPath = '${Directory.systemTemp.path}/max_tv_voz.m4a';
+      try {
+        final fOld = File(tmpPath);
+        if (await fOld.exists()) await fOld.delete();
+      } catch (_) {}
+      await _recorderTv!.start(
+        const RecordConfig(
+          encoder: AudioEncoder.aacLc,
+          sampleRate: 16000,
+          bitRate: 64000,
+          numChannels: 1,
+        ),
+        path: tmpPath,
+      );
+      _gravandoWhisperTv = true;
+      _ouvindo = true;
+      _textoReconhecido = '';
+      _ultimaFalaMax = 'Ouvindo... aperte OK quando terminar de falar.';
+      notifyListeners();
+      _recTvMaxTimer?.cancel();
+      _recTvMaxTimer = Timer(const Duration(seconds: 6), () {
+        if (_gravandoWhisperTv) {
+          _finalizarETranscreverWhisperTv();
+        }
+      });
+    } catch (_) {
+      _gravandoWhisperTv = false;
+      _ouvindo = false;
+      _ultimaFalaMax = 'Microfone indisponível nesta TV. Use a caixa de texto abaixo.';
+      notifyListeners();
+    }
+  }
+
+  Future<void> _finalizarETranscreverWhisperTv() async {
+    _recTvMaxTimer?.cancel();
+    _recTvMaxTimer = null;
+    if (!_gravandoWhisperTv) return;
+    _gravandoWhisperTv = false;
+    _ouvindo = false;
+    _processando = true;
+    _ultimaFalaMax = 'Entendendo sua fala...';
+    notifyListeners();
+    String? path;
+    try {
+      path = await _recorderTv?.stop();
+      if (path == null || path.isEmpty) {
+        _processando = false;
+        _ultimaFalaMax = 'Não captei áudio. Tente de novo ou digite abaixo.';
+        notifyListeners();
+        return;
+      }
+      final file = File(path);
+      if (!await file.exists()) {
+        _processando = false;
+        _ultimaFalaMax = 'Áudio não gravado. Tente novamente.';
+        notifyListeners();
+        return;
+      }
+      final bytes = await file.readAsBytes();
+      try { await file.delete(); } catch (_) {}
+      if (bytes.length < 400) {
+        _processando = false;
+        _ultimaFalaMax = 'Fala muito curta. Tente novamente.';
+        notifyListeners();
+        return;
+      }
+      final resp = await http.post(
+        Uri.parse('${SupabaseService.vpsDbUrl}/max_stt'),
+        headers: {'Content-Type': 'application/json', ...SupabaseService.vpsHeaders},
+        body: jsonEncode({'audio_base64': base64Encode(bytes), 'ext': 'm4a'}),
+      ).timeout(const Duration(seconds: 12));
+      if (resp.statusCode == 200) {
+        final data = jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
+        final txt = (data['texto'] ?? '').toString().trim();
+        if (txt.isNotEmpty) {
+          _textoReconhecido = txt;
+          notifyListeners();
+          await processarComando(txt);
+          return;
+        }
+      }
+      _processando = false;
+      _ultimaFalaMax = 'Não entendi o áudio. Tente falar mais perto do controle.';
+      notifyListeners();
+    } catch (_) {
+      _processando = false;
+      _ultimaFalaMax = 'Falha ao enviar áudio. Tente novamente.';
+      notifyListeners();
+    }
   }
 
   bool _iniciandoEscuta = false;

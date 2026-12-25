@@ -5,6 +5,7 @@ import '../services/vps_ram_service.dart';
 import '../services/max_assistant_service.dart';
 import '../services/max_memory_service.dart';
 import '../services/supabase_service.dart';
+import '../services/usuario_acesso_service.dart';
 import 'cinema_widgets.dart';
 
 class AvatarTematico {
@@ -532,7 +533,7 @@ class _PerfisSelectionOverlayState extends State<PerfisSelectionOverlay> {
                 setModal(() { carregando = true; status = 'Vinculando aparelho...'; });
                 final ok = await SupabaseService.aplicarCodigoPareamento(cod);
                 if (ok) {
-                  await MaxMemoryService.instance.inicializar();
+                  await MaxMemoryService.instance.recarregarDaNuvem();
                   if (ctx.mounted) Navigator.pop(ctx);
                   if (mounted) {
                     setState(() {});
@@ -714,14 +715,20 @@ class _PerfisSelectionOverlayState extends State<PerfisSelectionOverlay> {
                   borderRadius: BorderRadius.circular(22),
                   border: Border.all(color: Colors.white30),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.devices_rounded, color: Color(0xFFF5B82E), size: 19),
-                    SizedBox(width: 8),
+                    const Icon(Icons.devices_rounded, color: Color(0xFFF5B82E), size: 19),
+                    const SizedBox(width: 8),
                     Text(
-                      'Parear TV / Celular',
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13.5),
+                      UsuarioAcessoService.codigoAtual.isNotEmpty
+                          ? 'Conta vinculada: ${UsuarioAcessoService.codigoAtual}'
+                          : 'Parear TV / Celular',
+                      style: TextStyle(
+                        color: UsuarioAcessoService.codigoAtual.isNotEmpty ? Colors.greenAccent : Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13.5,
+                      ),
                     ),
                   ],
                 ),

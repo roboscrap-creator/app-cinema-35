@@ -424,12 +424,9 @@ class MaxAssistantService extends ChangeNotifier {
     final _ufLow = ultimaFalaMax.trim().toLowerCase();
     final _ehErro = _ufLow.contains('pode repetir') || _ufLow.contains('tente novamente') || _ufLow.contains('oscilou') || _ufLow.contains('não ouvi');
     final _perguntou = _ufLow.endsWith('?') && !_ehErro;
-    if ((_pendenteAbrir != null || _pendentePedidoCatalogo != null || _perguntou) && onFecharModal != null) {
-      Future.delayed(const Duration(milliseconds: 900), () {
-        if (!_falando && !_processando && !_ouvindo && onFecharModal != null) {
-          iniciarEscuta();
-        }
-      });
+    // Sem auto-reabertura automatica para evitar loop de microfone na TV.
+    if (_pendenteAbrir != null || _pendentePedidoCatalogo != null || _perguntou) {
+      notifyListeners();
     }
   }
 
@@ -576,6 +573,7 @@ class MaxAssistantService extends ChangeNotifier {
   }
 
   bool _iniciandoEscuta = false;
+  DateTime _ultimoCliqueMic = DateTime.fromMillisecondsSinceEpoch(0);
   int _tentativasAudio = 0;
 
   // [BLINDADO - CAPTURA NATIVA TV] Usa RecognizerIntent oficial do Android TV (funciona com microfone Bluetooth do controle).
@@ -618,7 +616,9 @@ class MaxAssistantService extends ChangeNotifier {
   }
 
   Future<void> iniciarEscuta({bool isRetry = false}) async {
-    if (_iniciandoEscuta) return;
+    final agoraMic = DateTime.now();
+    if (_iniciandoEscuta || agoraMic.difference(_ultimoCliqueMic).inMilliseconds < 1500) return;
+    _ultimoCliqueMic = agoraMic;
     _iniciandoEscuta = true;
     try {
       await inicializar();
@@ -664,10 +664,10 @@ class MaxAssistantService extends ChangeNotifier {
       // [BLINDADO - CAPTACAO RAPIDA 1.4S] Corte rapido de silencio + debounce para resposta imediata na TV.
       await _stt.listen(
         localeId: 'pt_BR',
-        listenMode: ListenMode.confirmation,
+        listenMode: ListenMode.dictation,
         partialResults: true,
         cancelOnError: false,
-        pauseFor: const Duration(seconds: 2),
+        pauseFor: const Duration(seconds: 3),
         listenFor: const Duration(seconds: 25),
         onResult: (res) async {
           final txt = res.recognizedWords.trim();

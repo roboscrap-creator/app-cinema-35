@@ -13,6 +13,7 @@ class MaxPerfilUsuario {
   final int ultimoEpisodio;
   final List<String> historicoRecente;
   final List<String> preferenciasAprendidas;
+  final Map<String, dynamic> legendaPrefs;
 
   const MaxPerfilUsuario({
     required this.nome,
@@ -23,6 +24,7 @@ class MaxPerfilUsuario {
     this.ultimoEpisodio = 1,
     this.historicoRecente = const [],
     this.preferenciasAprendidas = const [],
+    this.legendaPrefs = const {},
   });
 
   MaxPerfilUsuario copyWith({
@@ -34,6 +36,7 @@ class MaxPerfilUsuario {
     int? ultimoEpisodio,
     List<String>? historicoRecente,
     List<String>? preferenciasAprendidas,
+    Map<String, dynamic>? legendaPrefs,
   }) {
     return MaxPerfilUsuario(
       nome: nome ?? this.nome,
@@ -44,6 +47,7 @@ class MaxPerfilUsuario {
       ultimoEpisodio: ultimoEpisodio ?? this.ultimoEpisodio,
       historicoRecente: historicoRecente ?? this.historicoRecente,
       preferenciasAprendidas: preferenciasAprendidas ?? this.preferenciasAprendidas,
+      legendaPrefs: legendaPrefs ?? this.legendaPrefs,
     );
   }
 
@@ -56,6 +60,7 @@ class MaxPerfilUsuario {
         'ultimoEpisodio': ultimoEpisodio,
         'historicoRecente': historicoRecente,
         'preferenciasAprendidas': preferenciasAprendidas,
+        'legendaPrefs': legendaPrefs,
       };
 
   factory MaxPerfilUsuario.fromJson(Map<String, dynamic> json) {
@@ -72,6 +77,9 @@ class MaxPerfilUsuario {
       preferenciasAprendidas: (json['preferenciasAprendidas'] is List)
           ? List<String>.from(json['preferenciasAprendidas'].map((e) => e.toString()))
           : const [],
+      legendaPrefs: (json['legendaPrefs'] is Map)
+          ? Map<String, dynamic>.from(json['legendaPrefs'] as Map)
+          : const {},
     );
   }
 }
@@ -279,6 +287,18 @@ class MaxMemoryService {
     } catch (_) {}
   }
 
+  Map<String, dynamic> get legendaPrefsAtual =>
+      Map<String, dynamic>.from(perfilAtual?.legendaPrefs ?? const {});
+
+  Future<void> salvarLegendaPrefsPerfil(Map<String, dynamic> prefsLeg) async {
+    await inicializar();
+    final chave = _chaveNormPerfil(_perfilAtivo.isEmpty ? 'geral' : _perfilAtivo);
+    final atual = _perfis[chave] ?? MaxPerfilUsuario(nome: _perfilAtivo.isEmpty ? 'Geral' : _perfilAtivo);
+    _perfis[chave] = atual.copyWith(legendaPrefs: Map<String, dynamic>.from(prefsLeg));
+    await _salvar();
+    _enviarPerfilSupabase(_perfis[chave]!);
+  }
+
   Future<void> registrarAprendizado(String fato) async {
     await inicializar();
     final limpo = fato.trim();
@@ -385,6 +405,7 @@ class MaxMemoryService {
       final uri = Uri.parse('${SupabaseService.vpsDbUrl}/kv/max_perfis_usuario?device_id=${Uri.encodeQueryComponent(dev)}');
       final resp = await http.get(uri, headers: SupabaseService.vpsHeaders).timeout(const Duration(seconds: 6));
       if (resp.statusCode == 200) {
+        final encontradosNuvem = <String>{};
         for (final row in (jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>)) {
           if (row is Map && row['dados'] is Map) {
             final full = (row['nome_chave'] ?? '').toString().toLowerCase();
@@ -392,6 +413,14 @@ class MaxMemoryService {
             final ch = _chaveNormPerfil(full.substring(dev.length + 1));
             if (ch.isNotEmpty) {
               _perfis[ch] = MaxPerfilUsuario.fromJson(Map<String, dynamic>.from(row['dados'] as Map));
+              encontradosNuvem.add(ch);
+            }
+          }
+        }
+        if (dev.startsWith('cod_')) {
+          for (final entry in _perfis.entries) {
+            if (!encontradosNuvem.contains(entry.key)) {
+              _enviarPerfilSupabase(entry.value);
             }
           }
         }

@@ -367,7 +367,7 @@ class _MaxAssistantModalState extends State<MaxAssistantModal> {
                         if (max.ouvindo) {
                           max.pararTudo();
                         } else if (!ehCelular) {
-                          max.iniciarEscutaNativaTv();
+                          max.iniciarEscuta();
                         } else {
                           max.iniciarEscuta();
                         }

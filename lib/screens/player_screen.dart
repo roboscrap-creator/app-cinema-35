@@ -20,6 +20,7 @@ import '../services/torrserver_service.dart';
 import '../services/cdn_stream_service.dart';
 import '../services/usuario_acesso_service.dart';
 import '../services/subtitle_service.dart';
+import '../services/max_memory_service.dart';
 import '../services/catalog_audit_service.dart';
 
 class CinemaPlayerScreen extends StatefulWidget {
@@ -474,13 +475,14 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     // [BLINDADO - PREFERENCIAS LEGENDA E SCRUB RAPIDO] Carrega tamanho, cor e ativacao fixas da legenda.
     SharedPreferences.getInstance().then((sp) {
       if (!mounted) return;
-      final tam = sp.getDouble('legenda_tamanho_v1');
-      final cor = sp.getInt('legenda_cor_v1');
-      final atv = sp.getBool('legenda_ativa_v1');
-      final modo = sp.getString('legenda_modo_v1');
-      final idioma = sp.getString('legenda_idioma_v1');
-      final label = sp.getString('legenda_label_v1');
-      final forced = sp.getBool('legenda_forced_v1');
+      final pp = MaxMemoryService.instance.legendaPrefsAtual;
+      final tam = (pp['tamanho'] as num?)?.toDouble() ?? sp.getDouble('legenda_tamanho_v1');
+      final cor = (pp['cor'] as num?)?.toInt() ?? sp.getInt('legenda_cor_v1');
+      final atv = pp['ativa'] is bool ? pp['ativa'] as bool : sp.getBool('legenda_ativa_v1');
+      final modo = pp['modo']?.toString() ?? sp.getString('legenda_modo_v1');
+      final idioma = pp['idioma']?.toString() ?? sp.getString('legenda_idioma_v1');
+      final label = pp['label']?.toString() ?? sp.getString('legenda_label_v1');
+      final forced = pp['forced'] is bool ? pp['forced'] as bool : sp.getBool('legenda_forced_v1');
       if (tam != null || cor != null || atv != null || modo != null || idioma != null || label != null || forced != null) {
         setState(() {
           if (tam != null) _tamanhoLegenda = tam.clamp(18.0, 44.0);
@@ -729,10 +731,6 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     }
     var alternativas = widget.obra.fontes.where((f) {
       if (_fontesTentadas.contains(f.id)) return false;
-      if (_ehFonteMag) {
-        final _fu = f.urlStream.toLowerCase();
-        if (!_fu.startsWith('magnet:') && !_fu.endsWith('.torrent')) return false;
-      }
       if (_fonteAtual.episodio != null) return f.temporada == _fonteAtual.temporada && f.episodio == _fonteAtual.episodio;
       return true;
     }).toList();
@@ -803,6 +801,19 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
           if (mounted) setState(() { _statusCarregamento = 'Iniciando via Gcore CDN (${cdnInfo!.latenciaMs}ms)...'; _progressoCarregamento = 0.95; });
           urlFinal = cdnInfo.url;
         } else {
+          // Prioriza M3U/HTTP alternativo antes de P2P local (P2P falha/trava muito em TV Box)
+          final altHttp = widget.obra.fontes.where((f) {
+            if (_fontesTentadas.contains(f.id)) return false;
+            final fu = f.urlStream.trim().toLowerCase();
+            if (fu.isEmpty || fu.startsWith('magnet:') || fu.endsWith('.torrent')) return false;
+            if (_fonteAtual.episodio != null && (f.temporada != _fonteAtual.temporada || f.episodio != _fonteAtual.episodio)) return false;
+            return true;
+          }).toList();
+          if (altHttp.isNotEmpty && !_forcandoP2pNaSessao) {
+            if (mounted) setState(() { _carregandoStream = true; _statusCarregamento = 'CDN indisponível, abrindo fonte M3U direta...'; });
+            await _iniciarFonte(altHttp.first, limparHistoricoTentativas: false);
+            return;
+          }
           _viaAtual = 'p2p';
           final swP2p = Stopwatch()..start();
           final info = await TorrServerService.prepararMagnet(
@@ -927,6 +938,15 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       await sp.setString('legenda_idioma_v1', _legendaIdiomaPref);
       await sp.setString('legenda_label_v1', _legendaLabelPref);
       await sp.setBool('legenda_forced_v1', _legendaForcedPref);
+      await MaxMemoryService.instance.salvarLegendaPrefsPerfil({
+        'tamanho': _tamanhoLegenda,
+        'cor': _corLegenda.value,
+        'ativa': _legendaAtiva,
+        'modo': _legendaModoPref,
+        'idioma': _legendaIdiomaPref,
+        'label': _legendaLabelPref,
+        'forced': _legendaForcedPref,
+      });
     } catch (_) {}
   }
 

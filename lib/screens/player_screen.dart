@@ -176,7 +176,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
           _spriteRows = (d['rows'] as num?)?.toInt() ?? 10;
           _spriteStepSeg = ((d['step'] as num?)?.toInt() ?? 10).clamp(5, 120);
         });
-      } else if (d['ok'] == true && tentativa < 2) {
+      } else if (d['ok'] == true && tentativa < 4) {
         Future.delayed(const Duration(seconds: 12), () {
           if (mounted && geracao == _geracaoPlayback && _spriteUrl.isEmpty) {
             _carregarStoryboard(u, durSeg, geracao, tentativa: tentativa + 1);
@@ -318,6 +318,11 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
         final faltam = _duracao.inSeconds - p.inSeconds;
         if (faltam <= 40 && faltam > 0 && !_mostrarBotaoProx40 && mounted) {
           setState(() => _mostrarBotaoProx40 = true);
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && _mostrarBotaoProx40 && _erroPlayer == null) {
+              _fnProxFloat.requestFocus();
+            }
+          });
         }
         if (faltam <= 35 && !_preAqueceuProx) {
           _preAqueceuProx = true;
@@ -3195,8 +3200,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                           return Stack(
                                             clipBehavior: Clip.none,
                                             children: [
-                                              if (!_arrastandoBarra)
-                                                Positioned(
+                                              Positioned(
                                                 left: 4,
                                                 bottom: 0,
                                                 child: Row(
@@ -3212,8 +3216,8 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                                           border: Border.all(color: const Color(0xFFF5B82E), width: 1.5),
                                                           borderRadius: BorderRadius.circular(8),
                                                         ),
-                                                        child: widget.obra.capaUrl.isNotEmpty
-                                                            ? Image.network(VpsRamService.imgProxy(widget.obra.capaUrl), fit: BoxFit.cover, cacheWidth: 240, gaplessPlayback: true)
+                                                        child: imgFallback.isNotEmpty
+                                                            ? Image.network(VpsRamService.imgProxy(widget.obra.capaUrl.isNotEmpty ? widget.obra.capaUrl : widget.obra.bannerUrl), fit: BoxFit.cover, cacheWidth: 240, gaplessPlayback: true)
                                                             : const Icon(Icons.movie, color: Color(0xFFF5B82E), size: 30),
                                                       ),
                                                     ),
@@ -3250,18 +3254,41 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                                               ),
                                               if (_arrastandoBarra && _spriteUrl.isEmpty)
                                                 Positioned(
-                                                  left: (trackLeft + (trackW * ratio) - 42).clamp(8.0, (constraints.maxWidth - 92).clamp(8.0, constraints.maxWidth)),
-                                                  bottom: 4,
+                                                  left: leftPos,
+                                                  bottom: 0,
                                                   child: Container(
-                                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                                                    width: thumbW,
                                                     decoration: BoxDecoration(
-                                                      color: Colors.black.withOpacity(0.92),
-                                                      borderRadius: BorderRadius.circular(10),
-                                                      border: Border.all(color: const Color(0xFFF5B82E), width: 1.6),
+                                                      color: Colors.black,
+                                                      borderRadius: BorderRadius.circular(8),
+                                                      border: Border.all(color: const Color(0xFFF5B82E), width: 1.8),
+                                                      boxShadow: const [BoxShadow(color: Colors.black87, blurRadius: 10)],
                                                     ),
-                                                    child: Text(
-                                                      _formatarTempo(tempoRef),
-                                                      style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900),
+                                                    child: Column(
+                                                      mainAxisSize: MainAxisSize.min,
+                                                      children: [
+                                                        if (imgFallback.isNotEmpty)
+                                                          ClipRRect(
+                                                            borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
+                                                            child: SizedBox(
+                                                              width: thumbW,
+                                                              height: 78,
+                                                              child: Image.network(
+                                                                VpsRamService.imgProxy(imgFallback),
+                                                                fit: BoxFit.cover,
+                                                                cacheWidth: 320,
+                                                                gaplessPlayback: true,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        Padding(
+                                                          padding: const EdgeInsets.symmetric(vertical: 4),
+                                                          child: Text(
+                                                            _formatarTempo(tempoRef),
+                                                            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900),
+                                                          ),
+                                                        ),
+                                                      ],
                                                     ),
                                                   ),
                                                 ),

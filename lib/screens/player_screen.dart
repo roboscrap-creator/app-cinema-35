@@ -14,6 +14,7 @@ import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import '../main.dart';
 import '../widgets/cinema_widgets.dart';
+import '../widgets/max_assistant_overlay.dart';
 import '../models/midia_model.dart';
 import '../services/supabase_service.dart';
 import '../services/torrserver_service.dart';
@@ -148,6 +149,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
   final FocusNode _fnVelocidade = FocusNode(debugLabel: 'btn_velocidade');
   final FocusNode _fnAspecto = FocusNode(debugLabel: 'btn_aspecto');
   final FocusNode _fnTravar = FocusNode(debugLabel: 'btn_travar');
+  final FocusNode _fnMaxPlayer = FocusNode(debugLabel: 'btn_max_player');
   // [PLAYER PRO] Storyboard / Sprite Sheet real (VPS /dev/shm)
   String _spriteUrl = '';
   int _spriteStepSeg = 10;
@@ -1287,7 +1289,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     for (final fn in [
       _fnRoot, _fnVoltar, _fnRewind, _fnPlayPause, _fnForward,
       _fnSlider, _fnSliderDummy, _fnProxEp, _fnEpisodios,
-      _fnFontes, _fnLegendas, _fnImagem, _fnVelocidade, _fnAspecto, _fnTravar, _fnTorrent, _fnPularAbertura, _fnProxFloat, _fnCancelProxFloat, _fnAssistirInicio, _fnRetry,
+      _fnFontes, _fnLegendas, _fnImagem, _fnVelocidade, _fnAspecto, _fnTravar, _fnMaxPlayer, _fnTorrent, _fnPularAbertura, _fnProxFloat, _fnCancelProxFloat, _fnAssistirInicio, _fnRetry,
     ]) {
       fn.dispose();
     }
@@ -1318,6 +1320,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
         _fnAspecto,
         _fnImagem,
         _fnTravar,
+        _fnMaxPlayer,
       ];
 
   void _zappingCanalTv(int delta) {
@@ -1744,6 +1747,8 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
           _alternarPerfilImagem();
         } else if (atual == _fnTravar) {
           _alternarTravaTela();
+        } else if (atual == _fnMaxPlayer) {
+          MaxAssistantModal.abrir(context);
         } else if (atual == _fnTorrent && _fonteTorrentManual != null) {
           final m = _fonteTorrentManual!;
           if (_posicao.inSeconds > 2) _ultimaPosicaoBoa = _posicao;
@@ -3600,6 +3605,23 @@ CinemaFocusBox(
         Icon(Icons.lock_outline, color: Color(0xFFF5B82E), size: 19),
         SizedBox(width: 4),
         Text('Travar', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+      ],
+    ),
+  ),
+),
+const SizedBox(width: 10),
+CinemaFocusBox(
+  focusNode: _fnMaxPlayer,
+  borderRadius: 8,
+  onTap: () => MaxAssistantModal.abrir(context),
+  child: const Padding(
+    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.mic_rounded, color: Color(0xFFF5B82E), size: 19),
+        SizedBox(width: 4),
+        Text('Max', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
       ],
     ),
   ),

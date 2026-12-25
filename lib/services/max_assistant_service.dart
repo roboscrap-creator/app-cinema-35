@@ -624,16 +624,15 @@ class MaxAssistantService extends ChangeNotifier {
         notifyListeners();
         return;
       }
-      final tmpPath = '${Directory.systemTemp.path}/max_tv_voz.m4a';
+      final tmpPath = '${Directory.systemTemp.path}/max_tv_voz.wav';
       try {
         final fOld = File(tmpPath);
         if (await fOld.exists()) await fOld.delete();
       } catch (_) {}
       await _recorderTv!.start(
         const RecordConfig(
-          encoder: AudioEncoder.aacLc,
+          encoder: AudioEncoder.wav,
           sampleRate: 16000,
-          bitRate: 64000,
           numChannels: 1,
         ),
         path: tmpPath,
@@ -693,7 +692,7 @@ class MaxAssistantService extends ChangeNotifier {
       final resp = await http.post(
         Uri.parse('${SupabaseService.vpsDbUrl}/max_stt'),
         headers: {'Content-Type': 'application/json', ...SupabaseService.vpsHeaders},
-        body: jsonEncode({'audio_base64': base64Encode(bytes), 'ext': 'm4a'}),
+        body: jsonEncode({'audio_base64': base64Encode(bytes), 'ext': 'wav'}),
       ).timeout(const Duration(seconds: 12));
       if (resp.statusCode == 200) {
         final data = jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
@@ -706,7 +705,7 @@ class MaxAssistantService extends ChangeNotifier {
         }
       }
       _processando = false;
-      _ultimaFalaMax = 'Não entendi o áudio. Tente falar mais perto do controle.';
+      _ultimaFalaMax = 'Sem fala detectada (${bytes.length}B, HTTP ${resp.statusCode}).'; // diag TV
       notifyListeners();
     } catch (_) {
       _processando = false;

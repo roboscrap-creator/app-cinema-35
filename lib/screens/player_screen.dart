@@ -487,7 +487,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       final forced = pp['forced'] is bool ? pp['forced'] as bool : sp.getBool('legenda_forced_v1');
       if (tam != null || cor != null || atv != null || modo != null || idioma != null || label != null || forced != null) {
         setState(() {
-          if (tam != null) _tamanhoLegenda = tam.clamp(18.0, 44.0);
+          if (tam != null) _tamanhoLegenda = tam.clamp(18.0, 55.0);
           if (cor != null) _corLegenda = Color(cor);
           if (atv != null) _legendaAtiva = atv;
           if (modo != null) _legendaModoPref = modo;
@@ -1248,9 +1248,9 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
       } else if (comando == 'legenda_off') {
         setState(() => _legendaAtiva = false);
       } else if (comando == 'legenda_maior') {
-        setState(() => _tamanhoLegenda = (_tamanhoLegenda + 4).clamp(14.0, 44.0));
+        setState(() => _tamanhoLegenda = (_tamanhoLegenda + 4).clamp(14.0, 55.0));
       } else if (comando == 'legenda_menor') {
-        setState(() => _tamanhoLegenda = (_tamanhoLegenda - 4).clamp(14.0, 44.0));
+        setState(() => _tamanhoLegenda = (_tamanhoLegenda - 4).clamp(14.0, 55.0));
       } else if (comando == 'legenda_idioma' && valor != null) {
         setState(() {
           _legendaAtiva = true;
@@ -1890,7 +1890,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                             focusNode: fnMenos,
                             borderRadius: 8,
                             onTap: () {
-                              setState(() => _tamanhoLegenda = (_tamanhoLegenda - 2).clamp(18, 44));
+                              setState(() => _tamanhoLegenda = (_tamanhoLegenda - 2).clamp(18, 55));
                               _salvarPreferenciasLegenda();
                               setModal(() {});
                             },
@@ -1911,7 +1911,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
                             focusNode: fnMais,
                             borderRadius: 8,
                             onTap: () {
-                              setState(() => _tamanhoLegenda = (_tamanhoLegenda + 2).clamp(18, 44));
+                              setState(() => _tamanhoLegenda = (_tamanhoLegenda + 2).clamp(18, 55));
                               _salvarPreferenciasLegenda();
                               setModal(() {});
                             },

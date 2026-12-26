@@ -142,7 +142,6 @@ class MaxMemoryService {
     await _carregarPerfisDaNuvem();
     _deduplicarPerfis();
     await _salvar();
-    _sincronizarCerebroGlobalSupabase();
   }
 
   static const int maxPerfisPorConta = 4;
@@ -206,7 +205,7 @@ class MaxMemoryService {
 
   MaxPerfilUsuario? get perfilAtual {
     if (_perfilAtivo.isEmpty) return _perfis['geral'];
-    return _perfis[_perfilAtivo.toLowerCase()] ?? _perfis['geral'];
+    return _perfis[_chaveNormPerfil(_perfilAtivo)] ?? _perfis['geral'];
   }
 
   String get nomeAtual => perfilAtual?.nome ?? 'Geral';
@@ -242,8 +241,8 @@ class MaxMemoryService {
     await inicializar();
     final limpoNovo = novoNome.trim();
     if (limpoNovo.isEmpty) return;
-    final chAntiga = nomeAntigo.trim().toLowerCase();
-    final chNova = limpoNovo.toLowerCase();
+    final chAntiga = _chaveNormPerfil(nomeAntigo);
+    final chNova = _chaveNormPerfil(limpoNovo);
     final existente = _perfis[chAntiga] ?? MaxPerfilUsuario(nome: limpoNovo);
 
     if (chAntiga != chNova && chAntiga != 'geral') {
@@ -257,7 +256,7 @@ class MaxMemoryService {
       avatarId: avatarId,
     );
 
-    if (_perfilAtivo.toLowerCase() == chAntiga) {
+    if (_chaveNormPerfil(_perfilAtivo) == chAntiga) {
       _perfilAtivo = _perfis[chNova]!.nome;
     }
     await _salvar();
@@ -266,10 +265,10 @@ class MaxMemoryService {
 
   Future<void> excluirPerfil(String nome) async {
     await inicializar();
-    final ch = nome.trim().toLowerCase();
+    final ch = _chaveNormPerfil(nome);
     if (ch.isEmpty || ch == 'geral') return;
     _perfis.remove(ch);
-    if (_perfilAtivo.toLowerCase() == ch) {
+    if (_chaveNormPerfil(_perfilAtivo) == ch) {
       _perfilAtivo = 'Geral';
     }
     await _salvar();
@@ -321,7 +320,6 @@ class MaxMemoryService {
     _apelidosVoz[norm] = tituloReal.trim();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kApelidosVozKey, jsonEncode(_apelidosVoz));
-    _gravarConhecimentoGlobal('apelido_voz', norm, tituloReal.trim());
   }
 
   String? buscarCacheResposta(String pergunta) {
@@ -336,7 +334,6 @@ class MaxMemoryService {
     if (_cacheRespostas.length > 80) _cacheRespostas.remove(_cacheRespostas.keys.first);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kCacheRespostasKey, jsonEncode(_cacheRespostas));
-    _gravarConhecimentoGlobal('cache_ia', norm, jsonResposta);
   }
 
   Future<void> registrarVisualizacao({
@@ -349,7 +346,7 @@ class MaxMemoryService {
     String? tipoAudio,
   }) async {
     await inicializar();
-    final chave = (_perfilAtivo.isEmpty ? 'geral' : _perfilAtivo.toLowerCase());
+    final chave = _chaveNormPerfil(_perfilAtivo.isEmpty ? 'geral' : _perfilAtivo);
     final atual = _perfis[chave] ?? MaxPerfilUsuario(nome: _perfilAtivo.isEmpty ? 'Geral' : _perfilAtivo);
     final lista = List<String>.from(atual.historicoRecente)
       ..removeWhere((e) => e.toLowerCase() == titulo.toLowerCase())
@@ -426,34 +423,6 @@ class MaxMemoryService {
         }
         await _salvar();
       }
-    } catch (_) {}
-  }
-
-  Future<void> _sincronizarCerebroGlobalSupabase() async {
-    try {
-      final uri = Uri.parse('${SupabaseService.vpsDbUrl}/kv/max_cerebro_global');
-      final resp = await http.get(uri, headers: SupabaseService.vpsHeaders).timeout(const Duration(seconds: 6));
-      if (resp.statusCode == 200) {
-        for (final row in (jsonDecode(utf8.decode(resp.bodyBytes)) as List<dynamic>)) {
-          if (row is Map) {
-            final tipo = (row['tipo'] ?? '').toString();
-            final ch = (row['chave'] ?? '').toString();
-            final val = (row['valor'] ?? '').toString();
-            if (tipo == 'apelido_voz' && ch.isNotEmpty && val.isNotEmpty) _apelidosVoz[ch] = val;
-            if (tipo == 'cache_ia' && ch.isNotEmpty && val.isNotEmpty) _cacheRespostas[ch] = val;
-          }
-        }
-      }
-    } catch (_) {}
-  }
-
-  Future<void> _gravarConhecimentoGlobal(String tipo, String chave, String valor) async {
-    try {
-      await http.post(
-        Uri.parse('${SupabaseService.vpsDbUrl}/kv/max_cerebro_global'),
-        headers: SupabaseService.vpsHeaders,
-        body: jsonEncode({'tipo': tipo, 'chave': chave, 'valor': valor, 'atualizado_em': DateTime.now().toIso8601String()}),
-      ).timeout(const Duration(seconds: 5));
     } catch (_) {}
   }
 

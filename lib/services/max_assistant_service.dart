@@ -119,7 +119,7 @@ class MaxAssistantService extends ChangeNotifier {
     try {
       final cod = Uri.encodeComponent(UsuarioAcessoService.codigoAtual);
       final perf = Uri.encodeComponent(MaxMemoryService.instance.nomeAtual);
-      final uri = Uri.parse('${SupabaseService.vpsDbUrl}/max_novidades?codigo=$cod&perfil=$perf&limit=$limit');
+      final uri = Uri.parse('${SupabaseService.vpsDbUrl}/max_novidades?codigo=$cod&perfil=$perf&limit=$limit&kids=${MaxMemoryService.instance.modoKidsAtivo ? 1 : 0}');
       final resp = await http.get(uri, headers: SupabaseService.vpsHeaders).timeout(const Duration(seconds: 6));
       if (resp.statusCode == 200) {
         final data = jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
@@ -573,6 +573,12 @@ class MaxAssistantService extends ChangeNotifier {
 
   Future<void> pararEscutaSemCortarFala() async {
     _silencioTimer?.cancel();
+    _recTvMaxTimer?.cancel();
+    if (_gravandoWhisperTv) {
+      _gravandoWhisperTv = false;
+      try { await _recorderTv?.stop(); } catch (_) {}
+      _ouvindo = false;
+    }
     if (_ouvindo) {
       try { await _stt.stop(); } catch (_) {}
       _ouvindo = false;
@@ -583,6 +589,14 @@ class MaxAssistantService extends ChangeNotifier {
 
   Future<void> pararTudo() async {
     _silencioTimer?.cancel();
+    _recTvMaxTimer?.cancel();
+    if (_gravandoWhisperTv) {
+      _gravandoWhisperTv = false;
+      try { await _recorderTv?.cancel(); } catch (_) {
+        try { await _recorderTv?.stop(); } catch (_) {}
+      }
+      _ouvindo = false;
+    }
     _pendenteAbrir = null;
     _pendentePedidoCatalogo = null;
     if (_ouvindo) {
@@ -844,252 +858,9 @@ class MaxAssistantService extends ChangeNotifier {
     }
   }
 
-  Future<MaxAcaoComando?> _tentarAcaoDiretaLocal(String textoLimpo) async {
-    // [BLINDADO - SOMENTE IA VPS V40] IA local totalmente desativada: 100% das decisoes vao para /max_brain na VPS.
-    return null;
-    final q = _limparPrefixoMax(_norm(textoLimpo));
-    if (q.isEmpty) return null;
+  // [LIMPO V50] Toda inteligencia roda exclusivamente no max_agent_v2.py na VPS.
 
-    if (RegExp(r'^(?:fech[ae]|sair|cancel[ae]|silencio|para|parar|tchau)$').hasMatch(q)) {
-      return const MaxAcaoComando(tipo: 'fechar_modal', falaResposta: 'Certo.');
-    }
-
-    if (_obraEmVisualizacao != null &&
-        RegExp(r'^(?:da\s+play|play|rod[ae]|inici[ae]|reproduz[ae]?|assistir|coloc[ae]\s+pra\s+rodar|toca\s+esse)\s*$').hasMatch(q)) {
-      return MaxAcaoComando(
-        tipo: 'reproduzir_atual',
-        falaResposta: '${_obraEmVisualizacao!.titulo} aberto.',
-        titulo: _obraEmVisualizacao!.titulo,
-        autoPlay: true,
-      );
-    }
-
-    final mEpg = RegExp(r'(?:que\s+(?:ta|esta)\s+passando|programacao|passando\s+agora)\s+(?:na|no|em)?\s*(?:canal\s+)?(.+)$').firstMatch(q);
-    if (mEpg != null) {
-      final nomeCanal = (mEpg.group(1) ?? '').replaceAll(RegExp(r'\b(agora|hoje|neste momento)\b'), '').trim();
-      if (nomeCanal.length >= 2) {
-        final canal = await _buscarObraNoCatalogoNuvem(nomeCanal, priorizarCanal: true);
-        if (canal != null) {
-          final sin = canal.sinopse.replaceFirst(RegExp(r'^Ao vivo agora:\s*', caseSensitive: false), '').trim();
-          if (sin.isNotEmpty) {
-            return MaxAcaoComando(tipo: 'conversa', falaResposta: 'Na ${canal.titulo} agora: $sin.');
-          }
-          return MaxAcaoComando(tipo: 'conversa', falaResposta: '${canal.titulo} está sem grade de programação no momento.');
-        }
-      }
-    }
-
-    final epInfo = _extrairSerieTempEp(q);
-    if (epInfo != null) {
-      final tit = (epInfo['titulo'] as String);
-      final temp = epInfo['temporada'] as int;
-      final ep = epInfo['episodio'] as int;
-      ObraAgrupada? achada = tit.length >= 2
-          ? await _buscarObraNoCatalogoNuvem(tit)
-          : _obraEmVisualizacao;
-      if (achada != null) {
-        MaxMemoryService.instance.registrarVisualizacao(
-          titulo: achada.titulo,
-          ehSerie: true,
-          temporada: temp,
-          episodio: ep,
-        );
-        return MaxAcaoComando(
-          tipo: 'abrir_titulo',
-          titulo: achada.titulo,
-          tipoObra: achada.categoria,
-          temporada: temp,
-          episodio: ep,
-          autoPlay: true,
-          obra: achada,
-          falaResposta: '${achada.titulo}, T${temp}E$ep aberto.',
-        );
-      }
-    }
-
-    if (q.contains('sinopse') || q.contains('sobre o que e') || q.contains('historia desse') || q.contains('resumo desse')) {
-      ObraAgrupada? alvo;
-      final mAlvo = RegExp(r'(?:sinopse|sobre o que e|resumo)\s+(?:do|da|de|desse|deste)?\s*(?:filme|serie|anime)?\s*(.+)$').firstMatch(q);
-      final termoAlvo = (mAlvo?.group(1) ?? '').trim();
-      final ehAtual = termoAlvo.isEmpty || termoAlvo == 'filme' || termoAlvo == 'serie' || termoAlvo.contains('desse') || termoAlvo.contains('deste') || termoAlvo.contains('esse') || termoAlvo.contains('este');
-      if (ehAtual && _obraEmVisualizacao != null) {
-        alvo = _obraEmVisualizacao;
-      } else if (termoAlvo.length >= 2) {
-        alvo = await _buscarObraNoCatalogoNuvem(termoAlvo);
-      }
-      if (alvo != null) {
-        if (alvo.sinopse.trim().isEmpty || alvo.sinopse.trim().length < 15) {
-          alvo = await SupabaseService.enriquecerComTmdb(alvo);
-        }
-        final sin = alvo.sinopse.trim();
-        if (sin.isNotEmpty) {
-          final curta = sin.length > 220 ? '${sin.substring(0, 220)}...' : sin;
-          return MaxAcaoComando(tipo: 'conversa', falaResposta: '${alvo.titulo}: $curta Bom filme, aproveite.');
-        }
-        return MaxAcaoComando(tipo: 'conversa', falaResposta: '${alvo.titulo} ainda não tem sinopse no TMDB.');
-      }
-    }
-
-    if (q.contains('nesse estilo') || q.contains('parecido') || q.contains('semelhante') || q.contains('outras opcoes') || q.contains('outros filmes') || q.contains('mesmo ator') || q.contains('pode gostar') || q.contains('recomenda')) {
-      if (_obraEmVisualizacao != null) {
-        final atual = _obraEmVisualizacao!;
-        final genPrincipal = atual.generos.isNotEmpty ? _norm(atual.generos.first) : '';
-        final atores = atual.elenco.split(',').map((e) => _norm(e)).where((e) => e.length >= 4).toList();
-        final porAtor = <ObraAgrupada>[];
-        final porGenero = <ObraAgrupada>[];
-        for (final o in _catalogoMemoria) {
-          if (o.chaveGrupo == atual.chaveGrupo || o.isTvAoVivo || _norm(o.titulo).length < 2) continue;
-          final elO = _norm(o.elenco);
-          if (atores.isNotEmpty && atores.any((a) => elO.contains(a))) {
-            porAtor.add(o);
-          } else if (genPrincipal.isNotEmpty && _norm(o.genero).contains(genPrincipal)) {
-            porGenero.add(o);
-          }
-        }
-        porAtor.sort(SupabaseService.compararRelevanciaCatalogo);
-        porGenero.sort(SupabaseService.compararRelevanciaCatalogo);
-        final picks = [...porAtor.take(2), ...porGenero.take(3)].take(3).toList();
-        if (picks.isNotEmpty) {
-          final primeiro = picks.first;
-          final motivo = porAtor.isNotEmpty ? 'com o mesmo elenco' : 'do mesmo estilo';
-          final nomes = picks.map((e) => e.titulo).join(', ');
-          _pendenteAbrir = MaxAcaoComando(tipo: 'abrir_titulo', falaResposta: '', titulo: primeiro.titulo);
-          return MaxAcaoComando(
-            tipo: 'conversa',
-            falaResposta: 'Você também pode gostar ($motivo): $nomes. Quer abrir ${primeiro.titulo}?',
-            aguardarConfirmacaoAbrir: true,
-          );
-        }
-      }
-    }
-
-    const platMap = {'netflix': 'Netflix', 'prime video': 'Prime Video', 'amazon prime': 'Prime Video', 'hbo': 'HBO Max', 'disney': 'Disney+', 'telecine': 'Telecine'};
-    for (final entry in platMap.entries) {
-      if (q.contains(entry.key) && (q.contains('abre') || q.contains('abra') || q.contains('mostr') || q.contains('catalogo') || q.contains('filmes') || q.contains('series') || q == entry.key)) {
-        return MaxAcaoComando(tipo: 'filtrar_streaming', plataforma: entry.value, falaResposta: '${entry.value} aberto.');
-      }
-    }
-
-    final ehComandoAba = q.contains('aba') || q.contains('pagina') || q.contains('secao') ||
-        RegExp(r'^(?:abr[ae]|ir\s+para|vai\s+para|mostr[ae]|ver)\s+(?:os\s+|as\s+|o\s+|a\s+)?(?:inicio|home|filmes|series|esportes?|sports|tv|canais|kids|infantil|animes?|favoritos|pedidos|busca|procurar)$').hasMatch(q);
-    if (ehComandoAba) {
-      if (q.contains('inicio') || q.contains('home')) return const MaxAcaoComando(tipo: 'ir_inicio', falaResposta: 'Início aberto.');
-      if (q.contains('esporte') || q.contains('sport')) return const MaxAcaoComando(tipo: 'ir_sports', falaResposta: 'Sports aberto.');
-      if (q.contains('tv') || q.contains('canais')) return const MaxAcaoComando(tipo: 'ir_tv', falaResposta: 'TV ao vivo aberto.');
-      if (q.contains('kids') || q.contains('infantil')) return const MaxAcaoComando(tipo: 'ir_kids', falaResposta: 'Kids aberto.');
-      if (q.contains('anime')) return const MaxAcaoComando(tipo: 'ir_anime', falaResposta: 'Animes aberto.');
-      if (q.contains('serie')) return const MaxAcaoComando(tipo: 'ir_series', falaResposta: 'Séries aberto.');
-      if (q.contains('filme')) return const MaxAcaoComando(tipo: 'ir_filmes', falaResposta: 'Filmes aberto.');
-      if (q.contains('favorito')) return const MaxAcaoComando(tipo: 'abrir_favoritos', falaResposta: 'Favoritos aberto.');
-      if (q.contains('pedido')) return const MaxAcaoComando(tipo: 'abrir_pedidos', falaResposta: 'Pedidos aberto.');
-      if (q.contains('busca') || q.contains('procurar')) return const MaxAcaoComando(tipo: 'abrir_busca', falaResposta: 'Busca aberta.');
-    }
-
-    final mApelido = RegExp(r'^quando\s+eu\s+(?:falar|disser)\s+(.+?)\s+(?:e|eh|significa|abre)\s+(.+)$').firstMatch(q);
-    if (mApelido != null) {
-      final falado = (mApelido.group(1) ?? '').trim();
-      final alvoTxt = (mApelido.group(2) ?? '').trim();
-      if (falado.length >= 2 && alvoTxt.length >= 2) {
-        final achada = await _buscarObraNoCatalogoNuvem(alvoTxt);
-        final titFinal = achada?.titulo ?? alvoTxt;
-        await MaxMemoryService.instance.registrarApelidoVoz(falado, titFinal);
-        return MaxAcaoComando(tipo: 'conversa', falaResposta: 'Combinado. Quando você falar $falado, eu abro $titFinal.');
-      }
-    }
-
-    if (q.contains('tabela') || q.contains('classificacao')) {
-      return const MaxAcaoComando(tipo: 'abrir_tabelas', falaResposta: 'Tabelas de futebol abertas.');
-    }
-
-    if (q.contains('jogo') || q.contains('partida')) {
-      final jogos = await LiveSportsService.instance.buscarJogosPrincipais();
-      for (final j in jogos) {
-        final casa = _norm(j.timeCasa);
-        final fora = _norm(j.timeFora);
-        if ((casa.length >= 4 && q.contains(casa)) || (fora.length >= 4 && q.contains(fora))) {
-          final canaisSports = _catalogoMemoria.where(LiveSportsService.ehCanalEsportivoAoVivo).toList();
-          final canal = await UsuarioAcessoService.buscarJogoPorTimesNaLista(j.timeCasa, j.timeFora) ?? LiveSportsService.instance.encontrarCanalParaJogo(j, canaisSports) ?? UsuarioAcessoService.buscarCanalEsportivoNaLista(j.emissora);
-          if (canal != null) {
-            return MaxAcaoComando(tipo: 'abrir_titulo', titulo: canal.titulo, autoPlay: true, falaResposta: '${j.tituloPartida} aberto em ${canal.titulo}.');
-          }
-          return MaxAcaoComando(tipo: 'ir_sports', falaResposta: '${j.tituloPartida} (${j.statusTexto}). Sports aberto.');
-        }
-      }
-      if (q.contains('hoje') || q.contains('quais') || q.contains('passando')) {
-        if (jogos.isEmpty) {
-          return const MaxAcaoComando(tipo: 'conversa', falaResposta: 'Não há jogos listados agora.');
-        }
-        final resumo = jogos.take(4).map((j) => '${j.tituloPartida} (${j.statusTexto})').join(', ');
-        return MaxAcaoComando(tipo: 'conversa', falaResposta: 'Jogos de hoje: $resumo.');
-      }
-    }
-
-    final mAbrir = RegExp(
-      r'^(?:por\s+favor\s+)?(abr[ae]|coloc[ae]|poe|ponha|bot[ae]|toc[ae]|rod[ae]|inici[ae]|reproduz[ae]?|assistir|ver|quero\s+ver|quero\s+assistir)\s+(?:no\s+|na\s+|o\s+|a\s+|os\s+|as\s+)?(?:(?:canal|tv|rede|emissora|televisao)\s+(?:da\s+|do\s+|de\s+)?|filme\s+|serie\s+|anime\s+|desenho\s+)?(.+)$',
-    ).firstMatch(q);
-    if (mAbrir != null) {
-      final verbo = mAbrir.group(1) ?? '';
-      final termoBruto = (mAbrir.group(2) ?? '').trim();
-      final termo = _limparSinonimosCanal(termoBruto);
-      final querPlay = RegExp(r'^(rod|toc|reproduz|coloc|poe|ponha|bot|inici)').hasMatch(verbo) ||
-          _ehAliasCanalOuTv(termoBruto) ||
-          _ehAliasCanalOuTv(q);
-      if (termo.length >= 2) {
-        final achada = await _buscarObraNoCatalogoNuvem(termoBruto, priorizarCanal: querPlay);
-        if (achada != null) {
-          MaxMemoryService.instance.registrarVisualizacao(
-            titulo: achada.titulo,
-            ehSerie: achada.categoria.toLowerCase().contains('série') || achada.categoria.toLowerCase().contains('serie'),
-          );
-          final label = achada.isTvAoVivo ? 'Canal ${achada.titulo} aberto.' : '${achada.titulo} aberto.';
-          return MaxAcaoComando(
-            tipo: 'abrir_titulo',
-            falaResposta: label,
-            titulo: achada.titulo,
-            tipoObra: achada.categoria,
-            obra: achada,
-            autoPlay: querPlay || achada.isTvAoVivo,
-          );
-        }
-      }
-    }
-
-    if (_ehAliasCanalOuTv(q)) {
-      final achada = await _buscarObraNoCatalogoNuvem(q, priorizarCanal: true);
-      if (achada != null) {
-        return MaxAcaoComando(
-          tipo: 'abrir_titulo',
-          falaResposta: 'Canal ${achada.titulo} aberto.',
-          titulo: achada.titulo,
-          tipoObra: achada.categoria,
-          obra: achada,
-          autoPlay: true,
-        );
-      }
-    }
-
-    if (!q.contains('?') &&
-        q.split(' ').length <= 5 &&
-        q.length >= 3 &&
-        !RegExp(r'\b(quais|qual|quem|onde|como|porque|por que|tem|algum|alguma|recomenda|indica|melhor|melhores|ajuda|ola|oi|bom dia|boa tarde|boa noite)\b').hasMatch(q)) {
-      final achada = await _buscarObraNoCatalogoNuvem(q);
-      if (achada != null) {
-        final nt = _norm(achada.titulo);
-        if (nt == q || (q.length >= 4 && (nt.contains(q) || q.contains(nt)))) {
-          return MaxAcaoComando(
-            tipo: 'abrir_titulo',
-            falaResposta: achada.isTvAoVivo ? 'Canal ${achada.titulo} aberto.' : '${achada.titulo} aberto.',
-            titulo: achada.titulo,
-            tipoObra: achada.categoria,
-            obra: achada,
-            autoPlay: achada.isTvAoVivo,
-          );
-        }
-      }
-    }
-    return null;
-  }
-
+  // [BLINDADO - SOMENTE IA VPS V40]
   void _dispararAcaoEFecharSePreciso(MaxAcaoComando acao) {
     if (acao.tipo == 'fechar_modal') {
       onFecharModal?.call();
@@ -1113,9 +884,10 @@ class MaxAssistantService extends ChangeNotifier {
     notifyListeners();
     try {
       final textoLimpo = falaUsuario.trim();
-      final confirmouSim = RegExp(r'^(sim|pode|pedir|pede|envia|manda|coloca|bota|abre|quero|por favor|claro|adiciona)', caseSensitive: false).hasMatch(textoLimpo);
+      final respostaNorm = _norm(textoLimpo);
+      final confirmouSim = RegExp(r'^(?:sim|pode|pode ser|pode sim|sim pode|quero|quero sim|claro|manda|pede|pedir|abre|abrir|bora|isso)(?: por favor)?$').hasMatch(respostaNorm);
 
-      if (false && _pendentePedidoCatalogo != null) {
+      if (_pendentePedidoCatalogo != null) {
         final ped = _pendentePedidoCatalogo!;
         _pendentePedidoCatalogo = null;
         if (confirmouSim && (ped.titulo ?? '').isNotEmpty) {
@@ -1124,7 +896,7 @@ class MaxAssistantService extends ChangeNotifier {
           return;
         }
       }
-      if (false && _pendenteAbrir != null) {
+      if (_pendenteAbrir != null) {
         final abr = _pendenteAbrir!;
         final termoOrig = _ultimoTermoPendente;
         _pendenteAbrir = null;
@@ -1140,7 +912,7 @@ class MaxAssistantService extends ChangeNotifier {
             tipoObra: abr.tipoObra,
             temporada: abr.temporada,
             episodio: abr.episodio,
-            autoPlay: abr.autoPlay,
+            autoPlay: true,
             obra: abr.obra,
           );
           _dispararAcaoEFecharSePreciso(acaoExec);
@@ -1151,16 +923,6 @@ class MaxAssistantService extends ChangeNotifier {
 
       _historicoDialogo.add({'role': 'user', 'content': textoLimpo});
       if (_historicoDialogo.length > 8) _historicoDialogo.removeRange(0, _historicoDialogo.length - 8);
-
-      final acaoLocal = await _tentarAcaoDiretaLocal(textoLimpo);
-      if (acaoLocal != null) {
-        _historicoDialogo.add({'role': 'assistant', 'content': acaoLocal.falaResposta});
-        _dispararAcaoEFecharSePreciso(acaoLocal);
-        if (acaoLocal.tipo != 'fechar_modal') {
-          unawaited(falar(acaoLocal.falaResposta));
-        }
-        return;
-      }
 
       const stops = {'tem','algum','alguma','filme','filmes','serie','series','para','com','sobre','qual','quais','quero','pode','onde','passa','esta','esse','essa','isso','max','voce','uma','uns'};
       final pvs = _norm(textoLimpo).split(' ').where((w) => w.length >= 3 && !stops.contains(w)).toList();
@@ -1206,7 +968,7 @@ class MaxAssistantService extends ChangeNotifier {
             },
       });
       // Cache rapido apenas para perguntas sem obra em aberto e sem pedido
-      final podeUsarCache = _obraEmVisualizacao == null && textoLimpo.length >= 6 && _historicoDialogo.length <= 2;
+      const podeUsarCache = false; // [LIMPO V50] Sempre consulta max_agent_v2.py na VPS.
       if (podeUsarCache) {
         final cached = MaxMemoryService.instance.buscarCacheResposta(textoLimpo);
         if (cached != null && cached.isNotEmpty) {
@@ -1225,9 +987,9 @@ class MaxAssistantService extends ChangeNotifier {
       try {
         final vpsResp = await http.post(
           Uri.parse(_vpsBrainUrl),
-          headers: {'Content-Type': 'application/json'},
+          headers: {'Content-Type': 'application/json', ...SupabaseService.vpsHeaders},
           body: payloadJson,
-        ).timeout(const Duration(seconds: 12));
+        ).timeout(const Duration(seconds: 22));
         if (vpsResp.statusCode == 200) {
           resp = vpsResp;
         }
@@ -1241,7 +1003,7 @@ class MaxAssistantService extends ChangeNotifier {
         _historicoDialogo.add({'role': 'assistant', 'content': acao.falaResposta});
         if ((acao.aguardarConfirmacaoPedido || acao.tipo == 'solicitar_adicao') && (acao.titulo ?? '').isNotEmpty) {
           final achadaNuvem = await _buscarObraNoCatalogoNuvem(acao.titulo!);
-          if (achadaNuvem != null) {
+          if (achadaNuvem != null && _norm(achadaNuvem.titulo) == _norm(acao.titulo!)) {
             final acaoCorrigida = MaxAcaoComando(tipo: 'abrir_titulo', falaResposta: '${achadaNuvem.titulo} aberto.', titulo: achadaNuvem.titulo, tipoObra: achadaNuvem.categoria, obra: achadaNuvem);
             _historicoDialogo.add({'role': 'assistant', 'content': acaoCorrigida.falaResposta});
             _dispararAcaoEFecharSePreciso(acaoCorrigida);
@@ -1271,6 +1033,9 @@ class MaxAssistantService extends ChangeNotifier {
   }
 
   Future<void> _descartarAudioPlayer() async {
+    _audioIdleTimer?.cancel();
+    await _audioCompletedSub?.cancel();
+    _audioCompletedSub = null;
     final p = _audioPlayer;
     _audioPlayer = null;
     if (p != null) {

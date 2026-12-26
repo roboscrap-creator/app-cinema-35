@@ -50,6 +50,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
 
   late final Player _player;
   bool? _modoTvForcado;
+  ObraAgrupada? _obraAnteriorMax;
   late final VideoController _videoCtrl;
   late FonteMidia _fonteAtual;
 
@@ -258,6 +259,9 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     // [BLINDADO - AVISO EXPIRACAO PLAYER]
     UsuarioAcessoService.motivoNotifier.addListener(_aoMudarAcesso);
     MaxAssistantService.onControlePlayer = _executarControlePlayerMax;
+    _obraAnteriorMax = MaxAssistantService.instance.obraEmVisualizacao;
+    MaxAssistantService.instance.definirObraEmVisualizacao(widget.obra);
+    MaxAssistantService.instance.definirContextoTela(tela: 'player');
     CinemaOrientation.emPlayer = true;
     try { WakelockPlus.enable(); } catch (_) {}
     SharedPreferences.getInstance().then((p) {
@@ -1232,13 +1236,19 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
         var alvo = atual + delta;
         if (alvo < Duration.zero) alvo = Duration.zero;
         if (dur > Duration.zero && alvo > dur) alvo = dur;
-        _player.seek(alvo);
+        _posicao = alvo;
+        _posNotifier.value = alvo;
+        _mpvSeekAbsoluto(alvo);
+        _mostrarOsd(comando == 'avancar' ? Icons.forward_10 : Icons.replay_10, _formatarTempo(alvo));
       } else if (comando == 'ir_para') {
         final seg = valor is int ? valor : (int.tryParse('$valor') ?? 0);
         final dur = _durNotifier.value;
         var alvo = Duration(seconds: seg < 0 ? 0 : seg);
         if (dur > Duration.zero && alvo > dur) alvo = dur;
-        _player.seek(alvo);
+        _posicao = alvo;
+        _posNotifier.value = alvo;
+        _mpvSeekAbsoluto(alvo);
+        _mostrarOsd(Icons.fast_forward, 'Indo para ${_formatarTempo(alvo)}');
       } else if (comando == 'proximo_ep') {
         final prox = _proximoEpisodio;
         if (prox != null) {
@@ -1286,6 +1296,7 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
     _autoPlayTimer?.cancel();
     UsuarioAcessoService.motivoNotifier.removeListener(_aoMudarAcesso);
     MaxAssistantService.onControlePlayer = null;
+    MaxAssistantService.instance.definirObraEmVisualizacao(_obraAnteriorMax);
     _saveProgressTimer?.cancel();
     for (final sub in _subs) { sub.cancel(); }
     _posNotifier.dispose();
@@ -3617,7 +3628,11 @@ const SizedBox(width: 10),
 CinemaFocusBox(
   focusNode: _fnMaxPlayer,
   borderRadius: 8,
-  onTap: () => MaxAssistantModal.abrir(context),
+  onTap: () {
+    MaxAssistantService.instance.definirObraEmVisualizacao(widget.obra);
+    MaxAssistantService.instance.definirContextoTela(tela: 'player');
+    MaxAssistantModal.abrir(context);
+  },
   child: const Padding(
     padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
     child: Row(

@@ -364,10 +364,10 @@ class _MaxAssistantModalState extends State<MaxAssistantModal> {
                       onTap: () {
                         if (max.processando) return;
                         // [BLINDADO - BOTAO MIC NATIVO TV] Na TV usa RecognizerIntent nativo do controle remoto.
-                        if (max.ouvindo) {
-                          max.pararTudo();
-                        } else if (!ehCelular) {
+                        if (!ehCelular) {
                           max.iniciarOuPararEscutaWhisperTv();
+                        } else if (max.ouvindo) {
+                          max.pararTudo();
                         } else {
                           max.iniciarEscuta();
                         }

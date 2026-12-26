@@ -10,7 +10,6 @@ import 'package:media_kit/media_kit.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:record/record.dart';
 import '../models/midia_model.dart';
-import 'live_sports_service.dart';
 import 'max_memory_service.dart';
 import 'pedidos_scrape_service.dart';
 import 'supabase_service.dart';
@@ -163,10 +162,6 @@ class MaxAssistantService extends ChangeNotifier {
 
   String _norm(String t) => SupabaseService.normalizarTexto(t);
 
-  String _limparPrefixoMax(String q) {
-    return q.replaceFirst(RegExp(r'^(?:ei\s+|oi\s+|ola\s+)?max\s+'), '').trim();
-  }
-
   // [BLINDADO - SINONIMOS CANAIS E BUSCA VPS FTS5] Mapa de sinonimos de emissoras/canais e busca FTS5 na VPS.
   static const Map<String, String> _sinonimosCanais = {
     'rede globo': 'globo',
@@ -288,72 +283,6 @@ class MaxAssistantService extends ChangeNotifier {
     if (canon == 'globonews') addTerm('globo news');
     addTerm(orig);
     return out;
-  }
-
-  bool _ehAliasCanalOuTv(String q) {
-    final n = _norm(q);
-    if (_sinonimosCanais.containsKey(n) || _canaisPreservados.contains(n)) return true;
-    final canon = _limparSinonimosCanal(n);
-    const canaisBase = {
-      'globo', 'record', 'recordtv', 'sbt', 'band', 'redetv', 'cultura',
-      'espn', 'sportv', 'premiere', 'combate', 'caze', 'tnt', 'hbo',
-      'telecine', 'globonews', 'cnn', 'jovem pan',
-    };
-    if (canaisBase.contains(canon)) return true;
-    return RegExp(r'^(?:canal|tv|rede|emissora|televisao)\s+').hasMatch(n) && canon.length >= 3;
-  }
-
-  Map<String, dynamic>? _extrairSerieTempEp(String q) {
-    var s = q
-        .replaceAll('primeira', '1')
-        .replaceAll('segunda', '2')
-        .replaceAll('terceira', '3')
-        .replaceAll('quarta', '4')
-        .replaceAll('quinta', '5')
-        .replaceAll('sexta', '6')
-        .replaceAll('setima', '7')
-        .replaceAll('oitava', '8')
-        .replaceAll('nona', '9')
-        .replaceAll('decima', '10').replaceAll('primeiro', '1').replaceAll('segundo', '2')
-        .replaceAll('terceiro', '3').replaceAll('quarto', '4').replaceAll('quinto', '5')
-        .replaceAll('sexto', '6').replaceAll('setimo', '7').replaceAll('oitavo', '8')
-        .replaceAll('nono', '9').replaceAll('decimo', '10')
-        .replaceAll(RegExp(r'\bum\b'), '1').replaceAll(RegExp(r'\bdois\b'), '2')
-        .replaceAll(RegExp(r'\btres\b'), '3').replaceAll(RegExp(r'\bquatro\b'), '4')
-        .replaceAll(RegExp(r'\bcinco\b'), '5').replaceAll(RegExp(r'\bseis\b'), '6')
-        .replaceAll(RegExp(r'\bsete\b'), '7').replaceAll(RegExp(r'\boito\b'), '8')
-        .replaceAll(RegExp(r'\bnove\b'), '9').replaceAll(RegExp(r'\bdez\b'), '10');
-
-    final r1 = RegExp(r'(?:temporada|temp|t)\s*(\d{1,2})\s*(?:episodio|capitulo|ep|e)\s*(\d{1,3})');
-    final r2 = RegExp(r'(?:episodio|capitulo|ep)\s*(\d{1,3})\s*(?:da\s+|de\s+)?(\d{1,2})\s*(?:temporada|temp)');
-    final r3 = RegExp(r'(?:episodio|capitulo|ep)\s*(\d{1,3})\s*(?:da\s+|de\s+)?(?:temporada|temp|t)\s*(\d{1,2})');
-    final r4 = RegExp(r's(\d{1,2})\s*e(\d{1,3})');
-
-    int? temp;
-    int? ep;
-    RegExpMatch? m = r1.firstMatch(s);
-    if (m != null) {
-      temp = int.tryParse(m!.group(1)!);
-      ep = int.tryParse(m!.group(2)!);
-    } else if ((m = r2.firstMatch(s)) != null) {
-      ep = int.tryParse(m!.group(1)!);
-      temp = int.tryParse(m!.group(2)!);
-    } else if ((m = r3.firstMatch(s)) != null) {
-      ep = int.tryParse(m!.group(1)!);
-      temp = int.tryParse(m!.group(2)!);
-    } else if ((m = r4.firstMatch(s)) != null) {
-      temp = int.tryParse(m!.group(1)!);
-      ep = int.tryParse(m!.group(2)!);
-    }
-    if (temp == null || ep == null || m == null) return null;
-
-    var titulo = s.replaceRange(m.start, m.end, ' ');
-    titulo = titulo
-        .replaceFirst(RegExp(r'^(?:eu\s+)?(?:quero\s+ver|quero\s+assistir|abr[ae]|coloc[ae]|poe|ponha|bot[ae]|toc[ae]|rod[ae]|inici[ae]|assistir|ver)\s+'), '')
-        .replaceFirst(RegExp(r'^(?:a\s+|o\s+)?(?:serie|anime|desenho)\s+'), '')
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .trim();
-    return {'titulo': titulo, 'temporada': temp, 'episodio': ep};
   }
 
   Future<ObraAgrupada?> _buscarObraNoCatalogoNuvem(String termoBruto, {bool priorizarCanal = false}) async {
@@ -967,22 +896,6 @@ class MaxAssistantService extends ChangeNotifier {
               if (_obraEmVisualizacao!.tmdbId != null) 'tmdb_id': _obraEmVisualizacao!.tmdbId,
             },
       });
-      // Cache rapido apenas para perguntas sem obra em aberto e sem pedido
-      const podeUsarCache = false; // [LIMPO V50] Sempre consulta max_agent_v2.py na VPS.
-      if (podeUsarCache) {
-        final cached = MaxMemoryService.instance.buscarCacheResposta(textoLimpo);
-        if (cached != null && cached.isNotEmpty) {
-          try {
-            final dataC = jsonDecode(cached) as Map<String, dynamic>;
-            final acaoC = MaxAcaoComando.fromJson(dataC);
-            if (acaoC.tipo == 'conversa' && acaoC.falaResposta.isNotEmpty) {
-              _historicoDialogo.add({'role': 'assistant', 'content': acaoC.falaResposta});
-              unawaited(falar(acaoC.falaResposta));
-              return;
-            }
-          } catch (_) {}
-        }
-      }
       http.Response? resp;
       try {
         final vpsResp = await http.post(
@@ -1015,9 +928,6 @@ class MaxAssistantService extends ChangeNotifier {
         if (acao.aguardarConfirmacaoAbrir && (acao.titulo ?? '').isNotEmpty) {
           _pendenteAbrir = acao;
           _ultimoTermoPendente = textoLimpo;
-        }
-        if (podeUsarCache && acao.tipo == 'conversa' && acao.falaResposta.isNotEmpty && !acao.aguardarConfirmacaoAbrir && !acao.aguardarConfirmacaoPedido) {
-          unawaited(MaxMemoryService.instance.salvarCacheResposta(textoLimpo, jsonEncode(data)));
         }
         _dispararAcaoEFecharSePreciso(acao);
         unawaited(falar(acao.falaResposta, audioBase64: acao.audioBase64));

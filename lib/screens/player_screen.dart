@@ -1220,6 +1220,10 @@ class _CinemaPlayerScreenState extends State<CinemaPlayerScreen> {
         _player.pause();
       } else if (comando == 'continuar') {
         _player.play();
+      } else if (comando == 'fechar') {
+        if (Navigator.of(context).canPop()) {
+          Navigator.of(context).pop();
+        }
       } else if (comando == 'avancar' || comando == 'voltar') {
         final seg = valor is int ? valor : (int.tryParse('$valor') ?? 60);
         final delta = Duration(seconds: comando == 'avancar' ? seg : -seg);

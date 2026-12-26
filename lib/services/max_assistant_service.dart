@@ -845,6 +845,8 @@ class MaxAssistantService extends ChangeNotifier {
   }
 
   Future<MaxAcaoComando?> _tentarAcaoDiretaLocal(String textoLimpo) async {
+    // [BLINDADO - SOMENTE IA VPS V40] IA local totalmente desativada: 100% das decisoes vao para /max_brain na VPS.
+    return null;
     final q = _limparPrefixoMax(_norm(textoLimpo));
     if (q.isEmpty) return null;
 
@@ -1113,7 +1115,7 @@ class MaxAssistantService extends ChangeNotifier {
       final textoLimpo = falaUsuario.trim();
       final confirmouSim = RegExp(r'^(sim|pode|pedir|pede|envia|manda|coloca|bota|abre|quero|por favor|claro|adiciona)', caseSensitive: false).hasMatch(textoLimpo);
 
-      if (_pendentePedidoCatalogo != null) {
+      if (false && _pendentePedidoCatalogo != null) {
         final ped = _pendentePedidoCatalogo!;
         _pendentePedidoCatalogo = null;
         if (confirmouSim && (ped.titulo ?? '').isNotEmpty) {
@@ -1122,7 +1124,7 @@ class MaxAssistantService extends ChangeNotifier {
           return;
         }
       }
-      if (_pendenteAbrir != null) {
+      if (false && _pendenteAbrir != null) {
         final abr = _pendenteAbrir!;
         final termoOrig = _ultimoTermoPendente;
         _pendenteAbrir = null;
